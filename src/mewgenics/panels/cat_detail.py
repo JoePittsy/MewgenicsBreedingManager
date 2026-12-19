@@ -1044,7 +1044,7 @@ class CatDetailPanel(QWidget):
             compat_role = "chip-bad"
             compat_note = "will not breed"
         elif compat < 0.15:
-            compat_role = "chip"   # warn: theme has no chip-warn role yet
+            compat_role = "chip-warn"
             compat_note = "low"
         elif compat < 0.40:
             compat_role = "chip"
@@ -1074,8 +1074,9 @@ class CatDetailPanel(QWidget):
         risk_row.addWidget(_role_label("Risk:", "hint"))
 
         def _risk_chip(text: str, value: float) -> QLabel:
-            # 3-10% is a warning; theme has no chip-warn role yet, so it stays quiet.
-            return _chip(text, role="chip-bad" if value > 0.10 else "chip")
+            if value > 0.10:
+                return _chip(text, role="chip-bad")
+            return _chip(text, role="chip-warn" if value >= 0.03 else "chip")
 
         risk_row.addWidget(_risk_chip(f"Inbred disorder {disorder_ch*100:.1f}%", disorder_ch))
         risk_row.addWidget(_risk_chip(f"Part defect {part_defect_ch*100:.1f}%", part_defect_ch))

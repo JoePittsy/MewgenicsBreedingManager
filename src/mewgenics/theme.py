@@ -205,8 +205,8 @@ QPushButton[role="primary"]:hover {{ background: {ACCENT_HOVER}; border-color: {
 QPushButton[role="primary"]:disabled {{ background: {N4}; color: {T3}; border-color: {N4}; }}
 QPushButton[role="danger"] {{ color: {BAD}; border-color: #5a2c27; }}
 QPushButton[role="danger"]:hover {{ background: {BAD_SOFT}; }}
-QPushButton[role="ghost"] {{ background: transparent; border-color: transparent; color: {T1}; }}
-QPushButton[role="ghost"]:hover {{ background: {N4}; color: {T0}; }}
+QPushButton[role="ghost"], QToolButton[role="ghost"] {{ background: transparent; border-color: transparent; color: {T1}; }}
+QPushButton[role="ghost"]:hover, QToolButton[role="ghost"]:hover {{ background: {N4}; color: {T0}; }}
 QPushButton[role="ghost"]:checked {{ background: {ACCENT_SOFT}; color: {T0}; }}
 QPushButton[role="active"] {{ background: {ACCENT_SOFT}; border-color: {ACCENT_LINE}; color: {T0}; }}
 QPushButton::menu-indicator {{ width: 0; }}
@@ -303,6 +303,7 @@ QLabel[role="bad"] {{ color: {BAD}; }}
 QLabel[role="chip"] {{ background: {N3}; color: {T1}; border: 1px solid {N5}; border-radius: 4px; padding: 1px 7px; font-size: {SM}px; }}
 QLabel[role="chip-good"] {{ background: {GOOD_SOFT}; color: {GOOD}; border: 1px solid #3c5230; border-radius: 4px; padding: 1px 7px; font-size: {SM}px; }}
 QLabel[role="chip-bad"] {{ background: {BAD_SOFT}; color: #eaa198; border: 1px solid #5a2c27; border-radius: 4px; padding: 1px 7px; font-size: {SM}px; }}
+QLabel[role="chip-warn"] {{ background: {WARN_SOFT}; color: {WARN}; border: 1px solid #5e4a1f; border-radius: 4px; padding: 1px 7px; font-size: {SM}px; }}
 QWidget[role="panel"] {{ background: {N2}; border-top: 1px solid {N4}; }}
 QWidget[role="toolbar"] {{ background: {N1}; border-bottom: 1px solid {N4}; }}
 QWidget[role="splash"] {{ background: {N1}; border: 1px solid {N5}; }}

@@ -50,10 +50,10 @@ letter-spacing.
 Style widgets by role, not by stylesheet: `theme.set_role(widget, "role")`.
 
 - **Labels:** `title`, `heading`, `section`, `body`, `strong` (a bold value or result
-  line), `hint`, `muted`, `good`, `warn`, `bad`, `chip`, `chip-good`, `chip-bad`,
+  line), `hint`, `muted`, `good`, `warn`, `bad`, `chip`, `chip-good`, `chip-warn`, `chip-bad`,
   `thumb` (a small image-preview box with placeholder text).
 - **Buttons:** default (neutral), `primary` (one per area, the main action),
-  `danger` (destructive), `ghost` (low-emphasis), `active` (a filter that is on),
+  `danger` (destructive), `ghost` (low-emphasis; also on `QToolButton`), `active` (a filter that is on),
   `nav` (sidebar), `compact` (small in-row buttons such as table-cell actions or
   Up/Down; works on `QToolButton` too). Checkable buttons get an accent-soft
   ground when checked.

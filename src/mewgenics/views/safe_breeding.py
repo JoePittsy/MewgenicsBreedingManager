@@ -99,6 +99,7 @@ class SafeBreedingView(QWidget):
             default="Show these two cats in the Alive Cats view",
         ))
         jump_btn.setAutoRaise(True)
+        theme.set_role(jump_btn, "ghost")
         jump_btn.setFixedSize(self._PAIR_JUMP_WIDTH - 8, 24)
         if self._navigate_to_pair_callback is not None:
             jump_btn.clicked.connect(
