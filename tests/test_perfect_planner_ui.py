@@ -22,7 +22,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication, QAbstractItemView, QBoxLayout, QFrame, QHeaderView, QSplitter, QTableWidget, QTableWidgetItem
 
 import mewgenics_manager as mm
-import mewgenics.main_window as main_window_module
+import mewgenics.main_window_parts.session as session_mixin_module
 from mewgenics.utils import config as config_utils
 from mewgenics.utils import paths as path_utils
 import mewgenics.views.perfect_planner as perfect_planner_module
@@ -1460,7 +1460,7 @@ def test_flush_persistent_view_state_saves_room_optimizer_on_exit(planner_config
             calls.append(self._name)
 
     monkeypatch.setattr(
-        main_window_module,
+        session_mixin_module,
         "_save_room_priority_config",
         lambda config, save_path: captured.update({"config": config, "save_path": save_path}),
     )
