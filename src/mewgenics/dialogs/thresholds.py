@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox,
 )
 
+from mewgenics.theme import set_role
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.thresholds import (
     _normalize_threshold_preferences, _load_threshold_preferences, _effective_thresholds_for_cats,
@@ -20,16 +21,6 @@ class ThresholdPreferencesDialog(QDialog):
         self.setModal(True)
         self.setWindowTitle(_tr("thresholds.title", default="Donation / Exceptional Thresholds"))
         self.setMinimumWidth(520)
-        self.setStyleSheet(
-            "QDialog { background:#100e0b; }"
-            "QLabel { color:#cfc6b4; }"
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-            "QCheckBox { color:#efe8d9; }"
-            "QSpinBox, QDoubleSpinBox { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
-            "border-radius:4px; padding:3px 6px; }"
-        )
 
         self._cats = list(cats or [])
         self._prefs = _normalize_threshold_preferences(prefs or _load_threshold_preferences())
@@ -43,7 +34,7 @@ class ThresholdPreferencesDialog(QDialog):
             default="Edit the donation and exceptional thresholds used by the sidebar filters."
         ))
         desc.setWordWrap(True)
-        desc.setStyleSheet("font-size:12px; color:#a0968a;")
+        set_role(desc, "hint")
         root.addWidget(desc)
 
         grid = QGridLayout()
@@ -165,12 +156,12 @@ class ThresholdPreferencesDialog(QDialog):
 
         self._current_avg_label = QLabel()
         self._current_avg_label.setWordWrap(True)
-        self._current_avg_label.setStyleSheet("color:#82a9c8;")
+        set_role(self._current_avg_label, "hint")
         root.addWidget(self._current_avg_label)
 
         self._preview_label = QLabel()
         self._preview_label.setWordWrap(True)
-        self._preview_label.setStyleSheet("color:#efe8d9; font-weight:bold;")
+        set_role(self._preview_label, "strong")
         root.addWidget(self._preview_label)
 
         button_row = QHBoxLayout()
@@ -178,6 +169,7 @@ class ThresholdPreferencesDialog(QDialog):
         cancel_btn = QPushButton(_tr("common.cancel", default="Cancel"))
         cancel_btn.clicked.connect(self.reject)
         ok_btn = QPushButton(_tr("common.ok", default="OK"))
+        set_role(ok_btn, "primary")
         ok_btn.clicked.connect(self.accept)
         button_row.addWidget(cancel_btn)
         button_row.addWidget(ok_btn)

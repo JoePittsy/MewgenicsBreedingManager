@@ -54,7 +54,7 @@ class _RoomOptimizerPlannerMixin:
         if hasattr(self, "_stat_priorities_tab") and self._stat_priorities_tab is not None:
             self._stat_priorities_tab.refresh_profiles(self._planner_mode_profiles, selected_mode=self._planner_selected_mode)
         if self._planner_mode_profiles_total_traits(self._planner_mode_profiles) <= 0:
-            self._import_planner_btn.setText(_tr("room_optimizer.import_none", default="No Mutations Imported"))
+            self._import_planner_btn.setText(_tr("room_optimizer.import_none", default="No mutations imported"))
             self._import_planner_btn.setToolTip(self._import_planner_button_tooltip())
             self._style_import_planner_button(self._import_planner_btn, active=False)
             return
@@ -85,7 +85,7 @@ class _RoomOptimizerPlannerMixin:
             except Exception:
                 self._planner_selected_mode = "best_pairs"
         if self._planner_mode_profiles_total_traits(self._planner_mode_profiles) <= 0:
-            self._import_planner_btn.setText(_tr("room_optimizer.import_none", default="No Mutations Imported"))
+            self._import_planner_btn.setText(_tr("room_optimizer.import_none", default="No mutations imported"))
             self._import_planner_btn.setToolTip(self._import_planner_button_tooltip())
             self._style_import_planner_button(self._import_planner_btn, active=False)
             return

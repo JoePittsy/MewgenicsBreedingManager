@@ -7,6 +7,7 @@ from PySide6.QtCore import Qt
 
 from save_parser import Cat
 from mewgenics.constants import COL_BL, COL_PIN
+from mewgenics.theme import set_role
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.config import _set_optimizer_flag
 from mewgenics.utils.planner_state import (
@@ -20,15 +21,15 @@ class _RoomOptimizerHelpersMixin:
     @staticmethod
     def _set_toggle_button_label(btn: QPushButton, label_key: str):
         defaults = {
-            "room_optimizer.toggle.minimize_variance": "Minimize Variance",
-            "room_optimizer.toggle.avoid_lovers": "Avoid Lovers",
-            "room_optimizer.toggle.prefer_low_aggression": "Prefer Low Aggression",
-            "room_optimizer.toggle.prefer_high_libido": "Prefer High Libido",
-            "room_optimizer.toggle.maximize_throughput": "Maximize Throughput",
-            "room_optimizer.toggle.ignore_stat_priority": "Ignore Class Stat Priorities",
-            "room_optimizer.toggle.send_kittens_to_fallback": "Kittens to Fallback",
-            "room_optimizer.toggle.avoid_trait_loss": "Avoid Trait Loss",
-            "room_optimizer.toggle.use_sa": "More Depth",
+            "room_optimizer.toggle.minimize_variance": "Minimize variance",
+            "room_optimizer.toggle.avoid_lovers": "Keep lovers together",
+            "room_optimizer.toggle.prefer_low_aggression": "Prefer low aggression",
+            "room_optimizer.toggle.prefer_high_libido": "Prefer high libido",
+            "room_optimizer.toggle.maximize_throughput": "Maximize throughput",
+            "room_optimizer.toggle.ignore_stat_priority": "Ignore class stat priorities",
+            "room_optimizer.toggle.send_kittens_to_fallback": "Kittens to fallback",
+            "room_optimizer.toggle.avoid_trait_loss": "Avoid trait loss",
+            "room_optimizer.toggle.use_sa": "More depth",
         }
         state = _tr("common.on", default="On") if btn.isChecked() else _tr("common.off", default="Off")
         btn.setText(f"{_tr(label_key, default=defaults.get(label_key, label_key))}: {state}")
@@ -78,31 +79,17 @@ class _RoomOptimizerHelpersMixin:
         self._mode_toggle_btn.setToolTip(_tr("room_optimizer.mode_tooltip"))
 
     @staticmethod
-    def _style_room_action_button(btn: QPushButton, background: str, border: str, hover_background: str):
+    def _style_room_action_button(btn: QPushButton, role: str = ""):
         btn.setCheckable(False)
         btn.setMinimumWidth(110)
-        btn.setStyleSheet(
-            "QPushButton { "
-            f"background:{background}; color:#efe8d9; border:1px solid {border}; "
-            "border-radius:4px; padding:4px 10px; font-size:11px; font-weight:bold; }"
-            f"QPushButton:hover {{ background:{hover_background}; }}"
-            "QPushButton:pressed { background:#1c1914; }"
-        )
+        set_role(btn, role)
 
     @staticmethod
     def _style_import_planner_button(btn: QPushButton, active: bool = False):
-        if active:
-            btn.setStyleSheet(
-                "QPushButton { background:#38332a; color:#b9d0e2; border:1px solid #4b6d89; "
-                "border-radius:4px; padding:6px 12px 6px 10px; font-size:11px; text-align:left; }"
-                "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
-            )
-        else:
-            btn.setStyleSheet(
-                "QPushButton { background:#2c2821; color:#b9d0e2; border:1px solid #6d3b23; "
-                "border-radius:4px; padding:6px 12px 6px 10px; font-size:11px; text-align:left; }"
-                "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
-            )
+        # Shared with the Perfect 7 planner: "active" once planner traits are imported.
+        if btn.styleSheet():
+            btn.setStyleSheet("")
+        set_role(btn, "active" if active else "")
 
     def _set_room_action_button_texts(self):
         self._must_breed_action_btn.setText(_tr("bulk.toggle_must_breed"))

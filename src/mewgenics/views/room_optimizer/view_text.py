@@ -12,7 +12,7 @@ class _RoomOptimizerTextMixin:
         def row(title: str, body: str) -> str:
             return (
                 "<tr>"
-                f"<td>{html.escape(title)}</td>"
+                f"<td width=\"34%\"><b>{html.escape(title)}</b></td>"
                 f"<td>{html.escape(body)}</td>"
                 "</tr>"
             )
@@ -27,7 +27,7 @@ class _RoomOptimizerTextMixin:
                 "Set the highest inbreeding risk the optimizer will allow.",
             ),
             row(
-                _tr("room_optimizer.import_planner", default="Import Mutation Planner"),
+                _tr("room_optimizer.import_planner", default="Import mutation planner"),
                 "Load traits from the breeding planner before you optimize.",
             ),
             row(
@@ -35,15 +35,15 @@ class _RoomOptimizerTextMixin:
                 "Run the optimizer once using the current room and scoring settings.",
             ),
             row(
-                _tr("room_optimizer.more_depth_calculation", default="More Depth Calculation"),
+                _tr("room_optimizer.more_depth_calculation", default="More depth calculation"),
                 "Run a slower simulated-annealing search for a deeper pass. Available in both Pair Quality and Family Separation modes.",
             ),
             row(
-                _tr("menu.settings.optimizer_search_settings", default="Optimizer Search Settings"),
+                _tr("menu.settings.optimizer_search_settings", default="Optimizer search settings"),
                 "Open Settings to adjust the shared temperature and neighbor sampling values used by both planners.",
             ),
             row(
-                "Optimizer Mode",
+                "Optimizer mode",
                 "Switch between Pair Quality and Family Separation scoring.",
             ),
             row(
@@ -68,15 +68,7 @@ class _RoomOptimizerTextMixin:
             ),
         ]
         return (
-            "<style>"
-            "table { border-collapse: collapse; width: 100%; }"
-            "th, td { border: 1px solid #6d3b23; padding: 4px 8px; vertical-align: top; }"
-            "th { background: #1c1914; color: #b9d0e2; text-align: left; }"
-            "td { color: #efe8d9; }"
-            "td:first-child { width: 34%; font-weight: bold; color: #efe8d9; white-space: nowrap; }"
-            "td:last-child { width: 66%; }"
-            "</style>"
-            "<table>"
+            "<table width=\"100%\">"
             "<thead><tr><th>Optimizer options</th><th>Description</th></tr></thead>"
             "<tbody>"
             f"{''.join(entries)}"
@@ -116,7 +108,7 @@ class _RoomOptimizerTextMixin:
         if self._planner_mode_profiles_total_traits(self._planner_mode_profiles) > 0 and self._planner_view is not None:
             self._import_from_planner()
         else:
-            self._import_planner_btn.setText(_tr("room_optimizer.import_none", default="No Mutations Imported"))
+            self._import_planner_btn.setText(_tr("room_optimizer.import_none", default="No mutations imported"))
             self._import_planner_btn.setToolTip(self._import_planner_button_tooltip())
             self._style_import_planner_button(self._import_planner_btn, active=False)
         # Refresh toggle button labels
@@ -156,7 +148,7 @@ class _RoomOptimizerTextMixin:
                 default="Shared annealing settings live in Settings and apply to both planners.",
             ))
         self._import_planner_btn.setToolTip(self._import_planner_button_tooltip())
-        self._setup_info_title.setText(_tr("room_optimizer.setup_info.title", default="Optimizer Setup Guide"))
+        self._setup_info_title.setText(_tr("room_optimizer.setup_info.title", default="Optimizer setup guide"))
         self._setup_info_subtitle.setText(
             _tr(
                 "room_optimizer.setup_info.subtitle",
@@ -166,7 +158,7 @@ class _RoomOptimizerTextMixin:
         self._setup_info_browser.setHtml(self._build_setup_info_html())
         # Refresh tab titles
         self._bottom_tabs.setTabText(0, _tr("room_optimizer.tab.configure_rooms"))
-        self._bottom_tabs.setTabText(1, _tr("room_optimizer.tab.stat_priorities", default="Class Stats"))
+        self._bottom_tabs.setTabText(1, _tr("room_optimizer.tab.stat_priorities", default="Class stats"))
         self._bottom_tabs.setTabText(2, _tr("room_optimizer.tab.setup"))
         self._bottom_tabs.setTabText(3, _tr("room_optimizer.tab.breeding_pairs"))
         self._bottom_tabs.setTabText(4, _tr("room_optimizer.tab.cat_locator"))

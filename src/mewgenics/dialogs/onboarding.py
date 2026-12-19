@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (
     QWidget, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QTextBrowser,
 )
 
+from mewgenics import theme
+from mewgenics.theme import set_role
 from mewgenics.utils.config import _save_root_dir
 
 
@@ -20,41 +22,35 @@ class GettingStartedPromptDialog(QDialog):
         self.setModal(True)
         self.setWindowTitle("Getting Started")
         self.setMinimumWidth(460)
-        self.setStyleSheet(
-            "QDialog { background:#100e0b; }"
-            "QLabel { color:#efe8d9; }"
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
-            " border-radius:4px; padding:6px 12px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
 
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(12)
 
         title = QLabel("Open the getting started guide?")
-        title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        set_role(title, "title")
         root.addWidget(title)
 
         body = QLabel(
             "This short guide explains the main roster workflow, breeding tools, and where to export cats when you want outside help."
         )
         body.setWordWrap(True)
-        body.setStyleSheet("color:#b9d0e2; line-height:1.4;")
+        set_role(body, "body")
         root.addWidget(body)
 
         button_row = QHBoxLayout()
         button_row.addStretch(1)
 
-        open_btn = QPushButton("Open Guide")
+        open_btn = QPushButton("Open guide")
+        set_role(open_btn, "primary")
         open_btn.clicked.connect(self._open_guide)
         button_row.addWidget(open_btn)
 
-        skip_once_btn = QPushButton("Skip Once")
+        skip_once_btn = QPushButton("Skip once")
         skip_once_btn.clicked.connect(self._skip_once)
         button_row.addWidget(skip_once_btn)
 
-        always_skip_btn = QPushButton("Always Skip")
+        always_skip_btn = QPushButton("Always skip")
         always_skip_btn.clicked.connect(self._always_skip)
         button_row.addWidget(always_skip_btn)
 
@@ -84,28 +80,18 @@ class OnboardingDialog(QDialog):
         # short pages leave a huge empty void.
         self.setMinimumHeight(420)
         self.resize(760, 560)
-        self.setStyleSheet(
-            "QDialog { background:#100e0b; }"
-            "QLabel { color:#efe8d9; }"
-            "QTextBrowser { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
-            " border-radius:6px; padding:12px; }"
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
-            " border-radius:4px; padding:6px 12px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-            "QPushButton:disabled { color:#4b4539; background:#16140f; }"
-        )
 
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(12)
 
-        title = QLabel("Getting Started With Mewgenics Breeding Manager")
-        title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        title = QLabel("Getting started with Mewgenics Breeding Manager")
+        set_role(title, "title")
         root.addWidget(title)
 
         self._stack = QStackedWidget()
         self._stack.addWidget(self._make_page(
-            "1. Start Here",
+            "1. Start here",
             f"""
             <p>This app helps you inspect your save, find strong breeders, compare pairings, and export cat data when you want outside help.</p>
             <p>A practical workflow is: load your save, use the app to narrow the roster, export a CSV, then ask an LLM or check the community wiki for extra ideas and terminology.</p>
@@ -115,7 +101,7 @@ class OnboardingDialog(QDialog):
             """,
         ))
         self._stack.addWidget(self._make_page(
-            "2. Your Main Workflow",
+            "2. Your main workflow",
             """
             <p>Most sessions follow the same loop:</p>
             <ul>
@@ -128,7 +114,7 @@ class OnboardingDialog(QDialog):
             """,
         ))
         self._stack.addWidget(self._make_page(
-            "3. Roster: Your Home Base",
+            "3. Roster: your home base",
             """
             <p>The roster is the home base for almost everything. Use it to sort, filter, tag, and inspect cats before opening more specialized tools.</p>
             <ul>
@@ -139,7 +125,7 @@ class OnboardingDialog(QDialog):
             """,
         ))
         self._stack.addWidget(self._make_page(
-            "4. Find Weak Cats Fast",
+            "4. Find weak cats fast",
             """
             <p>When you want to trim the roster quickly, start with the built-in shortcuts for weak-cat review.</p>
             <ul>
@@ -150,7 +136,7 @@ class OnboardingDialog(QDialog):
             """,
         ))
         self._stack.addWidget(self._make_page(
-            "5. Understand Pair Suggestions",
+            "5. Understand pair suggestions",
             """
             <p>Pair-search tools are useful because the app checks a huge number of possible combinations for you.</p>
             <ul>
@@ -177,7 +163,7 @@ class OnboardingDialog(QDialog):
             """,
         ))
         self._stack.addWidget(self._make_page(
-            "7. Planning Tools",
+            "7. Planning tools",
             """
             <p>Use the planning views when you are no longer asking &ldquo;Who looks good right now?&rdquo; and have moved on to &ldquo;What should I do over the next few generations?&rdquo;</p>
             <ul>
@@ -188,7 +174,7 @@ class OnboardingDialog(QDialog):
             """,
         ))
         self._stack.addWidget(self._make_page(
-            "8. Family Tree And Context",
+            "8. Family tree and context",
             """
             <p>The family and context views are where you sanity-check a promising idea before you commit to it.</p>
             <ul>
@@ -199,7 +185,7 @@ class OnboardingDialog(QDialog):
             """,
         ))
         self._stack.addWidget(self._make_page(
-            "9. Export And Ask For Help",
+            "9. Export and ask for help",
             """
             <p>When you want a second opinion, export your data and ask a focused question.</p>
             <p>Use <b>File &gt; Export Cats</b>, then share the CSV with your helper tool of choice.</p>
@@ -214,7 +200,7 @@ class OnboardingDialog(QDialog):
         root.addWidget(self._stack, 1)
 
         self._page_label = QLabel("")
-        self._page_label.setStyleSheet("color:#82a9c8; font-size:11px;")
+        set_role(self._page_label, "hint")
         root.addWidget(self._page_label)
 
         button_row = QHBoxLayout()
@@ -223,6 +209,7 @@ class OnboardingDialog(QDialog):
         button_row.addWidget(self._back_btn)
         button_row.addStretch(1)
         self._next_btn = QPushButton("Next")
+        set_role(self._next_btn, "primary")
         self._next_btn.clicked.connect(self._next_page)
         button_row.addWidget(self._next_btn)
         self._finish_btn = QPushButton("Finish")
@@ -239,10 +226,12 @@ class OnboardingDialog(QDialog):
         layout.setContentsMargins(6, 6, 6, 6)
         layout.setSpacing(10)
         heading = QLabel(title)
-        heading.setStyleSheet("color:#efe8d9; font-size:16px; font-weight:bold;")
+        set_role(heading, "heading")
         layout.addWidget(heading)
         body = QTextBrowser()
         body.setOpenExternalLinks(True)
+        set_role(body, "doc")
+        body.document().setDefaultStyleSheet(theme.doc_css())
         body.setHtml(f"<div style='line-height:1.5;'>{html_body}</div>")
         layout.addWidget(body, 1)
         return page

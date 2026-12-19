@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 
+from mewgenics import theme
+from mewgenics.theme import set_role
 from mewgenics.scoring.cat_stats import get_cat_stats
 
 
@@ -31,7 +33,6 @@ class StatsOverviewDialog(QDialog):
 
         self.setWindowTitle("Current Stats Overview")
         self.setWindowFlags(self.windowFlags() | Qt.Window)
-        self.setStyleSheet("background:#100e0b; color:#efe8d9;")
         self.resize(960, 580)
 
         vb = QVBoxLayout(self)
@@ -40,17 +41,15 @@ class StatsOverviewDialog(QDialog):
 
         # Header
         hdr = QWidget()
-        hdr.setStyleSheet("background:#1c1914; border-radius:4px; border-bottom:1px solid #2c2821;")
         hdr_l = QHBoxLayout(hdr)
-        hdr_l.setContentsMargins(10, 6, 10, 6)
+        hdr_l.setContentsMargins(0, 0, 0, 4)
         hdr_l.setSpacing(10)
-        title = QLabel("Current Stats Overview")
-        title.setStyleSheet("color:#efe8d9; font-size:14px; font-weight:bold;")
+        title = QLabel("Current stats overview")
+        set_role(title, "heading")
         hdr_l.addWidget(title)
         hdr_l.addStretch()
         self._chk_injuries = QCheckBox("Include injuries / effects")
         self._chk_injuries.setChecked(True)
-        self._chk_injuries.setStyleSheet("color:#cfc6b4; font-size:11px;")
         self._chk_injuries.stateChanged.connect(self._on_toggle)
         hdr_l.addWidget(self._chk_injuries)
         vb.addWidget(hdr)
@@ -65,13 +64,6 @@ class StatsOverviewDialog(QDialog):
         self._table.setSelectionMode(QAbstractItemView.SingleSelection)
         self._table.setAlternatingRowColors(True)
         self._table.setSortingEnabled(False)
-        self._table.setStyleSheet(
-            "QTableWidget { background:#100e0b; color:#cfc6b4; gridline-color:#24201a;"
-            " border:1px solid #2c2821; }"
-            "QTableWidget::item:selected { background:#3a2418; }"
-            "QHeaderView::section { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
-            " padding:4px; font-weight:bold; }"
-        )
         self._table.verticalHeader().setVisible(False)
         hh = self._table.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.Stretch)
@@ -88,14 +80,9 @@ class StatsOverviewDialog(QDialog):
 
         # Footer
         self._note = QLabel("")
-        self._note.setStyleSheet("color:#756d61; font-size:10px;")
+        set_role(self._note, "muted")
         vb.addWidget(self._note)
         close_btn = QPushButton("Close")
-        close_btn.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
-            " border-radius:4px; padding:6px 16px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         close_btn.clicked.connect(self.accept)
         vb.addWidget(close_btn, alignment=Qt.AlignRight)
 
@@ -132,14 +119,15 @@ class StatsOverviewDialog(QDialog):
                     item.setData(Qt.DisplayRole, val)
                     item.setTextAlignment(Qt.AlignCenter)
                     b_val = base.get(sn, 0)
-                    if val >= 7:
-                        item.setForeground(QColor("#72ad9f"))
-                    elif val == 6:
-                        item.setForeground(QColor("#756d61"))
-                    elif val < 5:
-                        item.setForeground(QColor("#4b4539"))
                     if self._include_injuries and val < b_val:
-                        item.setBackground(QColor("#3b1f1b"))
+                        # Lowered by an injury/effect: a bad state, in its own colours.
+                        item.setForeground(QColor(theme.BAD))
+                        item.setBackground(QColor(theme.BAD_SOFT))
+                    else:
+                        item.setForeground(theme.stat_text_color(val))
+                        seal = theme.stat_background(val)
+                        if seal is not None:
+                            item.setBackground(seal)
                     self._table.setItem(row, 2 + ci, item)
                 # Sum
                 sum_item = QTableWidgetItem()
@@ -160,12 +148,12 @@ class StatsOverviewDialog(QDialog):
                     has_neg = any(d < 0 for _, d in effects)
                     has_pos = any(d > 0 for _, d in effects)
                     if has_neg and not has_pos:
-                        fx_item.setForeground(QColor("#a54b40"))
+                        fx_item.setForeground(QColor(theme.BAD))
                     elif has_pos and not has_neg:
-                        fx_item.setForeground(QColor("#72ad9f"))
+                        fx_item.setForeground(QColor(theme.GOOD))
                 else:
                     fx_item = QTableWidgetItem("\u2014")
-                    fx_item.setForeground(QColor("#4b4539"))
+                    fx_item.setForeground(QColor(theme.T3))
                 self._table.setItem(row, self._col_fx, fx_item)
             self._table.setSortingEnabled(True)
             self._table.sortByColumn(self._col_sum, Qt.DescendingOrder)

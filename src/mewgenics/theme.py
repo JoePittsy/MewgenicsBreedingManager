@@ -143,10 +143,38 @@ def palette() -> QPalette:
     return pal
 
 
-def app_stylesheet() -> str:
+def scaled_px(size: int, scale: float = 1.0, offset_px: int = 0, minimum: int = 9) -> int:
+    """A type size after UI zoom (``scale``) and the user's font offset."""
+    if scale == 1.0 and offset_px == 0:
+        return size
+    return max(minimum, round(size * scale) + int(offset_px))
+
+
+def doc_css() -> str:
+    """Default CSS for rich-text documents (QTextBrowser guides, help pages)."""
+    return (
+        f"body {{ color: {T1}; }}"
+        f"h1, h2, h3 {{ color: {T0}; font-weight: 600; }}"
+        "h2 { margin-top: 4px; margin-bottom: 8px; }"
+        "h3 { margin-top: 10px; margin-bottom: 4px; }"
+        "li { margin-bottom: 4px; }"
+        "p { margin-top: 4px; margin-bottom: 8px; }"
+        f"a {{ color: {ACCENT}; }}"
+        f"b, strong {{ color: {T0}; }}"
+        f".muted {{ color: {T2}; }}"
+        "table { border-collapse: collapse; }"
+        f"th, td {{ border: 1px solid {N5}; padding: 4px 8px; vertical-align: top; }}"
+        f"th {{ background: {N3}; color: {T2}; text-align: left; font-weight: 600; }}"
+        f"td {{ color: {T1}; }}"
+    )
+
+
+def app_stylesheet(scale: float = 1.0, offset_px: int = 0) -> str:
+    """The global stylesheet. ``scale``/``offset_px`` apply UI zoom and the font offset."""
+    XS, SM, MD, LG, XL = (scaled_px(s, scale, offset_px) for s in (SIZE_XS, SIZE_SM, SIZE_MD, SIZE_LG, SIZE_XL))
     return f"""
 * {{ outline: 0; }}
-QWidget {{ color: {T0}; font-size: {SIZE_MD}px; selection-background-color: {ACCENT_SOFT}; selection-color: {T0}; }}
+QWidget {{ color: {T0}; font-size: {MD}px; selection-background-color: {ACCENT_SOFT}; selection-color: {T0}; }}
 QMainWindow, QDialog {{ background: {N1}; }}
 QToolTip {{ background: {N3}; color: {T0}; border: 1px solid {N5}; padding: 6px 8px; border-radius: 4px; }}
 
@@ -159,13 +187,13 @@ QMenu::item {{ padding: 5px 22px 5px 12px; border-radius: 4px; }}
 QMenu::item:selected {{ background: {ACCENT_SOFT}; }}
 QMenu::item:disabled {{ color: {T3}; }}
 QMenu::separator {{ height: 1px; background: {N4}; margin: 4px 6px; }}
-QStatusBar {{ background: {N0}; color: {T2}; border-top: 1px solid {N3}; font-size: {SIZE_SM}px; }}
+QStatusBar {{ background: {N0}; color: {T2}; border-top: 1px solid {N3}; font-size: {SM}px; }}
 QStatusBar QLabel {{ color: {T2}; }}
 
 /* Buttons: one shape everywhere; role picks the weight */
 QPushButton, QToolButton {{
     background: {N3}; color: {T0}; border: 1px solid {N5}; border-radius: 5px;
-    padding: 5px 12px; font-size: {SIZE_MD}px;
+    padding: 5px 12px; font-size: {MD}px;
 }}
 QPushButton:hover, QToolButton:hover {{ background: {N4}; border-color: {N6}; }}
 QPushButton:pressed, QToolButton:pressed {{ background: {N2}; }}
@@ -182,12 +210,13 @@ QPushButton[role="ghost"]:hover {{ background: {N4}; color: {T0}; }}
 QPushButton[role="ghost"]:checked {{ background: {ACCENT_SOFT}; color: {T0}; }}
 QPushButton[role="active"] {{ background: {ACCENT_SOFT}; border-color: {ACCENT_LINE}; color: {T0}; }}
 QPushButton::menu-indicator {{ width: 0; }}
+QPushButton[role="compact"], QToolButton[role="compact"] {{ padding: 1px 8px; font-size: {SM}px; border-radius: 4px; }}
 
 /* Sidebar navigation */
 QWidget[role="sidebar"] {{ background: {N0}; }}
 QPushButton[role="nav"] {{
     background: transparent; color: {T1}; border: 1px solid transparent; border-radius: 5px;
-    text-align: left; padding: 5px 10px; font-size: {SIZE_MD}px;
+    text-align: left; padding: 5px 10px; font-size: {MD}px;
 }}
 QPushButton[role="nav"]:hover {{ background: {N3}; color: {T0}; }}
 QPushButton[role="nav"]:checked {{ background: {ACCENT_SOFT}; color: {T0}; border-color: {ACCENT_LINE}; font-weight: 600; }}
@@ -221,7 +250,7 @@ QProgressBar::chunk {{ background: {ACCENT}; border-radius: 3px; }}
 /* Tables */
 QTableView, QTableWidget, QTreeView, QTreeWidget, QListView, QListWidget {{
     background: {N2}; alternate-background-color: {N3}; color: {T1};
-    border: 1px solid {N4}; gridline-color: {N3}; font-size: {SIZE_SM}px;
+    border: 1px solid {N4}; gridline-color: {N3}; font-size: {SM}px;
     selection-background-color: {ACCENT_SOFT}; selection-color: {T0};
 }}
 QTableView::item, QTableWidget::item {{ padding: 0 4px; }}
@@ -230,7 +259,7 @@ QTableView::item:hover, QTreeView::item:hover, QListView::item:hover {{ backgrou
 QHeaderView {{ background: {N3}; border: none; }}
 QHeaderView::section {{
     background: {N3}; color: {T2}; border: none; border-right: 1px solid {N2}; border-bottom: 1px solid {N5};
-    padding: 5px 6px; font-size: {SIZE_XS}px; font-weight: 600;
+    padding: 5px 6px; font-size: {XS}px; font-weight: 600;
 }}
 QHeaderView::section:hover {{ color: {T0}; background: {N4}; }}
 QHeaderView::section:checked {{ color: {T0}; }}
@@ -261,20 +290,33 @@ QFrame[frameShape="4"], QFrame[frameShape="5"] {{ color: {N4}; }}
 
 /* Text roles */
 QLabel {{ background: transparent; }}
-QLabel[role="title"] {{ color: {T0}; font-size: {SIZE_XL}px; font-weight: 600; }}
-QLabel[role="heading"] {{ color: {T0}; font-size: {SIZE_LG}px; font-weight: 600; }}
-QLabel[role="section"] {{ color: {T2}; font-size: {SIZE_SM}px; font-weight: 600; }}
+QLabel[role="title"] {{ color: {T0}; font-size: {XL}px; font-weight: 600; }}
+QLabel[role="heading"] {{ color: {T0}; font-size: {LG}px; font-weight: 600; }}
+QLabel[role="section"] {{ color: {T2}; font-size: {SM}px; font-weight: 600; }}
 QLabel[role="body"] {{ color: {T1}; }}
-QLabel[role="hint"] {{ color: {T2}; font-size: {SIZE_SM}px; }}
-QLabel[role="muted"] {{ color: {T3}; font-size: {SIZE_SM}px; }}
+QLabel[role="strong"] {{ color: {T0}; font-weight: 600; }}
+QLabel[role="hint"] {{ color: {T2}; font-size: {SM}px; }}
+QLabel[role="muted"] {{ color: {T3}; font-size: {SM}px; }}
 QLabel[role="good"] {{ color: {GOOD}; }}
 QLabel[role="warn"] {{ color: {WARN}; }}
 QLabel[role="bad"] {{ color: {BAD}; }}
-QLabel[role="chip"] {{ background: {N3}; color: {T1}; border: 1px solid {N5}; border-radius: 4px; padding: 1px 7px; font-size: {SIZE_SM}px; }}
-QLabel[role="chip-good"] {{ background: {GOOD_SOFT}; color: {GOOD}; border: 1px solid #3c5230; border-radius: 4px; padding: 1px 7px; font-size: {SIZE_SM}px; }}
-QLabel[role="chip-bad"] {{ background: {BAD_SOFT}; color: #eaa198; border: 1px solid #5a2c27; border-radius: 4px; padding: 1px 7px; font-size: {SIZE_SM}px; }}
+QLabel[role="chip"] {{ background: {N3}; color: {T1}; border: 1px solid {N5}; border-radius: 4px; padding: 1px 7px; font-size: {SM}px; }}
+QLabel[role="chip-good"] {{ background: {GOOD_SOFT}; color: {GOOD}; border: 1px solid #3c5230; border-radius: 4px; padding: 1px 7px; font-size: {SM}px; }}
+QLabel[role="chip-bad"] {{ background: {BAD_SOFT}; color: #eaa198; border: 1px solid #5a2c27; border-radius: 4px; padding: 1px 7px; font-size: {SM}px; }}
 QWidget[role="panel"] {{ background: {N2}; border-top: 1px solid {N4}; }}
 QWidget[role="toolbar"] {{ background: {N1}; border-bottom: 1px solid {N4}; }}
+QWidget[role="splash"] {{ background: {N1}; border: 1px solid {N5}; }}
+QWidget[role="card"] {{ background: {N2}; border: 1px solid {N4}; border-radius: 6px; }}
+QWidget[role="row"] {{ background: {N3}; border-radius: 4px; }}
+QLabel[role="thumb"] {{ background: {N2}; color: {T3}; border: 1px solid {N5}; border-radius: 4px; font-size: {XS}px; }}
+
+/* Input variants */
+QLineEdit[role="inline"] {{ background: transparent; border: none; border-bottom: 1px solid {N5}; border-radius: 0; padding: 2px 4px; }}
+QLineEdit[role="inline"]:focus {{ border-bottom-color: {ACCENT}; }}
+QLineEdit[role="invalid"] {{ border-color: {BAD}; }}
+QTextBrowser[role="doc"] {{ background: {N2}; color: {T1}; border: 1px solid {N4}; border-radius: 6px; padding: 10px 12px; }}
+QProgressBar[role="status"] {{ background: {N3}; border: 1px solid {N5}; border-radius: 4px; color: {T0}; font-size: {XS}px; }}
+QProgressBar[role="status"]::chunk {{ background: {ACCENT_LINE}; border-radius: 3px; }}
 """
 
 

@@ -18,6 +18,8 @@ from mewgenics.utils.config import _saved_optimizer_flag, _saved_room_optimizer_
 from mewgenics.utils.planner_state import (
     _load_planner_state_value, _normalize_mutation_mode_profiles,
 )
+from mewgenics import theme
+from mewgenics.theme import set_role
 from mewgenics.utils.styling import _enforce_min_font_in_widget_tree
 from mewgenics.models.breeding_cache import BreedingCache
 from mewgenics.workers.optimizer_worker import RoomOptimizerWorker
@@ -48,15 +50,6 @@ class RoomOptimizerView(
     """View for optimizing cat room distribution to maximize breeding outcomes."""
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#100e0b; }"
-            "QLabel { color:#cfc6b4; }"
-            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
-            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._cats: list[Cat] = []
         self._cache: Optional[BreedingCache] = None
         self._optimizer_worker: Optional[RoomOptimizerWorker] = None
@@ -82,9 +75,9 @@ class RoomOptimizerView(
         # Header
         header = QHBoxLayout()
         self._title = QLabel()
-        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        set_role(self._title, "title")
         self._summary = QLabel("")
-        self._summary.setStyleSheet("color:#756d61; font-size:11px;")
+        set_role(self._summary, "hint")
         self._summary.setWordWrap(True)
         self._summary.setMaximumHeight(50)
         self._summary.setAlignment(Qt.AlignRight | Qt.AlignTop)
@@ -93,7 +86,6 @@ class RoomOptimizerView(
         root.addLayout(header)
 
         self._top_actions = QWidget()
-        self._top_actions.setStyleSheet("background:transparent;")
         self._top_actions_layout = QHBoxLayout(self._top_actions)
         self._top_actions_layout.setContentsMargins(0, 0, 0, 0)
         self._top_actions_layout.setSpacing(8)
@@ -102,25 +94,21 @@ class RoomOptimizerView(
 
         # Room priority panel
         self._room_priority_panel = RoomPriorityPanel()
-        self._room_priority_panel.setStyleSheet("background:transparent;")
         self._room_priority_panel.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self._configure_rooms_tab = QWidget()
-        self._configure_rooms_tab.setStyleSheet("background:#100e0b;")
         configure_rooms_layout = QVBoxLayout(self._configure_rooms_tab)
-        configure_rooms_layout.setContentsMargins(0, 0, 0, 0)
+        configure_rooms_layout.setContentsMargins(8, 8, 8, 8)
         configure_rooms_layout.setSpacing(8)
         configure_rooms_layout.addWidget(self._room_priority_panel, 1)
         self._stat_priorities_tab = RoomOptimizerStatPrioritiesPanel(self._on_optimizer_stat_priority_changed)
         self._setup_tab = QWidget()
-        self._setup_tab.setStyleSheet("background:#100e0b;")
         self._setup_tab_layout = QVBoxLayout(self._setup_tab)
-        self._setup_tab_layout.setContentsMargins(0, 0, 0, 0)
+        self._setup_tab_layout.setContentsMargins(12, 12, 12, 12)
         self._setup_tab_layout.setSpacing(8)
 
         self._setup_splitter = QSplitter(Qt.Horizontal)
         self._setup_splitter.setObjectName("room_optimizer_setup_splitter")
         self._setup_splitter.setChildrenCollapsible(False)
-        self._setup_splitter.setStyleSheet("QSplitter::handle:horizontal { background:#24201a; }")
         self._setup_tab_layout.addWidget(self._setup_splitter, 1)
 
         controls_wrap = QScrollArea()
@@ -128,7 +116,6 @@ class RoomOptimizerView(
         controls_wrap.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         controls_wrap.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         controls_wrap.setFrameShape(QFrame.NoFrame)
-        controls_wrap.setStyleSheet("QScrollArea { border:none; background:transparent; }")
 
         controls_box = QWidget()
         self._setup_controls_layout = QVBoxLayout(controls_box)
@@ -142,55 +129,45 @@ class RoomOptimizerView(
         self._import_planner_btn.clicked.connect(self._import_from_planner)
 
         self._setup_stats_row = QWidget()
-        self._setup_stats_row.setStyleSheet("background:transparent;")
         self._setup_stats_row_layout = QHBoxLayout(self._setup_stats_row)
         self._setup_stats_row_layout.setContentsMargins(0, 0, 0, 0)
         self._setup_stats_row_layout.setSpacing(10)
 
         self._min_stats_box = QWidget()
-        self._min_stats_box.setStyleSheet("background:transparent;")
         self._min_stats_box_layout = QHBoxLayout(self._min_stats_box)
         self._min_stats_box_layout.setContentsMargins(0, 0, 0, 0)
         self._min_stats_box_layout.setSpacing(6)
         self._min_stats_label = QLabel()
-        self._min_stats_label.setStyleSheet("color:#a0968a; font-size:11px;")
+        set_role(self._min_stats_label, "hint")
         self._min_stats_box_layout.addWidget(self._min_stats_label)
         self._min_stats_input = QLineEdit()
         self._min_stats_input.setPlaceholderText("")
         self._min_stats_input.setFixedWidth(60)
-        self._min_stats_input.setStyleSheet(
-            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
-            " border-radius:4px; padding:4px 8px; }"
-        )
         self._min_stats_input.textChanged.connect(lambda _: self._save_session_state())
         self._min_stats_box_layout.addWidget(self._min_stats_input)
         self._setup_stats_row_layout.addWidget(self._min_stats_box)
 
         self._max_risk_box = QWidget()
-        self._max_risk_box.setStyleSheet("background:transparent;")
         self._max_risk_box_layout = QHBoxLayout(self._max_risk_box)
         self._max_risk_box_layout.setContentsMargins(0, 0, 0, 0)
         self._max_risk_box_layout.setSpacing(6)
         self._max_risk_label = QLabel()
-        self._max_risk_label.setStyleSheet("color:#a0968a; font-size:11px;")
+        set_role(self._max_risk_label, "hint")
         self._max_risk_box_layout.addWidget(self._max_risk_label)
         self._max_risk_input = QLineEdit()
         self._max_risk_input.setPlaceholderText("")
         self._max_risk_input.setFixedWidth(60)
-        self._max_risk_input.setStyleSheet(
-            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
-            " border-radius:4px; padding:4px 8px; }"
-        )
         self._max_risk_input.textChanged.connect(lambda _: self._save_session_state())
         self._max_risk_box_layout.addWidget(self._max_risk_input)
         self._setup_stats_row_layout.addWidget(self._max_risk_box)
+        self._setup_stats_row_layout.addStretch(1)
         self._setup_controls_layout.addWidget(self._setup_stats_row)
 
         self._shared_search_note = QLabel(_tr(
             "menu.settings.optimizer_search_settings.summary",
             default="Shared annealing settings live in Settings and apply to both planners.",
         ))
-        self._shared_search_note.setStyleSheet("color:#82a9c8; font-size:11px;")
+        set_role(self._shared_search_note, "hint")
         self._shared_search_note.setWordWrap(True)
         self._setup_controls_layout.addWidget(self._shared_search_note)
 
@@ -198,12 +175,6 @@ class RoomOptimizerView(
         self._mode_toggle_btn.setCheckable(True)
         self._mode_toggle_btn.setChecked(False)
         self._mode_toggle_btn.setToolTip("")
-        self._mode_toggle_btn.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#38332a; color:#efe8d9; border:1px solid #6c5a88; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._mode_toggle_btn.toggled.connect(self._on_optimizer_mode_toggled)
         self._mode_toggle_btn.toggled.connect(lambda _: self._save_session_state())
         self._setup_controls_layout.addWidget(self._mode_toggle_btn)
@@ -211,12 +182,6 @@ class RoomOptimizerView(
         self._minimize_variance_checkbox = QPushButton()
         self._minimize_variance_checkbox.setCheckable(True)
         self._minimize_variance_checkbox.setChecked(_saved_optimizer_flag("minimize_variance", True))
-        self._minimize_variance_checkbox.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#2f4658; color:#efe8d9; border:1px solid #4b6d89; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._bind_persistent_toggle(self._minimize_variance_checkbox, "room_optimizer.toggle.minimize_variance", "minimize_variance")
         self._minimize_variance_checkbox.toggled.connect(lambda _: self._save_session_state())
         self._setup_controls_layout.addWidget(self._minimize_variance_checkbox)
@@ -225,12 +190,6 @@ class RoomOptimizerView(
         self._avoid_lovers_checkbox.setCheckable(True)
         self._avoid_lovers_checkbox.setChecked(_saved_optimizer_flag("avoid_lovers", True))
         self._avoid_lovers_checkbox.setToolTip(_tr("room_optimizer.tooltip.avoid_lovers"))
-        self._avoid_lovers_checkbox.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#6d3b23; color:#efe8d9; border:1px solid #a85a35; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._bind_persistent_toggle(self._avoid_lovers_checkbox, "room_optimizer.toggle.avoid_lovers", "avoid_lovers")
         self._avoid_lovers_checkbox.toggled.connect(lambda _: self._save_session_state())
         self._setup_controls_layout.addWidget(self._avoid_lovers_checkbox)
@@ -239,12 +198,6 @@ class RoomOptimizerView(
         self._prefer_low_aggression_checkbox.setCheckable(True)
         self._prefer_low_aggression_checkbox.setChecked(_saved_optimizer_flag("prefer_low_aggression", True))
         self._prefer_low_aggression_checkbox.setToolTip(_tr("room_optimizer.tooltip.prefer_low_aggression"))
-        self._prefer_low_aggression_checkbox.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#3b1f1b; color:#efe8d9; border:1px solid #a54b40; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._bind_persistent_toggle(self._prefer_low_aggression_checkbox, "room_optimizer.toggle.prefer_low_aggression", "prefer_low_aggression")
         self._prefer_low_aggression_checkbox.toggled.connect(lambda _: self._save_session_state())
         self._setup_controls_layout.addWidget(self._prefer_low_aggression_checkbox)
@@ -253,12 +206,6 @@ class RoomOptimizerView(
         self._prefer_high_libido_checkbox.setCheckable(True)
         self._prefer_high_libido_checkbox.setChecked(_saved_optimizer_flag("prefer_high_libido", True))
         self._prefer_high_libido_checkbox.setToolTip(_tr("room_optimizer.tooltip.prefer_high_libido"))
-        self._prefer_high_libido_checkbox.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._bind_persistent_toggle(self._prefer_high_libido_checkbox, "room_optimizer.toggle.prefer_high_libido", "prefer_high_libido")
         self._prefer_high_libido_checkbox.toggled.connect(lambda _: self._save_session_state())
         self._setup_controls_layout.addWidget(self._prefer_high_libido_checkbox)
@@ -267,12 +214,6 @@ class RoomOptimizerView(
         self._maximize_throughput_checkbox.setCheckable(True)
         self._maximize_throughput_checkbox.setChecked(_saved_optimizer_flag("maximize_throughput", False))
         self._maximize_throughput_checkbox.setToolTip(_tr("room_optimizer.tooltip.maximize_throughput"))
-        self._maximize_throughput_checkbox.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._bind_persistent_toggle(
             self._maximize_throughput_checkbox,
             "room_optimizer.toggle.maximize_throughput",
@@ -292,12 +233,6 @@ class RoomOptimizerView(
                 "room_optimizer.tooltip.ignore_stat_priority",
                 default="Disable class stat prioritization when scoring pairs. Use this when chasing all-7 stat lines.",
             )
-        )
-        self._ignore_stat_priority_checkbox.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#6d3b23; color:#edae8c; border:1px solid #a85a35; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(
             self._ignore_stat_priority_checkbox,
@@ -319,12 +254,6 @@ class RoomOptimizerView(
                 default="Route kittens (age 0-1) to fallback rooms since they can't breed yet. Eternal-youth cats are unaffected.",
             )
         )
-        self._send_kittens_checkbox.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#6d3b23; color:#edae8c; border:1px solid #a85a35; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._bind_persistent_toggle(
             self._send_kittens_checkbox,
             "room_optimizer.toggle.send_kittens_to_fallback",
@@ -345,12 +274,6 @@ class RoomOptimizerView(
                 default="Avoid placing cats with desired mutations into high-Evolution rooms, and cats with desired disorders into high-Health rooms (those effects can strip the traits).",
             )
         )
-        self._avoid_trait_loss_checkbox.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#6d3b23; color:#edae8c; border:1px solid #a85a35; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._bind_persistent_toggle(
             self._avoid_trait_loss_checkbox,
             "room_optimizer.toggle.avoid_trait_loss",
@@ -362,18 +285,17 @@ class RoomOptimizerView(
         self._setup_controls_layout.addStretch(1)
 
         self._setup_info_panel = QWidget()
-        self._setup_info_panel.setStyleSheet("background:transparent;")
         self._setup_info_panel_layout = QVBoxLayout(self._setup_info_panel)
         self._setup_info_panel_layout.setContentsMargins(0, 0, 0, 0)
         self._setup_info_panel_layout.setSpacing(8)
 
         self._setup_info_title = QLabel()
-        self._setup_info_title.setStyleSheet("color:#efe8d9; font-size:14px; font-weight:bold;")
+        set_role(self._setup_info_title, "heading")
         self._setup_info_title.setWordWrap(True)
         self._setup_info_panel_layout.addWidget(self._setup_info_title)
 
         self._setup_info_subtitle = QLabel("")
-        self._setup_info_subtitle.setStyleSheet("color:#82a9c8; font-size:11px;")
+        set_role(self._setup_info_subtitle, "hint")
         self._setup_info_subtitle.setWordWrap(True)
         self._setup_info_panel_layout.addWidget(self._setup_info_subtitle)
 
@@ -381,51 +303,26 @@ class RoomOptimizerView(
         self._setup_info_browser.setOpenExternalLinks(False)
         self._setup_info_browser.setFocusPolicy(Qt.NoFocus)
         self._setup_info_browser.setFrameShape(QFrame.NoFrame)
-        self._setup_info_browser.setStyleSheet(
-            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
-            "border-radius:6px; padding:10px; }"
-            "QTextBrowser h2 { color:#efe8d9; margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser h3 { color:#b9d0e2; margin-top: 10px; margin-bottom: 4px; }"
-            "QTextBrowser ul { margin-left: 18px; }"
-            "QTextBrowser li { margin-bottom: 6px; }"
-            "QTextBrowser p { margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser .muted { color:#82a9c8; }"
-        )
+        set_role(self._setup_info_browser, "doc")
+        self._setup_info_browser.document().setDefaultStyleSheet(theme.doc_css())
         self._setup_info_panel_layout.addWidget(self._setup_info_browser, 1)
 
         self._optimize_btn = QPushButton()
         self._optimize_btn.clicked.connect(lambda: self._calculate_optimal_distribution(use_sa=self._deep_optimize_btn.isChecked()))
         self._optimize_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        self._optimize_btn.setStyleSheet(
-            "QPushButton { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; "
-            "border-radius:4px; padding:6px 14px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#5f7f45; }"
-            "QPushButton:pressed { background:#3c5230; }"
-        )
+        set_role(self._optimize_btn, "primary")
 
         self._deep_optimize_btn = QPushButton()
         self._deep_optimize_btn.setCheckable(True)
         self._deep_optimize_btn.setChecked(_saved_optimizer_flag("use_sa", False))
         self._deep_optimize_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        self._deep_optimize_btn.setStyleSheet(
-            "QPushButton { background:#2c2821; color:#b9d0e2; border:1px solid #6d3b23; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
-            "QPushButton:checked { background:#3c5230; color:#c3dba7; border:1px solid #5f7f45; }"
-            "QPushButton:disabled { background:#1c1914; color:#4b4539; border-color:#2c2821; }"
-        )
         self._bind_persistent_toggle(self._deep_optimize_btn, "room_optimizer.toggle.use_sa", "use_sa")
         self._deep_optimize_btn.toggled.connect(lambda _: self._save_session_state())
 
         self._cancel_btn = QPushButton()
         self._cancel_btn.setText(_tr("room_optimizer.cancel_btn", default="Cancel"))
         self._cancel_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        self._cancel_btn.setStyleSheet(
-            "QPushButton { background:#3b1f1b; color:#efe8d9; border:1px solid #a54b40; "
-            "border-radius:4px; padding:6px 14px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#6e322b; }"
-            "QPushButton:pressed { background:#3b1f1b; }"
-        )
+        set_role(self._cancel_btn, "danger")
         self._cancel_btn.clicked.connect(self._cancel_optimization)
         self._cancel_btn.setVisible(False)
 
@@ -447,32 +344,17 @@ class RoomOptimizerView(
         room_actions.setSpacing(8)
 
         self._must_breed_action_btn = QPushButton()
-        RoomOptimizerView._style_room_action_button(
-            self._must_breed_action_btn,
-            "#38332a",
-            "#4b6d89",
-            "#6d3b23",
-        )
+        RoomOptimizerView._style_room_action_button(self._must_breed_action_btn)
         self._must_breed_action_btn.clicked.connect(lambda: self._apply_room_action("must_breed"))
         room_actions.addWidget(self._must_breed_action_btn)
 
         self._breeding_block_action_btn = QPushButton()
-        RoomOptimizerView._style_room_action_button(
-            self._breeding_block_action_btn,
-            "#6e322b",
-            "#a54b40",
-            "#6e322b",
-        )
+        RoomOptimizerView._style_room_action_button(self._breeding_block_action_btn, "danger")
         self._breeding_block_action_btn.clicked.connect(lambda: self._apply_room_action("breeding_block"))
         room_actions.addWidget(self._breeding_block_action_btn)
 
         self._pin_action_btn = QPushButton()
-        RoomOptimizerView._style_room_action_button(
-            self._pin_action_btn,
-            "#38332a",
-            "#5f7f45",
-            "#4b4539",
-        )
+        RoomOptimizerView._style_room_action_button(self._pin_action_btn)
         self._pin_action_btn.setMinimumWidth(90)
         self._pin_action_btn.clicked.connect(lambda: self._apply_room_action("pin"))
         room_actions.addWidget(self._pin_action_btn)
@@ -484,7 +366,6 @@ class RoomOptimizerView(
         # Splitter to hold table and details pane
         self._splitter = QSplitter(Qt.Vertical)
         self._splitter.setObjectName("room_optimizer_splitter")
-        self._splitter.setStyleSheet("QSplitter::handle:vertical { background:#24201a; }")
 
         # Results table
         self._table = QTableWidget(0, 7)
@@ -528,24 +409,12 @@ class RoomOptimizerView(
         self._table.setColumnWidth(3, 96)
         self._table.setColumnWidth(4, 88)
         self._table.setColumnWidth(5, 72)
-        self._table.setStyleSheet(
-            self._table.styleSheet()
-            + "QTableWidget::item { padding:4px 8px; }"
-            + "QHeaderView::section { padding:5px 8px; }"
-        )
         self._table.itemSelectionChanged.connect(self._on_table_selection_changed)
 
         self._splitter.addWidget(self._table)
 
         # Bottom tabs: Configure Rooms, Setup, Breeding Pairs, Cat Locator
         self._bottom_tabs = QTabWidget()
-        self._bottom_tabs.setStyleSheet(
-            "QTabWidget::pane { border:1px solid #24201a; background:#100e0b; }"
-            "QTabBar::tab { background:#16140f; color:#a0968a; padding:6px 14px; border:1px solid #24201a;"
-            " border-bottom:none; margin-right:2px; font-size:11px; }"
-            "QTabBar::tab:selected { background:#1c1914; color:#efe8d9; font-weight:bold; }"
-            "QTabBar::tab:hover { background:#24201a; color:#cfc6b4; }"
-        )
 
         # Tab 0: Configure Rooms
         self._bottom_tabs.addTab(self._configure_rooms_tab, _tr("room_optimizer.tab.configure_rooms"))
@@ -574,6 +443,11 @@ class RoomOptimizerView(
         root.addWidget(self._splitter, 1)
 
         _enforce_min_font_in_widget_tree(self)
+        # The shared table setup makes every column interactive; let the last
+        # column take up the spare width so the tables fill their panes.
+        for table in (self._table, self._details_pane._pairs_table,
+                      self._details_pane._excluded_table, self._cat_locator._table):
+            table.horizontalHeader().setStretchLastSection(True)
         self.retranslate_ui()
         self._restore_session_state()
         self._pending_initial_restore_run = bool(self._session_state.get("has_run", False))

@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 
 from mewgenics.utils.localization import _tr
+from mewgenics.theme import set_role
 
 
 class PartySuggestionDialog(QDialog):
@@ -20,22 +21,12 @@ class PartySuggestionDialog(QDialog):
         self.setWindowTitle(_tr("party.title", default="Suggested Party"))
         self.setMinimumWidth(620)
         self.select_requested = False
-        self.setStyleSheet(
-            "QDialog { background:#100e0b; }"
-            "QLabel { color:#efe8d9; }"
-            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
-            " gridline-color:#2c2821; }"
-            "QHeaderView::section { background:#1c1914; color:#a0968a; border:none; padding:4px; }"
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
-            " border-radius:4px; padding:6px 12px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(10)
 
         title = QLabel(_tr("party.title", default="Suggested Party"))
-        title.setStyleSheet("color:#efe8d9; font-size:16px; font-weight:bold;")
+        set_role(title, "heading")
         root.addWidget(title)
 
         if not slots:
@@ -45,6 +36,7 @@ class PartySuggestionDialog(QDialog):
                         "(Settings → Locations…), and at least one adventure-ready cat in the list.",
             ))
             msg.setWordWrap(True)
+            set_role(msg, "body")
             root.addWidget(msg)
         else:
             total = sum(slot.fit.score for slot in slots)
@@ -54,6 +46,7 @@ class PartySuggestionDialog(QDialog):
                 count=candidate_count, total=total,
             ))
             intro.setWordWrap(True)
+            set_role(intro, "body")
             root.addWidget(intro)
 
             table = QTableWidget(len(slots), 4)
@@ -93,13 +86,14 @@ class PartySuggestionDialog(QDialog):
         )] + list(excluded_notes)
         notes_lbl = QLabel("\n".join(notes))
         notes_lbl.setWordWrap(True)
-        notes_lbl.setStyleSheet("color:#a0968a; font-size:11px;")
+        set_role(notes_lbl, "hint")
         root.addWidget(notes_lbl)
 
         buttons = QHBoxLayout()
         buttons.addStretch(1)
         if slots:
             select_btn = QPushButton(_tr("party.select", default="Select in table"))
+            set_role(select_btn, "primary")
             select_btn.clicked.connect(self._on_select)
             buttons.addWidget(select_btn)
         close_btn = QPushButton(_tr("common.close", default="Close"))
