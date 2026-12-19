@@ -905,14 +905,30 @@ class CatTableModel(QAbstractTableModel):
                 return f"{prefix}: detailed score {score:+.1f} >= {DETAILED_EXCEPTIONAL_THRESHOLD:+.1f}"
         return f"{prefix}: base stat sum {_cat_base_sum(cat)} >= {EXCEPTIONAL_SUM_THRESHOLD}"
 
+    # Roles data() answers. Qt also asks for others (font, size hint, status
+    # tip, ...) for every cell on every repaint; those return None at once.
+    _HANDLED_ROLES = frozenset({
+        Qt.DisplayRole, Qt.UserRole, Qt.DecorationRole, Qt.BackgroundRole,
+        Qt.ForegroundRole, Qt.ToolTipRole, Qt.CheckStateRole, Qt.TextAlignmentRole,
+    })
+    # Columns that show the exceptional/donation badge (text, colour, tooltip).
+    _BADGE_COLS = frozenset({COL_NAME, COL_SUM, COL_TAGS})
+
     def data(self, index, role=Qt.DisplayRole):
-        if not index.isValid():
+        if not index.isValid() or role not in self._HANDLED_ROLES:
             return None
         cat = self._cats[index.row()]
         col = index.column()
         display_stats = cat.total_stats if self._show_total_stats else cat.base_stats
-        is_exceptional = _is_exceptional_breeder(cat)
-        donation_reason = _donation_candidate_reason(cat)
+        # data() runs for every cell and role on every repaint. The badge and
+        # adventure checks below are comparatively expensive, so only work
+        # them out for the columns that use them.
+        if col in self._BADGE_COLS:
+            is_exceptional = _is_exceptional_breeder(cat)
+            donation_reason = _donation_candidate_reason(cat)
+        else:
+            is_exceptional = False
+            donation_reason = None
         is_donation = donation_reason is not None
         # Adv Ready: the cat must be alive, in the house (or currently on
         # an adventure), AND flagged as accessible by the game's own
@@ -922,7 +938,7 @@ class CatTableModel(QAbstractTableModel):
         # adventure — detected via non-zero stat_mod level-up bonuses)
         # also remain in the accessible hash but cannot be sent out
         # again, so they must be filtered out here.
-        can_adventure = (
+        can_adventure = col == COL_ADV and (
             cat.status != "Gone"
             and not cat.has_adventured
             and cat.db_key in self._accessible_cat_keys
