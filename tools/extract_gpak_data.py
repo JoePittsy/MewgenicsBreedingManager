@@ -18,7 +18,11 @@ import struct
 import sys
 import zipfile
 
-TEXT_EXTS = {".gon", ".csv", ".txt", ".json"}
+TEXT_EXTS = {".gon", ".csv", ".tsv", ".txt", ".json", ".xml", ".ini", ".yaml", ".yml", ".po", ".lang"}
+# Text/strings files can live outside data/ after game updates; keep any path
+# containing one of these, wherever it is.
+PATH_HINTS = ("mutation", "text/", "strings", "locali", "lang/", "loc/", "ability", "abilities",
+              "passive", "class", "disorder", "defect")
 MAX_FILE_BYTES = 8 * 1024 * 1024  # skip anything unexpectedly large
 
 
@@ -54,9 +58,9 @@ def read_directory(f) -> list[tuple[str, int, int]]:
 
 def wanted(name: str, size: int) -> bool:
     n = name.replace("\\", "/").lower()
-    return (n.startswith("data/")
-            and os.path.splitext(n)[1] in TEXT_EXTS
-            and size <= MAX_FILE_BYTES)
+    if size > MAX_FILE_BYTES or os.path.splitext(n)[1] not in TEXT_EXTS:
+        return False
+    return n.startswith("data/") or any(h in n for h in PATH_HINTS)
 
 
 def main() -> int:
@@ -84,8 +88,17 @@ def main() -> int:
 
     total = sum(e[2] for e in picked)
     print(f"{len(entries)} files in archive; extracted {len(picked)} data files ({total / 1e6:.1f} MB raw)")
-    for key in ("data/classes/classes.gon", "data/text/mutations.csv"):
-        print(f"  {'found  ' if any(e[0] == key for e in picked) else 'MISSING'} {key}")
+    picked_lower = {e[0].replace("\\", "/").lower() for e in picked}
+    print(f"  {'found  ' if 'data/classes/classes.gon' in picked_lower else 'MISSING'} data/classes/classes.gon")
+    # Every archive entry mentioning mutations, extracted or not, so a moved
+    # or renamed strings file shows up here.
+    mut = [(n, s) for n, _, s in entries if "mutation" in n.lower()]
+    print(f"  {len(mut)} archive entries mention 'mutation':")
+    for n, s in mut[:40]:
+        flag = "extracted" if n.replace("\\", "/").lower() in picked_lower else "skipped  "
+        print(f"    {flag} {s:>9,}  {n}")
+    if len(mut) > 40:
+        print(f"    ... and {len(mut) - 40} more (see _manifest.tsv in the zip)")
     print(f"Wrote {os.path.abspath(args.output)} ({os.path.getsize(args.output) / 1e6:.1f} MB)")
     return 0
 
