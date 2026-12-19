@@ -25,7 +25,7 @@ import mewgenics_manager as mm
 import mewgenics.main_window as main_window_module
 from mewgenics.utils import config as config_utils
 from mewgenics.utils import paths as path_utils
-import mewgenics.views.perfect_planner as perfect_planner_module
+import mewgenics.views.perfect_planner.calculation as perfect_planner_calculation_module
 import mewgenics.views.room_optimizer as room_optimizer_view_module
 from save_parser import STAT_NAMES
 
@@ -983,8 +983,8 @@ def test_suggested_foundation_pairs_do_not_override_auto_plan(qt_app, planner_co
             stat_priority_bonus=0.0,
         )
 
-    monkeypatch.setattr(perfect_planner_module, "score_pair_factors", _fake_score_pair_factors)
-    monkeypatch.setattr(perfect_planner_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
+    monkeypatch.setattr(perfect_planner_calculation_module, "score_pair_factors", _fake_score_pair_factors)
+    monkeypatch.setattr(perfect_planner_calculation_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
 
     view = mm.PerfectCatPlannerView()
     view.set_cats(cats)
@@ -1042,8 +1042,8 @@ def test_using_foundation_pairs_override_auto_plan(qt_app, planner_config, monke
             stat_priority_bonus=0.0,
         )
 
-    monkeypatch.setattr(perfect_planner_module, "score_pair_factors", _fake_score_pair_factors)
-    monkeypatch.setattr(perfect_planner_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
+    monkeypatch.setattr(perfect_planner_calculation_module, "score_pair_factors", _fake_score_pair_factors)
+    monkeypatch.setattr(perfect_planner_calculation_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
 
     view = mm.PerfectCatPlannerView()
     view.set_cats(cats)
@@ -1673,8 +1673,8 @@ def test_perfect_planner_passes_sa_parameters_to_refinement(qt_app, planner_conf
             stat_priority_bonus=0.0,
         )
 
-    monkeypatch.setattr(perfect_planner_module, "score_pair_factors", _fake_score_pair_factors)
-    monkeypatch.setattr(perfect_planner_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
+    monkeypatch.setattr(perfect_planner_calculation_module, "score_pair_factors", _fake_score_pair_factors)
+    monkeypatch.setattr(perfect_planner_calculation_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
     mm._save_optimizer_search_settings({"temperature": 12.5, "neighbors": 73})
 
     captured = {}
