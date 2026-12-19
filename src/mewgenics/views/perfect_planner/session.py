@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from error_logging import log_suppressed
+import dataclasses
 from typing import Optional
 
 from PySide6.QtWidgets import QTableWidgetItem
@@ -15,6 +16,18 @@ from mewgenics.utils.planner_state import (
 )
 
 from mewgenics.views.planner_traits import _planner_trait_color
+
+
+
+def _jsonable_projection(projection):
+    """PairProjection -> plain dict so the cached plan can be saved as JSON.
+
+    Every reader uses dict-style access (``p["stat_ranges"]`` / ``p.get``),
+    which PairProjection also supports, so restored results behave the same.
+    """
+    if dataclasses.is_dataclass(projection) and not isinstance(projection, type):
+        return dataclasses.asdict(projection)
+    return projection
 
 
 class _PerfectPlannerSessionMixin:
@@ -87,7 +100,7 @@ class _PerfectPlannerSessionMixin:
                     "rotate": action.get("rotate", ""),
                     "coverage_value": action.get("coverage_value", 0.0),
                     "target_grid": action.get("target_grid"),
-                    "detail_projection": action.get("detail_projection"),
+                    "detail_projection": _jsonable_projection(action.get("detail_projection")),
                     "mutation_summary": action.get("mutation_summary"),
                 }
                 # Replace Cat objects in parents with identifiers
@@ -110,7 +123,7 @@ class _PerfectPlannerSessionMixin:
                 "cat_b_key": row["cat_b"].db_key if hasattr(row.get("cat_b"), "db_key") else None,
                 "cat_a_name": f"{row['cat_a'].name} ({row['cat_a'].gender_display})" if hasattr(row.get("cat_a"), "name") else "",
                 "cat_b_name": f"{row['cat_b'].name} ({row['cat_b'].gender_display})" if hasattr(row.get("cat_b"), "name") else "",
-                "projection": row.get("projection"),
+                "projection": _jsonable_projection(row.get("projection")),
                 "risk": row.get("risk", 0.0),
                 "coi": row.get("coi", 0.0),
                 "shared": row.get("shared", (0, 0)),
