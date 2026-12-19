@@ -23,7 +23,7 @@ TEXT_EXTS = {".gon", ".csv", ".tsv", ".txt", ".json", ".xml", ".ini", ".yaml", "
 # containing one of these, wherever it is.
 PATH_HINTS = ("mutation", "text/", "strings", "locali", "lang/", "loc/", "ability", "abilities",
               "passive", "class", "disorder", "defect")
-MAX_FILE_BYTES = 8 * 1024 * 1024  # skip anything unexpectedly large
+MAX_FILE_BYTES = 32 * 1024 * 1024  # data/text/combined.csv (all game text) is ~13 MB
 
 
 def find_gpak() -> str | None:
@@ -89,7 +89,8 @@ def main() -> int:
     total = sum(e[2] for e in picked)
     print(f"{len(entries)} files in archive; extracted {len(picked)} data files ({total / 1e6:.1f} MB raw)")
     picked_lower = {e[0].replace("\\", "/").lower() for e in picked}
-    print(f"  {'found  ' if 'data/classes/classes.gon' in picked_lower else 'MISSING'} data/classes/classes.gon")
+    for key in ("data/classes/classes.gon", "data/text/combined.csv"):
+        print(f"  {'found  ' if key in picked_lower else 'MISSING'} {key}")
     # Every archive entry mentioning mutations, extracted or not, so a moved
     # or renamed strings file shows up here.
     mut = [(n, s) for n, _, s in entries if "mutation" in n.lower()]
