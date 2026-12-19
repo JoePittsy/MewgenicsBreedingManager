@@ -45,7 +45,7 @@ from mewgenics.utils.ability_icons import (
     get_ability_icon_pixmap as _ability_icon_pixmap,
     get_passive_icon_pixmap as _passive_icon_pixmap,
 )
-from mewgenics.utils.game_data import _GPAK_PATH
+from mewgenics.utils.game_data import get_gpak_path
 from mewgenics.utils.tags import _game_tag_color, _game_tag_tooltip
 from mewgenics.utils.styling import (
     _chip, _upgraded_chip, _defect_chip, _sec, _vsep, _hsep,
@@ -685,7 +685,7 @@ class CatDetailPanel(QWidget):
             ability_lines = _ability_effect_lines(cat)
             if ability_lines:
                 ab.addWidget(_detail_text_block(ability_lines))
-            elif not _GPAK_PATH:
+            elif not get_gpak_path():
                 ab.addWidget(_detail_text_block(
                     ["Ability descriptions unavailable. Set MEWGENICS_GPAK_PATH or place resources.gpak next to the app."],
                     style=_NOTE_STYLE,

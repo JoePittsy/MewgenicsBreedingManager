@@ -91,7 +91,7 @@ from mewgenics.utils.cat_analysis import (
     _is_exceptional_breeder, _is_donation_candidate, _cat_base_sum,
 )
 from mewgenics.utils.game_data import (
-    _set_gpak_path, _GPAK_PATH, _FURNITURE_DATA,
+    _set_gpak_path, get_gpak_path, get_furniture_data,
 )
 from mewgenics.utils.styling import (
     _ACCESSIBILITY_MIN_FONT_PX, _ACCESSIBILITY_MIN_FONT_PT,
@@ -259,7 +259,7 @@ class MainWindow(QMainWindow):
         self._furniture_by_room = {}
         self._room_summaries: dict[str, FurnitureRoomSummary] = {}
         self._available_house_rooms: list[str] = list(ROOM_KEYS)
-        self._furniture_data: dict[str, FurnitureDefinition] = dict(_FURNITURE_DATA)
+        self._furniture_data: dict[str, FurnitureDefinition] = dict(get_furniture_data())
         self._room_btns: dict = {}
         self._active_btn = None
         # Navigation history for mouse back/forward buttons. Each entry is
@@ -660,11 +660,11 @@ class MainWindow(QMainWindow):
         note_label.setStyleSheet(_META_STYLE)
 
         def _refresh_labels():
-            game_path_label.setText(_GPAK_PATH or _tr("common.not_found"))
+            game_path_label.setText(get_gpak_path() or _tr("common.not_found"))
             save_path_label.setText(_save_root_dir())
 
         def _choose_game_dir():
-            start_dir = os.path.dirname(_GPAK_PATH) if _GPAK_PATH else _gpak_search_start_dir()
+            start_dir = os.path.dirname(get_gpak_path()) if get_gpak_path() else _gpak_search_start_dir()
             chosen_dir = QFileDialog.getExistingDirectory(
                 dlg,
                 _tr("dialog.locations.select_game_folder"),
@@ -3873,7 +3873,7 @@ class MainWindow(QMainWindow):
             _set_detailed_scores({})
             self._furniture = furniture
             self._furniture_by_room = furniture_by_room
-            self._furniture_data = dict(_FURNITURE_DATA)
+            self._furniture_data = dict(get_furniture_data())
             self._available_house_rooms = [room for room in ROOM_KEYS if room in set(unlocked_house_rooms)] or list(ROOM_KEYS)
             self._room_summaries = {
                 summary.room: summary
@@ -4658,7 +4658,7 @@ class MainWindow(QMainWindow):
 
 
 def _ensure_gpak_path_interactive(parent: Optional[QWidget] = None):
-    if _GPAK_PATH:
+    if get_gpak_path():
         return
 
     start_dir = _gpak_search_start_dir()

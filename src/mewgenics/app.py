@@ -13,7 +13,7 @@ from PySide6.QtGui import QColor, QPalette, QFont
 
 from mewgenics.utils.paths import APP_VERSION
 from mewgenics.utils.config import _saved_default_save, _saved_last_save, find_save_files
-from mewgenics.utils.game_data import _GPAK_PATH
+from mewgenics.utils.game_data import get_gpak_path
 from mewgenics.utils.shape_extractor import ensure_defined_shapes
 from mewgenics.utils.logging_setup import setup_logging, install_excepthooks
 from mewgenics.dialogs import SaveSelectorDialog
@@ -119,7 +119,7 @@ def main():
     splash.show()
     QApplication.processEvents()
 
-    if not _GPAK_PATH:
+    if not get_gpak_path():
         splash.hide()
         QMessageBox.information(
             None,

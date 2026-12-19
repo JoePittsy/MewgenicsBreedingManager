@@ -603,8 +603,8 @@ class TestAncestry:
         (kept_cat,) = preserved
         assert kept_cat.parent_a is broken_cat
 
-    def test_parse_save_keeps_orphan_pedigree_entries_parentless(self):
-        cats, errors, rooms = parse_save(os.path.join(_proj_root, "tools", "saves", "23.sav"))
+    def test_parse_save_keeps_orphan_pedigree_entries_parentless(self, tmp_path):
+        cats, errors, rooms = parse_save(_sample_save(tmp_path, "23.sav"))
         wisteria = next(cat for cat in cats if cat.db_key == 293)
 
         assert not errors
@@ -612,8 +612,8 @@ class TestAncestry:
         assert wisteria.pedigree_was_repaired is False
         assert wisteria.pedigree_cycle_breaks == 0
 
-    def test_parse_save_exposes_pedigree_coi_memo_cache(self):
-        save = parse_save(os.path.join(_proj_root, "tools", "saves", "23.sav"))
+    def test_parse_save_exposes_pedigree_coi_memo_cache(self, tmp_path):
+        save = parse_save(_sample_save(tmp_path, "23.sav"))
         cats_by_key = {cat.db_key: cat for cat in save.cats}
         shared_memo = {}
 
@@ -631,6 +631,22 @@ class TestAncestry:
             checked += 1
 
         assert checked > 0
+
+
+def _sample_save(tmp_path, name):
+    """Path to a sample save, extracted from tools/saves/saves.zip if needed."""
+    loose = os.path.join(_proj_root, "tools", "saves", name)
+    if os.path.exists(loose):
+        return loose
+    zip_path = os.path.join(_proj_root, "tools", "saves", "saves.zip")
+    if not os.path.exists(zip_path):
+        pytest.skip(f"Sample save {name} not available")
+    with zipfile.ZipFile(zip_path) as zf:
+        if name not in zf.namelist():
+            pytest.skip(f"Sample save {name} not in saves.zip")
+        target = tmp_path / name
+        target.write_bytes(zf.read(name))
+    return str(target)
 
 
 class TestInbreeding:

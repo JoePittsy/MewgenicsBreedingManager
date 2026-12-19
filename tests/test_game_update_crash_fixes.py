@@ -226,6 +226,9 @@ class TestSaveLoadFailureRetryPolicy:
         window._save_load_retries = 0
         window._loading_overlay = SimpleNamespace(hide=lambda: None)
         window.statusBar = lambda: SimpleNamespace(showMessage=lambda *a, **k: None)
+        # The bare object never ran QObject.__init__, so its real Qt signals
+        # can't emit; stand in for the startup-finished signal.
+        window.startup_save_load_finished = SimpleNamespace(emit=lambda: None)
         return window
 
     def test_non_transient_failure_does_not_schedule_retry(self, qt_app):
