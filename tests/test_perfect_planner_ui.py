@@ -307,8 +307,8 @@ def test_room_optimizer_configure_rooms_stacks_vertically(qt_app):
     qt_app.processEvents()
 
     assert panel._slots_layout.direction() == QBoxLayout.TopToBottom
-    assert panel._slots[0]["up_btn"].text() == "↑"
-    assert panel._slots[0]["dn_btn"].text() == "↓"
+    assert panel._slots[0]["up_btn"].text() == "Up"
+    assert panel._slots[0]["dn_btn"].text() == "Down"
     assert panel._slots[0]["cap_spin"].minimumWidth() >= 66
     assert panel._slots[0]["stim_spin"].minimumWidth() >= 78
 
