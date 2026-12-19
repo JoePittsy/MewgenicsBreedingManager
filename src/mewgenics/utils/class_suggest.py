@@ -71,3 +71,59 @@ def class_fit_tooltip(fits: list[ClassFit], limit: int = 3) -> str:
     lines.append("")
     lines.append("Score = the class's three level-up stats, after mutations and class bonuses.")
     return "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class PartySlot:
+    cat: object
+    fit: ClassFit
+
+
+def suggest_party(
+    cats: Iterable[object],
+    classes: Iterable[str],
+    size: int = 4,
+    stats_of=lambda cat: cat.total_stats,
+) -> list[PartySlot]:
+    """Pick up to ``size`` cats and give each a different class, maximising total fit.
+
+    Exact: dynamic programming over the set of classes used so far, so it
+    scales with the number of cats rather than with every possible party.
+    With fewer cats or classes than ``size``, returns as large a party as possible.
+    Ties keep the earlier cat in ``cats`` and the earlier class in ``classes``.
+    """
+    class_list = [name for name in classes if name in all_class_levelup_stats()
+                  and name not in _NEVER_SUGGESTED]
+    if size <= 0 or not class_list:
+        return []
+
+    # best[mask] = (total score, assignment tuple of (cat index, class index))
+    best: dict[int, tuple[int, tuple[tuple[int, int], ...]]] = {0: (0, ())}
+    cat_list = list(cats)
+    for ci, cat in enumerate(cat_list):
+        fits = {fit.name: fit for fit in class_fits(stats_of(cat), class_list)}
+        nxt = dict(best)
+        for mask, (score, assign) in best.items():
+            if len(assign) >= size:
+                continue
+            for k, name in enumerate(class_list):
+                bit = 1 << k
+                if mask & bit or name not in fits:
+                    continue
+                cand = (score + fits[name].score, assign + ((ci, k),))
+                cur = nxt.get(mask | bit)
+                if cur is None or cand[0] > cur[0]:
+                    nxt[mask | bit] = cand
+        best = nxt
+
+    biggest = max(len(assign) for _, assign in best.values())
+    # Highest score among the largest parties; first-found wins ties (dicts keep order).
+    _, assign = max(
+        (entry for entry in best.values() if len(entry[1]) == biggest),
+        key=lambda entry: entry[0],
+    )
+    slots = []
+    for ci, k in sorted(assign):
+        fit = next(f for f in class_fits(stats_of(cat_list[ci]), [class_list[k]]))
+        slots.append(PartySlot(cat_list[ci], fit))
+    return slots

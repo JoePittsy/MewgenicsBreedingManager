@@ -88,7 +88,7 @@ from mewgenics.utils.cat_persistence import (
 )
 from mewgenics.utils.planner_state import _planner_import_traits_summary
 from mewgenics.utils.cat_analysis import (
-    _is_exceptional_breeder, _is_donation_candidate,
+    _is_exceptional_breeder, _is_donation_candidate, _cat_base_sum,
 )
 from mewgenics.utils.game_data import (
     _set_gpak_path, _GPAK_PATH, _FURNITURE_DATA,
@@ -110,7 +110,9 @@ from mewgenics.models.room_filter_model import RoomFilterModel
 from mewgenics.workers.save_loader import SaveLoadWorker
 from mewgenics.workers.room_refresh import QuickRoomRefreshWorker
 
+from mewgenics.utils.class_suggest import available_classes, suggest_party
 from mewgenics.dialogs import (
+    PartySuggestionDialog,
     TagManagerDialog,
     ThresholdPreferencesDialog,
     SharedOptimizerSearchSettingsDialog,
@@ -1475,6 +1477,17 @@ class MainWindow(QMainWindow):
             "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
             " border-radius:4px; padding:3px 8px; font-size:12px; }"
             "QLineEdit:focus { border-color:#3a3a7a; }")
+        self._suggest_party_btn = QPushButton(_tr("header.suggest_party", default="Suggest Party"))
+        self._suggest_party_btn.setToolTip(_tr(
+            "header.suggest_party_tooltip",
+            default="Pick 4 cats from this list and a different class for each.",
+        ))
+        self._suggest_party_btn.setVisible(False)
+        self._suggest_party_btn.setStyleSheet(
+            "QPushButton { background:#2a2350; color:#ddd; border:1px solid #4a3f8a;"
+            " border-radius:4px; padding:3px 10px; font-size:11px; font-weight:bold; }"
+            "QPushButton:hover { background:#3a3070; }")
+        self._suggest_party_btn.clicked.connect(self._suggest_fight_club_party)
         self._pin_toggle = QPushButton(_tr("header.pin_toggle", default="📌"))
         self._pin_toggle.setCheckable(True)
         self._pin_toggle.setToolTip(_tr("header.pin_toggle_tooltip", default="Show only pinned cats"))
@@ -1511,6 +1524,8 @@ class MainWindow(QMainWindow):
         hb.addWidget(self._fight_club_abilities_filter)
         hb.addSpacing(4)
         hb.addWidget(self._fight_club_mutations_filter)
+        hb.addSpacing(4)
+        hb.addWidget(self._suggest_party_btn)
         hb.addSpacing(12)
         hb.addWidget(self._summary_lbl)
         vb.addWidget(hdr)
@@ -3124,6 +3139,8 @@ class MainWindow(QMainWindow):
                 self._fight_club_abilities_filter.setVisible(True)
             if hasattr(self, "_fight_club_mutations_filter"):
                 self._fight_club_mutations_filter.setVisible(True)
+            if hasattr(self, "_suggest_party_btn"):
+                self._suggest_party_btn.setVisible(True)
             self._pin_roster_special_columns()
         else:
             self._source_model.set_show_total_stats(self._fight_club_prev_total_stats)
@@ -3144,7 +3161,52 @@ class MainWindow(QMainWindow):
                 self._fight_club_abilities_filter.setVisible(False)
             if hasattr(self, "_fight_club_mutations_filter"):
                 self._fight_club_mutations_filter.setVisible(False)
+            if hasattr(self, "_suggest_party_btn"):
+                self._suggest_party_btn.setVisible(False)
             self._restore_roster_table_defaults()
+
+    def _visible_table_cats(self) -> list[Cat]:
+        cats: list[Cat] = []
+        for row in range(self._proxy_model.rowCount()):
+            src_idx = self._proxy_model.mapToSource(self._proxy_model.index(row, 0))
+            cat = self._source_model.cat_at(src_idx.row())
+            if cat is not None:
+                cats.append(cat)
+        return cats
+
+    def _suggest_fight_club_party(self):
+        """Suggest a 4-cat party from the cats shown in Fight Club (filters apply)."""
+        shown = self._visible_table_cats()
+        candidates: list[Cat] = []
+        kept_home: list[str] = []
+        for cat in shown:
+            if cat.must_breed:
+                kept_home.append(f"{cat.name} (Must Breed)")
+            elif _is_exceptional_breeder(cat):
+                kept_home.append(f"{cat.name} (exceptional breeder)")
+            else:
+                candidates.append(cat)
+        notes: list[str] = []
+        if kept_home:
+            notes.append(_tr("party.note.kept_home", default="Kept home: {names}.",
+                             names=", ".join(kept_home)))
+        filters_active = any(
+            w.text().strip() for w in (
+                self._search, self._fight_club_abilities_filter, self._fight_club_mutations_filter,
+            )
+        ) or self._pin_toggle.isChecked()
+        if filters_active:
+            notes.append(_tr("party.note.filters",
+                             default="Only cats currently shown in Fight Club were considered."))
+        # suggest_party gives ties to earlier cats. Order by base stat total so a
+        # tie sends the cat with less to offer the breeding pool, and the result
+        # doesn't depend on how the table happens to be sorted.
+        candidates.sort(key=lambda c: (_cat_base_sum(c), (c.name or "").lower(), c.db_key))
+        slots = suggest_party(candidates, available_classes(self._cats))
+        dlg = PartySuggestionDialog(slots, notes, len(candidates), parent=self)
+        dlg.exec()
+        if dlg.select_requested:
+            self._select_cats_by_db_keys([slot.cat.db_key for slot in slots])
 
     def _current_room_key(self):
         if self._active_btn is None:

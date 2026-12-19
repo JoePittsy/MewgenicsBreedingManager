@@ -133,3 +133,63 @@ def test_tooltip_lists_top_fits(class_data):
     lines = text.splitlines()
     assert lines[1].startswith("Mage  19") or lines[1].startswith("Tank  19")
     assert len([ln for ln in lines if ln.split(" ")[0] in {"Fighter", "Mage", "Tank"}]) == 2
+
+
+# ── Party suggestion ────────────────────────────────────────────────────────
+
+import itertools
+import random
+
+from mewgenics.utils.class_suggest import suggest_party
+
+
+def _cat(name, **stats):
+    return SimpleNamespace(name=name, total_stats=_stats(**stats))
+
+
+def _brute_force_best(cats, classes, size):
+    best = -1
+    for group in itertools.combinations(cats, min(size, len(cats), len(classes))):
+        for perm in itertools.permutations(classes, len(group)):
+            total = sum(
+                class_fits(c.total_stats, [k])[0].score for c, k in zip(group, perm)
+            )
+            best = max(best, total)
+    return best
+
+
+def test_party_uses_distinct_classes_and_cats(class_data):
+    cats = [_cat(f"c{i}", int_=7, cha=7) for i in range(6)]  # everyone wants Mage
+    party = suggest_party(cats, ["Fighter", "Mage", "Tank", "Butcher"])
+    assert len(party) == 4
+    assert len({slot.fit.name for slot in party}) == 4
+    assert len({id(slot.cat) for slot in party}) == 4
+
+
+def test_party_matches_brute_force(class_data):
+    rng = random.Random(1234)
+    classes = ["Fighter", "Mage", "Tank", "Butcher"]
+    for _ in range(25):
+        cats = [
+            _cat(f"c{i}", **{k: rng.randint(2, 8) for k in ("str_", "dex", "con", "int_", "spd", "cha", "lck")})
+            for i in range(rng.randint(1, 7))
+        ]
+        party = suggest_party(cats, classes)
+        assert sum(slot.fit.score for slot in party) == _brute_force_best(cats, classes, 4)
+        assert len(party) == min(4, len(cats))
+
+
+def test_party_with_fewer_classes_than_slots(class_data):
+    cats = [_cat("a", str_=8), _cat("b", int_=8), _cat("c", con=8)]
+    party = suggest_party(cats, ["Fighter", "Mage"])
+    assert len(party) == 2
+    assert {slot.fit.name for slot in party} == {"Fighter", "Mage"}
+
+
+def test_party_empty_without_game_data():
+    old_levelup = save_parser.all_class_levelup_stats()
+    save_parser.set_class_levelup_stats({})
+    try:
+        assert suggest_party([_cat("a")], BASE_CLASSES) == []
+    finally:
+        save_parser.set_class_levelup_stats(old_levelup)
