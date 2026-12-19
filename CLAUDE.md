@@ -23,14 +23,26 @@ Entry point is `src/mewgenics_manager.py` (thin wrapper that calls `mewgenics.ap
 ```
 src/
   mewgenics_manager.py              # Backwards-compatible entry point (thin wrapper)
-  save_parser.py                    # Binary parser, Cat model, genetics/kinship logic
+  save_parser/                      # Binary parser, Cat model, genetics/kinship logic (no Qt)
+    __init__.py                     # Re-exports + visual-mutation state (_VISUAL_MUT_DATA & setters)
+    binary_reader.py, constants.py  # BinaryReader; STAT_NAMES, rooms, thresholds
+    game_data.py                    # GameData, GPAK/GON/CSV parsing, class stat mods/level-up stats
+    visual_mutations.py             # Mutation slot tables and appearance helpers (stateless)
+    furniture.py                    # Furniture items/definitions/room summaries
+    cat.py                          # Cat model
+    kinship.py                      # COI, risk_percent, can_breed, shared ancestors
+    save_file.py                    # SaveData, parse_save, pedigree, find_save_files
+  error_logging.py                  # log_suppressed(): log errors the app deliberately carries on from
   breeding.py                       # Breeding compatibility, scoring, offspring tracking
   room_optimizer/
     types.py                        # Dataclasses: RoomConfig, OptimizationParams, ScoredPair, etc.
     optimizer.py                    # Room assignment algorithm
   visual_mutation_catalog.py        # Lookup tables: (slot, mutation_id) -> display name
   breed_priority/                   # Detailed Scoring view (standalone UI package)
-    __init__.py                     # BreedPriorityView — main widget
+    __init__.py                     # BreedPriorityView class shell + re-exports
+    view_*.py                       # BreedPriorityView mixins: ui, persistence, controls,
+                                    #   detail_panels, recompute, table_render
+    scoring_worker.py               # Background scoring QThread
     scoring.py                      # compute_breed_priority_score, ScoreResult, weights
     filters.py                      # FilterState + FilterDialog
     profiles.py                     # 5-slot profile UI + load/save/delete handlers
@@ -49,10 +61,13 @@ src/
   mewgenics/
     __init__.py                     # Package init + module-level setup (locale, tags, thresholds)
     app.py                          # main() — QApplication, palette, save selector
-    main_window.py                  # MainWindow (~3000 lines)
+    main_window.py                  # MainWindow class shell (signals, __init__) + re-exports
+    main_window_parts/              # MainWindow mixins: menus, appearance, layout, roster, tags,
+                                    #   fight_club, views (table-driven view switching), navigation,
+                                    #   breeding_cache, save_loading, session
     constants.py                    # Colors, column indices, widths, stylesheets
-    dialogs.py                      # TagManagerDialog, ThresholdPreferencesDialog,
-                                    #   SharedOptimizerSearchSettingsDialog, SaveSelectorDialog
+    dialogs/                        # One module per dialog (tag_manager, thresholds, onboarding,
+                                    #   whats_new, save_selector, party_suggestion, ...)
     panels/
       cat_detail.py                 # CatDetailPanel, LineageDialog, chip helpers
       room_priority.py              # RoomPriorityPanel
@@ -68,10 +83,12 @@ src/
       family_tree.py                # FamilyTreeBrowserView
       safe_breeding.py              # SafeBreedingView
       breeding_partners.py          # BreedingPartnersView
-      room_optimizer.py             # RoomOptimizerView, RoomOptimizerCatLocator, RoomOptimizerDetailPanel
-      perfect_planner.py            # PerfectCatPlannerView + 4 sub-panels
+      room_optimizer/               # RoomOptimizerView (view.py + view_* mixins), detail_panel,
+                                    #   cat_locator, stat_priorities
+      perfect_planner/              # PerfectCatPlannerView (view, session, calculation) + sub-panels
       calibration.py                # CalibrationView
-      mutation_planner.py           # MutationDisorderPlannerView + planner trait helpers
+      mutation_planner/             # MutationDisorderPlannerView (view, ui, traits, planning, ...)
+      planner_traits.py             # _planner_trait_* helpers shared by both planners
       furniture.py                  # FurnitureView
     utils/
       paths.py                      # Bundle dir, save dir, gpak paths, file finders
@@ -92,7 +109,7 @@ src/
       table_state.py                # Table view header/sort state persistence
 ```
 
-### `save_parser.py` — Core Data Layer
+### `save_parser/` — Core Data Layer
 
 Everything that touches the binary save format or genetic math lives here. No Qt dependencies.
 
@@ -134,9 +151,9 @@ Greedy optimizer that assigns cats to rooms to maximize breeding outcomes.
 All PySide6 code lives here. `mewgenics/__init__.py` runs one-time initialization (locale, tags, thresholds, game data).
 
 **Key modules:**
-- **`main_window.py`** — `MainWindow` (QMainWindow hub, owns all views via QTabWidget)
+- **`main_window.py`** — `MainWindow` (QMainWindow hub, owns all views; behaviour lives in `main_window_parts/` mixins)
 - **`app.py`** — `main()` entry point (QApplication setup, palette, save selector)
-- **`dialogs.py`** — All dialog windows (tag manager, threshold prefs, optimizer settings, save selector)
+- **`dialogs/`** — All dialog windows (tag manager, threshold prefs, optimizer settings, save selector)
 - **`panels/cat_detail.py`** — `CatDetailPanel` (stat/trait detail for selected cat) + `LineageDialog`
 - **`panels/room_priority.py`** — `RoomPriorityPanel` (room priority configuration)
 
@@ -144,10 +161,10 @@ All PySide6 code lives here. `mewgenics/__init__.py` runs one-time initializatio
 - `views/family_tree.py` — `FamilyTreeBrowserView` (visual ancestry tree)
 - `views/safe_breeding.py` — `SafeBreedingView` (safe breeding partners)
 - `views/breeding_partners.py` — `BreedingPartnersView` (pair compatibility grid)
-- `views/room_optimizer.py` — `RoomOptimizerView` + detail panel + cat locator
-- `views/perfect_planner.py` — `PerfectCatPlannerView` + 4 sub-panels
+- `views/room_optimizer/` — `RoomOptimizerView` + detail panel + cat locator
+- `views/perfect_planner/` — `PerfectCatPlannerView` + 4 sub-panels
 - `views/calibration.py` — `CalibrationView` (parser field calibration, dev use)
-- `views/mutation_planner.py` — `MutationDisorderPlannerView` (mutation/disorder targeting)
+- `views/mutation_planner/` — `MutationDisorderPlannerView` (mutation/disorder targeting)
 - `views/furniture.py` — `FurnitureView` (furniture stat viewer per room)
 - `views/manual_scoring.py` — `ManualScoringView` (Simple Scoring — point-value editor)
 - `../breed_priority/` — `BreedPriorityView` (Detailed Scoring — weighted breed-priority ranker with profiles, complex weights, filters, heatmap)
@@ -192,6 +209,8 @@ Cat sprites are composited from DefinedShape PNGs in `src/CatAssets/DefinedShape
 - Views persist user choices to a JSON sidecar file alongside the save (load on `__init__`, save on every change)
 - Utility modules use `_` prefix convention — functions are module-private but importable across the package
 - Mutable module-level state (dicts, lists) must use in-place mutation (`.clear()` + `.update()`, slice assignment) when shared across modules, not rebinding
+- Big classes are split into mixin modules; Qt `Signal`s stay on the concrete class. Tests that monkeypatch a module global must target the module whose code reads it (e.g. `main_window_parts.save_loading.QTimer`)
+- Wrap optional work in `try/except Exception: log_suppressed()` (from `error_logging`), never a bare `pass`
 
 ## Known Design Decisions
 
@@ -207,7 +226,7 @@ Cat sprites are composited from DefinedShape PNGs in `src/CatAssets/DefinedShape
 Before pushing a release commit:
 
 1. Update `VERSION` file with the new version number.
-2. Update `WhatsNewDialog` default highlights and body text in `src/mewgenics/dialogs.py` to reflect the new release.
+2. Update `WhatsNewDialog` default highlights and body text in `src/mewgenics/dialogs/whats_new.py` to reflect the new release.
 3. Update `README.md` current release and add release notes.
 4. Commit, tag (`vX.Y.Z`), push, and create a GitHub release.
 
