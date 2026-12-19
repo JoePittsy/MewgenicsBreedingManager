@@ -21,6 +21,7 @@ from mewgenics.utils.calibration import (
     _load_calibration_data, _save_calibration_data,
     _learn_gender_token_map, _apply_calibration_data,
 )
+from mewgenics import theme
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.styling import _enforce_min_font_in_widget_tree
 from mewgenics.utils.tags import _make_tag_icon, _cat_tags
@@ -88,17 +89,6 @@ class CalibrationView(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#100e0b; }"
-            "QLabel { color:#cfc6b4; }"
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 10px; font-size:11px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-            "QComboBox { background:#1c1914; color:#efe8d9; border:1px solid #2c2821; padding:2px 6px; }"
-            "QComboBox QAbstractItemView { background:#16140f; color:#efe8d9; selection-background-color:#2c2821; }"
-            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
-            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
-        )
         self._save_path: Optional[str] = None
         self._cats: list[Cat] = []
         self._row_cat: list[Cat] = []
@@ -108,25 +98,21 @@ class CalibrationView(QWidget):
         root.setSpacing(10)
 
         self._title_label = QLabel()
-        self._title_label.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        theme.set_role(self._title_label, "title")
         root.addWidget(self._title_label)
 
         self._desc_label = QLabel()
         self._desc_label.setWordWrap(True)
-        self._desc_label.setStyleSheet("color:#82a9c8; font-size:11px;")
+        theme.set_role(self._desc_label, "hint")
         root.addWidget(self._desc_label)
 
         filter_row = QHBoxLayout()
         filter_row.setSpacing(8)
         self._search_label = QLabel()
-        self._search_label.setStyleSheet("color:#a0968a; font-size:11px;")
+        theme.set_role(self._search_label, "hint")
         filter_row.addWidget(self._search_label)
         self._search_input = QLineEdit()
         self._search_input.setClearButtonEnabled(True)
-        self._search_input.setStyleSheet(
-            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
-            " border-radius:4px; padding:4px 8px; }"
-        )
         self._search_input.setToolTip(_tr("calibration.search.tooltip", default="Filter cats by name"))
         self._search_input.textChanged.connect(self._apply_search_filter)
         filter_row.addWidget(self._search_input, 1)
@@ -134,6 +120,7 @@ class CalibrationView(QWidget):
 
         actions = QHBoxLayout()
         self._save_btn = QPushButton()
+        theme.set_role(self._save_btn, "primary")
         self._save_btn.setToolTip(_tr("calibration.save.tooltip", default="Save calibration overrides to disk"))
         self._reload_btn = QPushButton()
         self._reload_btn.setToolTip(_tr("calibration.reload.tooltip", default="Reload calibration data from disk"))
@@ -143,13 +130,9 @@ class CalibrationView(QWidget):
         self._import_btn.setToolTip(_tr("calibration.import.tooltip", default="Import gender overrides from CSV"))
         self._clear_overrides_btn = QPushButton()
         self._clear_overrides_btn.setToolTip(_tr("calibration.clear_overrides.tooltip", default="Remove all calibration overrides"))
-        self._clear_overrides_btn.setStyleSheet(
-            "QPushButton { background:#2c2821; color:#eda59c; border:1px solid #6e322b; "
-            "border-radius:4px; padding:6px 10px; font-size:11px; }"
-            "QPushButton:hover { background:#4b4539; color:#eda59c; }"
-        )
+        theme.set_role(self._clear_overrides_btn, "danger")
         self._status = QLabel("")
-        self._status.setStyleSheet("color:#82a9c8; font-size:11px;")
+        theme.set_role(self._status, "hint")
         actions.addWidget(self._save_btn)
         actions.addWidget(self._reload_btn)
         actions.addWidget(self._export_btn)
@@ -158,34 +141,20 @@ class CalibrationView(QWidget):
         actions.addSpacing(16)
 
         self._bulk_label = QLabel()
-        self._bulk_label.setStyleSheet("color:#a0968a; font-size:11px;")
+        theme.set_role(self._bulk_label, "hint")
         actions.addWidget(self._bulk_label)
 
         self._bulk_sexuality_combo = QComboBox()
-        self._bulk_sexuality_combo.setFixedWidth(100)
-        self._bulk_sexuality_combo.setStyleSheet(
-            "QComboBox { background:#1c1914; color:#efe8d9; border:1px solid #2c2821; padding:2px 6px; }"
-            "QComboBox QAbstractItemView { background:#16140f; color:#efe8d9; selection-background-color:#2c2821; }"
-        )
+        self._bulk_sexuality_combo.setFixedWidth(110)
         actions.addWidget(self._bulk_sexuality_combo)
 
         self._bulk_apply_btn = QPushButton()
-        self._bulk_apply_btn.setStyleSheet(
-            "QPushButton { background:#38332a; color:#a0968a; border:1px solid #3c5230; "
-            "border-radius:4px; padding:4px 10px; font-size:10px; }"
-            "QPushButton:hover { background:#4b4539; color:#efe8d9; }"
-        )
         self._bulk_apply_btn.setToolTip(_tr("calibration.bulk_apply.tooltip", default="Apply selected sexuality to all checked cats"))
         self._bulk_apply_btn.clicked.connect(self._on_bulk_apply_sexuality)
         actions.addWidget(self._bulk_apply_btn)
 
-        self._deselect_btn = QPushButton(_tr("calibration.deselect_all", default="Deselect All"))
+        self._deselect_btn = QPushButton(_tr("calibration.deselect_all", default="Deselect all"))
         self._deselect_btn.setToolTip(_tr("calibration.deselect.tooltip", default="Deselect all checked cats"))
-        self._deselect_btn.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:4px 10px; font-size:10px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         actions.addWidget(self._deselect_btn)
 
         actions.addStretch()
@@ -265,15 +234,15 @@ class CalibrationView(QWidget):
         self._reload_btn.setText(_tr("calibration.reload"))
         self._export_btn.setText(_tr("calibration.export"))
         self._import_btn.setText(_tr("calibration.import"))
-        self._clear_overrides_btn.setText(_tr("calibration.clear_overrides", default="Clear Overrides"))
-        self._deselect_btn.setText(_tr("calibration.deselect_all", default="Deselect All"))
+        self._clear_overrides_btn.setText(_tr("calibration.clear_overrides", default="Clear overrides"))
+        self._deselect_btn.setText(_tr("calibration.deselect_all", default="Deselect all"))
         self._bulk_label.setText(_tr("calibration.bulk_edit_selected"))
         self._search_label.setText(_tr("calibration.search"))
         self._search_input.setPlaceholderText(_tr("calibration.search_placeholder"))
         current_value = self._bulk_sexuality_combo.currentData()
         self._bulk_sexuality_combo.blockSignals(True)
         self._bulk_sexuality_combo.clear()
-        self._bulk_sexuality_combo.addItem(_tr("calibration.sexuality.clear", default="— clear —"), "")
+        self._bulk_sexuality_combo.addItem(_tr("calibration.sexuality.clear", default="Clear"), "")
         self._bulk_sexuality_combo.addItem(_tr("calibration.sexuality.straight"), "straight")
         self._bulk_sexuality_combo.addItem(_tr("calibration.sexuality.gay"), "gay")
         self._bulk_sexuality_combo.addItem(_tr("calibration.sexuality.bi"), "bi")
@@ -648,7 +617,7 @@ class CalibrationView(QWidget):
 
         reply = QMessageBox.question(
             self,
-            _tr("calibration.confirm_clear_title", default="Clear All Overrides?"),
+            _tr("calibration.confirm_clear_title", default="Clear all overrides?"),
             _tr(
                 "calibration.confirm_clear_message",
                 default="This will clear all manual calibration overrides (age, aggression, libido, inbreeding, stats, sexuality) for all cats. This cannot be undone until you reload. Continue?"
@@ -699,7 +668,7 @@ class CalibrationView(QWidget):
         sm.blockSignals(False)
 
         self._save_clicked()
-        sexuality_label = _tr("calibration.sexuality.clear", default="— clear —") if not sexuality else _tr(f"calibration.sexuality.{sexuality}")
+        sexuality_label = _tr("calibration.sexuality.clear", default="Clear") if not sexuality else _tr(f"calibration.sexuality.{sexuality}")
         self._status.setText(
             _tr(
                 "calibration.status.applied",

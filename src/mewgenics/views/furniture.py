@@ -19,6 +19,7 @@ from save_parser import (
     FURNITURE_ROOM_STAT_KEYS, FURNITURE_ROOM_STAT_LABELS,
 )
 
+from mewgenics import theme
 from mewgenics.utils.localization import _tr, ROOM_DISPLAY
 from mewgenics.utils.config import _load_ui_state, _save_ui_state
 from mewgenics.utils.styling import _enforce_min_font_in_widget_tree
@@ -39,28 +40,20 @@ class FurnitureView(QWidget):
         "Floor1_Small": 4,
     }
 
-    _STAT_ACCENTS = {
-        "Appeal": "#dcab48",
-        "Comfort": "#72ad9f",
-        "Stimulation": "#82a9c8",
-        "Health": "#93b86f",
-        "Evolution": "#c27a9c",
-    }
+    # Rich-text detail pane: token colours, the app font (no font-family).
+    _BROWSER_CSS = (
+        f"h2 {{ color:{theme.T0}; margin-top:4px; margin-bottom:8px; }}"
+        f"h3 {{ color:{theme.T1}; margin-top:12px; margin-bottom:4px; }}"
+        "table { margin-top:4px; margin-bottom:8px; }"
+        "td { padding:2px 12px 2px 0; vertical-align:top; }"
+        "ul { margin-left:18px; } li { margin-bottom:4px; }"
+        f".muted {{ color:{theme.T2}; }}"
+        f".label {{ color:{theme.T2}; font-weight:600; }}"
+        f".good {{ color:{theme.GOOD}; }} .bad {{ color:{theme.BAD}; }}"
+    )
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#100e0b; }"
-            "QLabel { color:#cfc6b4; }"
-            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
-            " border-radius:4px; padding:4px 8px; }"
-            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
-            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
-            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; border-radius:6px; padding:10px; }"
-            "QFrame#furnitureStatCard { background:#16140f; border:1px solid #2c2821; border-radius:8px; }"
-            "QLabel#furnitureStatTitle { color:#82a9c8; font-size:10px; font-weight:bold; }"
-            "QLabel#furnitureStatValue { color:#efe8d9; font-size:18px; font-weight:bold; }"
-        )
         self._cats: list[Cat] = []
         self._furniture: list[FurnitureItem] = []
         self._furniture_by_room: dict[str, list[FurnitureItem]] = {}
@@ -91,9 +84,9 @@ class FurnitureView(QWidget):
 
         header = QHBoxLayout()
         self._title = QLabel()
-        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        theme.set_role(self._title, "title")
         self._subtitle = QLabel()
-        self._subtitle.setStyleSheet("color:#756d61; font-size:11px;")
+        theme.set_role(self._subtitle, "hint")
         self._subtitle.setWordWrap(True)
         self._subtitle.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         header.addWidget(self._title)
@@ -101,27 +94,24 @@ class FurnitureView(QWidget):
         header.addWidget(self._subtitle, 1)
         root.addLayout(header)
 
+        # House totals: five quiet figures, no coloured frames.
         cards = QHBoxLayout()
-        cards.setSpacing(8)
+        cards.setSpacing(24)
         self._card_title_labels: dict[str, QLabel] = {}
         self._card_value_labels: dict[str, QLabel] = {}
         self._card_note_labels: dict[str, QLabel] = {}
         for stat in FURNITURE_ROOM_STAT_KEYS:
-            accent = self._STAT_ACCENTS[stat]
-            card = QFrame()
-            card.setObjectName("furnitureStatCard")
-            card.setStyleSheet(f"QFrame#furnitureStatCard {{ border-color:{accent}; }}")
+            card = QWidget()
             card_layout = QVBoxLayout(card)
-            card_layout.setContentsMargins(10, 8, 10, 8)
+            card_layout.setContentsMargins(0, 4, 0, 4)
             card_layout.setSpacing(2)
 
             title = QLabel()
-            title.setObjectName("furnitureStatTitle")
-            title.setStyleSheet(f"QLabel#furnitureStatTitle {{ color:{accent}; }}")
+            theme.set_role(title, "section")
             value = QLabel("0")
-            value.setObjectName("furnitureStatValue")
+            theme.set_role(value, "title")
             note = QLabel("")
-            note.setStyleSheet("color:#82a9c8; font-size:10px;")
+            theme.set_role(note, "hint")
             note.setWordWrap(True)
 
             card_layout.addWidget(title)
@@ -140,12 +130,11 @@ class FurnitureView(QWidget):
                 default="Comfort includes the -1 per cat above 4 room penalty.",
             )
         )
-        self._note.setStyleSheet("color:#82a9c8; font-size:11px;")
+        theme.set_role(self._note, "muted")
         self._note.setWordWrap(True)
         root.addWidget(self._note)
 
         content_splitter = QSplitter(Qt.Horizontal)
-        content_splitter.setStyleSheet("QSplitter::handle { background:#24201a; }")
         self._layout_splitter = content_splitter
 
         right_panel = QWidget()
@@ -154,7 +143,6 @@ class FurnitureView(QWidget):
         right_layout.setSpacing(8)
 
         splitter = QSplitter(Qt.Vertical)
-        splitter.setStyleSheet("QSplitter::handle { background:#24201a; }")
 
         self._table = QTableWidget(0, 11)
         self._table.setIconSize(QSize(60, 20))
@@ -197,16 +185,8 @@ class FurnitureView(QWidget):
         self._browser = QTextBrowser()
         self._browser.setOpenExternalLinks(False)
         self._browser.setFrameShape(QFrame.NoFrame)
-        self._browser.setStyleSheet(
-            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; border-radius:6px; padding:10px; }"
-            "QTextBrowser h2 { color:#efe8d9; margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser h3 { color:#b9d0e2; margin-top: 12px; margin-bottom: 4px; }"
-            "QTextBrowser table { border-collapse: collapse; margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser td { padding: 2px 8px 2px 0; vertical-align: top; }"
-            "QTextBrowser ul { margin-left: 18px; }"
-            "QTextBrowser li { margin-bottom: 4px; }"
-            "QTextBrowser .muted { color:#82a9c8; }"
-        )
+        self._browser.document().setDefaultStyleSheet(self._BROWSER_CSS)
+        self._browser.document().setDocumentMargin(10)
 
         splitter.addWidget(self._table)
         splitter.addWidget(self._browser)
@@ -223,9 +203,9 @@ class FurnitureView(QWidget):
         item_panel_layout.setSpacing(8)
 
         self._item_title = QLabel()
-        self._item_title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        theme.set_role(self._item_title, "heading")
         self._item_subtitle = QLabel()
-        self._item_subtitle.setStyleSheet("color:#82a9c8; font-size:11px;")
+        theme.set_role(self._item_subtitle, "hint")
         self._item_subtitle.setWordWrap(True)
         item_panel_layout.addWidget(self._item_title)
         item_panel_layout.addWidget(self._item_subtitle)
@@ -233,7 +213,7 @@ class FurnitureView(QWidget):
         search_row = QHBoxLayout()
         search_row.setSpacing(8)
         self._search_label = QLabel()
-        self._search_label.setStyleSheet("color:#a0968a; font-size:11px;")
+        theme.set_role(self._search_label, "hint")
         search_row.addWidget(self._search_label)
         self._search = QLineEdit()
         self._search.setClearButtonEnabled(True)
@@ -241,21 +221,11 @@ class FurnitureView(QWidget):
             _tr("furniture.search.placeholder", default="Search furniture items…")
         )
         self._search.setToolTip(_tr("furniture.search.tooltip", default="Filter furniture items by name"))
-        self._search.setStyleSheet(
-            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
-            " border-radius:4px; padding:4px 8px; }"
-        )
         self._search.textChanged.connect(self._refresh_current_item_table)
         self._search.textChanged.connect(lambda _: self._save_session_state())
         search_row.addWidget(self._search, 1)
         self._pin_toggle_btn = QPushButton(_tr("bulk.toggle_pin", default="Toggle Pin"))
         self._pin_toggle_btn.setMinimumWidth(92)
-        self._pin_toggle_btn.setStyleSheet(
-            "QPushButton { background:#38332a; color:#cfc6b4; border:1px solid #5f7f45;"
-            " border-radius:4px; padding:4px 10px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#4b4539; }"
-            "QPushButton:pressed { background:#2c2821; }"
-        )
         self._pin_toggle_btn.clicked.connect(self._toggle_selected_item_pins)
         search_row.addWidget(self._pin_toggle_btn)
         self._pin_only_check = QToolButton()
@@ -263,13 +233,7 @@ class FurnitureView(QWidget):
         self._pin_only_check.setCursor(Qt.PointingHandCursor)
         self._pin_only_check.setToolButtonStyle(Qt.ToolButtonIconOnly)
         self._pin_only_check.setIconSize(QSize(16, 16))
-        self._pin_only_check.setFixedSize(28, 24)
-        self._pin_only_check.setStyleSheet(
-            "QToolButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
-            " border-radius:4px; padding:2px; }"
-            "QToolButton:hover { background:#2c2821; }"
-            "QToolButton:checked { background:#2c2821; border-color:#6d3b23; }"
-        )
+        self._pin_only_check.setFixedSize(30, 28)
         self._pin_only_check.toggled.connect(self._on_pin_only_changed)
         self._pin_only_check.toggled.connect(lambda _: self._save_session_state())
         self._pin_only_check.setIcon(_make_pin_icon(True, 16))
@@ -297,10 +261,6 @@ class FurnitureView(QWidget):
         self._item_table.setToolTip(_tr("furniture.item_table.tooltip", default="Furniture items in the selected room"))
         self._item_table.setAlternatingRowColors(True)
         self._item_table.setWordWrap(True)
-        self._item_table.setStyleSheet(
-            "QTableWidget { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; border-radius:6px; }"
-            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
-        )
         item_header = self._item_table.horizontalHeader()
         item_header.setSectionsMovable(False)
         item_header.setSortIndicatorShown(False)
@@ -697,12 +657,17 @@ class FurnitureView(QWidget):
         return f"{number:+.1f}".rstrip("0").rstrip(".")
 
     @staticmethod
+    def _sign_class(value: float) -> str:
+        number = float(value or 0.0)
+        return "good" if number > 0 else ("bad" if number < 0 else "")
+
+    @staticmethod
     def _stat_brush(value: float) -> QBrush:
         if value > 0:
-            return QBrush(QColor(147, 184, 111))
+            return QBrush(QColor(theme.GOOD))
         if value < 0:
-            return QBrush(QColor(217, 105, 93))
-        return QBrush(QColor(160, 150, 138))
+            return QBrush(QColor(theme.BAD))
+        return QBrush(QColor(theme.T2))
 
     def _room_sort_key(self, room: str):
         if room == self._WHOLE_HOME_KEY:
@@ -747,7 +712,7 @@ class FurnitureView(QWidget):
         )
 
     def _clear_item_table(self):
-        self._item_title.setText(_tr("furniture.items.title", default="Furniture Items"))
+        self._item_title.setText(_tr("furniture.items.title", default="Furniture items"))
         self._item_subtitle.setText(_tr("furniture.items.empty", default="Select a room to inspect the actual furniture items in that room."))
         self._item_table.setRowCount(0)
 
@@ -885,7 +850,7 @@ class FurnitureView(QWidget):
                 if col >= 4:
                     item.setForeground(self._stat_brush(float(user_roles[col])))
                 if col == 1 and not summary.room:
-                    item.setForeground(QBrush(QColor(160, 150, 138)))
+                    item.setForeground(QBrush(QColor(theme.T2)))
                 self._table.setItem(row, col, item)
 
         if self._table.rowCount() == 0:
@@ -963,7 +928,7 @@ class FurnitureView(QWidget):
     def _build_empty_html(self) -> str:
         return """
         <html>
-          <body style="font-family:Segoe UI, Arial, sans-serif; line-height:1.45;">
+          <body style="line-height:1.45;">
             <h2>Furniture</h2>
             <p class="muted">Load a save with furniture to inspect room stats.</p>
           </body>
@@ -980,14 +945,14 @@ class FurnitureView(QWidget):
                 continue
             label = FURNITURE_ROOM_STAT_LABELS[key]
             parts.append(
-                f'<span style="color:{self._STAT_ACCENTS[key]}; font-weight:bold;">'
-                f'{html.escape(label)} {self._fmt(value)}</span>'
+                f'<span class="label">{html.escape(label)}</span> '
+                f'<span class="{"good" if value > 0 else "bad"}">{self._fmt(value)}</span>'
             )
         for key, value in sorted(effects.items(), key=lambda kv: kv[0].lower()):
             if key in FURNITURE_ROOM_STAT_KEYS or not value:
                 continue
             parts.append(
-                f'<span style="color:#a0968a;">{html.escape(key)} {self._fmt(value)}</span>'
+                f'<span class="muted">{html.escape(key)} {self._fmt(value)}</span>'
             )
         return ", ".join(parts)
 
@@ -1078,7 +1043,7 @@ class FurnitureView(QWidget):
                     cell.setTextAlignment(Qt.AlignCenter)
                     cell.setIcon(_make_pin_icon(pinned, 16))
                     if pinned:
-                        cell.setForeground(QBrush(QColor(220, 171, 72)))
+                        cell.setForeground(QBrush(QColor(theme.T0)))
                 if col == 0:
                     cell.setTextAlignment(Qt.AlignCenter)
                 if col in stat_keys and value not in ("—", ""):
@@ -1110,9 +1075,9 @@ class FurnitureView(QWidget):
             current = effective if key in ("Comfort", "Health") else raw
             rows.append(
                 "<tr>"
-                f"<td style='color:{self._STAT_ACCENTS[key]}; font-weight:bold;'>{html.escape(FURNITURE_ROOM_STAT_LABELS[key])}</td>"
-                f"<td>{html.escape(self._fmt(raw))}</td>"
-                f"<td>{html.escape(self._fmt(current))}</td>"
+                f"<td class='label'>{html.escape(FURNITURE_ROOM_STAT_LABELS[key])}</td>"
+                f"<td class='{self._sign_class(raw)}'>{html.escape(self._fmt(raw))}</td>"
+                f"<td class='{self._sign_class(current)}'>{html.escape(self._fmt(current))}</td>"
                 "</tr>"
             )
 
@@ -1120,7 +1085,7 @@ class FurnitureView(QWidget):
 
         return f"""
         <html>
-          <body style="font-family:Segoe UI, Arial, sans-serif; line-height:1.45;">
+          <body style="line-height:1.45;">
             <h2>{html.escape(title)}</h2>
             <p class="muted">{html.escape(note)}</p>
             <p>
