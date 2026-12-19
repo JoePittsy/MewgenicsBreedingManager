@@ -8,6 +8,17 @@ from PySide6.QtCore import Qt
 
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.styling import _enforce_min_font_in_widget_tree
+from mewgenics import theme
+from mewgenics.theme import set_role
+
+_GUIDE_CSS = f"""
+body {{ color: {theme.T1}; }}
+h3 {{ color: {theme.T0}; font-size: {theme.SIZE_MD}px; font-weight: 600; margin-top: 14px; margin-bottom: 4px; }}
+p {{ margin-top: 2px; margin-bottom: 8px; }}
+li {{ margin-bottom: 3px; }}
+strong {{ color: {theme.T0}; font-weight: 600; }}
+.note {{ color: {theme.T2}; }}
+"""
 
 
 class PerfectPlannerGuidePanel(QWidget):
@@ -15,25 +26,19 @@ class PerfectPlannerGuidePanel(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#100e0b; }"
-            "QLabel { color:#cfc6b4; }"
-            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
-            "border-radius:6px; padding:10px; font-size:12px; }"
-        )
         root = QVBoxLayout(self)
         root.setContentsMargins(12, 12, 12, 12)
         root.setSpacing(8)
 
-        self._title = QLabel(_tr("perfect_planner.guide.title", default="Planner Guide"))
-        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        self._title = QLabel(_tr("perfect_planner.guide.title", default="Planner guide"))
+        set_role(self._title, "heading")
         root.addWidget(self._title)
 
         self._subtitle = QLabel(_tr(
             "perfect_planner.guide.subtitle",
             default="A built-in README for the perfect-line workflow.",
         ))
-        self._subtitle.setStyleSheet("color:#82a9c8; font-size:11px;")
+        set_role(self._subtitle, "hint")
         self._subtitle.setWordWrap(True)
         root.addWidget(self._subtitle)
 
@@ -42,23 +47,16 @@ class PerfectPlannerGuidePanel(QWidget):
         self._browser.setOpenExternalLinks(False)
         self._browser.setFocusPolicy(Qt.NoFocus)
         self._browser.setFrameShape(QFrame.NoFrame)
-        self._browser.setStyleSheet(
-            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
-            "border-radius:6px; padding:10px; }"
-            "QTextBrowser h2 { color:#efe8d9; margin-top: 6px; margin-bottom: 6px; }"
-            "QTextBrowser h3 { color:#b9d0e2; margin-top: 12px; margin-bottom: 4px; }"
-            "QTextBrowser ul, QTextBrowser ol { margin-left: 18px; }"
-            "QTextBrowser li { margin-bottom: 4px; }"
-            "QTextBrowser p { margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser .muted { color:#82a9c8; }"
-        )
+        # QTextBrowser rich text ignores QSS selectors for HTML tags, so the
+        # guide's typography lives in a document stylesheet built from tokens.
+        self._browser.document().setDefaultStyleSheet(_GUIDE_CSS)
         root.addWidget(self._browser, 1)
 
         self.retranslate_ui()
         _enforce_min_font_in_widget_tree(self)
 
     def retranslate_ui(self):
-        self._title.setText(_tr("perfect_planner.guide.title", default="Planner Guide"))
+        self._title.setText(_tr("perfect_planner.guide.title", default="Planner guide"))
         self._subtitle.setText(_tr(
             "perfect_planner.guide.subtitle",
             default="A built-in README for the perfect-line workflow.",
@@ -83,27 +81,26 @@ class PerfectPlannerGuidePanel(QWidget):
 
         return f"""
         <html>
-          <body style="font-family:Segoe UI, Arial, sans-serif; line-height:1.45;">
-            <h2>{self._esc(_tr("perfect_planner.guide.title", default="Planner Guide"))}</h2>
+          <body>
             <p>{description}</p>
 
             <h3>Where to look</h3>
             <ul>
-              <li><strong>Stage Details</strong> uses the wider layout now: parent pair, projected stat spread, coverage, and risk only.</li>
-              <li><strong>Planner Guide</strong> holds the longer explanations that used to repeat in the lower-left pane.</li>
-              <li><strong>Foundation Pairs</strong> is the one-time setup area for the starting lines you want to use.</li>
-              <li><strong>Offspring Tracker</strong> is where you pick a keeper child for each pair and keep that choice over time.</li>
-              <li><strong>Cat Locator</strong> keeps the room-moving side of the plan visible, including offspring.</li>
+              <li><strong>Stage details</strong> uses the wider layout now: parent pair, projected stat spread, coverage, and risk only.</li>
+              <li><strong>Planner guide</strong> holds the longer explanations that used to repeat in the lower-left pane.</li>
+              <li><strong>Foundation pairs</strong> is the one-time setup area for the starting lines you want to use.</li>
+              <li><strong>Offspring tracker</strong> is where you pick a keeper child for each pair and keep that choice over time.</li>
+              <li><strong>Cat locator</strong> keeps the room-moving side of the plan visible, including offspring.</li>
             </ul>
 
             <h3>How to use it</h3>
             <ol>
-              <li>Pick your starting pairs in the Foundation Pairs tab.</li>
+              <li>Pick your starting pairs in the Foundation pairs tab.</li>
               <li>Set how many starting pairs you want with <strong>Start pairs</strong> and click <strong>Build Perfect 7 Plan</strong>.</li>
               <li>Use the stage table above to jump between the four planning stages.</li>
               <li>Read the focused stage notes on the left when you need the active action list without all the duplicate text.</li>
-              <li>Use the Offspring Tracker to pick one keeper offspring per pair; the choice is saved and the plan refreshes.</li>
-              <li>Use the Cat Locator to see where parents, offspring, and rotation candidates should live.</li>
+              <li>Use the Offspring tracker to pick one keeper offspring per pair; the choice is saved and the plan refreshes.</li>
+              <li>Use the Cat locator to see where parents, offspring, and rotation candidates should live.</li>
             </ol>
 
             <h3>Stage map</h3>
@@ -121,7 +118,7 @@ class PerfectPlannerGuidePanel(QWidget):
               <li>{self._esc(_tr("perfect_planner.stage2.note1"))}</li>
               <li>{self._esc(_tr("perfect_planner.stage3.note1"))}</li>
               <li>{self._esc(_tr("perfect_planner.stage4.note1"))}</li>
-              <li><span style="color:#82a9c8;">{guide_note}</span></li>
+              <li class="note">{guide_note}</li>
             </ul>
           </body>
         </html>

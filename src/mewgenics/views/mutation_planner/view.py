@@ -6,6 +6,7 @@ from PySide6.QtCore import Signal
 
 from save_parser import Cat, STAT_NAMES
 
+from mewgenics.theme import set_role
 from mewgenics.utils.localization import _tr, ROOM_DISPLAY
 from mewgenics.utils.planner_state import (
     DEFAULT_MUTATION_CLASS_STAT_PRIORITY, MUTATION_CLASS_MODES,
@@ -36,15 +37,6 @@ class MutationDisorderPlannerView(
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#100e0b; }"
-            "QLabel { color:#cfc6b4; }"
-            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
-            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
-            "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         self._cats: list[Cat] = []
         self._alive_cats: list[Cat] = []
         self._selected_pair: list[Cat] = []
@@ -136,15 +128,15 @@ class MutationDisorderPlannerView(
     def retranslate_ui(self):
         self._title.setText(_tr("mutation_planner.title"))
         self._mode_label.setText("Tree:")
-        self._show_tree_summary_btn.setText("View Trees")
+        self._show_tree_summary_btn.setText("View trees")
         self._room_label.setText(_tr("mutation_planner.room"))
         self._stimulation_label.setText(_tr("mutation_planner.stimulation"))
         self._target_trait_label.setText(_tr("mutation_planner.target_trait"))
         self._trait_search.setPlaceholderText(_tr("mutation_planner.search_placeholder"))
         self._deselect_traits_btn.setText(_tr("mutation_planner.deselect_traits", default="Deselect"))
-        self._add_trait_btn.setText(_tr("mutation_planner.add_trait", default="Add Desired"))
-        self._add_undesired_btn.setText(_tr("mutation_planner.add_undesired", default="Add Undesired"))
-        self._remove_trait_btn.setText(_tr("mutation_planner.remove_selected_trait", default="Remove Trait"))
+        self._add_trait_btn.setText(_tr("mutation_planner.add_trait", default="Add desired"))
+        self._add_undesired_btn.setText(_tr("mutation_planner.add_undesired", default="Add undesired"))
+        self._remove_trait_btn.setText(_tr("mutation_planner.remove_selected_trait", default="Remove trait"))
         self._traits_title.setText(_tr("mutation_planner.selected_traits"))
         self._clear_traits_btn.setText(_tr("mutation_planner.clear_all"))
         self._find_pairs_btn.setText(_tr("mutation_planner.find_best_pairs"))
@@ -158,7 +150,7 @@ class MutationDisorderPlannerView(
             self._trait_detail_desc.setText(_tr("mutation_planner.no_traits_selected"))
         if len(self._selected_pair) < 2:
             self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-            self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
+            set_role(self._pair_label, "muted")
         if hasattr(self, "_trait_table"):
             self._trait_table.setHorizontalHeaderLabels([
                 "Sel",

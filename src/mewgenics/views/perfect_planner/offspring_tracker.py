@@ -12,7 +12,8 @@ from PySide6.QtGui import QBrush, QColor
 
 from save_parser import Cat, STAT_NAMES
 
-from mewgenics.constants import STAT_COLORS
+from mewgenics import theme
+from mewgenics.theme import set_role
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.tags import (
     _make_tag_icon, _cat_tags,
@@ -21,10 +22,11 @@ from mewgenics.utils.planner_state import (
     _load_perfect_planner_selected_offspring, _save_perfect_planner_selected_offspring,
 )
 from mewgenics.utils.calibration import (
-    _trait_label_from_value, _trait_level_color,
+    _trait_label_from_value,
 )
 from mewgenics.utils.cat_analysis import _cat_uid
 from mewgenics.utils.styling import _enforce_min_font_in_widget_tree
+from mewgenics.views.planner_traits import _trait_level_text_color
 
 
 class PerfectPlannerOffspringTracker(QWidget):
@@ -32,12 +34,6 @@ class PerfectPlannerOffspringTracker(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#100e0b; }"
-            "QLabel { color:#cfc6b4; }"
-            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
-            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
-        )
         self._rows: list[dict] = []
         self._render_rows: list[dict] = []
         self._selected_offspring_by_pair: dict[tuple[int, int], int] = {}
@@ -51,13 +47,13 @@ class PerfectPlannerOffspringTracker(QWidget):
         root.setSpacing(10)
 
         header = QHBoxLayout()
-        self._title = QLabel(_tr("perfect_planner.offspring_tracker.title", default="Offspring Tracker"))
-        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        self._title = QLabel(_tr("perfect_planner.offspring_tracker.title", default="Offspring tracker"))
+        set_role(self._title, "heading")
         self._summary = QLabel(_tr(
             "perfect_planner.offspring_tracker.summary_empty",
             default="Build a plan to track offspring outcomes.",
         ))
-        self._summary.setStyleSheet("color:#756d61; font-size:11px;")
+        set_role(self._summary, "muted")
         header.addWidget(self._title)
         header.addStretch()
         header.addWidget(self._summary)
@@ -68,7 +64,7 @@ class PerfectPlannerOffspringTracker(QWidget):
             default="Track each planned pair, any kittens already in the save, and the projected stat / inbreeding outcome.",
         ))
         self._desc.setWordWrap(True)
-        self._desc.setStyleSheet("color:#82a9c8; font-size:11px;")
+        set_role(self._desc, "hint")
         root.addWidget(self._desc)
 
         self._table = QTableWidget(0, 16)
@@ -114,7 +110,7 @@ class PerfectPlannerOffspringTracker(QWidget):
         self._table.setColumnWidth(0, 145)
         self._table.setColumnWidth(1, 145)
         self._table.setColumnWidth(2, 145)
-        self._table.setColumnWidth(3, 24)
+        self._table.setColumnWidth(3, 44)
         self._table.setColumnWidth(4, 44)
         for col in range(5, 12):
             self._table.setColumnWidth(col, 44)
@@ -122,24 +118,6 @@ class PerfectPlannerOffspringTracker(QWidget):
         self._table.setColumnWidth(13, 52)
         self._table.setColumnWidth(14, 60)
         self._table.setColumnWidth(15, 100)
-        self._table.setStyleSheet("""
-            QTableWidget {
-                background:#16140f;
-                color:#efe8d9;
-                border:1px solid #2c2821;
-                font-size:9px;
-            }
-            QTableWidget::item { padding:1px 2px; }
-            QHeaderView::section {
-                background:#1c1914;
-                color:#82a9c8;
-                border:none;
-                border-bottom:1px solid #2c2821;
-                padding:2px 2px;
-                font-weight:bold;
-                font-size:8px;
-            }
-        """)
         self._table.cellClicked.connect(self._on_cell_clicked)
         root.addWidget(self._table, 1)
 
@@ -152,7 +130,7 @@ class PerfectPlannerOffspringTracker(QWidget):
         self._navigate_to_cat_callback = callback
 
     def retranslate_ui(self):
-        self._title.setText(_tr("perfect_planner.offspring_tracker.title", default="Offspring Tracker"))
+        self._title.setText(_tr("perfect_planner.offspring_tracker.title", default="Offspring tracker"))
         self._desc.setText(_tr(
             "perfect_planner.offspring_tracker.description",
             default="Track each planned pair, any kittens already in the save, and the projected stat / inbreeding outcome.",
@@ -186,8 +164,8 @@ class PerfectPlannerOffspringTracker(QWidget):
     @staticmethod
     def _parent_caption(cat: Cat) -> str:
         room = cat.room_display or cat.status or "?"
-        heart = " \u2665" if getattr(cat, "lovers", None) else ""
-        return f"{cat.name}{heart}\n{cat.gender_display} \u00b7 {room}"
+        in_love = " \u00b7 in love" if getattr(cat, "lovers", None) else ""
+        return f"{cat.name}\n{cat.gender_display} \u00b7 {room}{in_love}"
 
     @staticmethod
     def _parent_tooltip(cat: Cat) -> str:
@@ -305,11 +283,13 @@ class PerfectPlannerOffspringTracker(QWidget):
         return f"Inbred {inbred} | Agg {aggression} | Lib {libido}"
 
     @staticmethod
-    def _metric_item(label: str, detail: str, bg: QColor, tooltip: str) -> QTableWidgetItem:
+    def _metric_item(label: str, detail: str, fg: QColor, tooltip: str, bg: Optional[QColor] = None) -> QTableWidgetItem:
+        """A value cell: coloured text on the normal ground (only a 7 gets a ground)."""
         item = QTableWidgetItem(label)
         item.setTextAlignment(Qt.AlignCenter)
-        item.setBackground(QBrush(bg))
-        item.setForeground(QBrush(QColor(239, 232, 217)))
+        item.setForeground(QBrush(fg))
+        if bg is not None:
+            item.setBackground(QBrush(bg))
         item.setToolTip(tooltip)
         return item
 
@@ -320,7 +300,6 @@ class PerfectPlannerOffspringTracker(QWidget):
         inbred_value: float,
     ) -> QWidget:
         wrapper = QFrame()
-        wrapper.setStyleSheet("QFrame { background: transparent; border: none; }")
         layout = QVBoxLayout(wrapper)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(2)
@@ -338,15 +317,14 @@ class PerfectPlannerOffspringTracker(QWidget):
         for col, (field, value) in enumerate(values):
             header = QLabel(field.title())
             header.setAlignment(Qt.AlignCenter)
-            header.setStyleSheet("color:#82a9c8; font-size:8px; font-weight:bold;")
+            set_role(header, "muted")
             grid.addWidget(header, 0, col)
 
             label = _trait_label_from_value(field, value) or "unknown"
             item = QLabel(label)
             item.setAlignment(Qt.AlignCenter)
             item.setStyleSheet(
-                f"background:{_trait_level_color(label).name()}; color:#efe8d9; "
-                "font-size:9px; font-weight:bold; border-radius:3px; padding:1px 4px;"
+                f"color:{_trait_level_text_color(label).name()}; font-size:{theme.SIZE_SM}px; font-weight:600;"
             )
             item.setToolTip(f"{field.title()}: {value:.3f} ({label})")
             grid.addWidget(item, 1, col)
@@ -432,14 +410,6 @@ class PerfectPlannerOffspringTracker(QWidget):
             f"Shared ancestors: {shared_total} total, {shared_recent} recent"
         )
 
-    @staticmethod
-    def _stat_tint(color: QColor, strength: float = 0.26, lift: int = 16) -> QColor:
-        return QColor(
-            min(255, int(color.red() * strength) + lift),
-            min(255, int(color.green() * strength) + lift),
-            min(255, int(color.blue() * strength) + lift),
-        )
-
     def _build_stats_widget(
         self,
         *,
@@ -460,24 +430,6 @@ class PerfectPlannerOffspringTracker(QWidget):
         table.setShowGrid(True)
         table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        table.setStyleSheet("""
-            QTableWidget {
-                background:#16140f;
-                color:#efe8d9;
-                border:1px solid #2c2821;
-                font-size:9px;
-            }
-            QTableWidget::item { padding:1px 2px; }
-            QHeaderView::section {
-                background:#1c1914;
-                color:#82a9c8;
-                border:none;
-                border-bottom:1px solid #2c2821;
-                padding:1px 2px;
-                font-weight:bold;
-                font-size:8px;
-            }
-        """)
         hh = table.horizontalHeader()
         hh.setDefaultAlignment(Qt.AlignCenter)
         for col in range(len(STAT_NAMES) + 3):
@@ -490,11 +442,12 @@ class PerfectPlannerOffspringTracker(QWidget):
         stat_map = actual_stats or {}
         trait_map = trait_values or {}
 
-        def _metric_item(text: str, bg: QColor, tooltip: str) -> QTableWidgetItem:
+        def _metric_item(text: str, fg: QColor, tooltip: str, bg: Optional[QColor] = None) -> QTableWidgetItem:
             item = QTableWidgetItem(text)
             item.setTextAlignment(Qt.AlignCenter)
-            item.setBackground(QBrush(bg))
-            item.setForeground(QBrush(QColor(239, 232, 217)))
+            item.setForeground(QBrush(fg))
+            if bg is not None:
+                item.setBackground(QBrush(bg))
             item.setToolTip(tooltip)
             return item
 
@@ -502,35 +455,31 @@ class PerfectPlannerOffspringTracker(QWidget):
             if actual_stats is not None:
                 value = int(stat_map.get(stat, 0))
                 detail = "actual"
-                base = STAT_COLORS.get(value, QColor(117, 109, 97))
-                bg = self._stat_tint(base, strength=0.28, lift=18)
+                fg, bg = theme.stat_text_color(value), theme.stat_background(value)
                 tip = f"{stat}: {value}"
                 text = str(value)
             else:
                 lo, hi = stat_ranges.get(stat, (0, 0))
                 detail = "projected"
-                base = STAT_COLORS.get(max(lo, hi), QColor(117, 109, 97))
-                bg = self._stat_tint(base, strength=0.22, lift=18)
+                fg, bg = theme.stat_text_color(max(lo, hi)), theme.stat_background(max(lo, hi))
                 expected = float(expected_stats.get(stat, hi))
                 text = f"{lo}" if lo == hi else f"{lo}-{hi}"
                 tip = f"{stat}: {lo}-{hi} (expected {expected:.1f})"
-            table.setItem(0, col, _metric_item(text, bg, tip))
-            table.setItem(1, col, _metric_item(detail, QColor(28, 25, 20), tip))
+            table.setItem(0, col, _metric_item(text, fg, tip, bg))
+            table.setItem(1, col, _metric_item(detail, QColor(theme.T3), tip))
 
         for offset, field in enumerate(("aggression", "libido", "inbredness"), start=len(STAT_NAMES)):
             value = float(trait_map.get(field, 0.0))
             text = _trait_label_from_value(field, value) or "unknown"
             detail = "actual" if actual_stats is not None else "projected"
             tip = f"{field.title()}: {value:.3f} ({text})"
-            bg = _trait_level_color(text)
-            table.setItem(0, offset, _metric_item(text, bg, tip))
-            table.setItem(1, offset, _metric_item(detail, QColor(28, 25, 20), tip))
+            table.setItem(0, offset, _metric_item(text, _trait_level_text_color(text), tip))
+            table.setItem(1, offset, _metric_item(detail, QColor(theme.T3), tip))
 
         if detail_text:
             table.setToolTip(detail_text)
         table.setFixedHeight(table.horizontalHeader().height() + sum(table.rowHeight(i) for i in range(table.rowCount())) + 6)
         wrapper = QFrame()
-        wrapper.setStyleSheet("QFrame { background: transparent; border: none; }")
         layout = QVBoxLayout(wrapper)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
@@ -613,7 +562,7 @@ class PerfectPlannerOffspringTracker(QWidget):
                 parent_a_item = QTableWidgetItem(self._parent_caption(cat_a))
                 parent_a_item.setData(Qt.UserRole, cat_a.db_key)
                 parent_a_item.setToolTip(self._parent_tooltip(cat_a))
-                parent_a_item.setForeground(QBrush(QColor(130, 169, 200)))
+                parent_a_item.setForeground(QBrush(QColor(theme.T0)))
                 icon_a = _make_tag_icon(_cat_tags(cat_a), dot_size=14, spacing=4)
                 if not icon_a.isNull():
                     parent_a_item.setIcon(icon_a)
@@ -621,7 +570,7 @@ class PerfectPlannerOffspringTracker(QWidget):
                 parent_b_item = QTableWidgetItem(self._parent_caption(cat_b))
                 parent_b_item.setData(Qt.UserRole, cat_b.db_key)
                 parent_b_item.setToolTip(self._parent_tooltip(cat_b))
-                parent_b_item.setForeground(QBrush(QColor(130, 169, 200)))
+                parent_b_item.setForeground(QBrush(QColor(theme.T0)))
                 icon_b = _make_tag_icon(_cat_tags(cat_b), dot_size=14, spacing=4)
                 if not icon_b.isNull():
                     parent_b_item.setIcon(icon_b)
@@ -639,15 +588,15 @@ class PerfectPlannerOffspringTracker(QWidget):
                     render_row = self._render_rows[current_row]
 
                     if child is not None:
-                        heart = " \u2665" if getattr(child, "lovers", None) else ""
+                        in_love = " (in love)" if getattr(child, "lovers", None) else ""
                         selected = selected_child_db == child.db_key
-                        offspring_text = f"{child.name}{heart}"
+                        offspring_text = f"{child.name}{in_love}"
                         age_text = str(child.age) if getattr(child, "age", None) is not None else "\u2014"
-                        offspring_color = QColor(147, 184, 111) if selected else QColor(130, 169, 200)
+                        offspring_color = QColor(theme.GOOD) if selected else QColor(theme.ACCENT)
                     else:
                         offspring_text = "Not yet"
                         age_text = "\u2014"
-                        offspring_color = QColor(160, 150, 138)
+                        offspring_color = QColor(theme.T3)
 
                     offspring_item = QTableWidgetItem(offspring_text)
                     offspring_item.setToolTip(
@@ -668,14 +617,21 @@ class PerfectPlannerOffspringTracker(QWidget):
                         offspring_item.setToolTip(f"{child.name} ({child.gender_display}){lover_note}{selected_note}\nClick to open in the main cat view.")
 
                     self._table.setItem(current_row, 2, offspring_item)
-                    sel_item = QTableWidgetItem("\u2611" if child is not None and selected_child_db == child.db_key else "\u2610")
+                    is_kept = child is not None and selected_child_db == child.db_key
+                    if is_kept:
+                        sel_text = _tr("perfect_planner.offspring_tracker.keep", default="Keep")
+                    elif child is not None:
+                        sel_text = _tr("perfect_planner.offspring_tracker.pick", default="Pick")
+                    else:
+                        sel_text = ""
+                    sel_item = QTableWidgetItem(sel_text)
                     sel_item.setTextAlignment(Qt.AlignCenter)
-                    sel_item.setForeground(QBrush(QColor(147, 184, 111) if child is not None and selected_child_db == child.db_key else QColor(130, 169, 200)))
+                    sel_item.setForeground(QBrush(QColor(theme.GOOD) if is_kept else QColor(theme.ACCENT)))
                     sel_item.setToolTip("Selected offspring for next breeding" if child is not None and selected_child_db == child.db_key else "Click to select this offspring")
                     self._table.setItem(current_row, 3, sel_item)
                     age_item = QTableWidgetItem(age_text)
                     age_item.setTextAlignment(Qt.AlignCenter)
-                    age_item.setForeground(QBrush(QColor(147, 184, 111) if child is not None else QColor(130, 169, 200)))
+                    age_item.setForeground(QBrush(QColor(theme.T1) if child is not None else QColor(theme.T3)))
                     age_item.setToolTip("Actual age" if child is not None else "Projected")
                     self._table.setItem(current_row, 4, age_item)
                     if child is not None:
@@ -697,28 +653,25 @@ class PerfectPlannerOffspringTracker(QWidget):
                         if stat_values is not None:
                             val = int(stat_values.get(stat, 0))
                             label = str(val)
-                            base = STAT_COLORS.get(val, QColor(117, 109, 97))
-                            bg = self._stat_tint(base, strength=0.28, lift=18)
+                            fg, bg = theme.stat_text_color(val), theme.stat_background(val)
                             tip = f"Actual {stat}: {val}"
                         else:
                             lo, hi = projection["stat_ranges"].get(stat, (0, 0))
                             label = f"{lo}" if lo == hi else f"{lo}-{hi}"
-                            base = STAT_COLORS.get(max(lo, hi), QColor(117, 109, 97))
-                            bg = self._stat_tint(base, strength=0.22, lift=18)
+                            fg, bg = theme.stat_text_color(max(lo, hi)), theme.stat_background(max(lo, hi))
                             tip = f"Projected {stat}: {lo}-{hi} (expected {float(projection.get('expected_stats', {}).get(stat, 0.0)):.1f})"
-                        self._table.setItem(current_row, stat_idx, self._metric_item(label, "", bg, tip))
+                        self._table.setItem(current_row, stat_idx, self._metric_item(label, "", fg, tip, bg))
 
                     for trait_idx, field in enumerate(("aggression", "libido", "inbredness"), start=12):
                         value = float(trait_values[field])
                         label = _trait_label_from_value(field, value) or "unknown"
-                        bg = _trait_level_color(label)
                         tip = f"{field.title()}: {value:.3f} ({label})"
-                        self._table.setItem(current_row, trait_idx, self._metric_item(label, "", bg, tip))
+                        self._table.setItem(current_row, trait_idx, self._metric_item(label, "", _trait_level_text_color(label), tip))
 
                     note_text = "Projected" if child is None else ""
                     note_item = QTableWidgetItem(note_text)
                     note_item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-                    note_item.setForeground(QBrush(QColor(220, 171, 72) if child is None else QColor(130, 169, 200)))
+                    note_item.setForeground(QBrush(QColor(theme.T2)))
                     note_item.setToolTip("Projected offspring" if child is None else "")
                     self._table.setItem(current_row, 15, note_item)
 

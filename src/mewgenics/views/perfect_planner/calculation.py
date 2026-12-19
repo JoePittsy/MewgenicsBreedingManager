@@ -31,7 +31,9 @@ from mewgenics.utils.cat_analysis import (
     _cat_uid, _cat_base_sum, _pair_breakpoint_analysis,
 )
 
+from mewgenics import theme
 from mewgenics.views.planner_traits import (
+    _coverage_color,
     _planner_trait_color, _planner_trait_summary_for_cat,
     _planner_trait_summary_for_pair,
 )
@@ -736,22 +738,17 @@ class _PerfectPlannerCalculationMixin:
             coverage_value = float(stage["coverage"])
             coverage_item = QTableWidgetItem(f"{coverage_value:.1f}/7")
             coverage_item.setTextAlignment(Qt.AlignCenter)
-            if coverage_value >= 6.0:
-                coverage_item.setForeground(QBrush(QColor(147, 184, 111)))
-            elif coverage_value >= 4.5:
-                coverage_item.setForeground(QBrush(QColor(220, 171, 72)))
-            else:
-                coverage_item.setForeground(QBrush(QColor(168, 130, 46)))
+            coverage_item.setForeground(QBrush(_coverage_color(coverage_value)))
 
             risk_value = float(stage["risk"])
             risk_item = QTableWidgetItem(f"{risk_value:.0f}%")
             risk_item.setTextAlignment(Qt.AlignCenter)
             if risk_value >= 20:
-                risk_item.setForeground(QBrush(QColor(217, 105, 93)))
+                risk_item.setForeground(QBrush(QColor(theme.BAD)))
             elif risk_value > 0:
-                risk_item.setForeground(QBrush(QColor(220, 171, 72)))
+                risk_item.setForeground(QBrush(QColor(theme.WARN)))
             else:
-                risk_item.setForeground(QBrush(QColor(147, 184, 111)))
+                risk_item.setForeground(QBrush(QColor(theme.GOOD)))
 
             details_item = QTableWidgetItem(stage["details"])
             mutation_ratio = float(stage.get("mutation_ratio", 0.0))
@@ -772,7 +769,7 @@ class _PerfectPlannerCalculationMixin:
             self._table.insertRow(row_idx)
             stage_item = QTableWidgetItem(_tr("perfect_planner.stage.excluded"))
             stage_item.setTextAlignment(Qt.AlignCenter)
-            stage_item.setForeground(QBrush(QColor(217, 105, 93)))
+            stage_item.setForeground(QBrush(QColor(theme.BAD)))
             stage_item.setData(Qt.UserRole, {
                 "stage": _tr("perfect_planner.stage.excluded"),
                 "excluded_cat_rows": [

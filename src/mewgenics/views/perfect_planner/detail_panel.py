@@ -8,33 +8,54 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QBrush, QColor
+from PySide6.QtGui import QBrush
 
 from save_parser import STAT_NAMES
 
-from mewgenics.constants import STAT_COLORS
+from mewgenics import theme
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.tags import _make_tag_icon
-from mewgenics.utils.calibration import _trait_level_color
+from mewgenics.theme import set_role
 
-from mewgenics.views.planner_traits import _planner_trait_color, _planner_trait_tooltip
+from mewgenics.views.planner_traits import (
+    _coverage_color, _planner_trait_color, _planner_trait_tooltip, _risk_color,
+    _trait_level_text_color,
+)
+
+# The target grid is a dense mini-table drawn inside a table cell, so its
+# labels carry small explicit sizes; colours all come from theme tokens.
+_GRID_HEADER_STYLE = f"color:{theme.T3}; font-size:{theme.SIZE_XS}px; font-weight:600;"
+_GRID_NAME_STYLE = f"color:{theme.T0}; font-size:{theme.SIZE_SM}px; font-weight:500;"
+_GRID_SUM_STYLE = f"color:{theme.T1}; font-size:{theme.SIZE_SM}px; font-weight:600;"
+_GRID_OFFSPRING_STYLE = f"color:{theme.T2}; font-size:{theme.SIZE_XS}px;"
+_GRID_OFFSPRING_SUM_STYLE = f"color:{theme.T2}; font-size:{theme.SIZE_SM}px; font-weight:600;"
+
+
+def _stat_cell_style(value: int) -> str:
+    """Stat value as coloured text; only a 7+ gets the seal ground."""
+    fg = theme.stat_text_color(value).name()
+    bg = theme.stat_background(value)
+    ground = f"background:{bg.name()};" if bg is not None else "background:transparent;"
+    return (
+        f"{ground} color:{fg}; font-size:{theme.SIZE_SM}px; font-weight:600;"
+        "border-radius:2px; padding:1px 4px;"
+    )
 
 
 class PerfectPlannerDetailPanel(QWidget):
     def __init__(self):
         super().__init__()
-        self.setStyleSheet("background:#100e0b; border-top:1px solid #24201a;")
         root = QVBoxLayout(self)
         root.setContentsMargins(10, 6, 10, 8)
         root.setSpacing(6)
 
         self._summary = QLabel(_tr("perfect_planner.detail.summary.select_stage"))
-        self._summary.setStyleSheet("color:#a0968a; font-size:11px;")
+        set_role(self._summary, "heading")
         self._summary.setWordWrap(True)
         root.addWidget(self._summary)
 
         self._context = QLabel("")
-        self._context.setStyleSheet("color:#82a9c8; font-size:10px; font-style:italic;")
+        set_role(self._context, "hint")
         self._context.setWordWrap(True)
         self._context.hide()
         root.addWidget(self._context)
@@ -60,18 +81,6 @@ class PerfectPlannerDetailPanel(QWidget):
         self._actions_table.setColumnWidth(1, 52)
         self._actions_table.setColumnWidth(2, 52)
         self._actions_table.verticalHeader().setDefaultSectionSize(24)
-        self._actions_table.setStyleSheet("""
-            QTableWidget {
-                background:#100e0b; alternate-background-color:#16140f;
-                color:#efe8d9; border:1px solid #2c2821; font-size:10px;
-            }
-            QTableWidget::item { padding:2px 4px; }
-            QHeaderView::section {
-                background:#24201a; color:#a0968a; padding:5px 4px;
-                border:none; border-bottom:1px solid #24201a;
-                border-right:1px solid #24201a; font-size:10px; font-weight:bold;
-            }
-        """)
         root.addWidget(self._actions_table, 1)
 
         self._excluded_table = QTableWidget(0, 12)
@@ -100,18 +109,6 @@ class PerfectPlannerDetailPanel(QWidget):
             self._excluded_table.setColumnWidth(col, 60)
             ex_hh.setSectionResizeMode(col, QHeaderView.Interactive)
         self._excluded_table.verticalHeader().setDefaultSectionSize(22)
-        self._excluded_table.setStyleSheet("""
-            QTableWidget {
-                background:#100e0b; alternate-background-color:#16140f;
-                color:#efe8d9; border:1px solid #2c2821; font-size:10px;
-            }
-            QTableWidget::item { padding:2px 3px; }
-            QHeaderView::section {
-                background:#24201a; color:#a0968a; padding:5px 4px;
-                border:none; border-bottom:1px solid #24201a;
-                border-right:1px solid #24201a; font-size:10px; font-weight:bold;
-            }
-        """)
         root.addWidget(self._excluded_table, 1)
 
     def retranslate_ui(self):
@@ -155,13 +152,10 @@ class PerfectPlannerDetailPanel(QWidget):
                 return
             color = _planner_trait_color(ratio)
             color.setAlpha(alpha)
-            border = QColor(color).lighter(135)
-            border.setAlpha(min(255, alpha + 50))
             lbl.setStyleSheet(
                 base_style
                 + f"background-color: rgba({color.red()},{color.green()},{color.blue()},{color.alpha()});"
-                + f" border:1px solid rgba({border.red()},{border.green()},{border.blue()},{border.alpha()});"
-                + " border-radius:3px; padding:1px 4px; color:#efe8d9;"
+                + f" border-radius:3px; padding:1px 4px; color:{theme.T0};"
             )
             tooltip = _planner_trait_tooltip(summary, label=label)
             if tooltip:
@@ -173,7 +167,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 continue
             hdr = QLabel(header)
             hdr.setAlignment(Qt.AlignCenter)
-            hdr.setStyleSheet("color:#4b6d89; font-size:8px; font-weight:bold;")
+            hdr.setStyleSheet(_GRID_HEADER_STYLE)
             grid.addWidget(hdr, 0, row_idx)
 
         def _parent_row(row: int, parent: dict):
@@ -185,25 +179,20 @@ class PerfectPlannerDetailPanel(QWidget):
                 parent_summaries[row - 1] if row - 1 < len(parent_summaries) else None,
                 alpha=150,
                 label=parent.get("name", "Parent"),
-                base_style="color:#efe8d9; font-size:9px; font-weight:bold;",
+                base_style=_GRID_NAME_STYLE,
             )
             if not name.toolTip():
                 name.setToolTip(parent.get("name", ""))
             grid.addWidget(name, row, 0)
             for col, stat in enumerate(STAT_NAMES, 1):
                 value = int(parent.get("stats", {}).get(stat, 0))
-                c = STAT_COLORS.get(value, QColor(117, 109, 97))
                 lbl = QLabel(str(value))
                 lbl.setAlignment(Qt.AlignCenter)
-                lbl.setStyleSheet(
-                    f"background:rgb({c.red()},{c.green()},{c.blue()});"
-                    "color:#efe8d9; font-size:9px; font-weight:bold;"
-                    "border-radius:2px; padding:1px 4px;"
-                )
+                lbl.setStyleSheet(_stat_cell_style(value))
                 grid.addWidget(lbl, row, col)
             sum_lbl = QLabel(str(int(parent.get("sum", 0))))
             sum_lbl.setAlignment(Qt.AlignCenter)
-            sum_lbl.setStyleSheet("color:#82a9c8; font-size:9px; font-weight:bold;")
+            sum_lbl.setStyleSheet(_GRID_SUM_STYLE)
             grid.addWidget(sum_lbl, row, len(STAT_NAMES) + 1)
 
         def _offspring_row(row: int, info: dict):
@@ -213,7 +202,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 pair_summary,
                 alpha=120,
                 label=_tr("perfect_planner.detail.offspring"),
-                base_style="color:#756d61; font-size:8px; font-style:italic;",
+                base_style=_GRID_OFFSPRING_STYLE,
             )
             if not name.toolTip():
                 name.setToolTip(_tr("perfect_planner.detail.offspring"))
@@ -224,7 +213,6 @@ class PerfectPlannerDetailPanel(QWidget):
                 lo = int(stat_info.get("lo", 0))
                 hi = int(stat_info.get("hi", 0))
                 expected = float(stat_info.get("expected", hi))
-                hi_color = STAT_COLORS.get(hi, QColor(117, 109, 97))
                 if lo == hi:
                     text = f"{lo}"
                 else:
@@ -232,11 +220,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 lbl = QLabel(text)
                 lbl.setAlignment(Qt.AlignCenter)
                 lbl.setToolTip(_tr("perfect_planner.detail.tooltip.stat", stat=stat, lo=lo, hi=hi, expected=f"{expected:.1f}"))
-                lbl.setStyleSheet(
-                    f"background:rgba({hi_color.red()},{hi_color.green()},{hi_color.blue()},110);"
-                    f"color:rgb({hi_color.red()},{hi_color.green()},{hi_color.blue()});"
-                    "font-size:8px; font-weight:bold; border-radius:2px; padding:1px 3px;"
-                )
+                lbl.setStyleSheet(_stat_cell_style(hi))
                 grid.addWidget(lbl, row, col)
             if sum_lo == sum_hi:
                 sum_text = str(sum_lo)
@@ -244,7 +228,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 sum_text = f"{sum_lo}-{sum_hi}"
             sum_lbl = QLabel(sum_text)
             sum_lbl.setAlignment(Qt.AlignCenter)
-            sum_lbl.setStyleSheet("color:#756d61; font-size:9px; font-weight:bold;")
+            sum_lbl.setStyleSheet(_GRID_OFFSPRING_SUM_STYLE)
             grid.addWidget(sum_lbl, row, len(STAT_NAMES) + 1)
 
         if len(parents) >= 1:
@@ -252,7 +236,7 @@ class PerfectPlannerDetailPanel(QWidget):
         if len(parents) >= 2:
             _parent_row(2, parents[1])
         _offspring_row(3, offspring)
-        container.setFixedHeight(84)
+        container.setFixedHeight(container.sizeHint().height())
         return container
 
     def show_stage(self, data: Optional[dict], context_note: Optional[str] = None):
@@ -285,7 +269,10 @@ class PerfectPlannerDetailPanel(QWidget):
                     value = int(cat_row["stats"].get(stat, 0))
                     item = QTableWidgetItem(str(value))
                     item.setTextAlignment(Qt.AlignCenter)
-                    item.setBackground(QBrush(STAT_COLORS.get(value, QColor(117, 109, 97))))
+                    item.setForeground(QBrush(theme.stat_text_color(value)))
+                    stat_bg = theme.stat_background(value)
+                    if stat_bg is not None:
+                        item.setBackground(QBrush(stat_bg))
                     self._excluded_table.setItem(row_idx, stat_col, item)
                 sum_item = QTableWidgetItem(str(int(cat_row["sum"])))
                 sum_item.setTextAlignment(Qt.AlignCenter)
@@ -295,7 +282,7 @@ class PerfectPlannerDetailPanel(QWidget):
                     trait_display = trait_text.replace("average", "avg")
                     trait_item = QTableWidgetItem(trait_display)
                     trait_item.setTextAlignment(Qt.AlignCenter)
-                    trait_item.setBackground(QBrush(_trait_level_color(trait_text)))
+                    trait_item.setForeground(QBrush(_trait_level_text_color(trait_text)))
                     self._excluded_table.setItem(row_idx, trait_col, trait_item)
             return
 
@@ -316,24 +303,13 @@ class PerfectPlannerDetailPanel(QWidget):
                 coverage_value = 0.0
             coverage_item = QTableWidgetItem(f"{float(coverage_value):.1f}/7")
             coverage_item.setTextAlignment(Qt.AlignCenter)
-            if float(coverage_value) >= 6.0:
-                coverage_item.setForeground(QBrush(QColor(147, 184, 111)))
-            elif float(coverage_value) >= 4.5:
-                coverage_item.setForeground(QBrush(QColor(220, 171, 72)))
-            else:
-                coverage_item.setForeground(QBrush(QColor(168, 130, 46)))
+            coverage_item.setForeground(QBrush(_coverage_color(coverage_value)))
 
             risk_value = action.get("risk")
             risk_item = QTableWidgetItem("—" if risk_value is None else f"{float(risk_value):.0f}%")
             risk_item.setTextAlignment(Qt.AlignCenter)
             if risk_value is not None:
-                risk = float(risk_value)
-                if risk >= 50:
-                    risk_item.setForeground(QBrush(QColor(217, 105, 93)))
-                elif risk >= 20:
-                    risk_item.setForeground(QBrush(QColor(220, 171, 72)))
-                else:
-                    risk_item.setForeground(QBrush(QColor(147, 184, 111)))
+                risk_item.setForeground(QBrush(_risk_color(risk_value)))
 
             if action.get("target_grid"):
                 self._actions_table.setCellWidget(row, 0, self._build_target_grid(action))

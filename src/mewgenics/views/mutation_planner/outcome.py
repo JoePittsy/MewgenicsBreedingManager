@@ -5,12 +5,15 @@ from PySide6.QtWidgets import (
     QAbstractItemView, QHeaderView,
 )
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QBrush
 
 from save_parser import (
     Cat, STAT_NAMES, kinship_coi, _stimulation_inheritance_weight,
     _inheritance_candidates, _malady_breakdown,
 )
 
+from mewgenics import theme
+from mewgenics.theme import set_role
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.abilities import _mutation_display_name
 
@@ -41,20 +44,20 @@ class _MutationPlannerOutcomeMixin:
         if len(selected) == 2:
             self._selected_pair = selected
             self._pair_label.setText(f"Pair: {selected[0].name} \u00d7 {selected[1].name}")
-            self._pair_label.setStyleSheet("color:#93b86f; font-size:11px; font-weight:bold;")
+            set_role(self._pair_label, "good")
             self._update_outcome_panel(selected[0], selected[1])
             self._session_state["last_mode"] = "pair"
             self._save_session_state()
         elif len(selected) == 1:
             self._selected_pair = selected
             self._pair_label.setText(_tr("mutation_planner.selected_one", name=selected[0].name))
-            self._pair_label.setStyleSheet("color:#dcab48; font-size:11px;")
+            set_role(self._pair_label, "warn")
             self._clear_outcome_panel()
             self._save_session_state()
         else:
             self._selected_pair.clear()
             self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-            self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
+            set_role(self._pair_label, "muted")
             self._clear_outcome_panel()
             self._save_session_state()
 
@@ -65,19 +68,20 @@ class _MutationPlannerOutcomeMixin:
             if child.widget():
                 child.widget().deleteLater()
         self._outcome_placeholder = QLabel(_tr("mutation_planner.outcome.placeholder_pair"))
-        self._outcome_placeholder.setStyleSheet("color:#4b4539; font-size:12px;")
+        set_role(self._outcome_placeholder, "muted")
         self._outcome_placeholder.setWordWrap(True)
         layout.addWidget(self._outcome_placeholder)
         layout.addStretch()
 
     def _sec_label(self, text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet("color:#82a9c8; font-size:13px; font-weight:bold; padding:4px 0 2px 0;")
+        set_role(lbl, "section")
+        lbl.setContentsMargins(0, 6, 0, 2)
         return lbl
 
     def _info_label(self, text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet("color:#cfc6b4; font-size:11px;")
+        set_role(lbl, "body")
         lbl.setWordWrap(True)
         return lbl
 
@@ -92,9 +96,9 @@ class _MutationPlannerOutcomeMixin:
         favor_weight = _stimulation_inheritance_weight(stim)
 
         # ── Header ──
-        layout.addWidget(self._sec_label(
-            f"{cat_a.name} \u00d7 {cat_b.name}"
-        ))
+        pair_title = QLabel(f"{cat_a.name} \u00d7 {cat_b.name}")
+        set_role(pair_title, "heading")
+        layout.addWidget(pair_title)
 
         # ── Top summary strip: stats table + pair context ──
         stat_table = QTableWidget(7, 4)
@@ -108,9 +112,6 @@ class _MutationPlannerOutcomeMixin:
         stat_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         stat_table.setSelectionMode(QAbstractItemView.NoSelection)
         stat_table.setMaximumHeight(30 + 7 * 26)
-        stat_table.setStyleSheet(
-            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; font-size:11px; }"
-        )
         shh = stat_table.horizontalHeader()
         shh.setSectionResizeMode(0, QHeaderView.Interactive)
         shh.setSectionResizeMode(1, QHeaderView.Interactive)
@@ -131,12 +132,14 @@ class _MutationPlannerOutcomeMixin:
                 likely = f"{b_val} ({favor_weight*100:.0f}%) or {a_val} ({(1-favor_weight)*100:.0f}%)"
 
             stat_table.setItem(row, 0, QTableWidgetItem(stat_name))
-            a_item = QTableWidgetItem(str(a_val))
-            a_item.setTextAlignment(Qt.AlignCenter)
-            stat_table.setItem(row, 1, a_item)
-            b_item = QTableWidgetItem(str(b_val))
-            b_item.setTextAlignment(Qt.AlignCenter)
-            stat_table.setItem(row, 2, b_item)
+            for col, val in ((1, a_val), (2, b_val)):
+                val_item = QTableWidgetItem(str(val))
+                val_item.setTextAlignment(Qt.AlignCenter)
+                val_item.setForeground(QBrush(theme.stat_text_color(val)))
+                seal = theme.stat_background(val)
+                if seal is not None:
+                    val_item.setBackground(QBrush(seal))
+                stat_table.setItem(row, col, val_item)
             stat_table.setItem(row, 3, QTableWidgetItem(likely))
 
         stat_table.setToolTip(
@@ -144,7 +147,7 @@ class _MutationPlannerOutcomeMixin:
         )
 
         pair_context = QFrame()
-        pair_context.setStyleSheet("QFrame { background:#100e0b; border:1px solid #2c2821; border-radius:4px; }")
+        set_role(pair_context, "panel")
         pair_context_layout = QVBoxLayout(pair_context)
         pair_context_layout.setContentsMargins(10, 8, 10, 8)
         pair_context_layout.setSpacing(4)
@@ -221,7 +224,7 @@ class _MutationPlannerOutcomeMixin:
         ))
 
         note_lbl = QLabel(_tr("mutation_planner.pair.note"))
-        note_lbl.setStyleSheet("color:#756d61; font-size:10px; font-style:italic;")
+        set_role(note_lbl, "muted")
         note_lbl.setWordWrap(True)
         layout.addWidget(note_lbl)
         # ── Visual Mutation Inheritance ──
@@ -253,9 +256,6 @@ class _MutationPlannerOutcomeMixin:
             mut_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
             mut_table.setSelectionMode(QAbstractItemView.NoSelection)
             mut_table.setMaximumHeight(min(30 + len(all_groups) * 26, 300))
-            mut_table.setStyleSheet(
-                "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; font-size:11px; }"
-            )
             mhh = mut_table.horizontalHeader()
             mhh.setSectionResizeMode(0, QHeaderView.Interactive)
             mhh.setSectionResizeMode(1, QHeaderView.Stretch)

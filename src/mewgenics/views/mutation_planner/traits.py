@@ -5,7 +5,7 @@ from typing import Optional
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QSpinBox, QPushButton, QTableWidgetItem,
-    QToolButton,
+    QToolButton, QSizePolicy,
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
@@ -21,6 +21,17 @@ from mewgenics.utils.planner_state import MUTATION_CLASS_MODES
 from mewgenics.models.cat_table_model import _SortByUserRoleItem
 
 from mewgenics.views.planner_traits import _planner_trait_name_colors
+from mewgenics import theme
+from mewgenics.theme import set_role
+
+
+def _trait_selected_text() -> str:
+    return _tr("mutation_planner.trait_selected", default="Yes")
+
+
+def _weight_spin_style(weight: int) -> str:
+    """A negative (unwanted) weight reads in the bad colour; otherwise default."""
+    return f"QSpinBox {{ color:{theme.BAD}; }}" if weight < 0 else ""
 
 
 class _MutationPlannerTraitsMixin:
@@ -207,7 +218,7 @@ class _MutationPlannerTraitsMixin:
             )
             fg, bg = _planner_trait_name_colors(weight)
 
-            sel_item = _SortByUserRoleItem("\u2713" if weight != 0 else "")
+            sel_item = _SortByUserRoleItem(_trait_selected_text() if weight != 0 else "")
             sel_item.setData(Qt.UserRole, abs(weight) if weight != 0 else 0)
             sel_item.setTextAlignment(Qt.AlignCenter)
             if weight != 0:
@@ -277,7 +288,7 @@ class _MutationPlannerTraitsMixin:
             item.setFont(font)
             sel_item = self._trait_table.item(row, 0)
             if sel_item is not None:
-                sel_item.setText("\u2713" if weight != 0 else "")
+                sel_item.setText(_trait_selected_text() if weight != 0 else "")
                 sel_item.setData(Qt.UserRole, abs(weight) if weight != 0 else 0)
                 if weight != 0:
                     sel_item.setForeground(fg)
@@ -376,7 +387,7 @@ class _MutationPlannerTraitsMixin:
         self._cat_table.blockSignals(False)
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
+        set_role(self._pair_label, "muted")
         self._update_trait_detail_panel(self._active_trait_data)
         self._clear_outcome_panel()
         self._refresh_table()
@@ -389,7 +400,7 @@ class _MutationPlannerTraitsMixin:
             self._trait_detail_meta.setText(_tr("mutation_planner.no_traits_selected"))
             self._trait_detail_desc.setText(_tr("mutation_planner.no_traits_selected"))
             self._trait_info_label.setText("")
-            self._trait_info_label.setStyleSheet("color:#756d61; font-size:11px;")
+            set_role(self._trait_info_label, "muted")
             return
 
         category, key = trait_data
@@ -410,7 +421,7 @@ class _MutationPlannerTraitsMixin:
         desc = row_data["desc"] or _tr("mutation_planner.no_description", default="No description available")
         self._trait_detail_desc.setText(desc)
         self._trait_info_label.setText(_tr("mutation_planner.trait_info.carriers_found", count=row_data["cats"]))
-        self._trait_info_label.setStyleSheet("color:#93b86f; font-size:11px;")
+        set_role(self._trait_info_label, "good")
 
     def _on_target_trait_changed(self):
         data = self._trait_combo.currentData()
@@ -435,7 +446,7 @@ class _MutationPlannerTraitsMixin:
         self._update_trait_detail_panel(self._active_trait_data)
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
+        set_role(self._pair_label, "muted")
         self._clear_outcome_panel()
         self._refresh_table()
         self._save_session_state()
@@ -508,7 +519,7 @@ class _MutationPlannerTraitsMixin:
         self._set_active_mode_traits(new_traits)
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
+        set_role(self._pair_label, "muted")
         self._active_trait_data = trait_datas[-1] if trait_datas else None
         self._cat_table.blockSignals(True)
         self._cat_table.clearSelection()
@@ -580,7 +591,7 @@ class _MutationPlannerTraitsMixin:
         self._active_trait_data = None
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
+        set_role(self._pair_label, "muted")
         self._rebuild_traits_list()
         self._refresh_trait_table_name_styles()
         self._clear_outcome_panel()
@@ -601,7 +612,7 @@ class _MutationPlannerTraitsMixin:
         self._active_trait_data = None
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
+        set_role(self._pair_label, "muted")
         self._update_trait_detail_panel(None)
         self._clear_outcome_panel()
         self._refresh_trait_table_name_styles()
@@ -661,13 +672,12 @@ class _MutationPlannerTraitsMixin:
 
         for i, trait in enumerate(self._selected_traits):
             row = QWidget()
-            row.setStyleSheet("QWidget { background:#1c1914; border-radius:3px; }")
+            set_role(row, "panel")
             row_layout = QVBoxLayout(row)
             row_layout.setContentsMargins(6, 4, 4, 4)
             row_layout.setSpacing(3)
 
             top = QWidget()
-            top.setStyleSheet("background:transparent;")
             top_layout = QHBoxLayout(top)
             top_layout.setContentsMargins(0, 0, 0, 0)
             top_layout.setSpacing(6)
@@ -677,54 +687,41 @@ class _MutationPlannerTraitsMixin:
             lbl.setToolButtonStyle(Qt.ToolButtonTextOnly)
             lbl.setAutoRaise(True)
             lbl.setCursor(Qt.PointingHandCursor)
-            fg_hex, bg_hex, border_hex = _planner_trait_name_palette(trait.get("weight", 0))
+            fg_hex, bg_hex, _border_hex = _planner_trait_name_palette(trait.get("weight", 0))
             if bg_hex:
+                # Runtime colour from the trait's weight (wanted / unwanted).
                 lbl.setStyleSheet(
                     "QToolButton {"
-                    f" color:{fg_hex}; background:{bg_hex}; border:1px solid {border_hex};"
-                    " border-radius:3px; padding:2px 4px; font-size:10px; text-align:left; }"
+                    f" color:{fg_hex}; background:{bg_hex}; border:none;"
+                    f" border-radius:3px; padding:2px 6px; font-size:{theme.SIZE_SM}px; text-align:left; }}"
                 )
             else:
-                lbl.setStyleSheet("QToolButton { color:#cfc6b4; font-size:10px; border:none; background:transparent; text-align:left; }")
+                lbl.setStyleSheet(
+                    f"QToolButton {{ color:{theme.T1}; font-size:{theme.SIZE_SM}px; border:none;"
+                    " background:transparent; text-align:left; }"
+                )
             lbl.clicked.connect(lambda _checked=False, t=trait: self._activate_trait_filter((t["category"], t["key"]), source="selected_trait"))
             top_layout.addWidget(lbl, 1)
 
             wt_label = QLabel(_tr("mutation_planner.weight_short"))
-            wt_label.setStyleSheet("color:#a0968a; font-size:10px;")
+            set_role(wt_label, "muted")
             top_layout.addWidget(wt_label)
 
             spin = QSpinBox()
             spin.setRange(-10, 10)
             spin.setValue(trait["weight"])
-            spin.setFixedWidth(45)
-
-            def _spin_style(v):
-                if v < 0:
-                    return ("QSpinBox { background:#100e0b; color:#d9695d; border:1px solid #2c2821;"
-                            " border-radius:3px; padding:1px; font-size:10px; }")
-                return ("QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
-                        " border-radius:3px; padding:1px; font-size:10px; }")
-
-            spin.setStyleSheet(_spin_style(trait["weight"]))
+            spin.setFixedWidth(64)
+            spin.setStyleSheet(_weight_spin_style(trait["weight"]))
             idx = i  # capture for lambda
             spin.valueChanged.connect(lambda v, ii=idx, s=spin: (
                 self._on_trait_weight_changed(ii, v),
-                s.setStyleSheet(
-                    "QSpinBox { background:#100e0b; color:#d9695d; border:1px solid #2c2821;"
-                    " border-radius:3px; padding:1px; font-size:10px; }" if v < 0
-                    else "QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
-                    " border-radius:3px; padding:1px; font-size:10px; }"
-                )
+                s.setStyleSheet(_weight_spin_style(v)),
             ))
             top_layout.addWidget(spin)
 
             remove_btn = QPushButton(_tr("mutation_planner.remove_trait"))
-            remove_btn.setFixedSize(20, 20)
-            remove_btn.setStyleSheet(
-                "QPushButton { background:#24201a; color:#d9695d; border:none; "
-                "border-radius:3px; font-size:10px; font-weight:bold; }"
-                "QPushButton:hover { background:#2c2821; }"
-            )
+            set_role(remove_btn, "ghost")
+            remove_btn.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
             remove_btn.clicked.connect(lambda _, ii=idx: self._on_remove_trait(ii))
             top_layout.addWidget(remove_btn)
             row_layout.addWidget(top)
@@ -742,14 +739,14 @@ class _MutationPlannerTraitsMixin:
             if meta_parts:
                 meta_label = QLabel("  |  ".join(meta_parts))
                 meta_label.setWordWrap(True)
-                meta_label.setStyleSheet("color:#82a9c8; font-size:10px;")
+                set_role(meta_label, "hint")
                 row_layout.addWidget(meta_label)
 
             desc = str(trait.get("desc") or "").strip()
             if desc:
                 desc_label = QLabel(desc)
                 desc_label.setWordWrap(True)
-                desc_label.setStyleSheet("color:#82a9c8; font-size:10px;")
+                set_role(desc_label, "muted")
                 row_layout.addWidget(desc_label)
 
             layout.insertWidget(layout.count() - 1, row)  # insert before stretch

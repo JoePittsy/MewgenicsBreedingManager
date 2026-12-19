@@ -8,34 +8,78 @@ from save_parser import Cat
 from mewgenics.utils.abilities import (
     _cat_has_trait, _planner_trait_display_name, _planner_trait_name_palette,
 )
+from mewgenics import theme
 from mewgenics.utils.styling import _blend_qcolor
 
 
 def _planner_trait_color(ratio: float) -> QColor:
-    """Return a tint color for mutation-planner trait coverage."""
+    """Return a quiet ground tint for mutation-planner trait coverage.
+
+    Wanted traits lean sage (good), unwanted ones lean brick (bad); a zero
+    ratio stays on the raised neutral ground.
+    """
     ratio = max(-1.0, min(1.0, float(ratio)))
-    neutral = QColor(36, 32, 26)
-    positive_low = QColor(237, 174, 140)
-    positive_high = QColor(147, 184, 111)
-    negative = QColor(165, 75, 64)
+    neutral = QColor(theme.N3)
     if ratio > 0:
-        warm = _blend_qcolor(positive_low, positive_high, min(ratio, 1.0))
-        return _blend_qcolor(neutral, warm, 0.28 + 0.58 * min(ratio, 1.0))
+        return _blend_qcolor(neutral, QColor(theme.GOOD), 0.14 + 0.30 * min(ratio, 1.0))
     if ratio < 0:
-        return _blend_qcolor(neutral, negative, 0.36 + 0.54 * min(abs(ratio), 1.0))
+        return _blend_qcolor(neutral, QColor(theme.BAD), 0.18 + 0.30 * min(abs(ratio), 1.0))
     return neutral
 
 
 def _planner_trait_style(ratio: float, *, alpha: int = 150) -> str:
     color = _planner_trait_color(ratio)
     color.setAlpha(max(0, min(255, int(alpha))))
-    border = QColor(color).lighter(135)
-    border.setAlpha(max(0, min(255, int(alpha + 40))))
     return (
         f"background-color: rgba({color.red()},{color.green()},{color.blue()},{color.alpha()});"
-        f"color:#efe8d9; border:1px solid rgba({border.red()},{border.green()},{border.blue()},{border.alpha()});"
-        "border-radius:3px; padding:1px 4px;"
+        f"color:{theme.T0}; border:none; border-radius:3px; padding:1px 4px;"
     )
+
+
+def _coverage_color(coverage: float) -> QColor:
+    """Text colour for a 'sevens covered' value out of 7."""
+    value = float(coverage)
+    if value >= 6.0:
+        return QColor(theme.GOOD)
+    if value >= 4.5:
+        return QColor(theme.WARN)
+    return QColor(theme.T2)
+
+
+def _risk_color(risk: float) -> QColor:
+    """Text colour for an inbreeding-risk percentage."""
+    value = float(risk)
+    if value >= 50:
+        return QColor(theme.BAD)
+    if value >= 20:
+        return QColor(theme.WARN)
+    return QColor(theme.GOOD)
+
+
+_TRAIT_LEVEL_TEXT = {
+    "low": theme.GOOD,
+    "not": theme.GOOD,
+    "low to average": theme.GOOD,
+    "not to slightly": theme.GOOD,
+    "slightly to moderately": theme.GOOD,
+    "average": theme.T1,
+    "slightly": theme.T1,
+    "average to high": theme.WARN,
+    "moderately to highly": theme.WARN,
+    "high": theme.BAD,
+    "moderately": theme.BAD,
+    "highly": theme.BAD,
+    "extremely": theme.BAD,
+}
+
+
+def _trait_level_text_color(label: str) -> QColor:
+    """Text colour for an aggression / libido / inbredness level word.
+
+    Same reading as the old filled cells (low is safe, high is risky), but as
+    coloured text on the normal ground.
+    """
+    return QColor(_TRAIT_LEVEL_TEXT.get(str(label or "").strip().lower(), theme.T3))
 
 
 def _planner_trait_name_colors(weight: float) -> tuple[QColor, Optional[QColor]]:

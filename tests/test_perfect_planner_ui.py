@@ -2082,18 +2082,18 @@ def test_offspring_tracker_selection_is_exclusive_and_persistent(qt_app, planner
     tracker.set_rows(rows)
     tracker._on_cell_clicked(0, 3)
 
-    assert tracker._table.item(0, 3).text() == "☑"
-    assert tracker._table.item(1, 3).text() == "☐"
+    assert tracker._table.item(0, 3).text() == "Keep"
+    assert tracker._table.item(1, 3).text() == "Pick"
     assert mm._load_perfect_planner_selected_offspring() == {"uid-a|uid-b": "uid-c1"}
 
     restored = mm.PerfectPlannerOffspringTracker()
     restored.set_rows(rows)
-    assert restored._table.item(0, 3).text() == "☑"
-    assert restored._table.item(1, 3).text() == "☐"
+    assert restored._table.item(0, 3).text() == "Keep"
+    assert restored._table.item(1, 3).text() == "Pick"
 
     restored._on_cell_clicked(1, 3)
-    assert restored._table.item(0, 3).text() == "☐"
-    assert restored._table.item(1, 3).text() == "☑"
+    assert restored._table.item(0, 3).text() == "Pick"
+    assert restored._table.item(1, 3).text() == "Keep"
     assert mm._load_perfect_planner_selected_offspring() == {"uid-a|uid-b": "uid-c2"}
 
 
@@ -2112,7 +2112,7 @@ def test_offspring_tracker_keeps_clicked_row_selected_after_refresh(qt_app, plan
 
     assert tracker._table.currentRow() == 0
     assert tracker._table.currentColumn() == 3
-    assert tracker._table.item(0, 3).text() == "☑"
+    assert tracker._table.item(0, 3).text() == "Keep"
 
 
 def test_offspring_tracker_keeps_row_order_when_sorting_was_enabled(qt_app, planner_config):

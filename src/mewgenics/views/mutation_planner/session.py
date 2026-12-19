@@ -1,5 +1,6 @@
 """Session-state persistence for MutationDisorderPlannerView."""
 
+from mewgenics.theme import set_role
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.cat_analysis import _cat_uid
 from mewgenics.utils.planner_state import (
@@ -111,7 +112,7 @@ class _MutationPlannerSessionMixin:
             self._active_trait_data = None
             self._browse_trait_datas = []
             self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-            self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
+            set_role(self._pair_label, "muted")
             if self._trait_combo.count():
                 self._trait_combo.setCurrentIndex(0)
             self._cat_table.clearSelection()
