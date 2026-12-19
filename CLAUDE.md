@@ -93,6 +93,7 @@ src/
       furniture.py                  # FurnitureView
       recommendations.py            # RecommendationsView (keep / adventure / donate per cat)
       assistant.py                  # AssistantView: Ask Claude chat (Claude Agent SDK, read-only tools)
+      chat_render.py                # Markdown to Qt rich text for chat replies, cat links, stats card
     utils/
       paths.py                      # Bundle dir, save dir, gpak paths, file finders
       config.py                     # App config load/save, UI state, splitter persistence

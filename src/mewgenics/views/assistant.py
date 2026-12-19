@@ -14,15 +14,17 @@ import shutil
 import threading
 from typing import Callable, Optional
 
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QThread, QUrl, Signal
+from PySide6.QtGui import QCursor, QDesktopServices
 from PySide6.QtWidgets import (
-    QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QTextBrowser, QVBoxLayout, QWidget,
+    QToolTip, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QTextBrowser, QVBoxLayout, QWidget,
 )
 
 from error_logging import log_suppressed
 from mewgenics import theme
 from mewgenics.ai.tools import SYSTEM_PROMPT, TOOLS, SaveContext, ToolError, call_tool, json_schema
 from mewgenics.utils.localization import _tr
+from mewgenics.views.chat_render import NameLinker, cat_card_html, chat_css, markdown_to_html
 
 logger = logging.getLogger("mewgenics.assistant")
 
@@ -190,6 +192,9 @@ class AssistantView(QWidget):
         self._worker: Optional[AssistantWorker] = None
         self._busy = False
         self._log: list[tuple[str, str]] = []
+        self._linker = NameLinker()
+        self._cats_by_key: dict = {}
+        self._navigate: Optional[Callable[[int], None]] = None
 
         vb = QVBoxLayout(self)
         vb.setContentsMargins(16, 12, 16, 12)
@@ -201,7 +206,10 @@ class AssistantView(QWidget):
                     "Claude can read your loaded save but can't change anything.")), "hint"))
 
         self._transcript = theme.set_role(QTextBrowser(), "doc")
-        self._transcript.setOpenExternalLinks(False)
+        self._transcript.setOpenLinks(False)
+        self._transcript.document().setDefaultStyleSheet(chat_css())
+        self._transcript.highlighted.connect(self._on_link_hover)
+        self._transcript.anchorClicked.connect(self._on_link_click)
         vb.addWidget(self._transcript, 1)
 
         self._status = theme.set_role(QLabel(""), "muted")
@@ -236,6 +244,12 @@ class AssistantView(QWidget):
     def set_context(self, cats, accessible_keys, save_path: str = "") -> None:
         self._ctx = SaveContext(cats=list(cats or []), accessible_keys=set(accessible_keys or ()),
                                 save_path=save_path or "")
+        self._rebuild_linker()
+        if self._log:
+            self._render()  # re-link names against the reloaded save
+
+    def set_navigate_to_cat_callback(self, callback: Callable[[int], None]) -> None:
+        self._navigate = callback
 
     def _get_ctx(self) -> Optional[SaveContext]:
         return self._ctx
@@ -321,13 +335,61 @@ class AssistantView(QWidget):
         self._render()
 
     def _render(self) -> None:
+        import html as _html
         names = {"you": "You", "claude": "Claude", "error": "Note"}
         parts = []
-        for who, text in self._log:
-            parts.append(f"**{_tr('assistant.' + who, default=names[who])}**\n\n{text}")
-        self._transcript.setMarkdown("\n\n---\n\n".join(parts))
+        for n, (who, text) in enumerate(self._log):
+            if who == "you" and n:
+                parts.append("<hr>")
+            label = _html.escape(_tr("assistant." + who, default=names[who]))
+            parts.append(f'<p class="who">{label}</p>')
+            if who == "you":
+                parts.append("<p>" + _html.escape(text).replace("\n", "<br>") + "</p>")
+            else:
+                body = markdown_to_html(text, self._linker)
+                parts.append(f'<div class="note">{body}</div>' if who == "error" else body)
+        self._transcript.setHtml("\n".join(parts))
         bar = self._transcript.verticalScrollBar()
         bar.setValue(bar.maximum())
+
+    # ── cat links ────────────────────────────────────────────────────────
+    def _rebuild_linker(self) -> None:
+        cats = self._ctx.cats if self._ctx else []
+        # Living cats first, so a reused name links to the cat you still have.
+        ordered = sorted(cats, key=lambda c: (c.status == "Gone", c.status != "In House", c.db_key))
+        self._cats_by_key = {c.db_key: c for c in cats}
+        self._linker = NameLinker((c.name, c.db_key) for c in ordered)
+
+    def _cat_from_url(self, url: QUrl):
+        if url.scheme() != "cat":
+            return None
+        try:
+            return self._cats_by_key.get(int(url.path() or url.toString().split(":", 1)[1]))
+        except ValueError:
+            return None
+
+    def _on_link_hover(self, url: QUrl) -> None:
+        cat = self._cat_from_url(url)
+        if cat is None:
+            QToolTip.hideText()
+            return
+        from mewgenics.utils.cat_analysis import _donation_candidate_reason, _is_exceptional_breeder
+        ctx = self._ctx
+        card = cat_card_html(
+            cat,
+            can_adventure=bool(ctx and cat.status == "In House" and cat.db_key in ctx.accessible_keys),
+            donation_reason=_donation_candidate_reason(cat) if cat.status == "In House" else None,
+            exceptional=bool(_is_exceptional_breeder(cat)),
+        )
+        QToolTip.showText(QCursor.pos(), card, self._transcript)
+
+    def _on_link_click(self, url: QUrl) -> None:
+        cat = self._cat_from_url(url)
+        if cat is not None:
+            if self._navigate is not None:
+                self._navigate(cat.db_key)
+        elif url.scheme() in ("http", "https"):
+            QDesktopServices.openUrl(url)
 
     def _shutdown_worker(self) -> None:
         if self._worker is not None:

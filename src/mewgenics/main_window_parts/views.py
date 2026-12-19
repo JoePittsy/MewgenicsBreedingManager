@@ -213,6 +213,7 @@ class ViewsMixin:
         self._assistant_view = AssistantView(self)
         self._assistant_view.hide()
         self._content_vb.addWidget(self._assistant_view, 1)
+        self._assistant_view.set_navigate_to_cat_callback(self._navigate_to_cat)
 
     def _ensure_furniture_view(self):
         if self._furniture_view is not None:
