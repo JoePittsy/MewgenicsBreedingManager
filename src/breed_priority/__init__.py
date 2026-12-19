@@ -44,7 +44,6 @@ from PySide6.QtCore import Qt, QTimer, QThread, Signal
 from PySide6.QtGui import QColor, QBrush
 
 # ── Re-exports for external consumers ────────────────────────────────────────
-from .styles import SPLITTER_V_STYLE, SPLITTER_H_STYLE  # noqa: F401
 from .scoring import compute_breed_priority_score         # noqa: F401
 
 # ── Shared imports (kept so the package namespace is unchanged) ───────────────
@@ -73,14 +72,6 @@ from .theme import (
     CLR_BG_MAIN, CLR_BG_ALT, CLR_BG_SCORE_AREA, CLR_BG_PANEL,
     CLR_BG_HEADER, CLR_BG_HEADER_BDR, CLR_BG_DEEP,
     CLR_SURFACE_SEPARATOR, _NEUTRAL_SURFACE,
-)
-from .styles import (
-    SEGMENTED_CONTROL_BUTTON_STYLE, GROUP_LABEL_TEXT_STYLE,
-    ACTION_BUTTON_PRIMARY_EMPHASIS_STYLE, ACTION_BUTTON_PRIMARY_STYLE,
-    ACTION_BUTTON_SECONDARY_STYLE, ACTION_BUTTON_SECONDARY_LARGE_STYLE, TOGGLE_BUTTON_INACTIVE_STYLE,
-    PRIORITY_TABLE_STYLE, PRIORITY_COMBO_STYLE,
-    TRAIT_TAB_ABILITIES_STYLE, TRAIT_TAB_MUTATIONS_STYLE,
-    checkbox_style,
 )
 from .columns import (
     COL_NAME, COL_LOC, COL_INJ, _STAT_COL_NAMES, _COL_STAT_START,
@@ -210,10 +201,6 @@ class BreedPriorityView(
         self._scoring_stale: bool = False  # recompute requested while hidden
         self._load_ratings()
         self._build_ui()
-        self.setStyleSheet(
-            f"QToolTip {{ background:{CLR_BG_PANEL}; color:{CLR_TEXT_SECONDARY};"
-            f" border:1px solid {CLR_BG_HEADER_BDR}; }}"
-        )
         self._col_save_timer = QTimer(self)
         self._col_save_timer.setSingleShot(True)
         self._col_save_timer.setInterval(600)

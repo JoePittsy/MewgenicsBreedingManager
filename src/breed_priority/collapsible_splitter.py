@@ -5,8 +5,12 @@ arrow indicator tab. No drag-to-resize.
 """
 
 from PySide6.QtWidgets import QSplitter, QSplitterHandle
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QBrush, QPainter, QFont
+from PySide6.QtCore import Qt, QRect
+from PySide6.QtGui import QColor, QBrush, QPainter
+
+from mewgenics import theme as _t
+
+from .icons import paint_triangle
 
 
 # Must fit: room-row fixed labels (3×32 + 44 = 140px) + longest room-name checkbox
@@ -18,15 +22,17 @@ LEFT_PANEL_W = 280   # expanded width of the left scope/weights panel
 class CollapseHandle(QSplitterHandle):
     """Vertical splitter handle that collapses/expands the left pane on click.
 
-    Draws a centred tab indicator (◀ / ▶) instead of offering drag-to-resize.
+    Draws a centred tab with a painted arrow instead of offering drag-to-resize.
     """
 
     _TAB_H   = 44
-    _BG      = QColor("#16140f")
-    _TAB_BG  = QColor("#2c2821")
-    _TAB_BDR = QColor("#6d3b23")
-    _ARROW   = QColor("#82a9c8")
-    _ARROW_H = QColor("#82a9c8")
+    _BG      = QColor(_t.N1)
+    _LINE    = QColor(_t.N4)
+    _TAB_BG  = QColor(_t.N3)
+    _TAB_HOV = QColor(_t.N4)
+    _TAB_BDR = QColor(_t.N5)
+    _ARROW   = QColor(_t.T2)
+    _ARROW_H = QColor(_t.T0)
 
     def __init__(self, orientation, parent):
         super().__init__(orientation, parent)
@@ -58,7 +64,7 @@ class CollapseHandle(QSplitterHandle):
 
         # Subtle centre line
         cx = r.width() // 2
-        painter.setPen(QColor("#24201a"))
+        painter.setPen(self._LINE)
         painter.drawLine(cx, 0, cx, r.height())
 
         # Tab pill centred vertically
@@ -67,21 +73,17 @@ class CollapseHandle(QSplitterHandle):
         tab_x   = (r.width() - tab_w) // 2
         tab_y   = (r.height() - tab_h) // 2
 
-        tab_color = self._TAB_BDR if self._hovered else self._TAB_BG
+        tab_color = self._TAB_HOV if self._hovered else self._TAB_BG
         painter.setBrush(QBrush(tab_color))
         painter.setPen(self._TAB_BDR)
         painter.drawRoundedRect(tab_x, tab_y, tab_w, tab_h, 4, 4)
 
-        # Arrow (◀ collapsed → ▶ expand, ◀ expanded → collapse)
+        # Arrow: points right when collapsed (expand), left when expanded (collapse)
         collapsed = self.splitter().sizes()[0] == 0
-        arrow = "▶" if collapsed else "◀"
         arrow_color = self._ARROW_H if self._hovered else self._ARROW
-        painter.setPen(arrow_color)
-        font = QFont()
-        font.setPointSize(7)
-        font.setBold(True)
-        painter.setFont(font)
-        painter.drawText(tab_x, tab_y, tab_w, tab_h, Qt.AlignCenter, arrow)
+        paint_triangle(painter, QRect(tab_x, tab_y, tab_w, tab_h),
+                       "right" if collapsed else "left", arrow_color, size=8.0)
+        painter.end()
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:

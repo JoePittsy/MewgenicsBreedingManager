@@ -23,23 +23,13 @@ from mewgenics.scoring.cat_stats import (  # noqa: F401
     get_class_stat_bonuses,
 )
 
-from .styles import (
-    ACTION_BUTTON_SECONDARY_LARGE_STYLE, checkbox_style, PRIORITY_TABLE_STYLE,
-)
-from .theme import (
-    CLR_BG_SCORE_AREA, CLR_TEXT_PRIMARY, CLR_TEXT_MUTED,
-    CLR_BG_HEADER, CLR_VALUE_NEG, CLR_VALUE_POS, CLR_DESIRABLE, CLR_NEUTRAL,
-    CLR_SURFACE_SEPARATOR,
-)
+from mewgenics import theme as _t
+from mewgenics.theme import set_role
+
+from .theme import CLR_TEXT_MUTED, CLR_VALUE_NEG, CLR_VALUE_POS
 
 
 _STAT_MAX_BASE = 7   # highest achievable base value in-game
-
-# Stat value → foreground color
-_STAT_COLOR = {
-    7: CLR_DESIRABLE,
-    6: CLR_NEUTRAL,
-}
 
 _COL_NAME = 0
 _COL_LOC  = 1
@@ -127,29 +117,22 @@ class StatsOverviewDialog(QDialog):
         self._col_fx     = 3 + n
         self._num_cols   = 4 + n   # Name, Loc, n stats, Sum, Effects
 
-        self.setWindowTitle("Current Stats Overview")
+        self.setWindowTitle("Current stats overview")
         self.setWindowFlags(self.windowFlags() | Qt.Window)
-        self.setStyleSheet(f"background:{CLR_BG_SCORE_AREA}; color:{CLR_TEXT_PRIMARY};")
         self.resize(960, 580)
 
         vb = QVBoxLayout(self)
-        vb.setContentsMargins(12, 12, 12, 12)
+        vb.setContentsMargins(16, 12, 16, 12)
         vb.setSpacing(8)
 
         # ── Header bar ──────────────────────────────────────────────────────────
         hdr = QWidget()
-        hdr.setStyleSheet(
-            f"background:{CLR_BG_HEADER}; border-radius:4px;"
-            f" border-bottom:1px solid {CLR_SURFACE_SEPARATOR};"
-        )
         hdr_l = QHBoxLayout(hdr)
-        hdr_l.setContentsMargins(10, 6, 10, 6)
+        hdr_l.setContentsMargins(0, 0, 0, 4)
         hdr_l.setSpacing(10)
 
-        title = QLabel("Current Stats Overview")
-        title.setStyleSheet(
-            f"color:{CLR_TEXT_PRIMARY}; font-size:16px; font-weight:bold;"
-        )
+        title = QLabel("Current stats overview")
+        set_role(title, "heading")
         hdr_l.addWidget(title)
         hdr_l.addStretch()
 
@@ -158,9 +141,6 @@ class StatsOverviewDialog(QDialog):
         self._chk_injuries.setToolTip(
             "Checked: stats show effective values (base + all modifiers).\n"
             "Unchecked: stats show base values only — modifiers excluded from sum."
-        )
-        self._chk_injuries.setStyleSheet(
-            checkbox_style(font_size=11, emphasize_checked=True)
         )
         self._chk_injuries.stateChanged.connect(self._on_toggle)
         hdr_l.addWidget(self._chk_injuries)
@@ -181,7 +161,6 @@ class StatsOverviewDialog(QDialog):
         self._table.setSelectionMode(QAbstractItemView.SingleSelection)
         self._table.setAlternatingRowColors(True)
         self._table.setSortingEnabled(False)   # enabled only after populate
-        self._table.setStyleSheet(PRIORITY_TABLE_STYLE)
         self._table.verticalHeader().setVisible(False)
 
         hh = self._table.horizontalHeader()
@@ -199,14 +178,15 @@ class StatsOverviewDialog(QDialog):
         vb.addWidget(self._table)
 
         # ── Footer ──────────────────────────────────────────────────────────────
+        ftr = QHBoxLayout()
         self._note = QLabel("")
-        self._note.setStyleSheet(f"color:{CLR_TEXT_MUTED}; font-size:12px;")
-        vb.addWidget(self._note)
-
+        set_role(self._note, "hint")
+        ftr.addWidget(self._note)
+        ftr.addStretch()
         close_btn = QPushButton("Close")
-        close_btn.setStyleSheet(ACTION_BUTTON_SECONDARY_LARGE_STYLE)
         close_btn.clicked.connect(self.accept)
-        vb.addWidget(close_btn, alignment=Qt.AlignRight)
+        ftr.addWidget(close_btn)
+        vb.addLayout(ftr)
 
         self._populate()
 
@@ -267,19 +247,17 @@ class StatsOverviewDialog(QDialog):
                     b_val = base.get(sn, 0)
                     item.setToolTip(_stat_cell_tooltip(sn, b_val, val, cat))
 
-                    # Foreground: teal above base-max, green at 7, yellow at 6, muted below 5
-                    if val > _STAT_MAX_BASE:
-                        item.setForeground(QColor(CLR_VALUE_POS))
-                    else:
-                        fg = _STAT_COLOR.get(val)
-                        if fg:
-                            item.setForeground(QColor(fg))
-                        elif val < 5:
-                            item.setForeground(QColor(CLR_TEXT_MUTED))
-
-                    # Dark-red background when an effect is depressing this stat
+                    # The app's stat ramp: 1–6 as quiet text, 7 and above sealed
+                    # in gold. A stat an effect is pushing down sits on the bad
+                    # ground in the bad text colour instead.
                     if self._include_injuries and val < b_val:
-                        item.setBackground(QColor("#3b1f1b"))
+                        item.setBackground(QColor(_t.BAD_SOFT))
+                        item.setForeground(QColor(_t.BAD))
+                    else:
+                        item.setForeground(_t.stat_text_color(val))
+                        _bg = _t.stat_background(val)
+                        if _bg is not None:
+                            item.setBackground(_bg)
 
                     self._table.setItem(row, 2 + ci, item)
 
