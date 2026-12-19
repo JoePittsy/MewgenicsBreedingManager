@@ -26,7 +26,7 @@ import mewgenics.main_window as main_window_module
 from mewgenics.utils import config as config_utils
 from mewgenics.utils import paths as path_utils
 import mewgenics.views.perfect_planner as perfect_planner_module
-import mewgenics.views.room_optimizer as room_optimizer_view_module
+import mewgenics.views.room_optimizer.view_run as room_optimizer_run_module
 from save_parser import STAT_NAMES
 
 
@@ -1497,7 +1497,7 @@ def test_room_optimizer_uses_shared_sa_settings_when_calculating(qt_app, planner
         def start(self):
             captured["started"] = True
 
-    monkeypatch.setattr(room_optimizer_view_module, "RoomOptimizerWorker", _DummyWorker)
+    monkeypatch.setattr(room_optimizer_run_module, "RoomOptimizerWorker", _DummyWorker)
 
     view = mm.RoomOptimizerView()
     view.set_cats([
