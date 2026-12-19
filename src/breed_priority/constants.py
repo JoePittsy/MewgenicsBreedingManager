@@ -3,7 +3,6 @@
 All constants have moved to focused submodules:
   scoring.py  — weights, tiers, trait ratings, thresholds
   theme.py    — colors, chip pairs, heatmap colors
-  styles.py   — Qt stylesheet strings
   columns.py  — column layout, data roles, room style, injury names
 """
 
@@ -60,21 +59,6 @@ from .theme import (
     _SEP_BAND_BG, _HEAT_POS, _HEAT_NEG,
 )
 
-from .styles import (
-    SPLITTER_V_STYLE, SPLITTER_H_STYLE,
-    SEGMENTED_CONTROL_BUTTON_STYLE, GROUP_LABEL_TEXT_STYLE,
-    ACTION_BUTTON_PRIMARY_EMPHASIS_STYLE, ACTION_BUTTON_PRIMARY_STYLE, ACTION_BUTTON_PRIMARY_COMPACT_STYLE,
-    ACTION_BUTTON_PRIMARY_LARGE_STYLE,
-    ACTION_BUTTON_SECONDARY_STYLE, ACTION_BUTTON_SECONDARY_LARGE_STYLE,
-    TOGGLE_BUTTON_INACTIVE_STYLE, TOGGLE_BUTTON_INACTIVE_COMPACT_STYLE,
-    PRIORITY_TABLE_STYLE, PRIORITY_COMBO_STYLE,
-    _SEG_BTN_STYLE, _GROUP_LABEL_STYLE,
-    _INTERACTIVE_BTN_ACTIVE, _INTERACTIVE_BTN_ON, _INTERACTIVE_BTN_ON_SM,
-    _INTERACTIVE_BTN_LG,
-    _DIM_BTN, _DIM_BTN_LG,
-    _TOGGLE_OFF_BTN, _TOGGLE_OFF_BTN_SM,
-    _PRIORITY_TABLE_STYLE, _PRIORITY_COMBO_STYLE,
-)
 
 from .columns import (
     COL_NAME, COL_LOC, COL_INJ,

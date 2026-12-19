@@ -10,15 +10,7 @@ from PySide6.QtCore import Qt
 
 from .filters import FilterDialog
 from .scoring import BREED_PRIORITY_WEIGHTS
-from .theme import (
-    CLR_LABEL_SUBDUED, CLR_TEXT_UI_LABEL, CLR_TEXT_COUNT, CLR_BG_ALT,
-    CLR_BG_SCORE_AREA, CLR_BG_HEADER_BDR, CLR_SURFACE_SEPARATOR,
-)
-from .styles import (
-    SEGMENTED_CONTROL_BUTTON_STYLE, ACTION_BUTTON_PRIMARY_EMPHASIS_STYLE,
-    ACTION_BUTTON_PRIMARY_STYLE, ACTION_BUTTON_SECONDARY_STYLE,
-    TOGGLE_BUTTON_INACTIVE_STYLE,
-)
+from mewgenics.theme import set_role
 from .columns import (
     _COL_STAT_START, _NUM_STAT_COLS, COL_CW_SECTION_START, _SEP_COLS, _SEP_MIN_WIDTH,
     _SINGLE_VALUE_CENTER_SCORE_COLS, _MULTI_VALUE_LEFT_SCORE_COLS,
@@ -158,28 +150,9 @@ class ControlsMixin:
     def _update_heat_options_enabled(self):
         """Enable/disable heat algo buttons based on heatmap toggle state."""
         _on = self._heatmap_on
-        _disabled_style = """
-            QPushButton {{
-                color: {fg}; background: {bg}; border: 1px solid {border};
-                padding: 1px 7px; font-size: 12px; border-radius: 0px;
-            }}
-            QPushButton:checked {{
-                color: {fg_checked}; background: {bg_checked}; border-color: {border_checked};
-            }}
-        """.format(
-            fg=CLR_TEXT_COUNT,
-            bg=CLR_BG_SCORE_AREA,
-            border=CLR_SURFACE_SEPARATOR,
-            fg_checked=CLR_TEXT_UI_LABEL,
-            bg_checked=CLR_BG_ALT,
-            border_checked=CLR_BG_HEADER_BDR,
-        )
         for _hb in (self._btn_heat_col, self._btn_heat_row):
             _hb.setEnabled(_on)
-            _hb.setStyleSheet(SEGMENTED_CONTROL_BUTTON_STYLE if _on else _disabled_style)
-        self._ha_lbl.setStyleSheet(
-            f"color:{CLR_LABEL_SUBDUED}; font-size:12px;" if _on
-            else f"color:{CLR_TEXT_COUNT}; font-size:12px;")
+        set_role(self._ha_lbl, "hint" if _on else "muted")
 
     def _on_heat_algo_changed(self, btn_id: int, checked: bool):
         if not checked:
@@ -242,18 +215,12 @@ class ControlsMixin:
         if isinstance(hh, _SortHighlightHeader):
             hh.set_sort(self._sort_col, self._sort_order)
 
-    _FILTER_BTN_ACTIVE = ACTION_BUTTON_PRIMARY_EMPHASIS_STYLE
-    _FILTER_BTN_INACTIVE = ACTION_BUTTON_SECONDARY_STYLE
-    _FILTER_TOGGLE_ON = ACTION_BUTTON_PRIMARY_STYLE
-    _FILTER_TOGGLE_OFF = TOGGLE_BUTTON_INACTIVE_STYLE
-
     def _update_filter_btn(self):
         active = self._filters.is_any_active()
         effectively_on = active and self._filters_enabled
-        self._filter_btn.setText("Filters ●" if active else "Filters…")
-        self._filter_btn.setStyleSheet(
-            self._FILTER_BTN_ACTIVE if active else self._FILTER_BTN_INACTIVE
-        )
+        self._filter_btn.setText("Filters (set)…" if active else "Filters…")
+        # "active" role: a filter that is on reads as selected.
+        set_role(self._filter_btn, "active" if effectively_on else "")
         # Toggle button: only visible when filters are configured
         if hasattr(self, '_filter_toggle'):
             self._filter_toggle.setVisible(active)
@@ -261,9 +228,6 @@ class ControlsMixin:
             self._filter_toggle.setChecked(self._filters_enabled)
             self._filter_toggle.blockSignals(False)
             self._filter_toggle.setText("On" if self._filters_enabled else "Off")
-            self._filter_toggle.setStyleSheet(
-                self._FILTER_TOGGLE_ON if self._filters_enabled else self._FILTER_TOGGLE_OFF
-            )
         if hasattr(self, '_filters_active_lbl'):
             self._filters_active_lbl.setVisible(effectively_on)
 

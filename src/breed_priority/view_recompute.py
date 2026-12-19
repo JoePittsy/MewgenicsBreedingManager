@@ -14,8 +14,8 @@ from .scoring import (
     TRAIT_LOW_THRESHOLD, TRAIT_HIGH_THRESHOLD, ability_base, is_basic_trait,
 )
 from .theme import (
-    CLR_DESIRABLE, CLR_UNDESIRABLE, CLR_GENDER_MALE, CLR_GENDER_FEMALE,
-    CLR_GENDER_UNKNOWN, CLR_TEXT_UI_LABEL, CLR_TEXT_COUNT, CLR_SURFACE_SEPARATOR,
+    CLR_DESIRABLE, CLR_UNDESIRABLE, CLR_NEUTRAL, CLR_GENDER_MALE, CLR_GENDER_FEMALE,
+    CLR_GENDER_UNKNOWN, CLR_TEXT_COUNT,
 )
 from .columns import COL_NAME
 from .scoring_worker import _BreedPriorityScoringWorker
@@ -79,20 +79,17 @@ class RecomputeMixin:
                     _room_avg_r = sum(_per_cat) / len(_per_cat)
 
             row_w = QWidget()
-            row_w.setStyleSheet("background:transparent;")
             row_h = QHBoxLayout(row_w)
             row_h.setContentsMargins(0, 0, 0, 0)
             row_h.setSpacing(3)
 
             chk = QCheckBox(self._room_display.get(room, room))
-            chk.setStyleSheet(f"color:{CLR_TEXT_UI_LABEL}; font-size:13px;")
             # If All Cats is on, all room boxes start checked; otherwise restore saved state
             chk.setChecked(_all_cats_on or saved_rooms.get(room, False))
             chk.stateChanged.connect(self._on_room_changed)
             row_h.addWidget(chk)
             _row_vsep = QFrame()
             _row_vsep.setFrameShape(QFrame.VLine)
-            _row_vsep.setStyleSheet(f"color:{CLR_SURFACE_SEPARATOR};")
             _row_vsep.setFixedWidth(1)
             row_h.addWidget(_row_vsep)
 
@@ -100,9 +97,10 @@ class RecomputeMixin:
                 for _cnt, _gc in ((_nm, _GC_M), (_nf, _GC_F), (_nu, _GC_U)):
                     _pct = round(_cnt / _n * 100)
                     _glbl = QLabel(f"{_pct}%")
-                    _glbl.setFixedWidth(32)   # fixed width keeps columns vertically aligned
+                    _glbl.setFixedWidth(38)   # fixed width keeps columns vertically aligned
+                    # Runtime value: a 0% share fades to muted text.
                     _glbl.setStyleSheet(
-                        f"color:{CLR_TEXT_COUNT if _pct == 0 else _gc}; font-size:14px;"
+                        f"color:{CLR_TEXT_COUNT if _pct == 0 else _gc};"
                     )
                     _glbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                     row_h.addWidget(_glbl)
@@ -111,12 +109,13 @@ class RecomputeMixin:
                 if _room_avg_r <= 2.0:
                     _r_color = CLR_DESIRABLE
                 elif _room_avg_r <= 4.0:
-                    _r_color = "#dcab48"
+                    _r_color = CLR_NEUTRAL
                 elif _room_avg_r <= 8.0:
-                    _r_color = "#d9784b"
+                    _r_color = CLR_NEUTRAL
                 else:
                     _r_color = CLR_UNDESIRABLE
-                _r_lbl.setStyleSheet(f"color:{_r_color}; font-size:14px;")
+                # Runtime value: risk state picks the colour.
+                _r_lbl.setStyleSheet(f"color:{_r_color};")
                 _r_lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 row_h.addWidget(_r_lbl)
 

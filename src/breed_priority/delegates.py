@@ -38,7 +38,11 @@ from .theme import (
 from .scoring import (
     TRAIT_RATING_LABELS, TRAIT_RATING_VALUES, RATING_SHORT_LABELS,
 )
-from .styles import _PRIORITY_COMBO_STYLE
+from .theme import _HEAT_ALPHA_MIN, _HEAT_ALPHA_MAX
+from .icons import StepButton, paint_triangle
+
+from mewgenics import theme as _t
+from mewgenics.theme import set_role
 
 
 # ── Chip layout ──────────────────────────────────────────────────────────────
@@ -87,7 +91,7 @@ def _readable_text_for_bg(bg: QColor, preferred: QColor) -> QColor:
 
     if abs(_luma(preferred) - _luma(bg)) >= 0.34:
         return preferred
-    return QColor("#efe8d9" if _luma(bg) < 0.45 else "#1c1914")
+    return QColor(_t.T0 if _luma(bg) < 0.45 else _t.N2)
 
 
 def _overflow_chip_style(index, hidden_chips: list) -> tuple[QColor, QColor]:
@@ -104,22 +108,34 @@ def _overflow_chip_style(index, hidden_chips: list) -> tuple[QColor, QColor]:
     return avg_bg, _readable_text_for_bg(avg_bg, avg_fg)
 
 
+def _sub_font(font: QFont) -> QFont:
+    """Smaller font for the score subscript under a value ("Both" mode).
+
+    The app font is sized in pixels, so scale whichever unit is set.
+    """
+    f = QFont(font)
+    if f.pixelSize() > 0:
+        f.setPixelSize(max(9, round(f.pixelSize() * 0.8)))
+    elif f.pointSizeF() > 0:
+        f.setPointSizeF(max(7.0, f.pointSizeF() * 0.8))
+    return f
+
+
 # ── Heatmap painting ─────────────────────────────────────────────────────────
 
 def _paint_heatmap_bar(painter, rect, heat: float):
-    """Draw a heatmap background bar into *rect*.  *heat* is signed normalised intensity."""
-    intensity = abs(heat)
+    """Wash *rect* with a restrained heat colour.  *heat* is signed normalised intensity.
+
+    Positive scores use the good state colour, negative the bad one, at a low
+    alpha that rises with intensity, so the dark table ground still reads
+    through and cell text keeps its contrast. No bars, edges or gradients.
+    """
+    intensity = min(1.0, abs(heat))
     if intensity < 0.001:
         return
     base = _HEAT_POS if heat > 0 else _HEAT_NEG
-    wash = QColor(base.red(), base.green(), base.blue(), 18)
-    painter.fillRect(rect, wash)
-    alpha = int(30 + 130 * min(1.0, intensity))
-    bar_color = QColor(base.red(), base.green(), base.blue(), alpha)
-    bar_w = max(2, int(rect.width() * min(1.0, intensity)))
-    painter.fillRect(QRect(rect.x(), rect.y(), bar_w, rect.height()), bar_color)
-    edge_color = QColor(base.red(), base.green(), base.blue(), 200)
-    painter.fillRect(QRect(rect.x(), rect.y(), 1, rect.height()), edge_color)
+    alpha = int(_HEAT_ALPHA_MIN + (_HEAT_ALPHA_MAX - _HEAT_ALPHA_MIN) * intensity)
+    painter.fillRect(rect, QColor(base.red(), base.green(), base.blue(), alpha))
 
 
 class _ChipOverflowPopup(QFrame):
@@ -164,7 +180,7 @@ class _ChipOverflowPopup(QFrame):
         painter.setPen(Qt.NoPen)
         painter.setBrush(QColor(CLR_SURFACE_APP_ALT))
         painter.drawRoundedRect(self.rect(), 6, 6)
-        painter.setPen(QColor("#6d3b23"))
+        painter.setPen(QColor(_t.N5))
         painter.setBrush(Qt.NoBrush)
         painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 6, 6)
 
@@ -195,10 +211,6 @@ class _HoverTooltipPopup(QFrame):
     def __init__(self):
         super().__init__(None, Qt.ToolTip | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_ShowWithoutActivating, True)
-        self.setStyleSheet(
-            f"QFrame {{ background:{CLR_SURFACE_APP_ALT}; border:1px solid #38332a; border-radius:4px; }}"
-            f"QLabel {{ background:transparent; color:{CLR_TEXT_CONTENT_SECONDARY}; }}"
-        )
         vb = QVBoxLayout(self)
         vb.setContentsMargins(self._PAD, self._PAD, self._PAD, self._PAD)
         vb.setSpacing(0)
@@ -208,6 +220,14 @@ class _HoverTooltipPopup(QFrame):
         self._label.setFixedWidth(self._W - (self._PAD * 2))
         self._label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         vb.addWidget(self._label)
+
+    def paintEvent(self, _event):
+        # Same look as the app's QToolTip: raised ground, hairline border.
+        p = QPainter(self)
+        p.fillRect(self.rect(), QColor(_t.N3))
+        p.setPen(QColor(_t.N5))
+        p.drawRect(self.rect().adjusted(0, 0, -1, -1))
+        p.end()
 
     def show_html(self, html: str, global_pos):
         self._label.setText(html or "")
@@ -336,8 +356,7 @@ class _TraitChipDelegate(QStyledItemDelegate):
 
         _score_sub = index.data(_SCORE_SECONDARY_ROLE)
         if _score_sub:
-            _sf = QFont(painter.font())
-            _sf.setPointSizeF(max(6.0, _sf.pointSizeF() * 0.72))
+            _sf = _sub_font(painter.font())
             painter.setFont(_sf)
             painter.setPen(QColor(CLR_VALUE_POS if _score_sub.startswith("+") else CLR_VALUE_NEG if _score_sub.startswith("-") else CLR_VALUE_NEUTRAL))
             _sub_rect = QRect(option.rect.x(), option.rect.bottom() - QFontMetrics(_sf).height() - 1,
@@ -406,8 +425,7 @@ class _SexChipDelegate(QStyledItemDelegate):
 
         _score_sub = index.data(_SCORE_SECONDARY_ROLE)
         if _score_sub:
-            _sf = QFont(painter.font())
-            _sf.setPointSizeF(max(6.0, _sf.pointSizeF() * 0.72))
+            _sf = _sub_font(painter.font())
             painter.setFont(_sf)
             painter.setPen(QColor(CLR_VALUE_POS if _score_sub.startswith("+") else CLR_VALUE_NEG if _score_sub.startswith("-") else CLR_VALUE_NEUTRAL))
             _sub_rect = QRect(option.rect.x(), option.rect.bottom() - QFontMetrics(_sf).height() - 1,
@@ -441,23 +459,10 @@ class _BothModeDelegate(QStyledItemDelegate):
             style.drawPrimitive(QStyle.PE_PanelItemViewItem, option, painter, option.widget)
             painter.save()
             _paint_heatmap_bar(painter, option.rect, _heat)
+            # The wash is light enough that the text sits on it directly.
             fg = index.data(Qt.ForegroundRole)
             text = index.data(Qt.DisplayRole) or ""
-            if text and abs(_heat) > 0.001:
-                fm = QFontMetrics(painter.font())
-                tw = fm.horizontalAdvance(text) + 2 * _CHIP_PAD_X
-                pill_h = _CHIP_H
-                pill_x = option.rect.x() + (option.rect.width() - tw) // 2
-                pill_y = option.rect.y() + (option.rect.height() - pill_h) // 2
-                pill_rect = QRect(pill_x, pill_y, tw, pill_h)
-                painter.setBrush(QColor(CLR_SURFACE_NEUTRAL_OVERLAY))
-                painter.setPen(Qt.NoPen)
-                painter.setRenderHint(QPainter.Antialiasing)
-                painter.drawRoundedRect(pill_rect, _CHIP_RADIUS, _CHIP_RADIUS)
-                if fg:
-                    painter.setPen(fg.color() if hasattr(fg, "color") else QColor(str(fg)))
-                painter.drawText(pill_rect, Qt.AlignCenter, text)
-            elif text:
+            if text:
                 if fg:
                     painter.setPen(fg.color() if hasattr(fg, "color") else QColor(str(fg)))
                 painter.drawText(option.rect, Qt.AlignCenter, text)
@@ -482,8 +487,7 @@ class _BothModeDelegate(QStyledItemDelegate):
         text = index.data(Qt.DisplayRole) or ""
         painter.drawText(val_rect, Qt.AlignCenter, text)
         # Score sub – lower ~38% of cell, smaller dim font
-        _sf = QFont(painter.font())
-        _sf.setPointSizeF(max(6.0, _sf.pointSizeF() * 0.72))
+        _sf = _sub_font(painter.font())
         painter.setFont(_sf)
         painter.setPen(QColor(CLR_VALUE_POS if score_sub.startswith("+") else CLR_VALUE_NEG if score_sub.startswith("-") else CLR_VALUE_NEUTRAL))
         sub_rect = QRect(r.x(), r.y() + int(r.height() * 0.60), r.width(), r.height() - int(r.height() * 0.60))
@@ -526,24 +530,10 @@ class _HeatmapDelegate(QStyledItemDelegate):
         r = option.rect
         _paint_heatmap_bar(painter, r, heat)
 
-        # Draw value text inside a dark pill so it's readable over the bar
-        painter.setRenderHint(QPainter.Antialiasing)
+        # The wash is light enough that the text sits on it directly.
         fg = index.data(Qt.ForegroundRole)
         text = index.data(Qt.DisplayRole) or ""
-        if text and abs(heat) > 0.001:
-            fm = QFontMetrics(painter.font())
-            tw = fm.horizontalAdvance(text) + 2 * _CHIP_PAD_X
-            pill_h = _CHIP_H
-            pill_x = r.x() + (r.width() - tw) // 2
-            pill_y = r.y() + (r.height() - pill_h) // 2
-            pill_rect = QRect(pill_x, pill_y, tw, pill_h)
-            painter.setBrush(QColor(CLR_SURFACE_NEUTRAL_OVERLAY))
-            painter.setPen(Qt.NoPen)
-            painter.drawRoundedRect(pill_rect, _CHIP_RADIUS, _CHIP_RADIUS)
-            if fg:
-                painter.setPen(fg.color() if hasattr(fg, "color") else QColor(str(fg)))
-            painter.drawText(pill_rect, Qt.AlignCenter, text)
-        elif text:
+        if text:
             if fg:
                 painter.setPen(fg.color() if hasattr(fg, "color") else QColor(str(fg)))
             painter.drawText(r, Qt.AlignCenter, text)
@@ -553,17 +543,17 @@ class _HeatmapDelegate(QStyledItemDelegate):
 
 # ── Complex Weight column delegate ───────────────────────────────────────────
 
-_CW_CHIP_BG = "#1b2d2a"
-_CW_CHIP_FG = "#a9d4c9"
-_CW_CHIP_STAR = "⭐"
+_CW_CHIP_BG = _t.N4
+_CW_CHIP_FG = _t.T1
+_CW_CHIP_STAR = "match"   # (name kept from when this was a star glyph)
 
 
 class _CWDelegate(QStyledItemDelegate):
     """Renders a Complex Weight column cell.
 
     Score mode:  coloured score text (or blank if cat didn't match).
-    Values mode: star chip centred in cell when matched, blank when not.
-    Both mode:   star chip (top) + score subscript (bottom).
+    Values mode: "match" chip centred in cell when matched, blank when not.
+    Both mode:   "match" chip (top) + score subscript (bottom).
 
     Data roles expected on the item:
       Qt.DisplayRole          — score string for score mode (e.g. "+8.0")
@@ -606,8 +596,7 @@ class _CWDelegate(QStyledItemDelegate):
             painter.drawText(r, Qt.AlignCenter, text)
 
         if sub:
-            sf = QFont(painter.font())
-            sf.setPointSizeF(max(6.0, sf.pointSizeF() * 0.72))
+            sf = _sub_font(painter.font())
             painter.setFont(sf)
             sfm = QFontMetrics(sf)
             sub_h = sfm.height() + 2
@@ -635,7 +624,8 @@ class _HateRowOverlay(QWidget):
     Sits above all items (transparent to mouse), redraws on scroll/resize.
     """
 
-    _PEN_COLOR = "#6e322b"
+    _PEN_COLOR = QColor(_t.BAD)
+    _PEN_COLOR.setAlpha(150)
     _PEN_WIDTH = 2
 
     def __init__(self, table):
@@ -678,7 +668,7 @@ class _HateRowOverlay(QWidget):
             return
         table = self._table
         painter = QPainter(self)
-        pen = QPen(QColor(self._PEN_COLOR))
+        pen = QPen(self._PEN_COLOR)
         pen.setWidth(self._PEN_WIDTH)
         painter.setPen(pen)
         painter.setBrush(Qt.NoBrush)
@@ -714,7 +704,7 @@ class _NumericSortItem(QTableWidgetItem):
             return super().__lt__(other)
 
 
-_RATING_DESC_COLOR = QColor("#756d61")
+_RATING_DESC_COLOR = QColor(_t.T3)
 _RATING_ITEM_PADDING = 4
 
 
@@ -794,12 +784,12 @@ class _SortHighlightHeader(QHeaderView):
     the sort-direction arrow drawn explicitly - no separate sort-label needed.
     """
 
-    _NORMAL_BG   = QColor(CLR_SURFACE_HEADER)
-    _SORTED_BG   = QColor("#3a2418")
-    _NORMAL_FG   = QColor(CLR_TEXT_LABEL_UI)
-    _SORTED_FG   = QColor("#b9d0e2")
-    _BORDER_R    = QColor(CLR_SURFACE_HEADER)
-    _BORDER_B    = QColor(CLR_SURFACE_HEADER_BORDER)
+    _NORMAL_BG   = QColor(_t.N3)
+    _SORTED_BG   = QColor(_t.N4)
+    _NORMAL_FG   = QColor(_t.T2)
+    _SORTED_FG   = QColor(_t.T0)
+    _BORDER_R    = QColor(_t.N2)
+    _BORDER_B    = QColor(_t.N5)
 
     def __init__(self, parent=None):
         super().__init__(Qt.Horizontal, parent)
@@ -841,19 +831,26 @@ class _SortHighlightHeader(QHeaderView):
         painter.setPen(self._BORDER_B)
         painter.drawLine(rect.left(), rect.bottom(), rect.right(), rect.bottom())
 
-        # Label + arrow
-        label = self.model().headerData(logical_idx, Qt.Horizontal, Qt.DisplayRole) or ""
-        arrow = " ▼" if self._sort_order == Qt.DescendingOrder else " ▲"
-        font = painter.font()
-        font.setBold(True)
-        font.setPointSize(font.pointSize() - 1)   # match the 11px style
+        # Label + painted sort arrow (header type: 11 px, semibold)
+        label = str(self.model().headerData(logical_idx, Qt.Horizontal, Qt.DisplayRole) or "")
+        font = QFont(self.font())
+        font.setPixelSize(_t.SIZE_XS)
+        font.setWeight(QFont.DemiBold)
         painter.setFont(font)
         painter.setPen(self._SORTED_FG)
-        painter.drawText(
-            rect.adjusted(4, 0, -4, 0),
-            Qt.AlignCenter,
-            str(label) + arrow,
-        )
+        fm = QFontMetrics(font)
+        arrow_w = 9
+        text_w = fm.horizontalAdvance(label)
+        inner = rect.adjusted(4, 0, -4, 0)
+        total_w = min(inner.width(), text_w + 3 + arrow_w)
+        x0 = inner.x() + max(0, (inner.width() - total_w) // 2)
+        text_rect = QRect(x0, rect.y(), max(0, total_w - arrow_w - 3), rect.height())
+        painter.drawText(text_rect, Qt.AlignVCenter | Qt.AlignLeft,
+                         fm.elidedText(label, Qt.ElideRight, text_rect.width()))
+        arrow_rect = QRect(text_rect.right() + 3, rect.y(), arrow_w, rect.height())
+        paint_triangle(painter, arrow_rect,
+                       "down" if self._sort_order == Qt.DescendingOrder else "up",
+                       self._SORTED_FG, size=7.0)
 
         painter.restore()
 
@@ -1007,19 +1004,8 @@ class _ListTooltipFilter(QObject):
 
 
 class _WeightSpin(QWidget):
-    """Compact value editor with visible ▲/▼ buttons."""
+    """Compact value editor: small step arrows, value, large step arrows."""
     valueChanged = Signal(float)
-
-    _BTN_STYLE = (
-        "QPushButton { color:#cfc6b4; background:#6d3b23; border:1px solid #6d3b23;"
-        " font-size:10px; padding:0; }"
-        "QPushButton:hover { background:#4b6d89; }"
-        "QPushButton:pressed { background:#4b6d89; }"
-    )
-    _LBL_BASE = (
-        f"background:{CLR_SURFACE_APP_ALT};"
-        f" border:1px solid {CLR_SURFACE_SEPARATOR}; border-right:none;"
-    )
 
     def __init__(self, value: float, min_val=-50.0, max_val=50.0, step=0.5):
         super().__init__()
@@ -1033,62 +1019,46 @@ class _WeightSpin(QWidget):
         hb.setSpacing(2)
 
         self._lbl = QLabel(self._fmt(self._value))
-        self._lbl.setFixedWidth(36)
+        self._lbl.setFixedWidth(40)
         self._lbl.setAlignment(Qt.AlignCenter)
-        _f = self._lbl.font()
-        _f.setPointSize(10)
-        self._lbl.setFont(_f)
         self._update_color()
 
-        btn_col_1 = QWidget()
-        bv1 = QVBoxLayout(btn_col_1)
-        bv1.setContentsMargins(0, 0, 0, 0)
-        bv1.setSpacing(0)
+        def _col(up_slot, dn_slot, step_text):
+            w = QWidget()
+            v = QVBoxLayout(w)
+            v.setContentsMargins(0, 0, 0, 0)
+            v.setSpacing(1)
+            up = StepButton("up")
+            up.setFixedSize(18, 11)
+            up.clicked.connect(up_slot)
+            up.setToolTip(f"Up {step_text}")
+            dn = StepButton("down")
+            dn.setFixedSize(18, 11)
+            dn.clicked.connect(dn_slot)
+            dn.setToolTip(f"Down {step_text}")
+            v.addWidget(up)
+            v.addWidget(dn)
+            return w
 
-        up = QPushButton("▲")
-        up.setFixedSize(18, 11)
-        up.setStyleSheet(self._BTN_STYLE)
-        up.clicked.connect(self._inc)
-
-        dn = QPushButton("▼")
-        dn.setFixedSize(18, 11)
-        dn.setStyleSheet(self._BTN_STYLE)
-        dn.clicked.connect(self._dec)
-
-        up5 = QPushButton("▲")
-        up5.setFixedSize(18, 11)
-        up5.setStyleSheet(self._BTN_STYLE)
-        up5.clicked.connect(self._inc5)
-
-        dn5 = QPushButton("▼")
-        dn5.setFixedSize(18, 11)
-        dn5.setStyleSheet(self._BTN_STYLE)
-        dn5.clicked.connect(self._dec5)
-        bv1.addWidget(up)
-        bv1.addWidget(dn)
-        btn_col_5 = QWidget()
-        bv5 = QVBoxLayout(btn_col_5)
-        bv5.setContentsMargins(0, 0, 0, 0)
-        bv5.setSpacing(0)
-        bv5.addWidget(up5)
-        bv5.addWidget(dn5)
-        hb.addWidget(btn_col_1)
+        _small = f"{step:g}"
+        hb.addWidget(_col(self._inc, self._dec, f"by {_small}"))
         hb.addWidget(self._lbl)
-        hb.addSpacing(2)
-        hb.addWidget(btn_col_5)
+        hb.addWidget(_col(self._inc5, self._dec5, "by 5"))
 
     @staticmethod
     def _fmt(v: float) -> str:
         return f"{v:+.1f}"
 
     def _update_color(self):
+        # Sign is the state: positive weights read good, negative bad.
         if self._value > 0:
-            clr = CLR_DESIRABLE
+            role = "good"
         elif self._value < 0:
-            clr = CLR_UNDESIRABLE
+            role = "bad"
         else:
-            clr = CLR_TEXT_CONTENT_UNSCORED
-        self._lbl.setStyleSheet(f"color:{clr}; {self._LBL_BASE}")
+            role = "muted"
+        if self._lbl.property("role") != role:
+            set_role(self._lbl, role)
 
     def _set(self, val: float):
         val = round(max(self._min, min(self._max, val)) / self._step) * self._step
@@ -1121,7 +1091,8 @@ class _IntParamSpin(_WeightSpin):
 
     def _update_color(self):
         # Threshold / count parameters: always plain; no sign-based colouring
-        self._lbl.setStyleSheet(f"color:{CLR_TEXT_CONTENT_SECONDARY}; {self._LBL_BASE}")
+        if self._lbl.property("role") != "body":
+            set_role(self._lbl, "body")
 
     def __init__(self, value: int, min_val=1, max_val=20, step=1):
         super().__init__(float(value), float(min_val), float(max_val), float(step))
@@ -1153,27 +1124,19 @@ class _ProfileNameEdit(QLineEdit):
 
 
 class _ConfirmDialog(QDialog):
-    """Simple dark-themed confirmation dialog with a message and Ok/Cancel buttons."""
+    """Simple confirmation dialog with a message and Cancel / confirm buttons."""
 
     def __init__(self, title: str, message: str, ok_label: str, parent=None):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setModal(True)
-        self.setStyleSheet(
-            f"QDialog {{ background:{CLR_SURFACE_APP_MAIN}; }}"
-            f"QLabel  {{ color:{CLR_TEXT_CONTENT_SECONDARY}; font-size:14px; background:transparent; border:none; }}"
-            "QPushButton { background:#16140f; color:#82a9c8; border:1px solid #2c2821;"
-            "  border-radius:4px; padding:5px 18px; font-size:14px; }"
-            "QPushButton:hover { background:#24201a; color:#cfc6b4; border-color:#2f4658; }"
-            "QPushButton#ok { background:#24201a; color:#82a9c8; border-color:#6d3b23; }"
-            "QPushButton#ok:hover { background:#2c2821; color:#b9d0e2; border-color:#4b6d89; }"
-        )
         vb = QVBoxLayout(self)
         vb.setContentsMargins(24, 20, 24, 16)
         vb.setSpacing(16)
         msg_lbl = QLabel(message)
         msg_lbl.setWordWrap(True)
         msg_lbl.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        set_role(msg_lbl, "body")
         vb.addWidget(msg_lbl)
         btns = QHBoxLayout()
         btns.addStretch()
@@ -1181,10 +1144,10 @@ class _ConfirmDialog(QDialog):
         cancel.clicked.connect(self.reject)
         ok = QPushButton(ok_label)
         ok.setObjectName("ok")
+        set_role(ok, "primary")
         ok.setDefault(True)
         ok.clicked.connect(self.accept)
         btns.addWidget(cancel)
-        btns.addSpacing(8)
         btns.addWidget(ok)
         vb.addLayout(btns)
         self.setMinimumWidth(340)

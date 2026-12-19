@@ -5,19 +5,14 @@ serialising/deserialising profile state, and handling load/save/delete.
 """
 
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
+    QWidget, QHBoxLayout, QLabel, QCheckBox,
     QPushButton, QDialog, QMessageBox,
 )
 
+from mewgenics.theme import set_role
+from mewgenics.utils.styling import _sec
+
 from .delegates import _ConfirmDialog, _ProfileNameEdit
-from .theme import (
-    CLR_STATE_SELECTED_BG, CLR_STATE_SELECTED_FG, CLR_STATE_SELECTED_BORDER,
-    CLR_INTERACTIVE, CLR_INTERACTIVE_BDR,
-    CLR_TEXT_LABEL_COUNT, CLR_TEXT_LABEL_GROUP,
-    CLR_SURFACE_APP_MAIN, CLR_SURFACE_HEADER_BORDER, CLR_SURFACE_SCORE_AREA,
-    CLR_SURFACE_PANEL, CLR_SURFACE_SEPARATOR,
-)
-from .styles import checkbox_style
 
 
 _NUM_PROFILES = 5
@@ -34,12 +29,12 @@ def build_profile_bar(
     on_save,
     on_delete,
 ) -> tuple:
-    """Build the profile selector bar UI.
+    """Build the profile selector bar UI (one row above the score table).
 
     Args:
         parent: Parent QWidget.
         profile_name_text: Current profile name string.
-        profile_traits_only: Whether "Only Trait Desirability" is checked.
+        profile_traits_only: Whether "Only trait ratings" is checked.
         on_name_changed: Callback for name edit text changes.
         on_traits_only_changed: Callback for traits-only checkbox.
         on_btn_clicked: Callback(n) for profile slot button clicks.
@@ -52,136 +47,86 @@ def build_profile_bar(
             chk_traits_only
     """
     bar = QWidget()
-    bar.setStyleSheet(f"background:{CLR_SURFACE_APP_MAIN}; border-bottom:1px solid {CLR_SURFACE_HEADER_BORDER};")
-    vb = QVBoxLayout(bar)
-    vb.setContentsMargins(0, 4, 0, 4)
-    vb.setSpacing(4)
+    set_role(bar, "toolbar")
+    hb = QHBoxLayout(bar)
+    hb.setContentsMargins(14, 6, 14, 6)
+    hb.setSpacing(6)
 
-    # ── Name row ──
-    name_row = QWidget()
-    name_row.setStyleSheet("background:transparent;")
-    nh = QHBoxLayout(name_row)
-    nh.setContentsMargins(0, 0, 0, 0)
-    nh.setSpacing(6)
-    nh.addStretch()
+    hb.addWidget(_sec("Profile"))
+    hb.addSpacing(4)
 
-    name_edit = _ProfileNameEdit()
-    name_edit.setFixedWidth(200)
-    name_edit.setFixedHeight(24)
-    name_edit.setPlaceholderText("Profile name…")
-    name_edit.setText(profile_name_text)
-    name_edit.setStyleSheet(
-        "QLineEdit {"
-        f"  background:{CLR_SURFACE_SCORE_AREA}; color:{CLR_STATE_SELECTED_FG};"
-        f"  border:1px solid {CLR_INTERACTIVE_BDR}; border-radius:4px;"
-        "  padding:0 6px; font-size:13px;"
-        "}"
-        f"QLineEdit:focus {{ border-color:{CLR_INTERACTIVE}; }}"
-    )
-    name_edit.textChanged.connect(on_name_changed)
-    nh.addWidget(name_edit)
-
-    sel_arrow_lbl = QLabel("➜")
-    sel_arrow_lbl.setStyleSheet(f"color:{CLR_TEXT_LABEL_GROUP}; font-size:18px;")
-    sel_arrow_lbl.setVisible(False)
-    nh.addWidget(sel_arrow_lbl)
-
-    sel_name_lbl = QLabel()
-    sel_name_lbl.setFixedWidth(160)
-    sel_name_lbl.setStyleSheet(
-        f"color:{CLR_TEXT_LABEL_COUNT}; background:{CLR_SURFACE_SCORE_AREA}; border:1px solid {CLR_SURFACE_SEPARATOR};"
-        " border-radius:4px; padding:0 6px; font-size:13px;"
-    )
-    sel_name_lbl.setVisible(False)
-    nh.addWidget(sel_name_lbl)
-
-    nh.addSpacing(16)
-
-    chk_traits_only = QCheckBox("Only Trait Desirability")
-    chk_traits_only.setChecked(profile_traits_only)
-    chk_traits_only.setToolTip(
-        "When checked, Save only stores Trait Desirability ratings into the profile\n"
-        "and Load only restores those ratings — weights and other settings are untouched."
-    )
-    chk_traits_only.setStyleSheet(checkbox_style(font_size=10, emphasize_checked=True))
-    chk_traits_only.stateChanged.connect(on_traits_only_changed)
-    nh.addWidget(chk_traits_only)
-
-    nh.addStretch()
-    vb.addWidget(name_row)
-
-    # ── Button row ──
-    btn_row_w = QWidget()
-    btn_row_w.setStyleSheet("background:transparent;")
-    hb = QHBoxLayout(btn_row_w)
-    hb.setContentsMargins(16, 0, 16, 0)
-    hb.setSpacing(0)
-    hb.addStretch()
-
-    lbl = QLabel("PROFILES")
-    lbl.setStyleSheet(
-        f"color:{CLR_TEXT_LABEL_GROUP}; font-size:12px; font-weight:bold; letter-spacing:2px;"
-    )
-    hb.addWidget(lbl)
-    hb.addSpacing(12)
-
+    # Slot buttons: the selected slot is checked (accent-soft ground from the
+    # app stylesheet); empty slots are ghost buttons.
     profile_btns = {}
     for n in range(1, _NUM_PROFILES + 1):
         btn = QPushButton(str(n))
-        btn.setFixedSize(44, 36)
+        btn.setCheckable(True)
+        btn.setFixedWidth(34)
         btn.clicked.connect(lambda _=False, n=n: on_btn_clicked(n))
         profile_btns[n] = btn
         hb.addWidget(btn)
-        if n < _NUM_PROFILES:
-            hb.addSpacing(4)
+    hb.addSpacing(10)
 
-    hb.addSpacing(20)
+    name_edit = _ProfileNameEdit()
+    name_edit.setFixedWidth(190)
+    name_edit.setPlaceholderText("Profile name…")
+    name_edit.setText(profile_name_text)
+    name_edit.textChanged.connect(on_name_changed)
+    hb.addWidget(name_edit)
 
-    _act_style = (
-        "QPushButton { background:#1c1914; color:#82a9c8; border:1px solid #2c2821;"
-        "  border-radius:4px; padding:2px 12px; font-size:13px; }"
-        "QPushButton:hover { background:#24201a; color:#82a9c8; border-color:#2f4658; }"
-    )
+    # Shown when the selected slot differs from the loaded one: "then <name>"
+    sel_arrow_lbl = QLabel("selected:")
+    set_role(sel_arrow_lbl, "hint")
+    sel_arrow_lbl.setVisible(False)
+    hb.addWidget(sel_arrow_lbl)
+
+    sel_name_lbl = QLabel()
+    sel_name_lbl.setMaximumWidth(160)
+    set_role(sel_name_lbl, "chip")
+    sel_name_lbl.setVisible(False)
+    hb.addWidget(sel_name_lbl)
+
+    hb.addSpacing(10)
+
     load_btn = QPushButton("Load")
-    load_btn.setFixedHeight(28)
-    load_btn.setStyleSheet(_act_style)
     load_btn.clicked.connect(on_load)
     hb.addWidget(load_btn)
-    hb.addSpacing(6)
 
     save_btn = QPushButton("Save")
-    save_btn.setFixedHeight(28)
-    save_btn.setStyleSheet(_act_style)
     save_btn.clicked.connect(on_save)
     hb.addWidget(save_btn)
-    hb.addSpacing(6)
 
-    _del_style = (
-        "QPushButton { background:#100e0b; color:#a54b40; border:1px solid #3b1f1b;"
-        "  border-radius:4px; padding:2px 10px; font-size:13px; }"
-        "QPushButton:hover { background:#1c1914; color:#d9695d; border-color:#3b1f1b; }"
-    )
     delete_btn = QPushButton("Delete")
-    delete_btn.setFixedHeight(28)
-    delete_btn.setStyleSheet(_del_style)
+    set_role(delete_btn, "danger")
     delete_btn.setToolTip("Delete the selected profile slot, restoring it to empty")
     delete_btn.clicked.connect(on_delete)
     hb.addWidget(delete_btn)
-    hb.addSpacing(16)
+
+    hb.addSpacing(12)
+
+    chk_traits_only = QCheckBox("Only trait ratings")
+    chk_traits_only.setChecked(profile_traits_only)
+    chk_traits_only.setToolTip(
+        "When checked, Save only stores trait desirability ratings into the profile\n"
+        "and Load only restores those ratings — weights and other settings are untouched."
+    )
+    chk_traits_only.stateChanged.connect(on_traits_only_changed)
+    hb.addWidget(chk_traits_only)
+
+    hb.addSpacing(12)
 
     loaded_lbl = QLabel()
-    loaded_lbl.setStyleSheet(f"color:{CLR_TEXT_LABEL_COUNT}; font-size:13px;")
+    set_role(loaded_lbl, "hint")
     loaded_lbl.setVisible(False)
     hb.addWidget(loaded_lbl)
-    hb.addSpacing(8)
 
-    dirty_lbl = QLabel("● Modified")
-    dirty_lbl.setStyleSheet("color:#a8822e; font-size:13px;")
+    dirty_lbl = QLabel("Modified")
+    set_role(dirty_lbl, "warn")
+    dirty_lbl.setToolTip("Settings differ from the loaded profile")
     dirty_lbl.setVisible(False)
     hb.addWidget(dirty_lbl)
 
     hb.addStretch()
-    vb.addWidget(btn_row_w)
 
     widget_refs = {
         "name_edit": name_edit,
@@ -205,7 +150,7 @@ def update_profile_bar(
     profiles,
     is_dirty,
 ):
-    """Refresh profile button styles, name preview, and status indicators.
+    """Refresh profile button states, name preview, and status indicators.
 
     Args:
         widget_refs: Dict of widget references from build_profile_bar().
@@ -219,25 +164,11 @@ def update_profile_bar(
         sel   = (n == active)
         ld    = (n == loaded)
         has   = (n in profiles)
-        if sel and ld:
-            style = (
-                f"background:{CLR_STATE_SELECTED_BG}; color:{CLR_STATE_SELECTED_FG};"
-                f" border:2px solid {CLR_STATE_SELECTED_BORDER};"
-            )
-        elif sel and has:
-            style = f"background:{CLR_SURFACE_SCORE_AREA}; color:{CLR_TEXT_LABEL_COUNT}; border:2px solid #2f4658;"
-        elif sel:
-            style = f"background:{CLR_SURFACE_APP_MAIN}; color:{CLR_TEXT_LABEL_GROUP}; border:2px dashed #2c2821;"
-        elif ld:
-            style = f"background:{CLR_SURFACE_PANEL}; color:#5f7f45; border:2px solid #2e5049;"
-        elif has:
-            style = f"background:{CLR_SURFACE_PANEL}; color:{CLR_TEXT_LABEL_GROUP}; border:1px solid #2c2821;"
-        else:
-            style = f"background:{CLR_SURFACE_SCORE_AREA}; color:{CLR_TEXT_LABEL_GROUP}; border:1px dashed #16140f;"
-        btn.setStyleSheet(
-            f"QPushButton {{ {style} border-radius:6px; font-size:22px; font-weight:bold; }}"
-            f"QPushButton:hover {{ color:#82a9c8; border-color:#2f4658; }}"
-        )
+        btn.setChecked(sel)
+        set_role(btn, "" if has or ld else "ghost")
+        name = (profiles.get(n, {}) or {}).get("name", "") or ""
+        state = "loaded" if ld else ("saved" if has else "empty")
+        btn.setToolTip(f"Profile {n}" + (f": {name}" if name else "") + f" ({state})")
     # Name preview when active != loaded
     if active != loaded:
         sel_name = profiles.get(active, {}).get("name", "") or ""
@@ -248,7 +179,7 @@ def update_profile_bar(
         widget_refs["sel_name_lbl"].setVisible(False)
         widget_refs["sel_arrow_lbl"].setVisible(False)
     if active != loaded:
-        widget_refs["loaded_lbl"].setText(f"Loaded: {loaded}  -  Load or Save to sync")
+        widget_refs["loaded_lbl"].setText(f"Profile {loaded} is loaded: Load or Save to sync")
         widget_refs["loaded_lbl"].setVisible(True)
     else:
         widget_refs["loaded_lbl"].setVisible(False)
@@ -271,14 +202,14 @@ def handle_profile_load(
     profile_data = profiles.get(n)
     if profile_data is None:
         QMessageBox.information(
-            parent, "Empty Profile",
+            parent, "Empty profile",
             f"Profile {n} has no saved settings yet.\n\nUse Save to store current settings here.",
             QMessageBox.Ok,
         )
         return None
-    _TD = "<span style='color:#dcab48; font-weight:bold;'>Trait Desirability</span>"
+    _TD = "<b>trait desirability</b>"
     if profile_traits_only:
-        msg = (f"Load Profile {n}?<br><br>"
+        msg = (f"Load profile {n}?<br><br>"
                f"Only {_TD} ratings will be loaded.<br>"
                f"Weights and other settings will not change.")
         if is_dirty:
@@ -287,7 +218,7 @@ def handle_profile_load(
         msg = f"Load Profile {n}?\n\nYour current settings will be replaced with those saved in Profile {n}."
         if is_dirty:
             msg += "\n\nUnsaved changes to the current profile will be lost."
-    dlg = _ConfirmDialog("Load Profile", msg, f"Load Profile {n}", parent=parent)
+    dlg = _ConfirmDialog("Load profile", msg, f"Load profile {n}", parent=parent)
     if dlg.exec() != QDialog.Accepted:
         return None
     return profile_data
@@ -310,24 +241,24 @@ def handle_profile_save(
     has_data = n in profiles
     if profile_traits_only and not has_data:
         QMessageBox.warning(
-            parent, "Profile Empty",
+            parent, "Profile empty",
             f"Profile {n} has no saved settings yet.\n\n"
-            f"\"Only Trait Desirability\" mode can only update an existing profile.\n\n"
-            f"To proceed: uncheck \"Only Trait Desirability\", save a full profile to "
+            f"\"Only trait ratings\" mode can only update an existing profile.\n\n"
+            f"To proceed: uncheck \"Only trait ratings\", save a full profile to "
             f"slot {n}, then re-enable the option for future trait-only saves.",
             QMessageBox.Ok,
         )
         return None
-    _TD = "<span style='color:#dcab48; font-weight:bold;'>Trait Desirability</span>"
+    _TD = "<b>trait desirability</b>"
     if profile_traits_only:
-        msg = (f"Save to Profile {n}?<br><br>"
+        msg = (f"Save to profile {n}?<br><br>"
                f"Only {_TD} ratings will be updated.<br>"
                f"Weights and other settings will not be changed.")
     elif has_data:
         msg = f"Save to Profile {n}?\n\nThis will overwrite Profile {n} with your current settings."
     else:
         msg = f"Save to Profile {n}?\n\nProfile {n} is currently empty. Your settings will be saved here."
-    dlg = _ConfirmDialog("Save Profile", msg, f"Save to Profile {n}", parent=parent)
+    dlg = _ConfirmDialog("Save profile", msg, f"Save to profile {n}", parent=parent)
     if dlg.exec() != QDialog.Accepted:
         return None
     if profile_traits_only:
@@ -347,14 +278,14 @@ def handle_profile_delete(parent, active, profiles):
     n = active
     if n not in profiles:
         QMessageBox.information(
-            parent, "Nothing to Delete",
+            parent, "Nothing to delete",
             f"Profile {n} is already empty — there is nothing to delete.",
             QMessageBox.Ok,
         )
         return None
     if len(profiles) <= 1:
         QMessageBox.warning(
-            parent, "Cannot Delete",
+            parent, "Cannot delete",
             "You cannot delete the only remaining saved profile.\n\n"
             "Save your settings to another slot first, then delete this one.",
             QMessageBox.Ok,
@@ -362,10 +293,10 @@ def handle_profile_delete(parent, active, profiles):
         return None
     pname = profiles[n].get("name", "") or f"Profile {n}"
     dlg = _ConfirmDialog(
-        "Delete Profile",
+        "Delete profile",
         f"Delete Profile {n} (\"{pname}\")?\n\n"
         f"This will erase all settings saved in slot {n} and cannot be undone.",
-        f"Delete Profile {n}",
+        f"Delete profile {n}",
         parent=parent,
     )
     if dlg.exec() != QDialog.Accepted:

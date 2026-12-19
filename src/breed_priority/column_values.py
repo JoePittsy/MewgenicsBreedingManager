@@ -8,10 +8,12 @@ from .chip_colors import ChipColors
 from .color_utils import ColorUtils
 from .columns import _ALL_HEADERS, _STAT_COL_NAMES, _ROOM_STYLE
 from .scoring import SCORE_HEADER_7_COUNT, TRAIT_HIGH_THRESHOLD, TRAIT_LOW_THRESHOLD, GENETIC_SAFE_RISK_FLOOR
+from mewgenics import theme as _t
+
 from .theme import (
     CLR_DESIRABLE, CLR_GENDER_FEMALE, CLR_GENDER_MALE, CLR_GENDER_UNKNOWN,
     CLR_TEXT_COUNT, CLR_TEXT_GRAYEDOUT, CLR_UNDESIRABLE,
-    CLR_VALUE_NEUTRAL,
+    CLR_VALUE_NEUTRAL, CLR_TEXT_MUTED, CLR_NEUTRAL,
     _CLR_AGE_OLD,
     _SEX_EMOJI_BI, _SEX_EMOJI_GAY,
 )
@@ -42,12 +44,12 @@ def raw_col_value(
     if hdr == "Age":
         age = getattr(cat, 'age', None)
         if age is None:
-            return ("-", -1.0, "#756d61")
+            return ("-", -1.0, CLR_TEXT_MUTED)
         _age_thr = int(round(weights.get("age_threshold", 10.0)))
         _over = age - _age_thr
         t = 0.0 if _over <= 0 else min(1.0, _over / 20.0)
         color = ColorUtils.lerp(CLR_VALUE_NEUTRAL, _CLR_AGE_OLD, t)
-        text = f"⏳{age}" if _over > 0 else str(age)
+        text = str(age)
         return (text, float(age), color)
 
     if hdr == "Loc":
@@ -57,14 +59,13 @@ def raw_col_value(
 
     if hdr in _STAT_COL_NAMES:
         val = cat.base_stats.get(hdr, 0)
-        # 7=green, 6=medium yellow, 5=greyer yellow, 4=grey
-        _STAT_VAL_COLORS = {7: "#93b86f", 6: "#dcab48", 5: "#a8822e", 4: CLR_VALUE_NEUTRAL}
-        color = _STAT_VAL_COLORS.get(val, CLR_VALUE_NEUTRAL)
+        # The app's stat ramp; 7 and above is the gold seal.
+        color = _t.stat_text_color(val).name()
         return (str(val), float(val), color)
 
     if hdr == "Sum":
         s = sum(cat.base_stats.values())
-        return (str(s), float(s), "#a0968a")
+        return (str(s), float(s), CLR_VALUE_NEUTRAL)
 
     if hdr == SCORE_HEADER_7_COUNT:
         _stat_cnt_thr = int(round(weights.get("stat_count_threshold", 7.0)))
@@ -72,9 +73,9 @@ def raw_col_value(
         if count_above_thr == 0:
             color = CLR_TEXT_GRAYEDOUT
         else:
-            # grey→gold
+            # grey→sage: more stats over the threshold is better
             t = min(1.0, count_above_thr / 7.0)
-            color = ColorUtils.lerp(CLR_VALUE_NEUTRAL, "#f0d48f", t)
+            color = ColorUtils.lerp(CLR_VALUE_NEUTRAL, CLR_DESIRABLE, t)
         return (str(count_above_thr) if count_above_thr else "", float(count_above_thr), color)
 
     if hdr == "Trait":
@@ -83,14 +84,14 @@ def raw_col_value(
     if hdr == "Aggro":
         a = cat.aggression
         if a is None:
-            return ("?", 0.0, "#756d61")
+            return ("?", 0.0, CLR_TEXT_MUTED)
         _high_ag_w = weights.get("high_aggression", 0.0)
         _low_ag_w  = weights.get("low_aggression",  0.0)
         _high_clr, _low_clr = ChipColors.paired_weights(_high_ag_w, _low_ag_w)
         if a >= TRAIT_HIGH_THRESHOLD:
-            return ("▲Hi", a, _high_clr)
+            return ("High", a, _high_clr)
         elif a < TRAIT_LOW_THRESHOLD:
-            return ("▼Lo", a, _low_clr)
+            return ("Low", a, _low_clr)
         else:
             return ("—",   a, CLR_TEXT_GRAYEDOUT)
 
@@ -105,14 +106,14 @@ def raw_col_value(
     if hdr == "Lib":
         lb = cat.libido
         if lb is None:
-            return ("?", 0.0, "#756d61")
+            return ("?", 0.0, CLR_TEXT_MUTED)
         _high_lb_w = weights.get("high_libido", 0.0)
         _low_lb_w  = weights.get("low_libido",  0.0)
         _high_clr, _low_clr = ChipColors.paired_weights(_high_lb_w, _low_lb_w)
         if lb >= TRAIT_HIGH_THRESHOLD:
-            return ("❤️", lb, _high_clr)
+            return ("High", lb, _high_clr)
         elif lb < TRAIT_LOW_THRESHOLD:
-            return ("💙", lb, _low_clr)
+            return ("Low", lb, _low_clr)
         else:
             return ("—", lb, CLR_TEXT_GRAYEDOUT)
 
@@ -142,13 +143,13 @@ def raw_col_value(
             elif pct >= 75:
                 color = CLR_UNDESIRABLE
             elif pct >= 50:
-                color = "#d9784b"
+                color = CLR_NEUTRAL
             else:
-                color = "#dcab48"
+                color = CLR_NEUTRAL
         else:
             color = CLR_VALUE_NEUTRAL
         _gene_thr = float(weights.get("gene_risk_threshold", GENETIC_SAFE_RISK_FLOOR))
-        text = "🛡" if n <= _gene_thr else f"R{int(round(n))}"
+        text = "Safe" if n <= _gene_thr else f"R{int(round(n))}"
         return (text, float(n), color)
 
     return ("", 0.0, CLR_VALUE_NEUTRAL)

@@ -15,8 +15,8 @@ from save_parser import can_breed
 
 from .stat_text_formatter import StatTextFormatter
 from .scoring import TRAIT_RATING_VALUES, ability_base, is_basic_trait
-from .theme import RATING_ITEM_COLORS, CLR_BG_SCORE_AREA, CLR_BG_HEADER
-from .styles import PRIORITY_COMBO_STYLE
+from .theme import RATING_ITEM_COLORS, CLR_TEXT_SECONDARY, CLR_SURFACE_NEUTRAL
+from .styles import text_color_style
 from .tooltips import build_child_tooltip
 from .delegates import _RatingCombo
 
@@ -97,11 +97,11 @@ class DetailPanelsMixin:
         self._children_list.clear()
         cat = self._selected_cat
         if not cat:
-            self._children_hdr_lbl.setText("CHILDREN")
+            self._children_hdr_lbl.setText("Children")
             self._children_count_lbl.setText("")
             return
         _possessive = cat.name + ("'" if cat.name.endswith("s") else "'s")
-        self._children_hdr_lbl.setText(f"{_possessive} CHILDREN".upper())
+        self._children_hdr_lbl.setText(f"{_possessive} children")
         all_children = sorted(getattr(cat, 'children', []), key=lambda c: c.name)
         filt = getattr(self, '_children_filter', 'all')
         if filt == "scope":
@@ -133,12 +133,12 @@ class DetailPanelsMixin:
         self._risk_list.clear()
         cat = self._selected_cat
         if not cat:
-            self._risk_hdr_lbl.setText("TOP BREEDING RISKS")
+            self._risk_hdr_lbl.setText("Top breeding risks")
             self._risk_count_lbl.setText("")
             return
 
         _possessive = cat.name + ("'" if cat.name.endswith("s") else "'s")
-        self._risk_hdr_lbl.setText(f"{_possessive} TOP BREEDING RISKS".upper())
+        self._risk_hdr_lbl.setText(f"{_possessive} top breeding risks")
 
         scope_cats = self._get_scope_cats()
         risks = []
@@ -165,14 +165,16 @@ class DetailPanelsMixin:
         self._populating = True
         table.setSortingEnabled(False)
         table.setRowCount(len(visible))
-        _HL_BG    = QColor(CLR_BG_HEADER)
-        _UNSET_BG = QColor(CLR_BG_SCORE_AREA)
+        # Traits the selected cat carries in a highlight set get a raised ground;
+        # unrated and neutral rows keep the plain table ground.
+        _HL_BG    = QColor(CLR_SURFACE_NEUTRAL)
+        _UNSET_BG = QBrush()
         _RATED_BG = QBrush()
 
         for row, trait in enumerate(visible):
             raw_display = self._display_name(trait)
-            # Emojify stat abbreviations embedded in mutation display names
-            # (e.g. "Body Mutation +2 STR, -1 INT" → "Body Mutation +2💪, -1💡")
+            # Normalise stat parts embedded in mutation display names
+            # (e.g. "Body Mutation -1 INT, +2 STR" → "Body Mutation +2 STR, -1 INT")
             display = StatTextFormatter.emojify(raw_display)
             # Build inline summary from mutation tip or ability tip
             mut_tip = self._mutation_tips.get(trait, "")
@@ -220,10 +222,9 @@ class DetailPanelsMixin:
 
             def _apply_combo_color(idx: int, cb: QComboBox, ni: QTableWidgetItem,
                                    is_highlighted: bool):
-                clr = RATING_ITEM_COLORS[idx] if 0 <= idx < len(RATING_ITEM_COLORS) else "#cfc6b4"
-                cb.setStyleSheet(
-                    PRIORITY_COMBO_STYLE + f"QComboBox {{ color:{clr}; }}"
-                )
+                clr = RATING_ITEM_COLORS[idx] if 0 <= idx < len(RATING_ITEM_COLORS) else CLR_TEXT_SECONDARY
+                # Runtime value: the combo's text follows the chosen rating.
+                cb.setStyleSheet(text_color_style("QComboBox", clr))
                 if is_highlighted:
                     pass
                 elif idx == 2:
