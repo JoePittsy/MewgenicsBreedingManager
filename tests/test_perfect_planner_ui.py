@@ -378,7 +378,7 @@ def test_room_optimizer_places_setup_between_rooms_and_pairs(qt_app, planner_con
     assert view._bottom_tabs.widget(3) is view._details_pane
     assert view._bottom_tabs.widget(4) is view._cat_locator
     assert view._setup_splitter.orientation() == Qt.Horizontal
-    assert view._deep_optimize_btn.text().startswith("More Depth")
+    assert view._deep_optimize_btn.text().startswith("More depth")
 
 
 def test_room_optimizer_result_table_preserves_room_cat_mapping_with_sorting(qt_app, planner_config):
@@ -492,8 +492,8 @@ def test_cat_locator_marks_cats_with_lovers(qt_app):
     ])
     qt_app.processEvents()
 
-    assert "♥" in locator._table.item(0, locator.COL_CAT).text()
-    assert "♥" not in locator._table.item(1, locator.COL_CAT).text()
+    assert "lover" in locator._table.item(0, locator.COL_CAT).text()
+    assert "lover" not in locator._table.item(1, locator.COL_CAT).text()
 
 
 def test_breeding_partners_view_stays_stable_with_sorting_enabled(qt_app):
@@ -1165,7 +1165,7 @@ def test_cat_locator_includes_offspring_and_pair_colors(qt_app):
     ])
 
     assert locator._table.rowCount() == 5
-    assert any("♥" in locator._table.item(row, 0).text() for row in range(locator._table.rowCount()))
+    assert any("lover" in locator._table.item(row, 0).text() for row in range(locator._table.rowCount()))
     assert locator._table.item(2, 0).text().startswith("Kid")
     first_color = locator._table.item(0, 0).background().color()
     assert first_color == locator._table.item(1, 0).background().color()

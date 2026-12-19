@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QVBoxLayout, QPushButton, QLabel, QFileDialog, QDi
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from save_parser import STAT_NAMES
-from mewgenics.constants import _NAME_STYLE, _META_STYLE
+from mewgenics.theme import set_role
 from mewgenics.utils.paths import APPDATA_SAVE_DIR, APP_VERSION
 from mewgenics.utils.config import (
     _save_root_dir, _saved_default_save, _set_default_save, _set_save_dir, find_save_files,
@@ -292,20 +292,20 @@ class MenusMixin:
         layout.setSpacing(10)
 
         game_title = QLabel(_tr("dialog.locations.game_install"))
-        game_title.setStyleSheet(_NAME_STYLE)
+        set_role(game_title, "heading")
         game_path_label = QLabel()
         game_path_label.setWordWrap(True)
-        game_path_label.setStyleSheet(_META_STYLE)
+        set_role(game_path_label, "hint")
 
         save_title = QLabel(_tr("dialog.locations.save_root"))
-        save_title.setStyleSheet(_NAME_STYLE)
+        set_role(save_title, "heading")
         save_path_label = QLabel()
         save_path_label.setWordWrap(True)
-        save_path_label.setStyleSheet(_META_STYLE)
+        set_role(save_path_label, "hint")
 
         note_label = QLabel(_tr("dialog.locations.note", path=APPDATA_SAVE_DIR))
         note_label.setWordWrap(True)
-        note_label.setStyleSheet(_META_STYLE)
+        set_role(note_label, "hint")
 
         def _refresh_labels():
             game_path_label.setText(get_gpak_path() or _tr("common.not_found"))

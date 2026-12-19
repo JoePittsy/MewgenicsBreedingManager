@@ -12,6 +12,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QColor, QPixmap
 
+from mewgenics import theme
+from mewgenics.theme import set_role
 from mewgenics.utils.config import _remember_tag_color_history
 from mewgenics.utils.tags import (
     TAG_PRESET_COLORS, _TAG_DEFS, _save_tag_definitions, _next_tag_id, _import_tag_image,
@@ -25,16 +27,8 @@ class TagManagerDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Manage Tags")
+        self.setWindowTitle("Manage tags")
         self.setMinimumWidth(620)
-        self.setStyleSheet(
-            "QDialog { background:#1c1914; color:#efe8d9; }"
-            "QLabel { color:#efe8d9; }"
-            "QGroupBox { color:#efe8d9; border:1px solid #38332a; border-radius:6px; margin-top:10px; padding-top:10px; }"
-            "QGroupBox::title { subcontrol-origin: margin; left:10px; padding:0 4px; }"
-            "QLineEdit { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
-            " padding:4px 8px; border-radius:4px; }"
-        )
         layout = QVBoxLayout(self)
         layout.setSpacing(12)
 
@@ -42,11 +36,11 @@ class TagManagerDialog(QDialog):
             "Create and edit your tag palette. Images are copied into the app's tag asset folder and shown as previews."
         )
         intro.setWordWrap(True)
-        intro.setStyleSheet("color:#82a9c8;")
+        set_role(intro, "hint")
         layout.addWidget(intro)
 
         # Tag list area
-        list_group = QGroupBox("Existing Tags")
+        list_group = QGroupBox("Existing tags")
         list_layout = QVBoxLayout(list_group)
         list_layout.setContentsMargins(10, 12, 10, 10)
         list_layout.setSpacing(8)
@@ -61,12 +55,11 @@ class TagManagerDialog(QDialog):
         scroll.setWidget(self._list_widget)
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setMaximumHeight(300)
-        scroll.setStyleSheet("QScrollArea { border:none; background:transparent; }")
         list_layout.addWidget(scroll)
         layout.addWidget(list_group)
 
         # Add new tag section
-        add_group = QGroupBox("Create Tag")
+        add_group = QGroupBox("Create tag")
         add_layout = QVBoxLayout(add_group)
         add_layout.setContentsMargins(10, 12, 10, 10)
         add_layout.setSpacing(8)
@@ -87,21 +80,13 @@ class TagManagerDialog(QDialog):
         for color in TAG_PRESET_COLORS:
             btn = QPushButton()
             btn.setFixedSize(22, 22)
-            btn.setStyleSheet(
-                f"QPushButton {{ background:{color}; border:2px solid transparent;"
-                f" border-radius:11px; }}"
-                f"QPushButton:hover {{ border-color:#efe8d9; }}"
-            )
+            btn.setToolTip(color.upper())
+            btn.setStyleSheet(self._swatch_style(color, 11))
             btn.clicked.connect(lambda checked=False, c=color: self._select_color(c))
             self._color_btns.append((btn, color))
             color_row.addWidget(btn)
 
-        self._custom_color_btn = QPushButton("Custom Color")
-        self._custom_color_btn.setStyleSheet(
-            "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
-            " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#38332a; }"
-        )
+        self._custom_color_btn = QPushButton("Custom color")
         self._custom_color_btn.clicked.connect(self._pick_custom_color)
         color_row.addWidget(self._custom_color_btn)
         color_row.addStretch(1)
@@ -109,33 +94,20 @@ class TagManagerDialog(QDialog):
 
         image_row = QHBoxLayout()
         image_row.setSpacing(8)
-        image_row.addWidget(QLabel("Image:"))
+        image_row.addWidget(QLabel("Image"))
         self._image_preview = QLabel("None")
         self._image_preview.setAlignment(Qt.AlignCenter)
         self._image_preview.setFixedSize(36, 36)
-        self._image_preview.setStyleSheet(
-            "QLabel { background:#16140f; color:#82a9c8; border:1px solid #2c2821;"
-            " border-radius:4px; font-size:9px; }"
-        )
+        set_role(self._image_preview, "thumb")
         image_row.addWidget(self._image_preview)
         self._image_path_label = QLabel("None")
-        self._image_path_label.setStyleSheet("color:#82a9c8;")
+        set_role(self._image_path_label, "hint")
         self._image_path_label.setWordWrap(False)
         image_row.addWidget(self._image_path_label, 1)
-        self._pick_image_btn = QPushButton("Choose Image…")
-        self._pick_image_btn.setStyleSheet(
-            "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
-            " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#38332a; }"
-        )
+        self._pick_image_btn = QPushButton("Choose image…")
         self._pick_image_btn.clicked.connect(self._pick_new_tag_image)
         image_row.addWidget(self._pick_image_btn)
         self._clear_image_btn = QPushButton("Clear")
-        self._clear_image_btn.setStyleSheet(
-            "QPushButton { background:#24201a; color:#eda59c; border:1px solid #6e322b;"
-            " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#3b1f1b; }"
-        )
         self._clear_image_btn.clicked.connect(self._clear_new_tag_image)
         image_row.addWidget(self._clear_image_btn)
         add_layout.addLayout(image_row)
@@ -143,14 +115,9 @@ class TagManagerDialog(QDialog):
         self._selected_image_path = ""
         self._update_image_preview(self._image_preview, "")
 
-        add_btn = QPushButton("Add Tag")
-        add_btn.setMinimumHeight(30)
+        add_btn = QPushButton("Add tag")
         add_btn.setMinimumWidth(108)
-        add_btn.setStyleSheet(
-            "QPushButton { background:#3c5230; color:#c3dba7; font-size:12px; font-weight:bold;"
-            " border:1px solid #5f7f45; border-radius:4px; padding:4px 12px; }"
-            "QPushButton:hover { background:#3c5230; }"
-        )
+        set_role(add_btn, "primary")
         add_btn.clicked.connect(self._add_tag)
         add_layout.addWidget(add_btn, alignment=Qt.AlignRight)
 
@@ -160,13 +127,20 @@ class TagManagerDialog(QDialog):
 
         # Close button
         close_btn = QPushButton("Close")
-        close_btn.setStyleSheet(
-            "QPushButton { background:#2c2821; color:#a0968a; padding:6px 16px;"
-            " border:none; border-radius:4px; }"
-            "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
-        )
         close_btn.clicked.connect(self.accept)
         layout.addWidget(close_btn, alignment=Qt.AlignRight)
+
+    @staticmethod
+    def _swatch_style(color: str, radius: int, selected: bool = False) -> str:
+        """Stylesheet for a round colour swatch button (the colour is the runtime value)."""
+        border = theme.T0 if selected else "transparent"
+        sheet = (
+            f"QPushButton {{ background:{color}; border:2px solid {border};"
+            f" border-radius:{radius}px; padding:0; }}"
+        )
+        if not selected:
+            sheet += f"QPushButton:hover {{ border-color:{theme.T0}; }}"
+        return sheet
 
     def _select_color(self, color: str):
         self._selected_color = color
@@ -176,45 +150,22 @@ class TagManagerDialog(QDialog):
 
     def _update_color_selection(self):
         for btn, color in self._color_btns:
-            if color == self._selected_color:
-                btn.setStyleSheet(
-                    f"QPushButton {{ background:{color}; border:2px solid #efe8d9;"
-                    f" border-radius:11px; }}"
-                )
-            else:
-                btn.setStyleSheet(
-                    f"QPushButton {{ background:{color}; border:2px solid transparent;"
-                    f" border-radius:11px; }}"
-                    f"QPushButton:hover {{ border-color:#efe8d9; }}"
-                )
-        if self._selected_color in TAG_PRESET_COLORS:
+            btn.setStyleSheet(self._swatch_style(color, 11, selected=color == self._selected_color))
+        custom_color = QColor(self._selected_color)
+        if self._selected_color not in TAG_PRESET_COLORS and custom_color.isValid():
+            # A custom pick shows its colour on the button itself (runtime value).
+            fg = theme.N0 if custom_color.lightness() >= 140 else theme.T0
             self._custom_color_btn.setStyleSheet(
-                "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
-                " border-radius:4px; padding:4px 10px; }"
-                "QPushButton:hover { background:#38332a; }"
+                f"QPushButton {{ background:{custom_color.name()}; color:{fg}; border:2px solid {theme.T0};"
+                " border-radius:5px; padding:5px 12px; font-weight:600; }"
             )
         else:
-            custom_color = QColor(self._selected_color)
-            if custom_color.isValid():
-                fg = "#100e0b" if custom_color.lightness() >= 140 else "#efe8d9"
-                self._custom_color_btn.setStyleSheet(
-                    f"QPushButton {{ background:{custom_color.name()}; color:{fg}; border:1px solid #ffffff66;"
-                    " border-radius:4px; padding:4px 10px; font-weight:bold; }}"
-                    f"QPushButton:hover {{ border-color:#efe8d9; }}"
-                )
-            else:
-                self._custom_color_btn.setStyleSheet(
-                    "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
-                    " border-radius:4px; padding:4px 10px; }"
-                    "QPushButton:hover { background:#38332a; }"
-                )
+            self._custom_color_btn.setStyleSheet("")
 
     def _update_image_preview(self, label: QLabel, path: str, empty_text: str = "None"):
         label.setAlignment(Qt.AlignCenter)
-        label.setStyleSheet(
-            "QLabel { background:#16140f; color:#82a9c8; border:1px solid #2c2821;"
-            " border-radius:4px; font-size:9px; }"
-        )
+        if label.property("role") != "thumb":
+            set_role(label, "thumb")
         clean = str(path or "").strip()
         if clean:
             pix = QPixmap(clean)
@@ -245,7 +196,7 @@ class TagManagerDialog(QDialog):
         return dlg.selected_hex()
 
     def _pick_custom_color(self):
-        color = self._open_color_dialog(self._selected_color, "Custom Tag Color")
+        color = self._open_color_dialog(self._selected_color, "Custom tag color")
         if not color:
             return
         self._selected_color = color
@@ -336,7 +287,8 @@ class TagManagerDialog(QDialog):
 
         if not _TAG_DEFS:
             empty = QLabel("No tags defined yet")
-            empty.setStyleSheet("color:#756d61; font-style:italic; padding:10px;")
+            set_role(empty, "muted")
+            empty.setContentsMargins(10, 10, 10, 10)
             empty.setAlignment(Qt.AlignCenter)
             self._list_layout.addWidget(empty)
         else:
@@ -348,10 +300,8 @@ class TagManagerDialog(QDialog):
 
                 swatch = QPushButton()
                 swatch.setFixedSize(20, 20)
-                swatch.setStyleSheet(
-                    f"QPushButton {{ background:{td['color']}; border:none; border-radius:10px; }}"
-                    f"QPushButton:hover {{ border:2px solid #efe8d9; }}"
-                )
+                swatch.setToolTip("Change colour")
+                swatch.setStyleSheet(self._swatch_style(td["color"], 10))
                 tag_id = td["id"]
                 swatch.clicked.connect(lambda checked, tid=tag_id: self._show_color_picker(tid))
                 rl.addWidget(swatch)
@@ -359,10 +309,7 @@ class TagManagerDialog(QDialog):
                 preview = QLabel("None")
                 preview.setAlignment(Qt.AlignCenter)
                 preview.setFixedSize(32, 32)
-                preview.setStyleSheet(
-                    "QLabel { background:#16140f; color:#82a9c8; border:1px solid #2c2821;"
-                    " border-radius:4px; font-size:8px; }"
-                )
+                set_role(preview, "thumb")
                 self._update_image_preview(preview, str(td.get("image_path", "") or ""), "None")
                 preview.setToolTip(os.path.basename(str(td.get("image_path", "") or "")) or "No image")
                 rl.addWidget(preview)
@@ -370,49 +317,31 @@ class TagManagerDialog(QDialog):
                 name_edit = QLineEdit(td["name"])
                 name_edit.setMaxLength(20)
                 name_edit.setPlaceholderText("Tag name")
-                name_edit.setStyleSheet(
-                    "QLineEdit { background:transparent; color:#efe8d9; border:none;"
-                    " border-bottom:1px solid #2c2821; padding:2px 4px; font-size:12px; }"
-                    "QLineEdit:focus { border-bottom-color:#4b6d89; }"
-                )
+                set_role(name_edit, "inline")
                 name_edit.editingFinished.connect(
                     lambda tid=tag_id, le=name_edit: self._rename_tag(tid, le.text())
                 )
                 rl.addWidget(name_edit, 1)
 
                 image_label = QLabel(os.path.basename(str(td.get("image_path", "") or "")) or "No image")
-                image_label.setStyleSheet("color:#82a9c8; font-size:11px;")
+                set_role(image_label, "hint")
                 image_label.setFixedWidth(150)
                 image_label.setToolTip(os.path.basename(str(td.get("image_path", "") or "")) or "No image")
                 rl.addWidget(image_label)
 
                 img_btn = QPushButton("Image…")
-                img_btn.setFixedWidth(70)
-                img_btn.setStyleSheet(
-                    "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
-                    " border-radius:4px; padding:3px 8px; font-size:11px; }"
-                    "QPushButton:hover { background:#38332a; }"
-                )
+                set_role(img_btn, "ghost")
                 img_btn.clicked.connect(lambda checked=False, tid=tag_id: self._show_image_picker(tid))
                 rl.addWidget(img_btn)
 
                 clear_img_btn = QPushButton("Clear")
-                clear_img_btn.setFixedWidth(60)
-                clear_img_btn.setStyleSheet(
-                    "QPushButton { background:#24201a; color:#eda59c; border:1px solid #6e322b;"
-                    " border-radius:4px; padding:3px 8px; font-size:11px; }"
-                    "QPushButton:hover { background:#3b1f1b; }"
-                )
+                set_role(clear_img_btn, "ghost")
                 clear_img_btn.clicked.connect(lambda checked=False, tid=tag_id: self._set_tag_image(tid, ""))
                 rl.addWidget(clear_img_btn)
 
-                del_btn = QPushButton("x")
-                del_btn.setFixedSize(22, 22)
-                del_btn.setStyleSheet(
-                    "QPushButton { background:transparent; color:#a54b40; font-size:12px;"
-                    " font-weight:bold; border:1px solid #38332a; border-radius:11px; }"
-                    "QPushButton:hover { background:#3b1f1b; color:#eda59c; border-color:#a54b40; }"
-                )
+                del_btn = QPushButton("Delete")
+                del_btn.setToolTip("Delete this tag")
+                set_role(del_btn, "danger")
                 del_btn.clicked.connect(lambda checked, tid=tag_id: self._delete_tag(tid))
                 rl.addWidget(del_btn)
 
@@ -422,34 +351,25 @@ class TagManagerDialog(QDialog):
 
     def _show_color_picker(self, tag_id: str):
         popup = QDialog(self)
-        popup.setWindowTitle("Pick Color")
+        popup.setWindowTitle("Pick color")
         popup.setFixedWidth(280)
-        popup.setStyleSheet("QDialog { background:#1c1914; }")
         grid = QGridLayout(popup)
         grid.setSpacing(6)
         for i, color in enumerate(TAG_PRESET_COLORS):
             btn = QPushButton()
             btn.setFixedSize(30, 30)
-            btn.setStyleSheet(
-                f"QPushButton {{ background:{color}; border:2px solid transparent;"
-                f" border-radius:15px; }}"
-                f"QPushButton:hover {{ border-color:#efe8d9; }}"
-            )
+            btn.setToolTip(color.upper())
+            btn.setStyleSheet(self._swatch_style(color, 15))
             btn.clicked.connect(lambda checked=False, c=color: (self._recolor_tag(tag_id, c), popup.accept()))
             grid.addWidget(btn, i // 4, i % 4)
 
-        custom = QPushButton("Custom Color")
-        custom.setStyleSheet(
-            "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
-            " border-radius:4px; padding:5px 10px; }"
-            "QPushButton:hover { background:#38332a; }"
-        )
+        custom = QPushButton("Custom color")
         custom.clicked.connect(lambda: self._pick_color_from_dialog(tag_id, popup))
         grid.addWidget(custom, len(TAG_PRESET_COLORS) // 4 + 1, 0, 1, 4)
         popup.exec()
 
     def _pick_color_from_dialog(self, tag_id: str, popup: QDialog):
-        color = self._open_color_dialog(_tag_color(tag_id), "Edit Tag Color")
+        color = self._open_color_dialog(_tag_color(tag_id), "Edit tag color")
         if not color:
             return
         self._recolor_tag(tag_id, color)

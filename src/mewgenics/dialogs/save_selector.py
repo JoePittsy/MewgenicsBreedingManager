@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize
 
 from mewgenics.utils.localization import _tr
+from mewgenics.theme import set_role
 
 
 class SaveSelectorDialog(QDialog):
@@ -23,18 +24,6 @@ class SaveSelectorDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(f"{_tr('app.title')} \u2014 {_tr('save_picker.title')}")
         self.setFixedSize(520, 360)
-        self.setStyleSheet(
-            "QDialog { background:#100e0b; }"
-            "QLabel { color:#cfc6b4; }"
-            "QListWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
-            " font-size:13px; }"
-            "QListWidget::item { padding:6px; }"
-            "QListWidget::item:selected { background:#3a2418; }"
-            "QPushButton { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45;"
-            " border-radius:4px; padding:8px 20px; font-size:12px; font-weight:bold; }"
-            "QPushButton:hover { background:#5f7f45; }"
-            "QPushButton:disabled { background:#1c1914; color:#4b4539; border-color:#2c2821; }"
-        )
         self._selected_path: Optional[str] = None
 
         vb = QVBoxLayout(self)
@@ -42,7 +31,7 @@ class SaveSelectorDialog(QDialog):
         vb.setSpacing(12)
 
         title = QLabel(_tr("save_picker.title"))
-        title.setStyleSheet("color:#efe8d9; font-size:16px; font-weight:bold;")
+        set_role(title, "heading")
         vb.addWidget(title)
 
         self._list = QListWidget()
@@ -62,15 +51,12 @@ class SaveSelectorDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch()
         self._open_btn = QPushButton(_tr("save_picker.open"))
+        set_role(self._open_btn, "primary")
         self._open_btn.clicked.connect(self._accept)
         self._open_btn.setEnabled(len(saves) > 0)
         btn_row.addWidget(self._open_btn)
 
         browse_btn = QPushButton(_tr("save_picker.browse"))
-        browse_btn.setStyleSheet(
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
         browse_btn.clicked.connect(self._browse)
         btn_row.addWidget(browse_btn)
         vb.addLayout(btn_row)

@@ -10,18 +10,35 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QBrush
 
 from save_parser import STAT_NAMES
-from mewgenics.constants import STAT_COLORS, PAIR_COLORS
+from mewgenics import theme
+from mewgenics.theme import set_role
+from mewgenics.constants import PAIR_COLORS
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.abilities import _planner_trait_name_html, _planner_trait_weight
 from mewgenics.utils.planner_state import _normalize_mutation_mode_profiles
 from mewgenics.utils.tags import _make_tag_icon
-from mewgenics.utils.calibration import _trait_level_color
+
+
+# Shown after a cat's name when it has a lover (words, not a glyph). Starts with
+# " (" so name lookups that split on " (" still find the bare name.
+_LOVER_SUFFIX = " (lover)"
+
+# Trait levels as state-coloured text (same low/average/high reading as the
+# shared trait-level fills, but on the normal table ground).
+_TRAIT_LEVEL_TEXT = {
+    "low": theme.GOOD, "not": theme.GOOD,
+    "average": theme.WARN, "slightly": theme.WARN,
+    "high": theme.BAD, "moderately": theme.BAD, "highly": theme.BAD, "extremely": theme.BAD,
+}
+
+
+def _trait_level_text_color(text: str) -> QColor:
+    return QColor(_TRAIT_LEVEL_TEXT.get(str(text or "").strip().lower(), theme.T2))
 
 
 class RoomOptimizerDetailPanel(QWidget):
     def __init__(self):
         super().__init__()
-        self.setStyleSheet("background:#100e0b; border-top:1px solid #24201a;")
         root = QVBoxLayout(self)
         root.setContentsMargins(14, 10, 14, 10)
         root.setSpacing(8)
@@ -30,7 +47,7 @@ class RoomOptimizerDetailPanel(QWidget):
         hdr = QHBoxLayout()
         hdr.setSpacing(8)
         self._summary = QLabel(_tr("room_optimizer.detail.summary.select_room"))
-        self._summary.setStyleSheet("color:#a0968a; font-size:12px;")
+        set_role(self._summary, "hint")
         self._summary.setWordWrap(True)
         hdr.addWidget(self._summary, 1)
 
@@ -38,12 +55,6 @@ class RoomOptimizerDetailPanel(QWidget):
         self._best_pairs_btn.setCheckable(True)
         self._best_pairs_btn.setChecked(False)
         self._best_pairs_btn.setMinimumWidth(90)
-        self._best_pairs_btn.setStyleSheet(
-            "QPushButton { background:#24201a; color:#cfc6b4; border:1px solid #2c2821; padding:4px;"
-            "             font-size:11px; border-radius:3px; }"
-            "QPushButton:hover { background:#2c2821; }"
-            "QPushButton:checked { background:#4b6d89; color:#efe8d9; }"
-        )
         self._best_pairs_btn.setToolTip(_tr("room_optimizer.detail.toggle.tooltip"))
         self._best_pairs_btn.clicked.connect(self._on_toggle_best_pairs)
         hdr.addWidget(self._best_pairs_btn)
@@ -60,7 +71,7 @@ class RoomOptimizerDetailPanel(QWidget):
             "",
             _tr("room_optimizer.detail.table.cat_a"),
             _tr("room_optimizer.detail.table.cat_b"),
-            "\u2665",
+            _tr("room_optimizer.detail.table.lovers", default="Lovers"),
             "STR", "DEX", "CON", "INT", "SPD", "CHA", "LCK",
             _tr("room_optimizer.detail.table.sum"),
             _tr("room_optimizer.detail.table.avg"),
@@ -81,28 +92,16 @@ class RoomOptimizerDetailPanel(QWidget):
         for col in range(3, 15):
             hh.setSectionResizeMode(col, QHeaderView.Interactive)
         hh.setSectionResizeMode(15, QHeaderView.Stretch)
-        self._pairs_table.setColumnWidth(0, 34)
+        self._pairs_table.setColumnWidth(0, 66)
         self._pairs_table.setColumnWidth(1, 120)
         self._pairs_table.setColumnWidth(2, 120)
-        self._pairs_table.setColumnWidth(3, 24)
+        self._pairs_table.setColumnWidth(3, 56)
         for col in range(4, 11):
             self._pairs_table.setColumnWidth(col, 40)
         self._pairs_table.setColumnWidth(11, 60)
         self._pairs_table.setColumnWidth(12, 50)
         self._pairs_table.setColumnWidth(13, 75)
         self._pairs_table.setColumnWidth(14, 50)
-        self._pairs_table.setStyleSheet("""
-            QTableWidget {
-                background:#100e0b; alternate-background-color:#16140f;
-                color:#efe8d9; border:1px solid #2c2821; font-size:12px;
-            }
-            QTableWidget::item { padding:3px 4px; }
-            QHeaderView::section {
-                background:#24201a; color:#a0968a; padding:5px 4px;
-                border:none; border-bottom:1px solid #24201a;
-                border-right:1px solid #24201a; font-size:11px; font-weight:bold;
-            }
-        """)
         self._pairs_table.itemClicked.connect(self._on_pair_cell_clicked)
         root.addWidget(self._pairs_table, 1)
 
@@ -130,18 +129,6 @@ class RoomOptimizerDetailPanel(QWidget):
         for col in range(9, 12):
             self._excluded_table.setColumnWidth(col, 60)
             ex_hh.setSectionResizeMode(col, QHeaderView.Interactive)
-        self._excluded_table.setStyleSheet("""
-            QTableWidget {
-                background:#100e0b; alternate-background-color:#16140f;
-                color:#efe8d9; border:1px solid #2c2821; font-size:12px;
-            }
-            QTableWidget::item { padding:3px 4px; }
-            QHeaderView::section {
-                background:#24201a; color:#a0968a; padding:5px 4px;
-                border:none; border-bottom:1px solid #24201a;
-                border-right:1px solid #24201a; font-size:11px; font-weight:bold;
-            }
-        """)
         root.addWidget(self._excluded_table, 1)
 
     def retranslate_ui(self):
@@ -155,7 +142,7 @@ class RoomOptimizerDetailPanel(QWidget):
             "",
             _tr("room_optimizer.detail.table.cat_a"),
             _tr("room_optimizer.detail.table.cat_b"),
-            "\u2665",
+            _tr("room_optimizer.detail.table.lovers", default="Lovers"),
             "STR", "DEX", "CON", "INT", "SPD", "CHA", "LCK",
             _tr("room_optimizer.detail.table.sum"),
             _tr("room_optimizer.detail.table.avg"),
@@ -189,7 +176,7 @@ class RoomOptimizerDetailPanel(QWidget):
         if col not in (1, 2):
             return
 
-        cat_name = item.text().replace(" \u2665", "")
+        cat_name = item.text().replace(_LOVER_SUFFIX, "").replace(" \u2665", "")
         if not cat_name or not self._navigate_to_cat_callback:
             return
 
@@ -226,19 +213,12 @@ class RoomOptimizerDetailPanel(QWidget):
         return result
 
     @staticmethod
-    def _range_background(lo: int, hi: int) -> QColor:
-        base = STAT_COLORS.get(max(lo, hi), QColor(117, 109, 97))
-        if lo != hi:
-            return QColor(
-                min(255, int(base.red() * 0.55) + 22),
-                min(255, int(base.green() * 0.55) + 22),
-                min(255, int(base.blue() * 0.55) + 22),
-            )
-        return QColor(
-            min(255, int(base.red() * 0.7) + 18),
-            min(255, int(base.green() * 0.7) + 18),
-            min(255, int(base.blue() * 0.7) + 18),
-        )
+    def _style_stat_range_item(item: QTableWidgetItem, lo: int, hi: int):
+        """Stat ranges are coloured text on the normal ground; only a sure 7 gets the seal."""
+        item.setForeground(QBrush(theme.stat_text_color(max(lo, hi))))
+        seal = theme.stat_background(min(lo, hi))
+        if seal is not None:
+            item.setBackground(QBrush(seal))
 
     @staticmethod
     def _pair_color(room_order: int) -> QColor:
@@ -312,7 +292,7 @@ class RoomOptimizerDetailPanel(QWidget):
                     value = int(cat_row["stats"].get(stat, 0))
                     item = QTableWidgetItem(str(value))
                     item.setTextAlignment(Qt.AlignCenter)
-                    item.setBackground(QBrush(STAT_COLORS.get(value, QColor(117, 109, 97))))
+                    self._style_stat_range_item(item, value, value)
                     self._excluded_table.setItem(row_idx, stat_col, item)
                 sum_item = QTableWidgetItem(str(int(cat_row["sum"])))
                 sum_item.setTextAlignment(Qt.AlignCenter)
@@ -322,7 +302,7 @@ class RoomOptimizerDetailPanel(QWidget):
                     trait_display = trait_text.replace("average", "avg")
                     trait_item = QTableWidgetItem(trait_display)
                     trait_item.setTextAlignment(Qt.AlignCenter)
-                    trait_item.setBackground(QBrush(_trait_level_color(trait_text)))
+                    trait_item.setForeground(QBrush(_trait_level_text_color(trait_text)))
                     self._excluded_table.setItem(row_idx, trait_col, trait_item)
             return
 
@@ -360,20 +340,14 @@ class RoomOptimizerDetailPanel(QWidget):
         self._pairs_table.setRowCount(len(pairs))
         for i, pair in enumerate(pairs, 1):
             jump_btn = QToolButton()
-            jump_btn.setText("↗")
+            jump_btn.setText(_tr("room_optimizer.detail.button.show", default="Show"))
             jump_btn.setCursor(Qt.PointingHandCursor)
             jump_btn.setToolTip(_tr(
                 "room_optimizer.detail.button.jump_to_pair",
                 default="Show these two cats in the Alive Cats view",
             ))
             jump_btn.setAutoRaise(True)
-            jump_btn.setFixedSize(24, 22)
-            jump_btn.setStyleSheet(
-                "QToolButton { background:#1c1914; color:#b9d0e2; border:1px solid #2c2821;"
-                " border-radius:4px; font-size:12px; font-weight:bold; }"
-                "QToolButton:hover { background:#2c2821; }"
-                "QToolButton:pressed { background:#100e0b; }"
-            )
+            set_role(jump_btn, "compact")
             a_key, b_key = _pair_keys(pair)
             if self._navigate_to_pair_callback and a_key is not None and b_key is not None:
                 jump_btn.clicked.connect(lambda checked=False, ak=a_key, bk=b_key: self._navigate_to_pair_callback(ak, bk))
@@ -385,13 +359,13 @@ class RoomOptimizerDetailPanel(QWidget):
             cat_a_text = pair['cat_a']
             cat_b_text = pair['cat_b']
             if pair.get("cat_a_has_lover"):
-                cat_a_text += " \u2665"
+                cat_a_text += _LOVER_SUFFIX
             if pair.get("cat_b_has_lover"):
-                cat_b_text += " \u2665"
+                cat_b_text += _LOVER_SUFFIX
             cat_a_item = QTableWidgetItem(cat_a_text)
             cat_b_item = QTableWidgetItem(cat_b_text)
             # Style as hyperlinks
-            hyperlink_color = QColor(0x5b9bd5)  # Blue
+            hyperlink_color = QColor(theme.ACCENT)  # clickable: jumps to the cat
             cat_a_item.setForeground(QBrush(hyperlink_color))
             cat_b_item.setForeground(QBrush(hyperlink_color))
             font = cat_a_item.font()
@@ -412,7 +386,7 @@ class RoomOptimizerDetailPanel(QWidget):
                 lo, hi = stat_ranges.get(stat, (0, 0))
                 item = QTableWidgetItem(f"{lo}-{hi}")
                 item.setToolTip(_tr("room_optimizer.detail.tooltip.stat_range", stat=stat.upper(), lo=lo, hi=hi))
-                item.setBackground(QBrush(self._range_background(lo, hi)))
+                self._style_stat_range_item(item, lo, hi)
                 stat_items.append(item)
             risk_item = QTableWidgetItem(f"{pair['risk']:.0f}%")
             rank_item = QTableWidgetItem(str(pair.get("_original_rank", i)))
@@ -423,24 +397,25 @@ class RoomOptimizerDetailPanel(QWidget):
             avg_item.setTextAlignment(Qt.AlignCenter)
             risk_item.setTextAlignment(Qt.AlignCenter)
             rank_item.setTextAlignment(Qt.AlignCenter)
-            sum_item.setBackground(QBrush(self._range_background(sum_lo // len(STAT_NAMES), sum_hi // len(STAT_NAMES))))
-            avg_item.setBackground(QBrush(self._range_background(int(pair['avg_stats']), int(pair['avg_stats']))))
+
 
             risk = float(pair["risk"])
             if risk >= 50:
-                risk_item.setForeground(QBrush(QColor(217, 105, 93)))
+                risk_item.setForeground(QBrush(QColor(theme.BAD)))
             elif risk >= 20:
-                risk_item.setForeground(QBrush(QColor(220, 171, 72)))
+                risk_item.setForeground(QBrush(QColor(theme.WARN)))
             else:
-                risk_item.setForeground(QBrush(QColor(147, 184, 111)))
+                risk_item.setForeground(QBrush(QColor(theme.GOOD)))
 
             self._pairs_table.setItem(i - 1, 1, cat_a_item)
             self._pairs_table.setItem(i - 1, 2, cat_b_item)
             # Lovers indicator column
-            lover_item = QTableWidgetItem("\u2665" if pair.get("is_lovers") else "")
+            lover_item = QTableWidgetItem(
+                _tr("room_optimizer.detail.lovers.mutual", default="Mutual") if pair.get("is_lovers") else ""
+            )
             lover_item.setTextAlignment(Qt.AlignCenter)
             if pair.get("is_lovers"):
-                lover_item.setForeground(QBrush(QColor(217, 105, 93)))
+                lover_item.setForeground(QBrush(QColor(theme.T0)))
                 lover_item.setToolTip("Mutual lovers")
             self._pairs_table.setItem(i - 1, 3, lover_item)
             for j, item in enumerate(stat_items, 4):
@@ -454,20 +429,22 @@ class RoomOptimizerDetailPanel(QWidget):
             if mutations:
                 shown = [
                     f"{_planner_trait_name_html(name, _planner_trait_weight(room_traits, display=name))} "
-                    f"<span style=\"color:#82a9c8;\">{prob * 100:.0f}%</span>"
+                    f"<span style=\"color:{theme.T2};\">{prob * 100:.0f}%</span>"
                     for name, prob in mutations[:4]
                 ]
                 cell_text = ", ".join(shown)
                 if len(mutations) > 4:
-                    cell_text += f" <span style=\"color:#82a9c8;\">(+{len(mutations) - 4})</span>"
+                    cell_text += f" <span style=\"color:{theme.T2};\">(+{len(mutations) - 4})</span>"
                 tooltip_lines = [f"{name}: {prob * 100:.0f}%" for name, prob in mutations]
                 mut_label = QLabel(cell_text)
                 mut_label.setTextFormat(Qt.RichText)
                 mut_label.setWordWrap(True)
-                mut_label.setStyleSheet("background:transparent; color:#efe8d9; padding:2px 4px;")
+                set_role(mut_label, "body")
+                mut_label.setContentsMargins(4, 2, 4, 2)
                 mut_label.setToolTip("\n".join(tooltip_lines))
             else:
                 mut_label = QLabel("—")
-                mut_label.setStyleSheet("background:transparent; color:#756d61; padding:2px 4px;")
+                set_role(mut_label, "muted")
+                mut_label.setContentsMargins(4, 2, 4, 2)
             self._pairs_table.setCellWidget(i - 1, 15, mut_label)
         self._pairs_table.resizeRowsToContents()

@@ -7,6 +7,8 @@ from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QColor, QBrush
 
 from mewgenics.constants import PAIR_COLORS, _room_color, _room_tint, _room_key_from_display
+from mewgenics import theme
+from mewgenics.theme import set_role
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.tags import _make_tag_icon
 from mewgenics.models.cat_table_model import _SortByUserRoleItem
@@ -23,14 +25,13 @@ class RoomOptimizerCatLocator(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setStyleSheet("background:#100e0b;")
         self._navigate_to_cat_callback = None
         root = QVBoxLayout(self)
         root.setContentsMargins(10, 8, 10, 8)
         root.setSpacing(6)
 
         self._summary = QLabel(_tr("room_optimizer.locator.summary.empty"))
-        self._summary.setStyleSheet("color:#a0968a; font-size:11px;")
+        set_role(self._summary, "hint")
         root.addWidget(self._summary)
 
         self._table = QTableWidget(0, 5)
@@ -64,18 +65,6 @@ class RoomOptimizerCatLocator(QWidget):
         self._table.setColumnWidth(self.COL_CURRENT, 140)
         self._table.setColumnWidth(self.COL_MOVE_TO, 140)
         self._table.setColumnWidth(self.COL_ACTION, 65)
-        self._table.setStyleSheet("""
-            QTableWidget {
-                background:#100e0b; alternate-background-color:#16140f;
-                color:#efe8d9; border:1px solid #2c2821; font-size:12px;
-            }
-            QTableWidget::item { padding:3px 6px; }
-            QHeaderView::section {
-                background:#24201a; color:#a0968a; padding:5px 4px;
-                border:none; border-bottom:1px solid #24201a;
-                border-right:1px solid #24201a; font-size:11px; font-weight:bold;
-            }
-        """)
         root.addWidget(self._table, 1)
 
     def set_navigate_to_cat_callback(self, callback):
@@ -111,13 +100,13 @@ class RoomOptimizerCatLocator(QWidget):
 
         moves_needed = 0
         for row, info in enumerate(all_assignments):
-            heart = " ♥" if info.get("has_lover") else ""
-            name_item = QTableWidgetItem(f"{info['name']}{heart} ({info['gender_display']})")
+            lover = ", lover" if info.get("has_lover") else ""
+            name_item = QTableWidgetItem(f"{info['name']} ({info['gender_display']}{lover})")
             name_item.setData(Qt.UserRole, info.get("db_key"))
             icon = _make_tag_icon(info.get("tags", []))
             if not icon.isNull():
                 name_item.setIcon(icon)
-            name_item.setForeground(QColor("#82a9c8"))
+            name_item.setForeground(QColor(theme.ACCENT))  # clickable: jumps to the cat
             name_item.setToolTip(_tr("room_optimizer.locator.tooltip.jump_to_cat"))
 
             age_val = info.get("age")
@@ -159,12 +148,12 @@ class RoomOptimizerCatLocator(QWidget):
                 moves_needed += 1
                 action_item = QTableWidgetItem(_tr("room_optimizer.locator.action.move"))
                 action_item.setTextAlignment(Qt.AlignCenter)
-                action_item.setForeground(QBrush(QColor(220, 171, 72)))
+                action_item.setForeground(QBrush(QColor(theme.WARN)))
                 action_item.setBackground(QBrush(row_bg))
             else:
                 action_item = QTableWidgetItem(_tr("room_optimizer.locator.action.ok"))
                 action_item.setTextAlignment(Qt.AlignCenter)
-                action_item.setForeground(QBrush(QColor(147, 184, 111)))
+                action_item.setForeground(QBrush(QColor(theme.GOOD)))
                 action_item.setBackground(QBrush(row_bg))
 
             self._table.setItem(row, self.COL_CAT, name_item)

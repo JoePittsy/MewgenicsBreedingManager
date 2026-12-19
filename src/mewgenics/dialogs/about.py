@@ -6,6 +6,8 @@ import platform
 
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextBrowser
 
+from mewgenics import theme
+from mewgenics.theme import set_role
 from mewgenics.utils.paths import APP_VERSION
 
 
@@ -15,26 +17,20 @@ class AboutDialog(QDialog):
         self.setModal(True)
         self.setWindowTitle("About Mewgenics Breeding Manager")
         self.setMinimumWidth(560)
-        self.setStyleSheet(
-            "QDialog { background:#100e0b; }"
-            "QLabel { color:#efe8d9; }"
-            "QTextBrowser { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
-            " border-radius:6px; padding:12px; }"
-            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
-            " border-radius:4px; padding:6px 12px; }"
-            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
-        )
+        self.setMinimumHeight(420)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(12)
 
         title = QLabel(f"Mewgenics Breeding Manager v{APP_VERSION}")
-        title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
+        set_role(title, "title")
         root.addWidget(title)
 
         body = QTextBrowser()
         body.setOpenExternalLinks(True)
+        set_role(body, "doc")
+        body.document().setDefaultStyleSheet(theme.doc_css())
         import PySide6
 
         pyside_version = getattr(PySide6, "__version__", "unknown")
@@ -48,8 +44,7 @@ class AboutDialog(QDialog):
                 <li><b>PySide6:</b> {pyside_version}</li>
               </ul>
               <p><a href="https://github.com/frankieg33/MewgenicsBreedingManager">Project on GitHub</a></p>
-              <hr style="border:none; border-top:1px solid #2c2821; margin:8px 0;">
-              <p><b>Credits</b></p>
+              <h3>Credits</h3>
               <ul>
                 <li><b>Detailed Scoring</b> — concept and implementation by <a href="https://github.com/byronaltice">Byron Altice</a>.</li>
               </ul>

@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QTableWidgetItem
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QBrush
 
+from mewgenics import theme
 from mewgenics.constants import _room_color, _room_tint
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.planner_state import _mutation_class_label
@@ -84,6 +85,8 @@ class _RoomOptimizerResultsMixin:
 
             self._table.insertRow(row_idx)
             room_color = _room_color(room_key)
+            # The room's identity colour marks its name cell only; the rest of
+            # the row sits on the normal table ground.
             room_bg = _room_tint(room_key, strength=0.16, lift=14)
 
             room_item = QTableWidgetItem(room_label)
@@ -101,35 +104,30 @@ class _RoomOptimizerResultsMixin:
                 else room_mode_label
             )
             type_item.setTextAlignment(Qt.AlignCenter)
-            type_item.setForeground(QBrush(QColor(207, 198, 180) if is_fallback else QColor(195, 219, 167)))
-            type_item.setBackground(QBrush(room_bg))
+            type_item.setForeground(QBrush(QColor(theme.T2 if is_fallback else theme.T1)))
 
             cats_item = QTableWidgetItem(", ".join(cat_names) or "—")
-            cats_item.setBackground(QBrush(room_bg))
 
             pairs_item = QTableWidgetItem(str(best_pairs_count))
             pairs_item.setTextAlignment(Qt.AlignCenter)
-            pairs_item.setBackground(QBrush(room_bg))
 
             stats_item = QTableWidgetItem(f"{avg_stats:.1f}")
             stats_item.setTextAlignment(Qt.AlignCenter)
-            stats_item.setBackground(QBrush(room_bg))
             if avg_stats >= 200:
-                stats_item.setForeground(QBrush(QColor(147, 184, 111)))
+                stats_item.setForeground(QBrush(QColor(theme.GOOD)))
             elif avg_stats >= 150:
-                stats_item.setForeground(QBrush(QColor(185, 208, 226)))
+                stats_item.setForeground(QBrush(QColor(theme.T1)))
             else:
-                stats_item.setForeground(QBrush(QColor(168, 130, 46)))
+                stats_item.setForeground(QBrush(QColor(theme.T2)))
 
             risk_item = QTableWidgetItem(f"{avg_risk:.0f}%")
             risk_item.setTextAlignment(Qt.AlignCenter)
-            risk_item.setBackground(QBrush(room_bg))
             if avg_risk >= 50:
-                risk_item.setForeground(QBrush(QColor(217, 105, 93)))
+                risk_item.setForeground(QBrush(QColor(theme.BAD)))
             elif avg_risk >= 20:
-                risk_item.setForeground(QBrush(QColor(220, 171, 72)))
+                risk_item.setForeground(QBrush(QColor(theme.WARN)))
             else:
-                risk_item.setForeground(QBrush(QColor(147, 184, 111)))
+                risk_item.setForeground(QBrush(QColor(theme.GOOD)))
 
             details_lines = []
             for p in room_pairs[:3]:
@@ -140,7 +138,6 @@ class _RoomOptimizerResultsMixin:
             if len(room_pairs) > 3:
                 details_lines.append(f"... and {len(room_pairs) - 3} more")
             details_item = QTableWidgetItem("; ".join(details_lines) or "—")
-            details_item.setBackground(QBrush(room_bg))
 
             room_item.setData(Qt.UserRole, {
                 "room": room_label,
@@ -170,7 +167,7 @@ class _RoomOptimizerResultsMixin:
             self._table.insertRow(row_idx)
             excluded_room_item = QTableWidgetItem("Excluded")
             excluded_room_item.setTextAlignment(Qt.AlignCenter)
-            excluded_room_item.setForeground(QBrush(QColor(217, 105, 93)))
+            excluded_room_item.setForeground(QBrush(QColor(theme.BAD)))
             excluded_room_item.setData(Qt.UserRole, {
                 "room": "Excluded",
                 "cats": excluded_names,
@@ -185,7 +182,7 @@ class _RoomOptimizerResultsMixin:
             self._table.setItem(row_idx, 0, excluded_room_item)
             excluded_type_item = QTableWidgetItem("—")
             excluded_type_item.setTextAlignment(Qt.AlignCenter)
-            excluded_type_item.setForeground(QBrush(QColor(117, 109, 97)))
+            excluded_type_item.setForeground(QBrush(QColor(theme.T3)))
             self._table.setItem(row_idx, 1, excluded_type_item)
             self._table.setItem(row_idx, 2, QTableWidgetItem(f"{len(excluded_rows)} excluded cats"))
             for col in (3, 4, 5):

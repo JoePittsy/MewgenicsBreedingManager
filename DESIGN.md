@@ -49,12 +49,28 @@ letter-spacing.
 
 Style widgets by role, not by stylesheet: `theme.set_role(widget, "role")`.
 
-- **Labels:** `title`, `heading`, `section`, `body`, `hint`, `muted`, `good`, `warn`,
-  `bad`, `chip`, `chip-good`, `chip-bad`.
+- **Labels:** `title`, `heading`, `section`, `body`, `strong` (a bold value or result
+  line), `hint`, `muted`, `good`, `warn`, `bad`, `chip`, `chip-good`, `chip-bad`,
+  `thumb` (a small image-preview box with placeholder text).
 - **Buttons:** default (neutral), `primary` (one per area, the main action),
   `danger` (destructive), `ghost` (low-emphasis), `active` (a filter that is on),
-  `nav` (sidebar). Checkable buttons get an accent-soft ground when checked.
-- **Containers:** `sidebar`, `toolbar`, `panel`.
+  `nav` (sidebar), `compact` (small in-row buttons such as table-cell actions or
+  Up/Down; works on `QToolButton` too). Checkable buttons get an accent-soft
+  ground when checked.
+- **Inputs:** `inline` (a borderless line edit with an underline, for editing in a
+  list), `invalid` (a line edit whose current text is rejected: `BAD` border).
+- **Rich text:** `doc` on a `QTextBrowser` for guides and help pages; also call
+  `browser.document().setDefaultStyleSheet(theme.doc_css())` so headings, links
+  and tables use the palette.
+- **Progress:** `status` on a `QProgressBar` that shows text (status bar); plain
+  bars need no role.
+- **Containers:** `sidebar`, `toolbar`, `panel`, `card` (a bordered group on the
+  content surface; use a `QFrame`), `row` (a raised list row inside a card; use a
+  `QFrame`), `splash` (the startup splash window).
+
+Font size and UI zoom: `theme.app_stylesheet(scale, offset_px)` rebuilds the
+stylesheet with every role's size scaled, and the main window re-applies it when
+the user zooms or changes the font offset. Don't set `font-size` per widget.
 
 `utils.styling._sec(text)` makes a section label.
 

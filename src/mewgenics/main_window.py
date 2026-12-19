@@ -104,6 +104,7 @@ from mewgenics.utils.cat_analysis import (
 from mewgenics.utils.game_data import (
     _set_gpak_path, get_gpak_path, get_furniture_data,
 )
+from mewgenics.theme import set_role
 from mewgenics.utils.styling import (
     _ACCESSIBILITY_MIN_FONT_PX, _ACCESSIBILITY_MIN_FONT_PT,
     _enforce_min_font_in_widget_tree, _apply_font_offset_to_tree,
@@ -297,10 +298,7 @@ class MainWindow(
         self._cache_progress.setFixedHeight(16)
         self._cache_progress.setTextVisible(True)
         self._cache_progress.setFormat(_tr("loading.cache.computing"))
-        self._cache_progress.setStyleSheet(
-            "QProgressBar { background:#1c1914; border:1px solid #2c2821; border-radius:4px; color:#a0968a; font-size:10px; }"
-            "QProgressBar::chunk { background:#5f7f45; border-radius:3px; }"
-        )
+        set_role(self._cache_progress, "status")
         self._cache_progress.hide()
         self.statusBar().addPermanentWidget(self._cache_progress)
 

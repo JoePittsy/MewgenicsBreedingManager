@@ -13,6 +13,7 @@ from mewgenics.utils.localization import (
     _current_language, _tr, _language_label, _font_size_offset_label,
     _refresh_localized_constants,
 )
+from mewgenics.theme import app_stylesheet
 from mewgenics.utils.styling import (
     _ACCESSIBILITY_MIN_FONT_PX, _ACCESSIBILITY_MIN_FONT_PT, _apply_font_offset_to_tree,
     _high_contrast_stylesheet,
@@ -23,12 +24,27 @@ from mewgenics.models.cat_table_model import clear_cat_sprite_cache, clear_mutat
 class AppearanceMixin:
     """Accessibility presets, roster display modes, zoom/font size and retranslation."""
 
+    def _font_scale_and_offset_px(self) -> tuple[float, int]:
+        """UI zoom as a multiplier, and the font-size offset (pt) in pixels (1pt ~ 1.33px)."""
+        scale = getattr(self, "_zoom_percent", 100) / 100.0
+        offset_px = round(getattr(self, "_font_size_offset", 0) * 1.333)
+        return scale, offset_px
+
+    def _compose_app_stylesheet(self, preset: str) -> str:
+        """The themed app stylesheet at the current zoom/font size, plus the preset overlay."""
+        scale, offset_px = self._font_scale_and_offset_px()
+        if preset == "High Contrast":
+            return _high_contrast_stylesheet(scale, offset_px)
+        if not getattr(self, "_default_app_stylesheet", ""):
+            # No theme was applied at startup (e.g. tests): keep Qt's defaults.
+            return ""
+        return app_stylesheet(scale, offset_px)
+
     def _apply_accessibility_style(self, preset: str):
         app = QApplication.instance()
-        if preset == "High Contrast":
-            app.setStyleSheet(_high_contrast_stylesheet())
-        else:
-            app.setStyleSheet(self._default_app_stylesheet)
+        sheet = self._compose_app_stylesheet(preset)
+        if app.styleSheet() != sheet:
+            app.setStyleSheet(sheet)
 
     def _refresh_accessibility_action_checks(self):
         for name, action in getattr(self, "_accessibility_actions", {}).items():
@@ -270,10 +286,12 @@ class AppearanceMixin:
             else:
                 self._table.verticalHeader().setDefaultSectionSize(self._scaled(24))
 
-        # Scale all hardcoded stylesheet font-size values across the whole window.
-        # 1pt ≈ 1.33px; round to nearest integer pixel.
-        offset_px = round(self._font_size_offset * 1.333)
-        _apply_font_offset_to_tree(self, offset_px)
+        # The app stylesheet sets font sizes per role, which overrides
+        # app.setFont(); rebuild it at the new zoom and font offset.
+        self._apply_accessibility_style(getattr(self, "_accessibility_preset", "Default"))
+        # Scale any remaining per-widget `font-size:Npx` values the same way.
+        scale, offset_px = self._font_scale_and_offset_px()
+        _apply_font_offset_to_tree(self, offset_px, scale)
         if getattr(self, "_detail", None) is not None:
             # Cached panels are detached from the window and missed the font pass.
             self._detail.clear_cache()
