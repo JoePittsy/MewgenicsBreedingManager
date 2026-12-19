@@ -638,5 +638,6 @@
   "furniture.pin_only.tooltip": "Show only pinned items in the current room.",
   "safe_breeding.no_mutations.tooltip": "No likely mutations",
   "safe_breeding.no_abilities.tooltip": "No inherited abilities",
-  "cat_detail.game_tag": "Game tag from save file"
+  "cat_detail.game_tag": "Game tag from save file",
+  "sidebar.button.recommendations": "Recommended actions"
 }

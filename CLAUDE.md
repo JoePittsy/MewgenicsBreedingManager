@@ -61,7 +61,7 @@ src/
   mewgenics/
     __init__.py                     # Package init + module-level setup (locale, tags, thresholds)
     app.py                          # main() — QApplication, theme, save selector
-    theme.py                        # Design tokens, role-based app stylesheet, bundled font (see DESIGN.md)
+    theme.py                        # Design tokens, role-based app stylesheet, UI font (see DESIGN.md)
     main_window.py                  # MainWindow class shell (signals, __init__) + re-exports
     main_window_parts/              # MainWindow mixins: menus, appearance, layout, roster, tags,
                                     #   fight_club, views (table-driven view switching), navigation,
@@ -91,6 +91,7 @@ src/
       mutation_planner/             # MutationDisorderPlannerView (view, ui, traits, planning, ...)
       planner_traits.py             # _planner_trait_* helpers shared by both planners
       furniture.py                  # FurnitureView
+      recommendations.py            # RecommendationsView (keep / adventure / donate per cat)
     utils/
       paths.py                      # Bundle dir, save dir, gpak paths, file finders
       config.py                     # App config load/save, UI state, splitter persistence
@@ -104,6 +105,7 @@ src/
       calibration.py                # Calibration data load/save, trait overrides
       cat_persistence.py            # Blacklist, must-breed, pinned, tags load/save
       cat_analysis.py               # _cat_base_sum, exceptional/donation checks
+      recommendations.py            # recommend_actions(): keep/adventure/donate rules (no Qt)
       abilities.py                  # Ability/mutation descriptions, tooltips, effect lines
       ability_icons.py              # SWF shape parser, ability icon rendering from GPAK
       shape_extractor.py            # DefinedShape PNG extraction from ZIP or GPAK catparts.swf
@@ -167,6 +169,7 @@ All PySide6 code lives here. `mewgenics/__init__.py` runs one-time initializatio
 - `views/calibration.py` — `CalibrationView` (parser field calibration, dev use)
 - `views/mutation_planner/` — `MutationDisorderPlannerView` (mutation/disorder targeting)
 - `views/furniture.py` — `FurnitureView` (furniture stat viewer per room)
+- `views/recommendations.py` — `RecommendationsView` (Recommended actions: keep, adventure, donate)
 - `views/manual_scoring.py` — `ManualScoringView` (Simple Scoring — point-value editor)
 - `../breed_priority/` — `BreedPriorityView` (Detailed Scoring — weighted breed-priority ranker with profiles, complex weights, filters, heatmap)
 

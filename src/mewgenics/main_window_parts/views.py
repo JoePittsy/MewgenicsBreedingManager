@@ -18,6 +18,7 @@ from mewgenics.views.calibration import CalibrationView
 from mewgenics.views.mutation_planner import MutationDisorderPlannerView
 from mewgenics.views.furniture import FurnitureView
 from mewgenics.views.manual_scoring import ManualScoringView
+from mewgenics.views.recommendations import RecommendationsView
 from breed_priority import BreedPriorityView
 from mewgenics.utils.abilities import _mutation_display_name, _ability_tip
 
@@ -37,6 +38,7 @@ _SECONDARY_VIEWS: tuple[tuple[str, str, str], ...] = (
     ("furniture", "_furniture_view", "_btn_furniture_view"),
     ("manual_scoring", "_manual_scoring_view", "_btn_manual_scoring"),
     ("breed_priority", "_breed_priority_view", "_btn_breed_priority"),
+    ("recommendations", "_recommendations_view", "_btn_recommendations"),
 )
 _VIEW_ATTR_BY_KEY: dict[str, str] = {key: attr for key, attr, _btn in _SECONDARY_VIEWS}
 
@@ -193,6 +195,16 @@ class ViewsMixin:
         self._content_vb.addWidget(self._tree_view, 1)
         self._push_cats_to_view_if_loaded("tree", self._tree_view)
 
+    def _ensure_recommendations_view(self):
+        if self._recommendations_view is not None:
+            return
+        self._recommendations_view = RecommendationsView(self)
+        self._recommendations_view.hide()
+        self._content_vb.addWidget(self._recommendations_view, 1)
+        self._recommendations_view.set_navigate_to_cat_callback(self._navigate_to_cat)
+        self._recommendations_view.set_select_cats_callback(self._navigate_to_cats)
+        # Context is pushed in _present_recommendations_view.
+
     def _ensure_furniture_view(self):
         if self._furniture_view is not None:
             return
@@ -307,6 +319,13 @@ class ViewsMixin:
             self._view_generation["calibration"] = self._cats_generation
         view.show()
 
+    def _present_recommendations_view(self, view):
+        # Always recompute: Must Breed, exclusions and thresholds change without
+        # bumping the cats generation, and the work is quick.
+        view.set_context(self._cats, getattr(self, "_accessible_cat_keys", set()))
+        self._view_generation["recommendations"] = self._cats_generation
+        view.show()
+
     def _present_furniture_view(self, view):
         # FurnitureView uses set_context(), not set_cats().
         if self._current_save and self._view_generation.get("furniture") != self._cats_generation:
@@ -415,6 +434,9 @@ class ViewsMixin:
 
     def _open_mutation_planner_view(self):
         self._open_secondary_view("mutation_planner")
+
+    def _open_recommendations_view(self):
+        self._open_secondary_view("recommendations")
 
     def _open_furniture_view(self):
         self._open_secondary_view("furniture")

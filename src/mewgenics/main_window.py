@@ -223,6 +223,7 @@ class MainWindow(
         self._furniture_view: Optional[FurnitureView] = None
         self._manual_scoring_view: Optional[ManualScoringView] = None
         self._breed_priority_view: Optional[BreedPriorityView] = None
+        self._recommendations_view = None
         self._trait_ratings: Optional[TraitRatings] = None
         self._cats_generation: int = 0
         self._view_generation: dict[str, int] = {}

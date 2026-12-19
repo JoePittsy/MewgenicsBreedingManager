@@ -393,6 +393,8 @@ class SaveLoadingMixin:
             if self._furniture_view is not None:
                 self._furniture_view.set_context(self._cats, self._furniture, self._furniture_data, available_rooms=self._available_house_rooms)
                 self._view_generation["furniture"] = self._cats_generation
+            if self._recommendations_view is not None and self._recommendations_view.isVisible():
+                self._present_recommendations_view(self._recommendations_view)
             if self._tree_view is not None and self._tree_view.isVisible():
                 self._set_view_cats_if_needed("tree", self._tree_view, self._cats)
             if self._safe_breeding_view is not None and self._safe_breeding_view.isVisible():

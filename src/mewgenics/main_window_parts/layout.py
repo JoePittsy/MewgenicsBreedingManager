@@ -142,6 +142,10 @@ class LayoutMixin:
         vb.addWidget(self._btn_fight_club)
         self._room_btns["__fight_club__"] = self._btn_fight_club
 
+        self._btn_recommendations = _sidebar_btn(_tr("sidebar.button.recommendations", default="Recommended actions"))
+        self._btn_recommendations.clicked.connect(self._open_recommendations_view)
+        vb.addWidget(self._btn_recommendations)
+
         vb.addWidget(_hsep())
         self._sorting_section_label = sl(_tr("sidebar.section.cat_sorting", default="CAT SCORING"))
         vb.addWidget(self._sorting_section_label)
@@ -312,6 +316,7 @@ class LayoutMixin:
         self._btn_tree_view.setText(_tr("sidebar.button.family_tree_view"))
         self._btn_calibration.setText(_tr("sidebar.button.calibration"))
         self._btn_furniture_view.setText(_tr("sidebar.button.furniture", default="Furniture"))
+        self._btn_recommendations.setText(_tr("sidebar.button.recommendations", default="Recommended actions"))
         self._update_threshold_button_copy()
 
     def _update_threshold_button_copy(self):

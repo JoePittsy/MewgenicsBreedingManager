@@ -125,6 +125,22 @@ class NavigationMixin:
         finally:
             self._nav_suppress = False
 
+    def _navigate_to_cats(self, db_keys: list[int]):
+        """Switch to Alive Cats and select all the given cats."""
+        if not db_keys:
+            return
+        self._push_nav_history()
+        self._nav_suppress = True
+        try:
+            self._clear_pair_navigation_filters()
+            self._filter(None, self._btn_all)
+            if self._select_cats_by_db_keys(list(db_keys)) < len(db_keys):
+                self._clear_pair_navigation_filters()
+                self._filter("__all__", self._btn_everyone)
+                self._select_cats_by_db_keys(list(db_keys))
+        finally:
+            self._nav_suppress = False
+
     def _find_visible_cat_row(self, db_key: int) -> Optional[int]:
         for row in range(self._proxy_model.rowCount()):
             src_idx = self._proxy_model.mapToSource(self._proxy_model.index(row, 0))
