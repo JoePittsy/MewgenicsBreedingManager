@@ -1,6 +1,7 @@
 """CatDetailPanel, LineageDialog, and chip helper widgets."""
 import re
-from typing import Optional
+from collections import OrderedDict
+from typing import Callable, Optional
 
 from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame, QScrollArea,
@@ -305,15 +306,49 @@ class CatDetailPanel(QWidget):
         self._scroll.setWidget(self._content)
         outer.addWidget(self._scroll)
 
+        # Built single-cat panels, most recent last. Rebuilding one means
+        # creating a few hundred styled widgets; clicking back to a cat swaps
+        # its panel back in instead. The key includes a data generation from
+        # the table model, so any change to cat data forces a rebuild.
+        self._built: "OrderedDict[tuple, QWidget]" = OrderedDict()
+        self._generation_source: Optional[Callable[[], int]] = None
+        # Selection-driven builds are deferred and coalesced: holding an arrow
+        # key through the table only builds the panel for the cat you stop on.
+        self._pending_build = False
+        self._build_timer = QTimer(self)
+        self._build_timer.setSingleShot(True)
+        self._build_timer.setInterval(0)
+        self._build_timer.timeout.connect(self._run_pending_build)
+
+    _CACHE_SIZE = 12
+
     def set_show_lineage(self, show: bool):
         self._show_lineage = show
 
-    def show_cats(self, cats: list[Cat]):
+    def set_generation_source(self, source: Optional[Callable[[], int]]):
+        """Callable returning a number that changes whenever cat data changes."""
+        self._generation_source = source
+        self.clear_cache()
+
+    def clear_cache(self):
+        """Forget built panels (call after zoom, font or language changes)."""
+        for widget in self._built.values():
+            if widget is not self._content:
+                widget.deleteLater()
+        self._built.clear()
+
+    def refresh(self):
+        """Rebuild the panel for the current cats from scratch."""
+        self.clear_cache()
+        self.show_cats(self._current_cats)
+
+    def show_cats(self, cats: list[Cat], defer: bool = False):
         self._current_cats = list(cats)
-        self._content = QWidget()
-        self._scroll.setWidget(self._content)
 
         if not cats:
+            self._build_timer.stop()
+            self._pending_build = False
+            self._swap_content(QWidget())
             self.setFixedHeight(0)
             return
 
@@ -321,11 +356,53 @@ class CatDetailPanel(QWidget):
         self.setMinimumHeight(min_h)
         self.setMaximumHeight(16777215)   # remove the fixed-height lock
 
+        if defer:
+            self._pending_build = True
+            self._build_timer.start()
+            return
+        self._build_timer.stop()
+        self._pending_build = False
+        self._build_content(self._current_cats)
+
+    def _run_pending_build(self):
+        if self._pending_build and self._current_cats:
+            self._pending_build = False
+            self._build_content(self._current_cats)
+
+    def _single_cache_key(self, cat: Cat) -> Optional[tuple]:
+        if self._generation_source is None:
+            return None
+        return (id(cat), self._generation_source(), self._show_lineage, _saved_stat_icon_mode())
+
+    def _swap_content(self, new_content: QWidget):
+        old = self._scroll.takeWidget()
+        if old is not None and old is not new_content and not any(old is w for w in self._built.values()):
+            old.deleteLater()
+        self._content = new_content
+        self._scroll.setWidget(new_content)
+        new_content.show()
+
+    def _build_content(self, cats: list[Cat]):
         if len(cats) == 1:
+            key = self._single_cache_key(cats[0])
+            cached = self._built.get(key) if key is not None else None
+            if cached is not None:
+                self._built.move_to_end(key)
+                self._swap_content(cached)
+                return
+            self._swap_content(QWidget())
             self._build_single(cats[0])
+            _enforce_min_font_in_widget_tree(self)
+            if key is not None:
+                self._built[key] = self._content
+                while len(self._built) > self._CACHE_SIZE:
+                    _, evicted = self._built.popitem(last=False)
+                    if evicted is not self._content:
+                        evicted.deleteLater()
         else:
+            self._swap_content(QWidget())
             self._build_pair(cats[0], cats[1])
-        _enforce_min_font_in_widget_tree(self)
+            _enforce_min_font_in_widget_tree(self)
 
     # ── Single cat ─────────────────────────────────────────────────────────
 

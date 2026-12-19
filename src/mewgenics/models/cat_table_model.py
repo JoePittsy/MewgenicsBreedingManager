@@ -620,6 +620,32 @@ class CatTableModel(QAbstractTableModel):
         self._accessible_cat_keys: set[int] = set()
         self._available_classes: list[str] = []
         self._class_fit_cache: dict[int, list] = {}
+        # Cell cache: data() results by (row, col, role[, focus key]). Qt asks
+        # for every visible cell and role on each repaint; this makes repeat
+        # asks a dict lookup. Any change the model announces clears it all
+        # (one change can alter several columns, e.g. Must Breed and the
+        # [DON] badge), except a focus-cat change: values that depend on the
+        # focus cat carry it in their key instead. Code that changes cats
+        # without a model signal must call invalidate_cache().
+        self._cell_cache: dict[tuple, object] = {}
+        # Bumped whenever the cache is cleared; other caches of cat data
+        # (e.g. the detail panel's built widgets) key on it.
+        self.data_generation = 0
+        self._focus_change_emitting = False
+        self.modelReset.connect(self.invalidate_cache)
+        self.layoutChanged.connect(self.invalidate_cache)
+        self.rowsInserted.connect(self.invalidate_cache)
+        self.rowsRemoved.connect(self.invalidate_cache)
+        self.dataChanged.connect(self._on_own_data_changed)
+
+    def invalidate_cache(self, *_args):
+        """Forget cached cell values (call after changing cats without a model signal)."""
+        self._cell_cache.clear()
+        self.data_generation += 1
+
+    def _on_own_data_changed(self, *_args):
+        if not self._focus_change_emitting:
+            self.invalidate_cache()
 
     def set_breeding_cache(self, cache):
         self._breeding_cache = cache
@@ -799,11 +825,17 @@ class CatTableModel(QAbstractTableModel):
         self._relation_cache.clear()
         self._compat_cache.clear()
         if self._cats:
-            self.dataChanged.emit(
-                self.index(0, 0),
-                self.index(len(self._cats) - 1, len(COLUMNS) - 1),
-                [Qt.DisplayRole, Qt.UserRole, Qt.BackgroundRole, Qt.ForegroundRole],
-            )
+            # Focus-dependent cells are keyed by the focus cat (see data()),
+            # so the cell cache stays valid across this emit.
+            self._focus_change_emitting = True
+            try:
+                self.dataChanged.emit(
+                    self.index(0, 0),
+                    self.index(len(self._cats) - 1, len(COLUMNS) - 1),
+                    [Qt.DisplayRole, Qt.UserRole, Qt.BackgroundRole, Qt.ForegroundRole],
+                )
+            finally:
+                self._focus_change_emitting = False
 
     def _relation_for(self, cat: Cat) -> float:
         if self._focus_cat is None:
@@ -913,10 +945,28 @@ class CatTableModel(QAbstractTableModel):
     })
     # Columns that show the exceptional/donation badge (text, colour, tooltip).
     _BADGE_COLS = frozenset({COL_NAME, COL_SUM, COL_TAGS})
+    # Roles whose value depends on the focus cat's compatibility with the row.
+    _COMPAT_ROLES = frozenset({Qt.BackgroundRole, Qt.ForegroundRole})
+    _MISSING = object()
 
     def data(self, index, role=Qt.DisplayRole):
         if not index.isValid() or role not in self._HANDLED_ROLES:
             return None
+        row = index.row()
+        col = index.column()
+        if col == COL_REL:
+            key = (row, col, role, id(self._focus_cat))
+        elif role in self._COMPAT_ROLES:
+            key = (row, col, role, self._compat_for(self._cats[row]))
+        else:
+            key = (row, col, role)
+        value = self._cell_cache.get(key, self._MISSING)
+        if value is self._MISSING:
+            value = self._compute_data(index, role)
+            self._cell_cache[key] = value
+        return value
+
+    def _compute_data(self, index, role):
         cat = self._cats[index.row()]
         col = index.column()
         display_stats = cat.total_stats if self._show_total_stats else cat.base_stats
@@ -1218,13 +1268,14 @@ class CatTableModel(QAbstractTableModel):
 
         return None
 
+    _FLAGS = Qt.ItemIsSelectable | Qt.ItemIsEnabled
+    _CHECKABLE_FLAGS = _FLAGS | Qt.ItemIsUserCheckable
+    _CHECKABLE_COLS = frozenset({COL_BL, COL_MB, COL_PIN})
+
     def flags(self, index):
         if not index.isValid():
             return Qt.NoItemFlags
-        base = Qt.ItemIsSelectable | Qt.ItemIsEnabled
-        if index.column() in (COL_BL, COL_MB, COL_PIN):
-            return base | Qt.ItemIsUserCheckable
-        return base
+        return self._CHECKABLE_FLAGS if index.column() in self._CHECKABLE_COLS else self._FLAGS
 
     def setData(self, index, value, role=Qt.EditRole):
         if not index.isValid():

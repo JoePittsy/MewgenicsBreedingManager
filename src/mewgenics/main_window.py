@@ -338,10 +338,12 @@ class MainWindow(QMainWindow):
 
         self._build_ui()
         self._build_menu()
-        # Route mouse back/forward button presses through our navigation
-        # history. Installed at app level so it catches clicks on any
-        # child widget regardless of focus.
-        QApplication.instance().installEventFilter(self)
+        # Mouse back/forward buttons drive navigation history. The filter goes
+        # on this window's QWindow in showEvent (the handle doesn't exist yet):
+        # it sees input for every child widget before dispatch, but not the
+        # thousands of internal widget events an app-wide filter would route
+        # through Python.
+        self._nav_filter_window = None
         self._source_model.set_show_total_stats(_saved_total_stats_display())
         self._source_model.set_show_stat_icons(_saved_stat_icon_mode())
         self._apply_accessibility_style(self._accessibility_preset)
@@ -841,7 +843,7 @@ class MainWindow(QMainWindow):
         if hasattr(self, "_source_model"):
             self._source_model.set_show_stat_icons(enabled)
         if self._detail and self._detail.current_cats:
-            self._detail.show_cats(self._detail.current_cats)
+            self._detail.refresh()
         self.statusBar().showMessage(
             _tr("status.stat_icons_display", default="Roster stat icons {state}", state=_tr("common.on", default="on") if enabled else _tr("common.off", default="off"))
         )
@@ -889,6 +891,7 @@ class MainWindow(QMainWindow):
                     for col in (COL_NAME, COL_ABIL, COL_MUTS):
                         if col in self._base_col_widths:
                             self._table.setColumnWidth(col, self._base_col_widths[col])
+            self._source_model.invalidate_cache()
             self._table.viewport().update()
         clear_cat_sprite_cache()
         clear_mutation_part_cache()
@@ -1264,6 +1267,10 @@ class MainWindow(QMainWindow):
         self._update_threshold_button_copy()
 
     def _refresh_threshold_sensitive_ui(self, room_key=None):
+        # Thresholds or Detailed Scoring changed: [EXC]/[DON] badges may differ.
+        if hasattr(self, "_source_model") and hasattr(self, "_table"):
+            self._source_model.invalidate_cache()
+            self._table.viewport().update()
         if hasattr(self, "_proxy_model"):
             self._proxy_model.invalidate()
         self._refresh_filter_button_counts()
@@ -1288,6 +1295,8 @@ class MainWindow(QMainWindow):
 
     def _retranslate_ui(self):
         current_room_key = next((key for key, btn in self._room_btns.items() if btn is self._active_btn), None)
+        if getattr(self, "_detail", None) is not None:
+            self._detail.clear_cache()
         _refresh_localized_constants()
         self._build_menu()
         if getattr(self, "_fight_club_layout_active", False):
@@ -1318,7 +1327,9 @@ class MainWindow(QMainWindow):
         self._update_count()
         self._refresh_bulk_view_buttons()
         if hasattr(self, "_source_model") and self._source_model is not None:
+            self._source_model.invalidate_cache()
             self._source_model.headerDataChanged.emit(Qt.Horizontal, 0, len(COLUMNS) - 1)
+            self._table.viewport().update()
         if self._safe_breeding_view is not None:
             self._safe_breeding_view.retranslate_ui()
         if self._breeding_partners_view is not None:
@@ -1671,6 +1682,7 @@ class MainWindow(QMainWindow):
 
         # Detail panel
         self._detail = CatDetailPanel()
+        self._detail.set_generation_source(lambda: self._source_model.data_generation)
         vs.addWidget(self._detail)
         vs.setStretchFactor(0, 1)
         vs.setStretchFactor(1, 0)
@@ -1718,7 +1730,7 @@ class MainWindow(QMainWindow):
         elif len(cats) == 2 and _is_hater_pair(cats[0], cats[1]) and not self._pair_detail_override:
             cats = cats[:1]
         was_collapsed = self._detail.maximumHeight() == 0
-        self._detail.show_cats(cats)
+        self._detail.show_cats(cats, defer=True)
         if cats and was_collapsed:
             total   = self._detail_splitter.height()
             panel_h = 200 if len(cats) == 1 else 300
@@ -2933,8 +2945,8 @@ class MainWindow(QMainWindow):
 
     def eventFilter(self, obj, event):
         # Mouse XButton1 (back) / XButton2 (forward) come through here via
-        # an app-level filter installed in _build_ui. We swallow them so no
-        # other widget tries to interpret them.
+        # a filter on this window's QWindow (see showEvent). We swallow them
+        # so no child widget tries to interpret them.
         if event.type() == QEvent.MouseButtonPress:
             btn = event.button()
             if btn == Qt.BackButton:
@@ -3385,7 +3397,7 @@ class MainWindow(QMainWindow):
         if self._current_save:
             _save_tags(self._current_save, self._cats)
         if self._detail and self._detail.current_cats:
-            self._detail.show_cats(self._detail.current_cats)
+            self._detail.refresh()
 
     def _clear_tags_from_selection(self):
         """Remove all tags from selected cats."""
@@ -3408,7 +3420,7 @@ class MainWindow(QMainWindow):
         if self._current_save:
             _save_tags(self._current_save, self._cats)
         if self._detail and self._detail.current_cats:
-            self._detail.show_cats(self._detail.current_cats)
+            self._detail.refresh()
 
     def _tag_filtered_cats(self) -> list:
         """Return cats filtered by the active tag filter, or all cats if no filter."""
@@ -3501,9 +3513,10 @@ class MainWindow(QMainWindow):
                 self._calibration_view.set_context(self._current_save, self._cats)
                 self._view_generation["calibration"] = self._cats_generation
         # Repaint table without invalidating selection
+        self._source_model.invalidate_cache()
         self._table.viewport().update()
         if self._detail and self._detail.current_cats:
-            self._detail.show_cats(self._detail.current_cats)
+            self._detail.refresh()
         if self._current_save:
             _save_tags(self._current_save, self._cats)
 
@@ -3997,6 +4010,10 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, event):
         super().showEvent(event)
+        handle = self.windowHandle()
+        if handle is not None and handle is not self._nav_filter_window:
+            handle.installEventFilter(self)
+            self._nav_filter_window = handle
         # The startup prompt + What's New dialog used to fire from showEvent,
         # but that runs while the save is still loading — the splash screen
         # stays parked behind the modal guide because startup_save_load_finished
@@ -4634,6 +4651,9 @@ class MainWindow(QMainWindow):
         # 1pt ≈ 1.33px; round to nearest integer pixel.
         offset_px = round(self._font_size_offset * 1.333)
         _apply_font_offset_to_tree(self, offset_px)
+        if getattr(self, "_detail", None) is not None:
+            # Cached panels are detached from the window and missed the font pass.
+            self._detail.clear_cache()
 
 
 
