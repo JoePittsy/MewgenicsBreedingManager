@@ -1,4 +1,5 @@
 """Table view header/sort state persistence."""
+from error_logging import log_suppressed
 import weakref
 from typing import Optional
 
@@ -102,14 +103,14 @@ def _restore_table_view_state(widget: QWidget):
             try:
                 header.restoreState(QByteArray.fromBase64(header_state.encode("ascii")))
             except Exception:
-                pass
+                log_suppressed()
     if bool(widget.property("_keep_tags_first")) and COL_TAGS < header.count():
         try:
             tags_visual = header.visualIndex(COL_TAGS)
             if tags_visual >= 0 and tags_visual != 0:
                 header.moveSection(tags_visual, 0)
         except Exception:
-            pass
+            log_suppressed()
     min_tags_width = widget.property("_min_tags_width")
     try:
         min_tags_width = int(min_tags_width) if min_tags_width is not None else 0
@@ -119,14 +120,14 @@ def _restore_table_view_state(widget: QWidget):
         try:
             header.resizeSection(COL_TAGS, min_tags_width)
         except Exception:
-            pass
+            log_suppressed()
     if bool(widget.property("_keep_adv_ready_last")) and COL_ADV < header.count():
         try:
             adv_visual = header.visualIndex(COL_ADV)
             if adv_visual >= 0 and adv_visual != header.count() - 1:
                 header.moveSection(adv_visual, header.count() - 1)
         except Exception:
-            pass
+            log_suppressed()
     sort_column = state.get("sort_column")
     if isinstance(sort_column, int) and sort_column >= 0:
         sort_order = Qt.SortOrder(int(state.get("sort_order", int(Qt.AscendingOrder.value))))
@@ -138,7 +139,7 @@ def _restore_table_view_state(widget: QWidget):
             header.setSortIndicatorShown(True)
             header.setSortIndicator(sort_column, sort_order)
         except Exception:
-            pass
+            log_suppressed()
 
 
 def _capture_table_view_states(root: Optional[QWidget]) -> dict[str, dict]:
@@ -185,14 +186,14 @@ def _restore_table_view_states(root: Optional[QWidget], states: dict):
                 try:
                     header.restoreState(QByteArray.fromBase64(header_state.encode("ascii")))
                 except Exception:
-                    pass
+                    log_suppressed()
         if bool(widget.property("_keep_tags_first")) and COL_TAGS < header.count():
             try:
                 tags_visual = header.visualIndex(COL_TAGS)
                 if tags_visual >= 0 and tags_visual != 0:
                     header.moveSection(tags_visual, 0)
             except Exception:
-                pass
+                log_suppressed()
         min_tags_width = widget.property("_min_tags_width")
         try:
             min_tags_width = int(min_tags_width) if min_tags_width is not None else 0
@@ -202,14 +203,14 @@ def _restore_table_view_states(root: Optional[QWidget], states: dict):
             try:
                 header.resizeSection(COL_TAGS, min_tags_width)
             except Exception:
-                pass
+                log_suppressed()
         if bool(widget.property("_keep_adv_ready_last")) and COL_ADV < header.count():
             try:
                 adv_visual = header.visualIndex(COL_ADV)
                 if adv_visual >= 0 and adv_visual != header.count() - 1:
                     header.moveSection(adv_visual, header.count() - 1)
             except Exception:
-                pass
+                log_suppressed()
         sort_column = state.get("sort_column")
         if isinstance(sort_column, int) and sort_column >= 0:
             sort_order = Qt.SortOrder(int(state.get("sort_order", int(Qt.AscendingOrder.value))))
@@ -221,7 +222,7 @@ def _restore_table_view_states(root: Optional[QWidget], states: dict):
                 header.setSortIndicatorShown(True)
                 header.setSortIndicator(sort_column, sort_order)
             except Exception:
-                pass
+                log_suppressed()
 
 
 def _configure_table_view_behavior(widget: QWidget):

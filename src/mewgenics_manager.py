@@ -7,6 +7,7 @@ scripts still import a flat ``mewgenics_manager`` module. This bridge keeps
 those imports working while delegating real behavior into the package modules.
 """
 
+from error_logging import log_suppressed
 import multiprocessing
 import os
 import sys
@@ -82,7 +83,7 @@ def _sync_legacy_paths():
     try:
         os.makedirs(APPDATA_CONFIG_DIR, exist_ok=True)
     except Exception:
-        pass
+        log_suppressed()
     _paths.APPDATA_CONFIG_DIR = APPDATA_CONFIG_DIR
     _paths.APP_CONFIG_PATH = APP_CONFIG_PATH
     _config.APPDATA_CONFIG_DIR = APPDATA_CONFIG_DIR

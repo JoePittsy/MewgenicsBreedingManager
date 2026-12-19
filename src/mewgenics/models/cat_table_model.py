@@ -1,4 +1,5 @@
 """CatTableModel, TagStripDelegate, and sort helper items."""
+from error_logging import log_suppressed
 from typing import Optional
 
 from PySide6.QtWidgets import (
@@ -224,12 +225,12 @@ def _cat_sprite_pixmap(cat: Cat, size: int) -> Optional[QPixmap]:
         try:
             png = render_face(cat, size=phys)
         except Exception:
-            pass
+            log_suppressed()
     if not png:
         try:
             png = _swf_cat_renderer.render_cat_thumbnail(cat, size=phys)
         except Exception:
-            pass
+            log_suppressed()
     if not png:
         return None
     raw = QPixmap()

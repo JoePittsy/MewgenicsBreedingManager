@@ -7,6 +7,7 @@ workers without needing to pickle Cat or BreedingCache objects.
 
 from __future__ import annotations
 
+from error_logging import log_suppressed
 import math
 import os
 import random
@@ -429,7 +430,7 @@ def run_parallel_sa(
                     best_score = score
                     best_state = state
             except Exception:
-                pass
+                log_suppressed()
 
     return best_state
 
@@ -598,6 +599,6 @@ def run_parallel_p7p_sa(
                     best_score = score
                     best_ids = ids
             except Exception:
-                pass
+                log_suppressed()
 
     return best_ids

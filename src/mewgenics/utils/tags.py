@@ -1,4 +1,5 @@
 """Tag definitions, icons, and pixmaps."""
+from error_logging import log_suppressed
 import hashlib
 import re
 import shutil
@@ -497,7 +498,7 @@ def _import_tag_image(source_path: str, tag_id: str | None = None) -> str:
         if target_dir == resolved or target_dir in resolved.parents:
             return str(resolved)
     except Exception:
-        pass
+        log_suppressed()
 
     try:
         payload = resolved.read_bytes()

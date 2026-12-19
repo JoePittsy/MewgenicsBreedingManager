@@ -1,6 +1,7 @@
 """Perfect Cat Planner views extracted from mewgenics_manager.py."""
 from __future__ import annotations
 
+from error_logging import log_suppressed
 import html
 from typing import TYPE_CHECKING, Optional, Sequence
 
@@ -2678,7 +2679,7 @@ class PerfectCatPlannerView(QWidget):
                         QByteArray.fromBase64(actions_table_header_state.encode("ascii"))
                     )
                 except Exception:
-                    pass
+                    log_suppressed()
         finally:
             self._restoring_session_state = False
 

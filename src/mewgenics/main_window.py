@@ -1,4 +1,5 @@
 """MainWindow: primary application window for Mewgenics Breeding Manager."""
+from error_logging import log_suppressed
 import re
 import csv
 import os
@@ -251,7 +252,7 @@ class MainWindow(QMainWindow):
             try:
                 self.restoreGeometry(QByteArray.fromBase64(saved_geometry.encode("ascii")))
             except Exception:
-                pass
+                log_suppressed()
 
         self._current_save = None
         self._cats: list[Cat] = []
@@ -940,14 +941,14 @@ class MainWindow(QMainWindow):
                 if tags_visual >= 0 and tags_visual != 0:
                     header.moveSection(tags_visual, 0)
             except Exception:
-                pass
+                log_suppressed()
         if COL_ADV < col_count:
             try:
                 adv_visual = header.visualIndex(COL_ADV)
                 if adv_visual >= 0 and adv_visual != header.count() - 1:
                     header.moveSection(adv_visual, header.count() - 1)
             except Exception:
-                pass
+                log_suppressed()
 
     # ── Sidebar ────────────────────────────────────────────────────────────
 
@@ -3988,7 +3989,7 @@ class MainWindow(QMainWindow):
             try:
                 _bp_view.save_session_state()
             except Exception:
-                pass
+                log_suppressed()
         if self._trait_ratings is not None:
             self._trait_ratings.save()
 
@@ -3996,7 +3997,7 @@ class MainWindow(QMainWindow):
         try:
             _save_window_geometry(self.saveGeometry().toBase64().data().decode("ascii"))
         except Exception:
-            pass
+            log_suppressed()
         self._flush_persistent_view_state()
         # Stop background workers so they don't fire signals into a
         # half-destroyed widget tree during shutdown.

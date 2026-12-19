@@ -1,5 +1,6 @@
 """FurnitureView — dedicated view for furniture placement and room stat totals."""
 
+from error_logging import log_suppressed
 import html
 from typing import Optional
 
@@ -487,11 +488,11 @@ class FurnitureView(QWidget):
         try:
             self._item_table.horizontalScrollBar().setValue(int(state.get("hscroll", 0)))
         except Exception:
-            pass
+            log_suppressed()
         try:
             self._item_table.verticalScrollBar().setValue(int(state.get("vscroll", 0)))
         except Exception:
-            pass
+            log_suppressed()
 
     def _toggle_item_pin(self, item_key: int):
         scroll_state = self._capture_item_table_view_state()
@@ -658,7 +659,7 @@ class FurnitureView(QWidget):
             try:
                 self._item_table.horizontalHeader().restoreState(QByteArray.fromBase64(item_header_state.encode("ascii")))
             except Exception:
-                pass
+                log_suppressed()
         self._refresh_current_item_table()
 
     def reset_to_defaults(self):

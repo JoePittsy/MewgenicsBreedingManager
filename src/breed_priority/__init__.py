@@ -5,6 +5,7 @@ Game-specific helpers (STAT_NAMES, ROOM_DISPLAY, mutation_display_name,
 ability_tip) are injected via BreedPriorityView.__init__() arguments.
 """
 
+from error_logging import log_suppressed
 import html as _html
 import os
 import json
@@ -304,7 +305,7 @@ class BreedPriorityView(QWidget):
             self._profile_name_text = self._profile_snapshot.get("name", "")
             self._profile_traits_only = bool(data.get("profile_traits_only", False))
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Trait ratings ──
         try:
@@ -313,7 +314,7 @@ class BreedPriorityView(QWidget):
                     if val in (-1, 0, 1, 2):
                         self._ma_ratings[trait] = val
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Complex Weights — migrate global → per-profile, then load from profile ──
         try:
@@ -327,7 +328,7 @@ class BreedPriorityView(QWidget):
             if isinstance(_profile_cws, list):
                 self._complex_weights = [ComplexWeight.from_dict(d) for d in _profile_cws]
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Scope, weights, display settings ──
         try:
@@ -373,7 +374,7 @@ class BreedPriorityView(QWidget):
                 else Qt.AscendingOrder
             )
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Filters ──
         try:
@@ -381,7 +382,7 @@ class BreedPriorityView(QWidget):
                 self._filters = FilterState.from_dict(data["filters"])
             self._filters_enabled = data.get("filters_enabled", True)
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Column widths ──
         try:
@@ -403,7 +404,7 @@ class BreedPriorityView(QWidget):
                 _flat = {int(k): int(v) for k, v in _raw_cw.items()}
                 self._col_widths = {m: dict(_flat) for m in ("score", "values", "both")}
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Bottom pane sizes ──
         try:
@@ -411,7 +412,7 @@ class BreedPriorityView(QWidget):
             if isinstance(_bps, list) and len(_bps) == 4 and all(isinstance(x, int) for x in _bps):
                 self._bottom_pane_sizes = _bps
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Trait table column widths ──
         try:
@@ -419,7 +420,7 @@ class BreedPriorityView(QWidget):
             if isinstance(_tcw, dict):
                 self._trait_col_widths = {int(k): int(v) for k, v in _tcw.items()}
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Main splitter sizes (left panel vs right side) ──
         try:
@@ -427,7 +428,7 @@ class BreedPriorityView(QWidget):
             if isinstance(_ms, list) and len(_ms) == 2 and all(isinstance(x, int) and x >= 0 for x in _ms):
                 self._main_splitter_sizes = list(_ms)
         except Exception:
-            pass
+            log_suppressed()
 
         # ── Vertical splitter sizes (score table vs trait section) ──
         try:
@@ -435,7 +436,7 @@ class BreedPriorityView(QWidget):
             if isinstance(_vs, list) and len(_vs) == 2 and all(isinstance(x, int) and x >= 0 for x in _vs):
                 self._vert_splitter_sizes = list(_vs)
         except Exception:
-            pass
+            log_suppressed()
 
     def _profiles_safe(self) -> dict:
         """Return self._profiles, but if it's empty and the on-disk file already
@@ -456,7 +457,7 @@ class BreedPriorityView(QWidget):
                     if _on_disk:
                         return {int(k): v for k, v in _on_disk.items()}
         except Exception:
-            pass
+            log_suppressed()
         return {}
 
     def _save_ratings(self):
@@ -517,7 +518,7 @@ class BreedPriorityView(QWidget):
                 try:
                     os.unlink(_tmp)
                 except Exception:
-                    pass
+                    log_suppressed()
         except Exception:
             pass
         self._update_profile_bar()
@@ -625,7 +626,7 @@ class BreedPriorityView(QWidget):
                 try:
                     self._complex_weights.append(ComplexWeight.from_dict(_cw_d))
                 except Exception:
-                    pass
+                    log_suppressed()
         if self._cw_dialog is not None:
             self._cw_dialog._cws = self._complex_weights
             self._cw_dialog._rebuild()
@@ -2890,11 +2891,11 @@ class BreedPriorityView(QWidget):
             from mewgenics.utils.thresholds import _set_detailed_scores
             _set_detailed_scores(_detailed_scores_out)
         except Exception:
-            pass
+            log_suppressed()
         try:
             self.detailed_scores_updated.emit()
         except Exception:
-            pass
+            log_suppressed()
         self._finalize_recompute(alive, results, _children_in_scope, _restore_name)
 
     def _finalize_recompute(self, alive, results, children_in_scope_fn, restore_name):

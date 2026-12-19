@@ -1,4 +1,5 @@
 """QuickRoomRefreshWorker: fast room assignment refresh without full parse."""
+from error_logging import log_suppressed
 import logging
 import sqlite3
 
@@ -54,7 +55,7 @@ class QuickRoomRefreshWorker(QThread):
                 try:
                     conn.close()
                 except Exception:  # noqa: BLE001
-                    pass
+                    log_suppressed()
 
     def run(self):
         try:

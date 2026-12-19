@@ -1,4 +1,5 @@
 """Locale catalog, translation function, and language management."""
+from error_logging import log_suppressed
 import sys
 import os
 import json
@@ -150,7 +151,7 @@ def _tr(key: str, default: Optional[str] = None, **kwargs) -> str:
         try:
             text = text.format(**kwargs)
         except Exception:
-            pass
+            log_suppressed()
     return text
 
 

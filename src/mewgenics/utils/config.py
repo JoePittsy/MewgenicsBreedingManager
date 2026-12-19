@@ -1,4 +1,5 @@
 """Application configuration persistence and coercion helpers."""
+from error_logging import log_suppressed
 import json
 import logging
 import os
@@ -490,7 +491,7 @@ def _save_ui_state(key: str, state: dict):
         data[key] = state if isinstance(state, dict) else {}
         _save_app_config(data)
     except Exception:
-        pass
+        log_suppressed()
 
 
 # ── Splitter state persistence ───────────────────────────────────────────────
@@ -507,7 +508,7 @@ def _save_splitter_states(states: dict[str, str]):
         data["splitter_states"] = states if isinstance(states, dict) else {}
         _save_app_config(data)
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _restore_splitter_state(splitter: QSplitter):
@@ -520,7 +521,7 @@ def _restore_splitter_state(splitter: QSplitter):
     try:
         splitter.restoreState(QByteArray.fromBase64(encoded.encode("ascii")))
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _save_splitter_state(splitter: QSplitter):
@@ -532,7 +533,7 @@ def _save_splitter_state(splitter: QSplitter):
         states[key] = splitter.saveState().toBase64().data().decode("ascii")
         _save_splitter_states(states)
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _bind_splitter_persistence(root: Optional[QWidget]):
@@ -557,7 +558,7 @@ def _save_window_geometry(geometry_b64: str):
         data["window_geometry"] = geometry_b64
         _save_app_config(data)
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _load_window_geometry() -> Optional[str]:
