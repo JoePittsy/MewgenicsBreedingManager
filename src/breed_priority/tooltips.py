@@ -25,16 +25,16 @@ def build_child_tooltip(cat, display_name_fn) -> str:
     html_parts = [
         f'<html><body style="font-family:monospace;font-size:13px;margin:0;padding:0;">',
         f'<b style="color:{CLR_HIGHLIGHT};font-size:14px">{cat.name}</b>'
-        f' <span style="color:#88aacc;font-size:13px">{cat.gender_display}</span>'
+        f' <span style="color:#82a9c8;font-size:13px">{cat.gender_display}</span>'
         f' <span style="color:{CLR_TEXT_UI_LABEL};font-size:12px">age {getattr(cat, "age", "?")}</span>',
     ]
     # Stats row
     stats_str = "  ".join(
-        f'{sn}:<b style="color:#ddddee">{cat.base_stats.get(sn, "?")}</b>'
+        f'{sn}:<b style="color:#efe8d9">{cat.base_stats.get(sn, "?")}</b>'
         for sn in _STAT_COL_NAMES
     )
     html_parts.append(
-        f'<br><span style="color:#888;font-size:12px">{stats_str}</span>'
+        f'<br><span style="color:#a0968a;font-size:12px">{stats_str}</span>'
     )
     # Trait sections
     passive_tiers = getattr(cat, 'passive_tiers', {})
@@ -53,10 +53,10 @@ def build_child_tooltip(cat, display_name_fn) -> str:
 
     for title, items, color in (
         ("ACTIVE ABILITIES",  active_abs,  CLR_DESIRABLE),
-        ("PASSIVE ABILITIES", passive_abs, "#88aacc"),
+        ("PASSIVE ABILITIES", passive_abs, "#82a9c8"),
         ("DISORDERS",         disorders,   CLR_UNDESIRABLE),
-        ("MUTATIONS",         mutations,   "#cc88ff"),
-        ("BIRTH DEFECTS",     defects,     "#cc4444"),
+        ("MUTATIONS",         mutations,   "#a38cc0"),
+        ("BIRTH DEFECTS",     defects,     "#a54b40"),
     ):
         if items:
             rows = "".join(
@@ -203,7 +203,7 @@ def build_cat_tooltip(
     _injuries = cat_injuries_fn(cat)
     injury_rows = []
     for _iname, _isn, _idelta in _injuries:
-        injury_rows.append(row("#cc4444", _isn, f"{_idelta:+d}"))
+        injury_rows.append(row("#a54b40", _isn, f"{_idelta:+d}"))
 
     scope_set = {id(c) for c in scope_cats}
     children_in_scope = [c for c in cat.children if id(c) in scope_set]
@@ -229,11 +229,11 @@ def build_cat_tooltip(
         f'<html><body style="font-family:monospace;font-size:13px;margin:0;padding:0;">',
         f'<b style="color:{CLR_HIGHLIGHT};font-size:14px">{cat.name}</b>'
         f'{_sex_glyph}'
-        f' <span style="color:#88aacc;font-size:13px">{cat.gender_display}</span>'
+        f' <span style="color:#82a9c8;font-size:13px">{cat.gender_display}</span>'
         f' <span style="color:{CLR_TEXT_UI_LABEL};font-size:12px">age {getattr(cat, "age", "?")}</span>',
     ]
     if injury_rows:
-        html_parts.append('<br><span style="color:#cc4444;font-size:12px">INJURIES</span>')
+        html_parts.append('<br><span style="color:#a54b40;font-size:12px">INJURIES</span>')
         html_parts.append('<table cellspacing="0" cellpadding="1">' + "".join(injury_rows) + '</table>')
     _TT_SECTION = f'<br><span style="color:{CLR_TEXT_UI_LABEL};font-size:12px">'
     if active_rows:
@@ -266,13 +266,13 @@ def build_cat_tooltip(
         _same_room = _cat_room and _or == _cat_room
         _in_scope = id(other) in scope_set_ids
         if _same_room and _in_scope:
-            return "room + scope", "#ddaa44"
+            return "room + scope", "#dcab48"
         elif _same_room:
-            return "room", "#dd8844"
+            return "room", "#d9784b"
         elif _in_scope:
-            return "scope", "#88aacc"
+            return "scope", "#82a9c8"
         else:
-            return "out of scope", "#666666"
+            return "out of scope", "#756d61"
 
     # Cats this cat hates
     for h in getattr(cat, 'haters', []):

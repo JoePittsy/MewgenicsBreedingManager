@@ -37,13 +37,13 @@ class MutationDisorderPlannerView(
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
+            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._cats: list[Cat] = []
         self._alive_cats: list[Cat] = []
@@ -158,7 +158,7 @@ class MutationDisorderPlannerView(
             self._trait_detail_desc.setText(_tr("mutation_planner.no_traits_selected"))
         if len(self._selected_pair) < 2:
             self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-            self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+            self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
         if hasattr(self, "_trait_table"):
             self._trait_table.setHorizontalHeaderLabels([
                 "Sel",

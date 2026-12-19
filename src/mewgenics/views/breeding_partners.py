@@ -28,12 +28,12 @@ class BreedingPartnersView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
+            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
         )
         self._cats: list[Cat] = []
         self._pairs: list[dict[str, object]] = []
@@ -46,9 +46,9 @@ class BreedingPartnersView(QWidget):
 
         header = QHBoxLayout()
         self._title = QLabel()
-        self._title.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         self._summary = QLabel("")
-        self._summary.setStyleSheet("color:#666; font-size:11px;")
+        self._summary.setStyleSheet("color:#756d61; font-size:11px;")
         header.addWidget(self._title)
         header.addStretch()
         header.addWidget(self._summary)
@@ -221,7 +221,7 @@ class BreedingPartnersView(QWidget):
             if not same_room:
                 mismatch_count += 1
             relation_text = self._relation_label(is_mutual)
-            relation_color = QColor(98, 194, 135) if is_mutual else QColor(216, 181, 106)
+            relation_color = QColor(147, 184, 111) if is_mutual else QColor(220, 171, 72)
             item_relation = QTableWidgetItem(relation_text)
             item_relation.setTextAlignment(Qt.AlignCenter)
             item_relation.setForeground(QBrush(relation_color))
@@ -234,7 +234,7 @@ class BreedingPartnersView(QWidget):
             link_font = QFont()
             link_font.setUnderline(True)
             item_a.setFont(link_font)
-            item_a.setForeground(QBrush(QColor(100, 149, 237)))
+            item_a.setForeground(QBrush(QColor(130, 169, 200)))
             item_a.setData(Qt.UserRole, pair["cat_a"].db_key)
             if item_a.text():
                 icon_a = _make_tag_icon(_cat_tags(pair['cat_a']), dot_size=14, spacing=4)
@@ -242,7 +242,7 @@ class BreedingPartnersView(QWidget):
                     item_a.setIcon(icon_a)
             item_b = QTableWidgetItem(self._cat_label(pair["cat_b"]))
             item_b.setFont(link_font)
-            item_b.setForeground(QBrush(QColor(100, 149, 237)))
+            item_b.setForeground(QBrush(QColor(130, 169, 200)))
             item_b.setData(Qt.UserRole, pair["cat_b"].db_key)
             icon_b = _make_tag_icon(_cat_tags(pair['cat_b']), dot_size=14, spacing=4)
             if not icon_b.isNull():
@@ -262,7 +262,7 @@ class BreedingPartnersView(QWidget):
             items[self.COL_STATUS].setData(Qt.UserRole, pair["cat_a"].db_key)
             if not same_room:
                 for item in items[:5]:
-                    item.setBackground(QBrush(QColor(48, 36, 14)))
+                    item.setBackground(QBrush(QColor(58, 36, 24)))
             for col, item in enumerate(items):
                 self._table.setItem(row, col, item)
 

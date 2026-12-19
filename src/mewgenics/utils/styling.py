@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QColor, QFont
 
+from mewgenics.theme import set_role, app_stylesheet
 from mewgenics.constants import (
     _CHIP_STYLE, _CHIP_UPGRADED_STYLE, _DEFECT_CHIP_STYLE, _SEC_STYLE, _DETAIL_TEXT_STYLE, _SIDEBAR_BTN,
 )
@@ -102,86 +103,83 @@ def _defect_chip(text: str, tooltip: str = "") -> QLabel:
 
 
 def _sec(text: str) -> QLabel:
+    # Sentence case, no tracking: section labels name a group, they are not
+    # shouted eyebrows. Locale strings are often stored upper-case.
+    if text.isupper():
+        text = text[:1] + text[1:].lower()
     lbl = QLabel(text)
-    lbl.setStyleSheet(_SEC_STYLE)
-    # Qt QSS doesn't support letter-spacing; apply tracking via QFont so
-    # section headers keep their spaced-out look without emitting
-    # "Could not parse stylesheet" warnings on every construction.
-    font = lbl.font()
-    font.setLetterSpacing(QFont.AbsoluteSpacing, 1.0)
-    lbl.setFont(font)
+    set_role(lbl, "section")
     return lbl
 
 
 def _vsep() -> QFrame:
     f = QFrame()
     f.setFrameShape(QFrame.VLine)
-    f.setStyleSheet("color:#1e1e38;")
     return f
 
 
 def _hsep() -> QFrame:
     f = QFrame(); f.setFrameShape(QFrame.HLine)
-    f.setStyleSheet("color:#1e1e38; margin:6px 0;")
+    f.setContentsMargins(0, 6, 0, 6)
     return f
 
 
 def _sidebar_btn(label: str) -> QPushButton:
     btn = QPushButton(label)
     btn.setCheckable(True)
-    btn.setStyleSheet(_SIDEBAR_BTN)
+    set_role(btn, "nav")
     return btn
 
 
 def _high_contrast_stylesheet() -> str:
     """Return a high-contrast stylesheet overlay for accessibility presets."""
-    return """
+    return app_stylesheet() + """
         QWidget {
-            color: #f4f6ff;
+            color: #efe8d9;
         }
         QDialog, QMainWindow, QMenu {
-            background: #05050b;
+            background: #100e0b;
         }
         QLabel {
-            color: #f4f6ff;
+            color: #efe8d9;
         }
         QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {
-            background: #05050b;
-            color: #ffffff;
-            border: 1px solid #ffd34d;
-            selection-background-color: #0057d9;
-            selection-color: #ffffff;
+            background: #100e0b;
+            color: #efe8d9;
+            border: 1px solid #f0d48f;
+            selection-background-color: #2f4658;
+            selection-color: #efe8d9;
         }
         QTableView, QTableWidget {
-            background: #05050b;
-            color: #ffffff;
-            gridline-color: #707070;
-            selection-background-color: #0057d9;
-            selection-color: #ffffff;
+            background: #100e0b;
+            color: #efe8d9;
+            gridline-color: #756d61;
+            selection-background-color: #2f4658;
+            selection-color: #efe8d9;
         }
         QHeaderView::section {
-            background: #14142a;
-            color: #ffffff;
-            border: 1px solid #ffd34d;
+            background: #16140f;
+            color: #efe8d9;
+            border: 1px solid #f0d48f;
         }
         QPushButton, QToolButton {
-            background: #14142a;
-            color: #ffffff;
-            border: 1px solid #ffd34d;
+            background: #16140f;
+            color: #efe8d9;
+            border: 1px solid #f0d48f;
         }
         QPushButton:hover, QToolButton:hover {
-            background: #20203c;
+            background: #24201a;
         }
         QGroupBox {
-            border: 1px solid #ffd34d;
-            color: #ffffff;
+            border: 1px solid #f0d48f;
+            color: #efe8d9;
             margin-top: 12px;
         }
         QScrollBar:vertical, QScrollBar:horizontal {
-            background: #05050b;
+            background: #100e0b;
         }
         QMenu::item:selected {
-            background: #0057d9;
+            background: #2f4658;
         }
     """
 

@@ -83,25 +83,25 @@ class _RoomOptimizerHelpersMixin:
         btn.setMinimumWidth(110)
         btn.setStyleSheet(
             "QPushButton { "
-            f"background:{background}; color:#f1f1f1; border:1px solid {border}; "
+            f"background:{background}; color:#efe8d9; border:1px solid {border}; "
             "border-radius:4px; padding:4px 10px; font-size:11px; font-weight:bold; }"
             f"QPushButton:hover {{ background:{hover_background}; }}"
-            "QPushButton:pressed { background:#1a1a1a; }"
+            "QPushButton:pressed { background:#1c1914; }"
         )
 
     @staticmethod
     def _style_import_planner_button(btn: QPushButton, active: bool = False):
         if active:
             btn.setStyleSheet(
-                "QPushButton { background:#2a3a5a; color:#aaddff; border:1px solid #4a6a9a; "
+                "QPushButton { background:#38332a; color:#b9d0e2; border:1px solid #4b6d89; "
                 "border-radius:4px; padding:6px 12px 6px 10px; font-size:11px; text-align:left; }"
-                "QPushButton:hover { background:#3a4a6a; color:#ddd; }"
+                "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
             )
         else:
             btn.setStyleSheet(
-                "QPushButton { background:#2a2a5a; color:#bbbbee; border:1px solid #4a4a8a; "
+                "QPushButton { background:#2c2821; color:#b9d0e2; border:1px solid #6d3b23; "
                 "border-radius:4px; padding:6px 12px 6px 10px; font-size:11px; text-align:left; }"
-                "QPushButton:hover { background:#3a3a6a; color:#ddd; }"
+                "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
             )
 
     def _set_room_action_button_texts(self):

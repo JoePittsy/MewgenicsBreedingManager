@@ -14,10 +14,10 @@ from mewgenics.utils.styling import _blend_qcolor
 def _planner_trait_color(ratio: float) -> QColor:
     """Return a tint color for mutation-planner trait coverage."""
     ratio = max(-1.0, min(1.0, float(ratio)))
-    neutral = QColor(29, 29, 44)
-    positive_low = QColor(214, 163, 69)
-    positive_high = QColor(82, 185, 146)
-    negative = QColor(177, 84, 94)
+    neutral = QColor(36, 32, 26)
+    positive_low = QColor(237, 174, 140)
+    positive_high = QColor(147, 184, 111)
+    negative = QColor(165, 75, 64)
     if ratio > 0:
         warm = _blend_qcolor(positive_low, positive_high, min(ratio, 1.0))
         return _blend_qcolor(neutral, warm, 0.28 + 0.58 * min(ratio, 1.0))
@@ -33,7 +33,7 @@ def _planner_trait_style(ratio: float, *, alpha: int = 150) -> str:
     border.setAlpha(max(0, min(255, int(alpha + 40))))
     return (
         f"background-color: rgba({color.red()},{color.green()},{color.blue()},{color.alpha()});"
-        f"color:#fff; border:1px solid rgba({border.red()},{border.green()},{border.blue()},{border.alpha()});"
+        f"color:#efe8d9; border:1px solid rgba({border.red()},{border.green()},{border.blue()},{border.alpha()});"
         "border-radius:3px; padding:1px 4px;"
     )
 

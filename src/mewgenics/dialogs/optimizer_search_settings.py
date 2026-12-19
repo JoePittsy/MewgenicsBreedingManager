@@ -23,12 +23,12 @@ class SharedOptimizerSearchSettingsDialog(QDialog):
         ))
         self.setMinimumWidth(460)
         self.setStyleSheet(
-            "QDialog { background:#0a0a18; }"
-            "QLabel { color:#cfcfe0; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QDialog { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
-            "QSpinBox, QDoubleSpinBox { background:#0d0d1c; color:#ddd; border:1px solid #2a2a4a; "
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
+            "QSpinBox, QDoubleSpinBox { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
             "border-radius:4px; padding:3px 6px; }"
         )
 
@@ -43,7 +43,7 @@ class SharedOptimizerSearchSettingsDialog(QDialog):
             default="These values control the simulated annealing search used by the room optimizer and Perfect 7 planner.",
         ))
         desc.setWordWrap(True)
-        desc.setStyleSheet("font-size:12px; color:#a8a8c0;")
+        desc.setStyleSheet("font-size:12px; color:#a0968a;")
         root.addWidget(desc)
 
         grid = QGridLayout()
@@ -64,12 +64,12 @@ class SharedOptimizerSearchSettingsDialog(QDialog):
         grid.addWidget(QLabel(_tr("room_optimizer.sa_temperature", default="Temperature:")), 0, 0)
         grid.addWidget(self._temperature_spin, 0, 1)
         _temp_default = QLabel(f"default: {_OPTIMIZER_SEARCH_DEFAULTS['temperature']:.1f}")
-        _temp_default.setStyleSheet("color:#5a607a; font-size:11px;")
+        _temp_default.setStyleSheet("color:#a85a35; font-size:11px;")
         grid.addWidget(_temp_default, 0, 2)
         grid.addWidget(QLabel(_tr("room_optimizer.sa_neighbors", default="Neighbors:")), 1, 0)
         grid.addWidget(self._neighbors_spin, 1, 1)
         _neighbors_default = QLabel(f"default: {_OPTIMIZER_SEARCH_DEFAULTS['neighbors']}")
-        _neighbors_default.setStyleSheet("color:#5a607a; font-size:11px;")
+        _neighbors_default.setStyleSheet("color:#a85a35; font-size:11px;")
         grid.addWidget(_neighbors_default, 1, 2)
         root.addLayout(grid)
 
@@ -78,7 +78,7 @@ class SharedOptimizerSearchSettingsDialog(QDialog):
             default="Changes take effect the next time either planner runs.",
         ))
         note.setWordWrap(True)
-        note.setStyleSheet("color:#9ea4c6;")
+        note.setStyleSheet("color:#82a9c8;")
         root.addWidget(note)
 
         button_row = QHBoxLayout()

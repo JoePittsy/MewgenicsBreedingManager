@@ -150,11 +150,12 @@ SCORE_COLUMNS: list[tuple[str, list[str]]] = [
 # ── Tier classification ──────────────────────────────────────────────────────
 
 BREED_PRIORITY_TIERS: list[tuple[float | None, str, str]] = [
-    (10,   "Keep",     "#f0c060"),
-    ( 4,   "Good",     "#1ec8a0"),
-    ( 0,   "Neutral",  "#777777"),
-    (-5,   "Consider", "#e08030"),
-    (None, "Cull",     "#e04040"),
+    # Colours match mewgenics.theme: SEAL, GOOD, T3, WARN, BAD.
+    (10,   "Keep",     "#ecc35c"),
+    ( 4,   "Good",     "#93b86f"),
+    ( 0,   "Neutral",  "#756d61"),
+    (-5,   "Consider", "#dcab48"),
+    (None, "Cull",     "#d9695d"),
 ]
 
 # ── Trait rating values ──────────────────────────────────────────────────────
@@ -190,7 +191,7 @@ def priority_tier(score: float) -> tuple[str, str]:
     for threshold, label, color in BREED_PRIORITY_TIERS:
         if threshold is None or score >= threshold:
             return label, color
-    return "Cull", "#e04040"
+    return "Cull", "#d9695d"
 
 
 def is_basic_trait(name: str) -> bool:

@@ -21,11 +21,11 @@ class GettingStartedPromptDialog(QDialog):
         self.setWindowTitle("Getting Started")
         self.setMinimumWidth(460)
         self.setStyleSheet(
-            "QDialog { background:#0d0d1c; }"
-            "QLabel { color:#ddd; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
+            "QDialog { background:#100e0b; }"
+            "QLabel { color:#efe8d9; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
             " border-radius:4px; padding:6px 12px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
 
         root = QVBoxLayout(self)
@@ -33,14 +33,14 @@ class GettingStartedPromptDialog(QDialog):
         root.setSpacing(12)
 
         title = QLabel("Open the getting started guide?")
-        title.setStyleSheet("color:#f0f0ff; font-size:18px; font-weight:bold;")
+        title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         root.addWidget(title)
 
         body = QLabel(
             "This short guide explains the main roster workflow, breeding tools, and where to export cats when you want outside help."
         )
         body.setWordWrap(True)
-        body.setStyleSheet("color:#b9bddf; line-height:1.4;")
+        body.setStyleSheet("color:#b9d0e2; line-height:1.4;")
         root.addWidget(body)
 
         button_row = QHBoxLayout()
@@ -85,14 +85,14 @@ class OnboardingDialog(QDialog):
         self.setMinimumHeight(420)
         self.resize(760, 560)
         self.setStyleSheet(
-            "QDialog { background:#0d0d1c; }"
-            "QLabel { color:#ddd; }"
-            "QTextBrowser { background:#101023; color:#ddd; border:1px solid #26264a;"
+            "QDialog { background:#100e0b; }"
+            "QLabel { color:#efe8d9; }"
+            "QTextBrowser { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
             " border-radius:6px; padding:12px; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
             " border-radius:4px; padding:6px 12px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
-            "QPushButton:disabled { color:#555; background:#141428; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
+            "QPushButton:disabled { color:#4b4539; background:#16140f; }"
         )
 
         root = QVBoxLayout(self)
@@ -100,7 +100,7 @@ class OnboardingDialog(QDialog):
         root.setSpacing(12)
 
         title = QLabel("Getting Started With Mewgenics Breeding Manager")
-        title.setStyleSheet("color:#f0f0ff; font-size:18px; font-weight:bold;")
+        title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         root.addWidget(title)
 
         self._stack = QStackedWidget()
@@ -214,7 +214,7 @@ class OnboardingDialog(QDialog):
         root.addWidget(self._stack, 1)
 
         self._page_label = QLabel("")
-        self._page_label.setStyleSheet("color:#8f95bd; font-size:11px;")
+        self._page_label.setStyleSheet("color:#82a9c8; font-size:11px;")
         root.addWidget(self._page_label)
 
         button_row = QHBoxLayout()
@@ -239,7 +239,7 @@ class OnboardingDialog(QDialog):
         layout.setContentsMargins(6, 6, 6, 6)
         layout.setSpacing(10)
         heading = QLabel(title)
-        heading.setStyleSheet("color:#f0f0ff; font-size:16px; font-weight:bold;")
+        heading.setStyleSheet("color:#efe8d9; font-size:16px; font-weight:bold;")
         layout.addWidget(heading)
         body = QTextBrowser()
         body.setOpenExternalLinks(True)

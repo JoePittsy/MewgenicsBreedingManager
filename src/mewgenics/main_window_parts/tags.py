@@ -1,4 +1,5 @@
 """MainWindow mixin: Cat tags: tag menus, tagging the selection, tag filters, tag manager."""
+from mewgenics.theme import set_role
 from PySide6.QtWidgets import QMenu
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QBrush, QPainter, QPixmap, QIcon
@@ -16,12 +17,6 @@ class TagsMixin:
 
     def _populate_tag_context_submenu(self, tag_menu: QMenu, cats: list):
         """Fill the RMB 'Tag' submenu with toggle actions for each defined tag."""
-        tag_menu.setStyleSheet(
-            "QMenu { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a; padding:4px; }"
-            "QMenu::item { padding:4px 16px; }"
-            "QMenu::item:selected { background:#252545; }"
-            "QMenu::separator { height:1px; background:#2a2a4a; margin:4px 8px; }"
-        )
         if not _TAG_DEFS:
             empty = tag_menu.addAction(_tr("menu.context.tag_no_defs", default="No tags defined…"))
             empty.triggered.connect(self._open_tag_manager)
@@ -51,12 +46,6 @@ class TagsMixin:
         """Show dropdown menu to apply/remove tags on selected cats."""
         selected_cats = self._get_selected_cats()
         menu = QMenu(self)
-        menu.setStyleSheet(
-            "QMenu { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a; padding:4px; }"
-            "QMenu::item { padding:4px 16px; }"
-            "QMenu::item:selected { background:#252545; }"
-            "QMenu::separator { height:1px; background:#2a2a4a; margin:4px 8px; }"
-        )
 
         if not _TAG_DEFS:
             no_tags = menu.addAction("No tags defined — open Manage Tags")
@@ -214,18 +203,8 @@ class TagsMixin:
         self._update_count()
         self._refresh_views_for_tag_filter()
         # Visual indicator on the Tags button when filtering
-        if f:
-            self._tags_btn.setStyleSheet(
-                "QPushButton { background:#2a3a2a; color:#8c8; border:1px solid #4a6a4a;"
-                " border-radius:4px; padding:3px 10px; font-size:11px; font-weight:bold; }"
-                "QPushButton:hover { background:#3a5a3a; color:#afa; }"
-                "QPushButton::menu-indicator { image:none; }")
-        else:
-            self._tags_btn.setStyleSheet(
-                "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
-                " border-radius:4px; padding:3px 10px; font-size:11px; font-weight:bold; }"
-                "QPushButton:hover { background:#252545; color:#ddd; }"
-                "QPushButton::menu-indicator { image:none; }")
+        # The Tags button reads as checked while a tag filter is active.
+        set_role(self._tags_btn, "active" if f else "")
 
     def _refresh_views_for_tag_filter(self):
         """Push tag-filtered cat list to secondary views."""
@@ -252,11 +231,7 @@ class TagsMixin:
         self._proxy_model.set_tag_filter(set())
         self._update_count()
         self._refresh_views_for_tag_filter()
-        self._tags_btn.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:3px 10px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
-            "QPushButton::menu-indicator { image:none; }")
+        set_role(self._tags_btn, "")
 
     def _open_tag_manager(self):
         dlg = TagManagerDialog(self)

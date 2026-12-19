@@ -22,11 +22,11 @@ class CollapseHandle(QSplitterHandle):
     """
 
     _TAB_H   = 44
-    _BG      = QColor("#131326")
-    _TAB_BG  = QColor("#22224a")
-    _TAB_BDR = QColor("#3a3a70")
-    _ARROW   = QColor("#8888cc")
-    _ARROW_H = QColor("#aaaaee")
+    _BG      = QColor("#16140f")
+    _TAB_BG  = QColor("#2c2821")
+    _TAB_BDR = QColor("#6d3b23")
+    _ARROW   = QColor("#82a9c8")
+    _ARROW_H = QColor("#82a9c8")
 
     def __init__(self, orientation, parent):
         super().__init__(orientation, parent)
@@ -58,7 +58,7 @@ class CollapseHandle(QSplitterHandle):
 
         # Subtle centre line
         cx = r.width() // 2
-        painter.setPen(QColor("#1e1e3a"))
+        painter.setPen(QColor("#24201a"))
         painter.drawLine(cx, 0, cx, r.height())
 
         # Tab pill centred vertically

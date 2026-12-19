@@ -193,21 +193,21 @@ class _PerfectPlannerSessionMixin:
             coverage_item = QTableWidgetItem(f"{coverage_value:.1f}/7")
             coverage_item.setTextAlignment(Qt.AlignCenter)
             if coverage_value >= 6.0:
-                coverage_item.setForeground(QBrush(QColor(98, 194, 135)))
+                coverage_item.setForeground(QBrush(QColor(147, 184, 111)))
             elif coverage_value >= 4.5:
-                coverage_item.setForeground(QBrush(QColor(216, 181, 106)))
+                coverage_item.setForeground(QBrush(QColor(220, 171, 72)))
             else:
-                coverage_item.setForeground(QBrush(QColor(190, 145, 40)))
+                coverage_item.setForeground(QBrush(QColor(168, 130, 46)))
 
             risk_value = float(stage["risk"])
             risk_item = QTableWidgetItem(f"{risk_value:.0f}%")
             risk_item.setTextAlignment(Qt.AlignCenter)
             if risk_value >= 20:
-                risk_item.setForeground(QBrush(QColor(217, 119, 119)))
+                risk_item.setForeground(QBrush(QColor(217, 105, 93)))
             elif risk_value > 0:
-                risk_item.setForeground(QBrush(QColor(216, 181, 106)))
+                risk_item.setForeground(QBrush(QColor(220, 171, 72)))
             else:
-                risk_item.setForeground(QBrush(QColor(98, 194, 135)))
+                risk_item.setForeground(QBrush(QColor(147, 184, 111)))
 
             details_item = QTableWidgetItem(stage["details"])
             mutation_ratio = float(stage.get("mutation_ratio", 0.0))

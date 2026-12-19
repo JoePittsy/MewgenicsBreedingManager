@@ -390,7 +390,7 @@ class _MutationSelector(QWidget):
             name = item.data(Qt.UserRole)
             short_text = _mutation_display_name(name) if name else full_text
             lbl = QLabel(short_text)
-            lbl.setStyleSheet("color:#ccc;")
+            lbl.setStyleSheet("color:#cfc6b4;")
             lbl.setToolTip(item.toolTip() or full_text)
             row.addWidget(lbl, 1)
             self._list.setItemWidget(item, w)
@@ -520,26 +520,26 @@ class ManualScoringView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
-            "QSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:2px 6px; min-width:55px; }"
-            "QComboBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QComboBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
-            "QComboBox QAbstractItemView { background:#101023; color:#ddd; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none;"
+            "QComboBox QAbstractItemView { background:#16140f; color:#efe8d9; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
+            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none;"
             " padding:4px; font-weight:bold; }"
-            "QCheckBox { color:#bbb; spacing:6px; }"
-            "QListWidget { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QCheckBox { color:#cfc6b4; spacing:6px; }"
+            "QListWidget { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
             "QScrollArea { background:transparent; border:none; }"
-            "QToolButton { color:#8899cc; border:none; text-align:left; padding:2px 0; }"
+            "QToolButton { color:#82a9c8; border:none; text-align:left; padding:2px 0; }"
         )
 
         self._cats: list[Cat] = []
@@ -585,11 +585,11 @@ class ManualScoringView(QWidget):
         vb.setSpacing(10)
 
         title = QLabel("Simple Scoring")
-        title.setStyleSheet("color:#f0f0ff; font-size:17px; font-weight:bold;")
+        title.setStyleSheet("color:#efe8d9; font-size:17px; font-weight:bold;")
         vb.addWidget(title)
 
         self._subtitle = QLabel("")
-        self._subtitle.setStyleSheet("color:#667; font-size:13px;")
+        self._subtitle.setStyleSheet("color:#756d61; font-size:13px;")
         vb.addWidget(self._subtitle)
 
         # --- Profile ---
@@ -736,7 +736,7 @@ class ManualScoringView(QWidget):
         self._table.setAlternatingRowColors(True)
         self._table.setStyleSheet(
             self._table.styleSheet()
-            + "QTableWidget { alternate-background-color:#0c0c20; }"
+            + "QTableWidget { alternate-background-color:#100e0b; }"
         )
 
         hdr = self._table.horizontalHeader()
@@ -751,7 +751,7 @@ class ManualScoringView(QWidget):
         vb.addWidget(self._table, 1)
 
         self._status_label = QLabel("")
-        self._status_label.setStyleSheet("color:#667; font-size:13px;")
+        self._status_label.setStyleSheet("color:#756d61; font-size:13px;")
         vb.addWidget(self._status_label)
 
         return panel
@@ -761,7 +761,7 @@ class ManualScoringView(QWidget):
     @staticmethod
     def _section_label(text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet("color:#8899cc; font-size:14px; font-weight:bold; margin-top:6px;")
+        lbl.setStyleSheet("color:#82a9c8; font-size:14px; font-weight:bold; margin-top:6px;")
         return lbl
 
     def _weight_row(self, label: str, default: int) -> tuple[QHBoxLayout, QSpinBox]:
@@ -946,9 +946,9 @@ class ManualScoringView(QWidget):
                 item.setData(Qt.UserRole, val)
                 item.setTextAlignment(Qt.AlignCenter)
                 if val > 0:
-                    item.setForeground(QBrush(QColor(120, 200, 130)))
+                    item.setForeground(QBrush(QColor(147, 184, 111)))
                 elif val < 0:
-                    item.setForeground(QBrush(QColor(220, 100, 100)))
+                    item.setForeground(QBrush(QColor(217, 105, 93)))
                 self._table.setItem(row, _COL_FIRST_BREAKDOWN + ci, item)
 
         self._table.setSortingEnabled(True)
@@ -957,7 +957,7 @@ class ManualScoringView(QWidget):
 
     def _apply_threshold_highlight(self, _=None):
         threshold = self._spin_threshold.value()
-        red_bg = QBrush(QColor(80, 20, 20))
+        red_bg = QBrush(QColor(59, 31, 27))
         clear_bg = QBrush()
         for row in range(self._table.rowCount()):
             total_item = self._table.item(row, _COL_TOTAL)

@@ -11,6 +11,9 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPalette, QFont
 
+from mewgenics.theme import apply_theme
+_apply_theme = apply_theme
+
 from mewgenics.utils.paths import APP_VERSION
 from mewgenics.utils.config import _saved_default_save, _saved_last_save, find_save_files
 from mewgenics.utils.game_data import get_gpak_path
@@ -29,7 +32,7 @@ class _SplashScreen(QWidget):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground, False)
         self.setFixedSize(420, 200)
-        self.setStyleSheet("background:#0a0a18;")
+        self.setStyleSheet("background:#100e0b;")
 
         vb = QVBoxLayout(self)
         vb.setAlignment(Qt.AlignCenter)
@@ -41,19 +44,19 @@ class _SplashScreen(QWidget):
         title_font.setPointSize(16)
         title_font.setBold(True)
         title.setFont(title_font)
-        title.setStyleSheet("color:#d0d0e8;")
+        title.setStyleSheet("color:#cfc6b4;")
         vb.addWidget(title)
 
         ver = QLabel(f"v{APP_VERSION}")
         ver.setAlignment(Qt.AlignCenter)
-        ver.setStyleSheet("color:#556; font-size:11px;")
+        ver.setStyleSheet("color:#4b4539; font-size:11px;")
         vb.addWidget(ver)
 
         vb.addSpacing(12)
 
         self._status = QLabel("Starting...")
         self._status.setAlignment(Qt.AlignCenter)
-        self._status.setStyleSheet("color:#889; font-size:11px;")
+        self._status.setStyleSheet("color:#a0968a; font-size:11px;")
         vb.addWidget(self._status)
 
         bar = QProgressBar()
@@ -62,8 +65,8 @@ class _SplashScreen(QWidget):
         bar.setRange(0, 0)  # indeterminate pulse
         bar.setTextVisible(False)
         bar.setStyleSheet(
-            "QProgressBar { background:#1a1a32; border:1px solid #2a2a4a; border-radius:3px; }"
-            "QProgressBar::chunk { background:#3f8f72; border-radius:2px; }"
+            "QProgressBar { background:#1c1914; border:1px solid #2c2821; border-radius:3px; }"
+            "QProgressBar::chunk { background:#5f7f45; border-radius:2px; }"
         )
         vb.addWidget(bar, 0, Qt.AlignCenter)
 
@@ -88,7 +91,7 @@ def main():
     setup_logging()
 
     app = QApplication(sys.argv)
-    app.setStyle("Fusion")
+    apply_theme(app)
 
     # Install crash hooks now that QApplication exists — the main-thread
     # hook needs it to show the crash dialog. The getter returns the
@@ -96,19 +99,6 @@ def main():
     _main_window_ref: dict[str, object] = {"win": None}
     install_excepthooks(dialog_parent_getter=lambda: _main_window_ref.get("win"))
 
-    pal = QPalette()
-    pal.setColor(QPalette.Window,          QColor(13,  13,  28))
-    pal.setColor(QPalette.WindowText,      QColor(220, 220, 230))
-    pal.setColor(QPalette.Base,            QColor(18,  18,  36))
-    pal.setColor(QPalette.AlternateBase,   QColor(20,  20,  40))
-    pal.setColor(QPalette.Text,            QColor(220, 220, 230))
-    pal.setColor(QPalette.Button,          QColor(22,  22,  46))
-    pal.setColor(QPalette.ButtonText,      QColor(200, 200, 210))
-    pal.setColor(QPalette.Highlight,       QColor(30,  48, 100))
-    pal.setColor(QPalette.HighlightedText, QColor(255, 255, 255))
-    pal.setColor(QPalette.ToolTipBase,     QColor(20,  20,  40))
-    pal.setColor(QPalette.ToolTipText,     QColor(220, 220, 230))
-    app.setPalette(pal)
 
     # Keep Qt initialized before showing dialogs on some Linux setups.
     from PySide6 import QtWidgets

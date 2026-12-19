@@ -19,6 +19,7 @@ from save_parser import (
     get_all_ancestors, get_parents, find_common_ancestors,
     _is_hater_pair, _kinship,
 )
+from mewgenics import theme
 from mewgenics.constants import (
     STAT_COLORS, STATUS_COLOR,
     COL_NAME, COL_TAGS, COL_AGE, COL_GEN, COL_ROOM, COL_STAT, COL_ADV, COL_BL, COL_MB, COL_PIN,
@@ -52,6 +53,24 @@ _STAT_SVG_NAMES = {
     "CHA": "Stat_Charisma.svg",
     "LCK": "Stat_Luck.svg",
 }
+
+
+def _brush(color) -> Optional[QBrush]:
+    if color is None:
+        return None
+    return QBrush(color if isinstance(color, QColor) else QColor(color))
+
+
+_TRAIT_TONE = {"low": "good", "not": "good", "low to average": "good", "not to slightly": "good",
+               "slightly to moderately": "warn", "average": "body", "slightly": "body",
+               "average to high": "warn", "moderately": "warn", "high": "bad", "highly": "bad",
+               "extremely": "bad"}
+
+
+def _trait_level_text_color(level) -> QColor:
+    tone = _TRAIT_TONE.get(str(level or "").strip().lower(), "muted")
+    return QColor({"good": theme.GOOD, "warn": theme.WARN, "bad": theme.BAD,
+                   "body": theme.T1, "muted": theme.T2}[tone])
 
 
 def _stat_svg_pixmap(stat_name: str, size: int = 16) -> QPixmap | None:
@@ -103,15 +122,15 @@ def _make_stat_header_icon(stat_name: str, size: int = 16) -> QIcon:
     painter = QPainter(pix)
     painter.setRenderHint(QPainter.Antialiasing)
     _STAT_ICON_COLORS = {
-        "STR": QColor(212, 82, 82),
-        "DEX": QColor(92, 170, 220),
-        "CON": QColor(102, 190, 104),
-        "INT": QColor(155, 124, 220),
-        "SPD": QColor(214, 164, 72),
-        "CHA": QColor(214, 110, 176),
-        "LCK": QColor(90, 205, 176),
+        "STR": QColor(165, 75, 64),
+        "DEX": QColor(130, 169, 200),
+        "CON": QColor(147, 184, 111),
+        "INT": QColor(163, 140, 192),
+        "SPD": QColor(237, 174, 140),
+        "CHA": QColor(194, 122, 156),
+        "LCK": QColor(147, 184, 111),
     }
-    color = _STAT_ICON_COLORS.get(stat_name, QColor(100, 100, 115))
+    color = _STAT_ICON_COLORS.get(stat_name, QColor(117, 109, 97))
     painter.setBrush(QBrush(color))
     painter.setPen(QColor(color.darker(150)))
     painter.drawRoundedRect(1, 1, size - 2, size - 2, 3, 3)
@@ -119,7 +138,7 @@ def _make_stat_header_icon(stat_name: str, size: int = 16) -> QIcon:
     font.setBold(True)
     font.setPointSize(max(6, size // 3))
     painter.setFont(font)
-    painter.setPen(QColor(255, 255, 255))
+    painter.setPen(QColor(239, 232, 217))
     painter.drawText(pix.rect(), Qt.AlignCenter, stat_name[:1])
     painter.end()
     icon = QIcon(pix)
@@ -244,8 +263,8 @@ def _cat_sprite_pixmap(cat: Cat, size: int) -> Optional[QPixmap]:
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
-    p.setBrush(QBrush(QColor(255, 255, 255)))
-    p.setPen(QColor(200, 200, 210))
+    p.setBrush(QBrush(QColor(239, 232, 217)))
+    p.setPen(QColor(207, 198, 180))
     p.drawRoundedRect(0, 0, phys - 1, phys - 1, 4, 4)
     scaled = raw.scaled(inner, inner, Qt.KeepAspectRatio, Qt.SmoothTransformation)
     p.drawPixmap(
@@ -555,8 +574,8 @@ class VisualIconDelegate(QStyledItemDelegate):
 
             # Dark rounded-rect background behind each icon.
             painter.setRenderHint(QPainter.Antialiasing)
-            painter.setBrush(QBrush(QColor(18, 18, 30)))
-            painter.setPen(QColor(40, 40, 60))
+            painter.setBrush(QBrush(QColor(22, 20, 15)))
+            painter.setPen(QColor(44, 40, 33))
             painter.drawRoundedRect(int(x), int(y_top), int(icon_size), int(icon_size), 4, 4)
 
             if pix is not None and not pix.isNull():
@@ -567,7 +586,7 @@ class VisualIconDelegate(QStyledItemDelegate):
                 painter.drawPixmap(x, y_top, icon_size, icon_size, pix)
             else:
                 # Fallback: first letter of the label.
-                painter.setPen(QColor(80, 80, 100))
+                painter.setPen(QColor(75, 69, 57))
                 painter.drawText(
                     int(x), int(y_top),
                     int(icon_size), int(icon_size),
@@ -576,7 +595,7 @@ class VisualIconDelegate(QStyledItemDelegate):
                 )
 
             # Label line
-            label_color = QColor(224, 160, 160) if is_defect else QColor(204, 204, 220)
+            label_color = QColor(237, 165, 156) if is_defect else QColor(207, 198, 180)
             painter.setPen(label_color)
             text = fm.elidedText(label, Qt.ElideRight, icon_size + self._ICON_SPACING)
             painter.drawText(
@@ -986,7 +1005,6 @@ class CatTableModel(QAbstractTableModel):
         else:
             is_exceptional = False
             donation_reason = None
-        is_donation = donation_reason is not None
         # Adv Ready: the cat must be alive, in the house (or currently on
         # an adventure), AND flagged as accessible by the game's own
         # pedigree table. "Gone" covers dead/aged-out cats — those must
@@ -1001,19 +1019,8 @@ class CatTableModel(QAbstractTableModel):
             and cat.db_key in self._accessible_cat_keys
         )
 
-        def _badge_background() -> Optional[QColor]:
-            if is_exceptional:
-                return QColor(24, 78, 48)
-            if is_donation:
-                return QColor(82, 52, 22)
-            return None
-
         if role == Qt.DisplayRole:
             if col == COL_NAME:
-                if is_exceptional:
-                    return f"[EXC] {cat.name}"
-                if is_donation:
-                    return f"[DON] {cat.name}"
                 return cat.name
             if col == COL_TAGS:
                 return _cat_tag_summary(cat)
@@ -1122,52 +1129,15 @@ class CatTableModel(QAbstractTableModel):
 
         elif role == Qt.BackgroundRole:
             compat = self._compat_for(cat)
-            # Suppress risky highlight when lineage features are off
             if compat == 'risky' and not self._show_lineage:
                 compat = 'ok'
-            if col in STAT_COLS:
-                stat_name = STAT_NAMES[col - STAT_COLS[0]]
-                base_c = STAT_COLORS.get(display_stats[stat_name], QColor(100, 100, 115))
-                if compat == 'incompatible':
-                    return QBrush(QColor(base_c.red() // 4, base_c.green() // 4, base_c.blue() // 4))
-                if compat == 'risky':
-                    return QBrush(QColor(base_c.red() // 2, base_c.green() // 2, base_c.blue() // 2))
-                return QBrush(base_c)
-            if col == COL_STAT:
-                sc = STATUS_COLOR.get(cat.status, QColor(80, 80, 90))
-                if compat == 'incompatible':
-                    return QBrush(QColor(sc.red() // 4, sc.green() // 4, sc.blue() // 4))
-                if compat == 'risky':
-                    return QBrush(QColor(sc.red() // 2, sc.green() // 2, sc.blue() // 2))
-                return QBrush(sc)
-            if col == COL_ADV:
-                if can_adventure:
-                    return QBrush(QColor(36, 96, 64))
-                return QBrush(QColor(48, 48, 58))
-            if col in (COL_AGG, COL_LIB, COL_INBRD):
-                if col == COL_AGG:
-                    base = _trait_level_color(_trait_label_from_value("aggression", cat.aggression))
-                elif col == COL_LIB:
-                    base = _trait_level_color(_trait_label_from_value("libido", cat.libido))
-                else:
-                    base = _trait_level_color(_trait_label_from_value("inbredness", cat.inbredness))
-                if compat == 'incompatible':
-                    return QBrush(QColor(base.red() // 4, base.green() // 4, base.blue() // 4))
-                if compat == 'risky':
-                    return QBrush(QColor(base.red() // 2, base.green() // 2, base.blue() // 2))
-                return QBrush(base)
-            if col in (COL_NAME, COL_SUM, COL_TAGS):
-                badge = _badge_background()
-                if badge is not None:
-                    if compat == 'incompatible':
-                        badge = QColor(badge.red() // 4, badge.green() // 4, badge.blue() // 4)
-                    elif compat == 'risky':
-                        badge = QColor(badge.red() // 2, badge.green() // 2, badge.blue() // 2)
-                    return QBrush(badge)
             if compat == 'incompatible':
-                return QBrush(QColor(18, 12, 14))
-            if compat == 'risky':
-                return QBrush(QColor(22, 18, 10))
+                return None
+            # The 7 seal: the only filled cell in a healthy roster.
+            if col in STAT_COLS:
+                return _brush(theme.stat_background(display_stats[STAT_NAMES[col - STAT_COLS[0]]]))
+            if col == COL_SUM and is_exceptional:
+                return _brush(theme.SEAL_SOFT)
 
         elif role == Qt.ForegroundRole:
             compat = self._compat_for(cat)
@@ -1175,15 +1145,34 @@ class CatTableModel(QAbstractTableModel):
             if compat == 'risky' and not self._show_lineage:
                 compat = 'ok'
             if compat == 'incompatible':
-                return QBrush(QColor(65, 55, 60))
+                return _brush(theme.N6)
+            if col in STAT_COLS:
+                c = theme.stat_text_color(display_stats[STAT_NAMES[col - STAT_COLS[0]]])
+                if compat == 'risky':
+                    c = c.darker(150)
+                return QBrush(c)
             if compat == 'risky':
-                return QBrush(QColor(130, 110, 60))
+                return _brush(theme.WARN)
+            if col == COL_NAME:
+                if is_exceptional:
+                    return _brush(theme.SEAL)
+                return _brush(theme.T0)
+            if col == COL_SUM:
+                return _brush(theme.SEAL if is_exceptional else theme.T0)
+            if col == COL_STAT:
+                return QBrush(STATUS_COLOR.get(cat.status, theme.qcolor(theme.T2)))
+            if col in (COL_AGG, COL_LIB, COL_INBRD):
+                if col == COL_AGG:
+                    level = _trait_label_from_value("aggression", cat.aggression)
+                elif col == COL_LIB:
+                    level = _trait_label_from_value("libido", cat.libido)
+                else:
+                    level = _trait_label_from_value("inbredness", cat.inbredness)
+                return QBrush(_trait_level_text_color(level))
             if col == COL_ADV:
-                return QBrush(QColor(230, 255, 240)) if can_adventure else QBrush(QColor(150, 160, 170))
+                return _brush(theme.GOOD if can_adventure else theme.T3)
             if col == COL_CLASS and cat.cat_class:
-                return QBrush(QColor(150, 160, 170))
-            if col in STAT_COLS or col == COL_STAT or col in (COL_AGG, COL_LIB, COL_INBRD, COL_NAME, COL_SUM, COL_TAGS):
-                return QBrush(QColor(255, 255, 255))
+                return _brush(theme.T3)
 
         elif role == Qt.ToolTipRole:
             if col == COL_NAME:

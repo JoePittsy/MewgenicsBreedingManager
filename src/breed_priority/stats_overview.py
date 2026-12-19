@@ -279,7 +279,7 @@ class StatsOverviewDialog(QDialog):
 
                     # Dark-red background when an effect is depressing this stat
                     if self._include_injuries and val < b_val:
-                        item.setBackground(QColor("#2a0505"))
+                        item.setBackground(QColor("#3b1f1b"))
 
                     self._table.setItem(row, 2 + ci, item)
 

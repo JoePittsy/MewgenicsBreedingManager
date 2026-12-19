@@ -23,14 +23,14 @@ class RoomOptimizerCatLocator(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setStyleSheet("background:#0a0a18;")
+        self.setStyleSheet("background:#100e0b;")
         self._navigate_to_cat_callback = None
         root = QVBoxLayout(self)
         root.setContentsMargins(10, 8, 10, 8)
         root.setSpacing(6)
 
         self._summary = QLabel(_tr("room_optimizer.locator.summary.empty"))
-        self._summary.setStyleSheet("color:#888; font-size:11px;")
+        self._summary.setStyleSheet("color:#a0968a; font-size:11px;")
         root.addWidget(self._summary)
 
         self._table = QTableWidget(0, 5)
@@ -66,14 +66,14 @@ class RoomOptimizerCatLocator(QWidget):
         self._table.setColumnWidth(self.COL_ACTION, 65)
         self._table.setStyleSheet("""
             QTableWidget {
-                background:#0d0d1c; alternate-background-color:#131326;
-                color:#ddd; border:1px solid #26264a; font-size:12px;
+                background:#100e0b; alternate-background-color:#16140f;
+                color:#efe8d9; border:1px solid #2c2821; font-size:12px;
             }
             QTableWidget::item { padding:3px 6px; }
             QHeaderView::section {
-                background:#16213e; color:#888; padding:5px 4px;
-                border:none; border-bottom:1px solid #1e1e38;
-                border-right:1px solid #16213e; font-size:11px; font-weight:bold;
+                background:#24201a; color:#a0968a; padding:5px 4px;
+                border:none; border-bottom:1px solid #24201a;
+                border-right:1px solid #24201a; font-size:11px; font-weight:bold;
             }
         """)
         root.addWidget(self._table, 1)
@@ -117,7 +117,7 @@ class RoomOptimizerCatLocator(QWidget):
             icon = _make_tag_icon(info.get("tags", []))
             if not icon.isNull():
                 name_item.setIcon(icon)
-            name_item.setForeground(QColor("#5b9bd5"))
+            name_item.setForeground(QColor("#82a9c8"))
             name_item.setToolTip(_tr("room_optimizer.locator.tooltip.jump_to_cat"))
 
             age_val = info.get("age")
@@ -159,12 +159,12 @@ class RoomOptimizerCatLocator(QWidget):
                 moves_needed += 1
                 action_item = QTableWidgetItem(_tr("room_optimizer.locator.action.move"))
                 action_item.setTextAlignment(Qt.AlignCenter)
-                action_item.setForeground(QBrush(QColor(216, 181, 106)))
+                action_item.setForeground(QBrush(QColor(220, 171, 72)))
                 action_item.setBackground(QBrush(row_bg))
             else:
                 action_item = QTableWidgetItem(_tr("room_optimizer.locator.action.ok"))
                 action_item.setTextAlignment(Qt.AlignCenter)
-                action_item.setForeground(QBrush(QColor(98, 194, 135)))
+                action_item.setForeground(QBrush(QColor(147, 184, 111)))
                 action_item.setBackground(QBrush(row_bg))
 
             self._table.setItem(row, self.COL_CAT, name_item)

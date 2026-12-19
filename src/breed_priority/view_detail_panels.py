@@ -220,7 +220,7 @@ class DetailPanelsMixin:
 
             def _apply_combo_color(idx: int, cb: QComboBox, ni: QTableWidgetItem,
                                    is_highlighted: bool):
-                clr = RATING_ITEM_COLORS[idx] if 0 <= idx < len(RATING_ITEM_COLORS) else "#ccc"
+                clr = RATING_ITEM_COLORS[idx] if 0 <= idx < len(RATING_ITEM_COLORS) else "#cfc6b4"
                 cb.setStyleSheet(
                     PRIORITY_COMBO_STYLE + f"QComboBox {{ color:{clr}; }}"
                 )

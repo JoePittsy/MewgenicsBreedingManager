@@ -21,13 +21,13 @@ class ThresholdPreferencesDialog(QDialog):
         self.setWindowTitle(_tr("thresholds.title", default="Donation / Exceptional Thresholds"))
         self.setMinimumWidth(520)
         self.setStyleSheet(
-            "QDialog { background:#0a0a18; }"
-            "QLabel { color:#cfcfe0; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QDialog { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
-            "QCheckBox { color:#d8d8e8; }"
-            "QSpinBox, QDoubleSpinBox { background:#0d0d1c; color:#ddd; border:1px solid #2a2a4a; "
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
+            "QCheckBox { color:#efe8d9; }"
+            "QSpinBox, QDoubleSpinBox { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
             "border-radius:4px; padding:3px 6px; }"
         )
 
@@ -43,7 +43,7 @@ class ThresholdPreferencesDialog(QDialog):
             default="Edit the donation and exceptional thresholds used by the sidebar filters."
         ))
         desc.setWordWrap(True)
-        desc.setStyleSheet("font-size:12px; color:#a8a8c0;")
+        desc.setStyleSheet("font-size:12px; color:#a0968a;")
         root.addWidget(desc)
 
         grid = QGridLayout()
@@ -165,12 +165,12 @@ class ThresholdPreferencesDialog(QDialog):
 
         self._current_avg_label = QLabel()
         self._current_avg_label.setWordWrap(True)
-        self._current_avg_label.setStyleSheet("color:#9ea4c6;")
+        self._current_avg_label.setStyleSheet("color:#82a9c8;")
         root.addWidget(self._current_avg_label)
 
         self._preview_label = QLabel()
         self._preview_label.setWordWrap(True)
-        self._preview_label.setStyleSheet("color:#d8d8e8; font-weight:bold;")
+        self._preview_label.setStyleSheet("color:#efe8d9; font-weight:bold;")
         root.addWidget(self._preview_label)
 
         button_row = QHBoxLayout()

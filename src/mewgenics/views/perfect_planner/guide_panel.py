@@ -16,9 +16,9 @@ class PerfectPlannerGuidePanel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QTextBrowser { background:#0d0d1c; color:#ddd; border:1px solid #26264a; "
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
             "border-radius:6px; padding:10px; font-size:12px; }"
         )
         root = QVBoxLayout(self)
@@ -26,14 +26,14 @@ class PerfectPlannerGuidePanel(QWidget):
         root.setSpacing(8)
 
         self._title = QLabel(_tr("perfect_planner.guide.title", default="Planner Guide"))
-        self._title.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         root.addWidget(self._title)
 
         self._subtitle = QLabel(_tr(
             "perfect_planner.guide.subtitle",
             default="A built-in README for the perfect-line workflow.",
         ))
-        self._subtitle.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._subtitle.setStyleSheet("color:#82a9c8; font-size:11px;")
         self._subtitle.setWordWrap(True)
         root.addWidget(self._subtitle)
 
@@ -43,14 +43,14 @@ class PerfectPlannerGuidePanel(QWidget):
         self._browser.setFocusPolicy(Qt.NoFocus)
         self._browser.setFrameShape(QFrame.NoFrame)
         self._browser.setStyleSheet(
-            "QTextBrowser { background:#0d0d1c; color:#ddd; border:1px solid #26264a; "
+            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
             "border-radius:6px; padding:10px; }"
-            "QTextBrowser h2 { color:#f0f0ff; margin-top: 6px; margin-bottom: 6px; }"
-            "QTextBrowser h3 { color:#c9d6ff; margin-top: 12px; margin-bottom: 4px; }"
+            "QTextBrowser h2 { color:#efe8d9; margin-top: 6px; margin-bottom: 6px; }"
+            "QTextBrowser h3 { color:#b9d0e2; margin-top: 12px; margin-bottom: 4px; }"
             "QTextBrowser ul, QTextBrowser ol { margin-left: 18px; }"
             "QTextBrowser li { margin-bottom: 4px; }"
             "QTextBrowser p { margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser .muted { color:#8d8da8; }"
+            "QTextBrowser .muted { color:#82a9c8; }"
         )
         root.addWidget(self._browser, 1)
 
@@ -121,7 +121,7 @@ class PerfectPlannerGuidePanel(QWidget):
               <li>{self._esc(_tr("perfect_planner.stage2.note1"))}</li>
               <li>{self._esc(_tr("perfect_planner.stage3.note1"))}</li>
               <li>{self._esc(_tr("perfect_planner.stage4.note1"))}</li>
-              <li><span style="color:#8d8da8;">{guide_note}</span></li>
+              <li><span style="color:#82a9c8;">{guide_note}</span></li>
             </ul>
           </body>
         </html>

@@ -24,19 +24,19 @@ _CALIBRATION_TRAIT_NUMERIC = {
 }
 
 _TRAIT_LEVEL_COLORS = {
-    "low": QColor(70, 150, 90),
-    "not": QColor(70, 150, 90),
-    "average": QColor(185, 145, 60),
-    "slightly": QColor(185, 145, 60),
-    "high": QColor(175, 80, 80),
-    "moderately": QColor(175, 80, 80),
-    "highly": QColor(200, 50, 50),
-    "extremely": QColor(235, 35, 35),
-    "low to average": QColor(128, 148, 74),
-    "average to high": QColor(180, 112, 70),
-    "not to slightly": QColor(128, 148, 74),
-    "slightly to moderately": QColor(128, 148, 74),
-    "moderately to highly": QColor(180, 112, 70),
+    "low": QColor(95, 127, 69),
+    "not": QColor(95, 127, 69),
+    "average": QColor(168, 130, 46),
+    "slightly": QColor(168, 130, 46),
+    "high": QColor(165, 75, 64),
+    "moderately": QColor(165, 75, 64),
+    "highly": QColor(165, 75, 64),
+    "extremely": QColor(110, 50, 43),
+    "low to average": QColor(95, 127, 69),
+    "average to high": QColor(217, 120, 75),
+    "not to slightly": QColor(95, 127, 69),
+    "slightly to moderately": QColor(95, 127, 69),
+    "moderately to highly": QColor(217, 120, 75),
 }
 
 
@@ -115,7 +115,7 @@ def _trait_label_from_value(field: str, value) -> str:
 
 
 def _trait_level_color(text: str) -> QColor:
-    return _TRAIT_LEVEL_COLORS.get(str(text or "").strip().lower(), QColor(80, 80, 95))
+    return _TRAIT_LEVEL_COLORS.get(str(text or "").strip().lower(), QColor(75, 69, 57))
 
 
 def _load_calibration_data(save_path: str) -> dict:

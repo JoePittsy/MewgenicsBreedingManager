@@ -138,9 +138,9 @@ def build_profile_bar(
     hb.addSpacing(20)
 
     _act_style = (
-        "QPushButton { background:#0e1a2e; color:#7799bb; border:1px solid #1a2a44;"
+        "QPushButton { background:#1c1914; color:#82a9c8; border:1px solid #2c2821;"
         "  border-radius:4px; padding:2px 12px; font-size:13px; }"
-        "QPushButton:hover { background:#122236; color:#99bbdd; border-color:#2a4a6a; }"
+        "QPushButton:hover { background:#24201a; color:#82a9c8; border-color:#2f4658; }"
     )
     load_btn = QPushButton("Load")
     load_btn.setFixedHeight(28)
@@ -157,9 +157,9 @@ def build_profile_bar(
     hb.addSpacing(6)
 
     _del_style = (
-        "QPushButton { background:#1a0e0e; color:#885555; border:1px solid #3a1a1a;"
+        "QPushButton { background:#100e0b; color:#a54b40; border:1px solid #3b1f1b;"
         "  border-radius:4px; padding:2px 10px; font-size:13px; }"
-        "QPushButton:hover { background:#2a1212; color:#cc7777; border-color:#662222; }"
+        "QPushButton:hover { background:#1c1914; color:#d9695d; border-color:#3b1f1b; }"
     )
     delete_btn = QPushButton("Delete")
     delete_btn.setFixedHeight(28)
@@ -176,7 +176,7 @@ def build_profile_bar(
     hb.addSpacing(8)
 
     dirty_lbl = QLabel("● Modified")
-    dirty_lbl.setStyleSheet("color:#bb8822; font-size:13px;")
+    dirty_lbl.setStyleSheet("color:#a8822e; font-size:13px;")
     dirty_lbl.setVisible(False)
     hb.addWidget(dirty_lbl)
 
@@ -225,18 +225,18 @@ def update_profile_bar(
                 f" border:2px solid {CLR_STATE_SELECTED_BORDER};"
             )
         elif sel and has:
-            style = f"background:{CLR_SURFACE_SCORE_AREA}; color:{CLR_TEXT_LABEL_COUNT}; border:2px solid #3355aa;"
+            style = f"background:{CLR_SURFACE_SCORE_AREA}; color:{CLR_TEXT_LABEL_COUNT}; border:2px solid #2f4658;"
         elif sel:
-            style = f"background:{CLR_SURFACE_APP_MAIN}; color:{CLR_TEXT_LABEL_GROUP}; border:2px dashed #1e2d55;"
+            style = f"background:{CLR_SURFACE_APP_MAIN}; color:{CLR_TEXT_LABEL_GROUP}; border:2px dashed #2c2821;"
         elif ld:
-            style = f"background:{CLR_SURFACE_PANEL}; color:#5a9a88; border:2px solid #1a4a44;"
+            style = f"background:{CLR_SURFACE_PANEL}; color:#5f7f45; border:2px solid #2e5049;"
         elif has:
-            style = f"background:{CLR_SURFACE_PANEL}; color:{CLR_TEXT_LABEL_GROUP}; border:1px solid #22224a;"
+            style = f"background:{CLR_SURFACE_PANEL}; color:{CLR_TEXT_LABEL_GROUP}; border:1px solid #2c2821;"
         else:
-            style = f"background:{CLR_SURFACE_SCORE_AREA}; color:{CLR_TEXT_LABEL_GROUP}; border:1px dashed #141428;"
+            style = f"background:{CLR_SURFACE_SCORE_AREA}; color:{CLR_TEXT_LABEL_GROUP}; border:1px dashed #16140f;"
         btn.setStyleSheet(
             f"QPushButton {{ {style} border-radius:6px; font-size:22px; font-weight:bold; }}"
-            f"QPushButton:hover {{ color:#aaaaee; border-color:#4444aa; }}"
+            f"QPushButton:hover {{ color:#82a9c8; border-color:#2f4658; }}"
         )
     # Name preview when active != loaded
     if active != loaded:
@@ -276,7 +276,7 @@ def handle_profile_load(
             QMessageBox.Ok,
         )
         return None
-    _TD = "<span style='color:#d8c050; font-weight:bold;'>Trait Desirability</span>"
+    _TD = "<span style='color:#dcab48; font-weight:bold;'>Trait Desirability</span>"
     if profile_traits_only:
         msg = (f"Load Profile {n}?<br><br>"
                f"Only {_TD} ratings will be loaded.<br>"
@@ -318,7 +318,7 @@ def handle_profile_save(
             QMessageBox.Ok,
         )
         return None
-    _TD = "<span style='color:#d8c050; font-weight:bold;'>Trait Desirability</span>"
+    _TD = "<span style='color:#dcab48; font-weight:bold;'>Trait Desirability</span>"
     if profile_traits_only:
         msg = (f"Save to Profile {n}?<br><br>"
                f"Only {_TD} ratings will be updated.<br>"

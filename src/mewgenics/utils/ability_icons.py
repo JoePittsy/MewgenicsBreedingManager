@@ -169,7 +169,7 @@ def _read_gradient(br: _BitReader, style_type: int, rgba: bool) -> QBrush:
         focal_point = br.read_signed(16) / 256.0
 
     if not stops:
-        return QBrush(QColor("#808080"))
+        return QBrush(QColor("#756d61"))
 
     # SWF gradient space: linear goes from (-16384, 0) to (16384, 0) in twips,
     # i.e. (-819.2, 0) to (819.2, 0) in pixels.  The matrix transforms this

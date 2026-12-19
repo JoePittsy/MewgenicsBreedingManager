@@ -555,7 +555,7 @@ class UiBuildMixin:
 
         self._no_scope_banner = self._make_banner(
             icon="⚠", text="No comparison scope selected - scores are unavailable",
-            color="#e0a020", bg="#201400", border="#604000",
+            color="#dcab48", bg="#3a2418", border="#3a2f14",
         )
         self._no_scope_banner.setVisible(False)
         sc_vb.addWidget(self._no_scope_banner)
@@ -645,8 +645,8 @@ class UiBuildMixin:
         left_scroll.setStyleSheet(
             "QScrollArea { border: none; background: transparent; }"
             "QWidget#qt_scrollarea_viewport { background: transparent; }"
-            "QScrollBar:vertical { width: 5px; background: #0d0d1a; }"
-            "QScrollBar::handle:vertical { background: #2a2a4a; border-radius: 2px; }"
+            "QScrollBar:vertical { width: 5px; background: #100e0b; }"
+            "QScrollBar::handle:vertical { background: #2c2821; border-radius: 2px; }"
         )
         hs.addWidget(left_scroll)
 
@@ -703,8 +703,8 @@ class UiBuildMixin:
             f"QPushButton {{ background:{CLR_BG_ALT}; color:{CLR_TEXT_COUNT}; border:1px solid {CLR_SURFACE_SEPARATOR};"
             " padding:2px 7px; font-size:12px; }"
             f"QPushButton:hover {{ background:{CLR_BG_PANEL}; color:{CLR_TEXT_SECONDARY}; }}"
-            "QPushButton:checked { background:#1e2050; color:#99aaff;"
-            " border-color:#3a3a88; }"
+            "QPushButton:checked { background:#24201a; color:#82a9c8;"
+            " border-color:#6d3b23; }"
         )
         _seg_l = _seg_base + (
             "QPushButton { border-top-left-radius:3px; border-bottom-left-radius:3px;"

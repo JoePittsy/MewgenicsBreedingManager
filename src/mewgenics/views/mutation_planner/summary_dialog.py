@@ -15,11 +15,11 @@ class _MutationClassSummaryDialog(QDialog):
         self.setWindowTitle("Mutation Trees")
         self.resize(520, 520)
         self.setStyleSheet(
-            "QDialog { background:#0a0a18; color:#ddd; }"
-            "QLabel { color:#bbb; }"
-            "QFrame { background:#101023; border:1px solid #26264a; border-radius:6px; }"
-            "QPushButton { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a; border-radius:4px; padding:6px 10px; }"
-            "QPushButton:hover { background:#252545; }"
+            "QDialog { background:#100e0b; color:#efe8d9; }"
+            "QLabel { color:#cfc6b4; }"
+            "QFrame { background:#16140f; border:1px solid #2c2821; border-radius:6px; }"
+            "QPushButton { background:#1c1914; color:#efe8d9; border:1px solid #2c2821; border-radius:4px; padding:6px 10px; }"
+            "QPushButton:hover { background:#2c2821; }"
         )
 
         root = QVBoxLayout(self)
@@ -27,7 +27,7 @@ class _MutationClassSummaryDialog(QDialog):
         root.setSpacing(8)
 
         title = QLabel("Mutation Trees")
-        title.setStyleSheet("color:#ddd; font-size:16px; font-weight:bold;")
+        title.setStyleSheet("color:#efe8d9; font-size:16px; font-weight:bold;")
         root.addWidget(title)
 
         scroll = QScrollArea()
@@ -49,13 +49,13 @@ class _MutationClassSummaryDialog(QDialog):
             card_layout.setSpacing(4)
 
             header = QLabel(_mutation_class_label(mode))
-            header.setStyleSheet("color:#8fb8a0; font-size:13px; font-weight:bold;")
+            header.setStyleSheet("color:#93b86f; font-size:13px; font-weight:bold;")
             card_layout.addWidget(header)
 
             if traits:
                 trait_lines = ", ".join(
                     f"{_planner_trait_name_html(trait.get('display', trait.get('key', '?')), trait.get('weight', 0))} "
-                    f"<span style=\"color:#9aa6ba;\">({int(trait.get('weight', 0) or 0):+d})</span>"
+                    f"<span style=\"color:#82a9c8;\">({int(trait.get('weight', 0) or 0):+d})</span>"
                     for trait in traits
                 )
             else:
@@ -63,7 +63,7 @@ class _MutationClassSummaryDialog(QDialog):
             trait_label = QLabel(trait_lines)
             trait_label.setTextFormat(Qt.RichText)
             trait_label.setWordWrap(True)
-            trait_label.setStyleSheet("color:#aaa; font-size:11px;")
+            trait_label.setStyleSheet("color:#a0968a; font-size:11px;")
             card_layout.addWidget(trait_label)
             body_layout.addWidget(card)
 

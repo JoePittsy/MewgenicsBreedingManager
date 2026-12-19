@@ -41,7 +41,7 @@ _COMBO_STYLE = (
     " padding:1px 4px; font-size:13px; }"
     "QComboBox::drop-down { border:none; }"
     f"QComboBox QAbstractItemView {{ background:{CLR_SURFACE_APP_ALT}; color:{CLR_TEXT_CONTENT_SECONDARY};"
-    f" selection-background-color:#1e3060; border:1px solid {CLR_SURFACE_SEPARATOR}; }}"
+    f" selection-background-color:#3a2418; border:1px solid {CLR_SURFACE_SEPARATOR}; }}"
 )
 _CHK_STYLE = checkbox_style(font_size=11, emphasize_checked=True)
 _TOG_ON = ACTION_BUTTON_PRIMARY_COMPACT_STYLE  # compact row toggle — On state
@@ -274,15 +274,15 @@ class _FilterSpin(QWidget):
     valueChanged = Signal(object)
 
     _BTN = (
-        f"QPushButton {{ color:{CLR_TEXT_CONTENT_SECONDARY}; background:#3a3a60; border:1px solid #4a4a80;"
+        f"QPushButton {{ color:{CLR_TEXT_CONTENT_SECONDARY}; background:#6d3b23; border:1px solid #6d3b23;"
         " font-size:10px; padding:0; }"
-        "QPushButton:hover { background:#5050a0; }"
-        "QPushButton:pressed { background:#6060c0; }"
+        "QPushButton:hover { background:#4b6d89; }"
+        "QPushButton:pressed { background:#4b6d89; }"
     )
     _EDIT = (
         f"QLineEdit {{ color:{CLR_TEXT_CONTENT_SECONDARY}; font-size:12px; background:{CLR_SURFACE_APP_ALT};"
         f" border:1px solid {CLR_SURFACE_SEPARATOR}; border-right:none; padding:0 2px; }}"
-        "QLineEdit:focus { border-color:#3a3a7a; }"
+        "QLineEdit:focus { border-color:#6d3b23; }"
     )
 
     def __init__(self, value, min_val, max_val, step=1, is_float=False):

@@ -24,16 +24,16 @@ class SaveSelectorDialog(QDialog):
         self.setWindowTitle(f"{_tr('app.title')} \u2014 {_tr('save_picker.title')}")
         self.setFixedSize(520, 360)
         self.setStyleSheet(
-            "QDialog { background:#0d0d1c; }"
-            "QLabel { color:#ccc; }"
-            "QListWidget { background:#101023; color:#ddd; border:1px solid #26264a;"
+            "QDialog { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QListWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
             " font-size:13px; }"
             "QListWidget::item { padding:6px; }"
-            "QListWidget::item:selected { background:#1e3060; }"
-            "QPushButton { background:#1f5f4a; color:#f2f7f3; border:1px solid #3f8f72;"
+            "QListWidget::item:selected { background:#3a2418; }"
+            "QPushButton { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45;"
             " border-radius:4px; padding:8px 20px; font-size:12px; font-weight:bold; }"
-            "QPushButton:hover { background:#26735a; }"
-            "QPushButton:disabled { background:#1a1a32; color:#555; border-color:#2a2a4a; }"
+            "QPushButton:hover { background:#5f7f45; }"
+            "QPushButton:disabled { background:#1c1914; color:#4b4539; border-color:#2c2821; }"
         )
         self._selected_path: Optional[str] = None
 
@@ -42,7 +42,7 @@ class SaveSelectorDialog(QDialog):
         vb.setSpacing(12)
 
         title = QLabel(_tr("save_picker.title"))
-        title.setStyleSheet("color:#ddd; font-size:16px; font-weight:bold;")
+        title.setStyleSheet("color:#efe8d9; font-size:16px; font-weight:bold;")
         vb.addWidget(title)
 
         self._list = QListWidget()
@@ -68,8 +68,8 @@ class SaveSelectorDialog(QDialog):
 
         browse_btn = QPushButton(_tr("save_picker.browse"))
         browse_btn.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         browse_btn.clicked.connect(self._browse)
         btn_row.addWidget(browse_btn)

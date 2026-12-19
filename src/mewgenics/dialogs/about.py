@@ -16,13 +16,13 @@ class AboutDialog(QDialog):
         self.setWindowTitle("About Mewgenics Breeding Manager")
         self.setMinimumWidth(560)
         self.setStyleSheet(
-            "QDialog { background:#0d0d1c; }"
-            "QLabel { color:#ddd; }"
-            "QTextBrowser { background:#101023; color:#ddd; border:1px solid #26264a;"
+            "QDialog { background:#100e0b; }"
+            "QLabel { color:#efe8d9; }"
+            "QTextBrowser { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
             " border-radius:6px; padding:12px; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
             " border-radius:4px; padding:6px 12px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
 
         root = QVBoxLayout(self)
@@ -30,7 +30,7 @@ class AboutDialog(QDialog):
         root.setSpacing(12)
 
         title = QLabel(f"Mewgenics Breeding Manager v{APP_VERSION}")
-        title.setStyleSheet("color:#f0f0ff; font-size:18px; font-weight:bold;")
+        title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         root.addWidget(title)
 
         body = QTextBrowser()
@@ -48,7 +48,7 @@ class AboutDialog(QDialog):
                 <li><b>PySide6:</b> {pyside_version}</li>
               </ul>
               <p><a href="https://github.com/frankieg33/MewgenicsBreedingManager">Project on GitHub</a></p>
-              <hr style="border:none; border-top:1px solid #26264a; margin:8px 0;">
+              <hr style="border:none; border-top:1px solid #2c2821; margin:8px 0;">
               <p><b>Credits</b></p>
               <ul>
                 <li><b>Detailed Scoring</b> — concept and implementation by <a href="https://github.com/byronaltice">Byron Altice</a>.</li>

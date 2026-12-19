@@ -234,7 +234,7 @@ def _configure_table_view_behavior(widget: QWidget):
 
     widget.setAlternatingRowColors(True)
     palette = widget.palette()
-    palette.setColor(QPalette.AlternateBase, QColor(24, 27, 50))
+    palette.setColor(QPalette.AlternateBase, QColor(28, 25, 20))
     widget.setPalette(palette)
 
     header = widget.horizontalHeader()

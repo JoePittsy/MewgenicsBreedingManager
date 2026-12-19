@@ -220,7 +220,7 @@ class TableRenderMixin:
                 for _iname, _isn, _idelta in _injuries:
                     _inj_parts.append(f"{_isn} {_idelta:+d}")
                 inj_item = QTableWidgetItem(", ".join(_inj_parts))
-                inj_item.setForeground(QColor("#cc4444"))
+                inj_item.setForeground(QColor("#a54b40"))
                 inj_item.setData(Qt.UserRole, float(len(_injuries)))
             else:
                 inj_item = QTableWidgetItem("-")
@@ -246,7 +246,7 @@ class TableRenderMixin:
                     _sb, _val_fg = ChipColors.stat_ranked(_t)
                 else:
                     # Legacy fixed-value scheme: 7=teal, 6=gold, 5=tan, rest=grey.
-                    _STAT_FIXED_CLR = {7: "#44cc66", 6: "#bba844", 5: "#998855"}
+                    _STAT_FIXED_CLR = {7: "#93b86f", 6: "#dcab48", 5: "#a8822e"}
                     _val_fg = _STAT_FIXED_CLR.get(val, CLR_VALUE_NEUTRAL)
                     _sb = _CHIP_NEUTRAL_STABLE[0] if val == 7 else _CHIP_NEUTRAL_FAINT[0]
                 stat_item.setForeground(QColor(_val_fg))
@@ -343,9 +343,9 @@ class TableRenderMixin:
                         _sx_emoji = _SEX_EMOJI_GAY if _sex == 'gay' else _SEX_EMOJI_BI
                         # "BI" label: teal text; slightly darker bg when grey
                         if _sex == 'bi':
-                            _sx_fg = "#4ecdc4"
+                            _sx_fg = "#72ad9f"
                             if _sx_bg == CLR_TEXT_GRAYEDOUT:
-                                _sx_bg = "#383838"
+                                _sx_bg = "#38332a"
                         _sx_item.setData(_CHIP_ROLE, [(_sx_emoji, _sx_bg, _sx_fg)])
                     if self._display_mode == "both" and score_val != 0:
                         _sx_item.setData(_SCORE_SECONDARY_ROLE, f"{score_val:+.1f}")
@@ -368,7 +368,7 @@ class TableRenderMixin:
                             _sum_t = 1.0
                         else:
                             _sum_t = _unique_scope_sums.index(s) / (_n_sum_unique - 1)
-                        color = ColorUtils.lerp("#cc3333", CLR_DESIRABLE, _sum_t)
+                        color = ColorUtils.lerp("#a54b40", CLR_DESIRABLE, _sum_t)
                         text = str(s)
                         # Rank-driven text color; chip bg is score-aware.
                         _chip_bg = (
@@ -427,7 +427,7 @@ class TableRenderMixin:
                         _high_ag_clr, _low_ag_clr = ChipColors.paired_weights(_high_ag_w, _low_ag_w)
                         a = cat.aggression
                         if a is None:
-                            text, color = "?", "#666"
+                            text, color = "?", "#756d61"
                         elif a >= TRAIT_HIGH_THRESHOLD:
                             text, color = "▲Hi", _high_ag_clr
                         elif a < TRAIT_LOW_THRESHOLD:
@@ -480,7 +480,7 @@ class TableRenderMixin:
                     elif hdr == "Age":
                         age = getattr(cat, 'age', None)
                         if age is None:
-                            text, color = "-", "#666"
+                            text, color = "-", "#756d61"
                         else:
                             _age_thr = int(round(_cw.get("age_threshold", 10.0)))
                             _over = age - _age_thr
@@ -494,12 +494,12 @@ class TableRenderMixin:
                         score_val = float(age) if age is not None else 0.0
                     elif hdr == "7sub":
                         if _sub_count > 0:
-                            text, color = f"▲{_sub_count}", "#cc8844"
+                            text, color = f"▲{_sub_count}", "#d9784b"
                         elif _has_sevens:
                             # Distinguish unique 7-sets from cats with no 7s.
                             text, color = "0", CLR_DESIRABLE
                         else:
-                            text, color = "", "#333333"
+                            text, color = "", "#38332a"
                     else:
                         text = f"{score_val:+.1f}" if score_val != 0 else ""
                         color = CLR_VALUE_NEUTRAL
@@ -525,7 +525,7 @@ class TableRenderMixin:
                         _hi, _lo = ChipColors.paired_weights(
                             _cw.get("high_aggression", 0.0), _cw.get("low_aggression", 0.0))
                         a = cat.aggression
-                        if a is None:       color = "#666"
+                        if a is None:       color = "#756d61"
                         elif a >= TRAIT_HIGH_THRESHOLD: color = _hi
                         elif a < TRAIT_LOW_THRESHOLD:   color = _lo
                         else:               color = CLR_VALUE_NEUTRAL
@@ -533,7 +533,7 @@ class TableRenderMixin:
                         _hi, _lo = ChipColors.paired_weights(
                             _cw.get("high_libido", 0.0), _cw.get("low_libido", 0.0))
                         lb = cat.libido
-                        if lb is None:      color = "#666"
+                        if lb is None:      color = "#756d61"
                         elif lb >= TRAIT_HIGH_THRESHOLD: color = _hi
                         elif lb < TRAIT_LOW_THRESHOLD:   color = _lo
                         else:               color = CLR_VALUE_NEUTRAL
@@ -585,11 +585,11 @@ class TableRenderMixin:
                 if _sc_pct >= 75:
                     _sc_color = CLR_DESIRABLE
                 elif _sc_pct >= 50:
-                    _sc_color = "#b0a040"
+                    _sc_color = "#dcab48"
                 elif _sc_pct >= 25:
-                    _sc_color = "#e08030"
+                    _sc_color = "#d9784b"
                 else:
-                    _sc_color = "#cc3333"
+                    _sc_color = "#a54b40"
             else:
                 _sc_color = CLR_VALUE_NEUTRAL
             score_item.setForeground(QColor(_sc_color))
@@ -612,9 +612,9 @@ class TableRenderMixin:
                         _c = CLR_VALUE_POS if delta > 0 else CLR_VALUE_NEG if delta < 0 else CLR_VALUE_NEUTRAL
                         cw_item.setForeground(QColor(_c))
                     elif self._display_mode == "values":
-                        cw_item.setData(_CHIP_ROLE, [("⭐", "#163030", "#44ddcc")])
+                        cw_item.setData(_CHIP_ROLE, [("⭐", "#1b2d2a", "#a9d4c9")])
                     else:  # "both"
-                        cw_item.setData(_CHIP_ROLE, [("⭐", "#163030", "#44ddcc")])
+                        cw_item.setData(_CHIP_ROLE, [("⭐", "#1b2d2a", "#a9d4c9")])
                         if delta != 0:
                             _sign = "+" if delta >= 0 else ""
                             cw_item.setData(_SCORE_SECONDARY_ROLE, f"{_sign}{delta:.1f}")

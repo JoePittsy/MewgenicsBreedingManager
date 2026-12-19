@@ -32,16 +32,16 @@ class RoomPriorityPanel(QWidget):
     configChanged = Signal()
 
     _SS_BTN = (
-        "QPushButton { background:#1a1a32; color:#888; border:1px solid #2a2a4a;"
+        "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
         " border-radius:3px; padding:2px 6px; font-size:11px; }"
-        "QPushButton:hover { background:#252545; color:#ddd; }"
+        "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
     )
     _SS_MODE = (
-        "QComboBox { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a;"
+        "QComboBox { background:#1c1914; color:#efe8d9; border:1px solid #2c2821;"
         " padding:2px 6px; font-size:11px; border-radius:3px; }"
         "QComboBox::drop-down { border:none; }"
-        "QComboBox QAbstractItemView { background:#101023; color:#ddd;"
-        " selection-background-color:#252545; }"
+        "QComboBox QAbstractItemView { background:#16140f; color:#efe8d9;"
+        " selection-background-color:#2c2821; }"
     )
 
     def __init__(self, parent=None):
@@ -52,7 +52,7 @@ class RoomPriorityPanel(QWidget):
 
         header = QHBoxLayout()
         lbl = QLabel("Configure Rooms:")
-        lbl.setStyleSheet("color:#888; font-size:11px; font-weight:bold;")
+        lbl.setStyleSheet("color:#a0968a; font-size:11px; font-weight:bold;")
         lbl.setToolTip(_tr("room_priority.header.tooltip", default="Set each room's capacity and base stimulation level."))
         header.addWidget(lbl)
         header.addStretch(1)
@@ -65,7 +65,7 @@ class RoomPriorityPanel(QWidget):
 
         self._fallback_note = QLabel("")
         self._fallback_note.setStyleSheet(
-            "color:#caa56b; font-size:11px; font-style:italic;"
+            "color:#edae8c; font-size:11px; font-style:italic;"
         )
         self._fallback_note.setWordWrap(True)
         outer.addWidget(self._fallback_note)
@@ -92,8 +92,8 @@ class RoomPriorityPanel(QWidget):
         scroll.setStyleSheet(
             "QScrollArea { border: none; background: transparent; }"
             "QWidget#qt_scrollarea_viewport { background: transparent; }"
-            "QScrollBar:vertical { width: 5px; background: #0d0d1a; }"
-            "QScrollBar::handle:vertical { background: #2a2a4a; border-radius: 2px; }"
+            "QScrollBar:vertical { width: 5px; background: #100e0b; }"
+            "QScrollBar::handle:vertical { background: #2c2821; border-radius: 2px; }"
         )
         outer.addWidget(scroll, 1)
 
@@ -131,21 +131,21 @@ class RoomPriorityPanel(QWidget):
                 "Best practice: keep at least one room as Fallback. Without one, calc times can increase significantly."
             )
             self._fallback_note.setStyleSheet(
-                "color:#d28b5a; font-size:11px; font-style:italic;"
+                "color:#d9784b; font-size:11px; font-style:italic;"
             )
         elif fallback_count == 1:
             self._fallback_note.setText(
                 "Best practice: keep at least one room as Fallback. This setup can keep calc times lower."
             )
             self._fallback_note.setStyleSheet(
-                "color:#caa56b; font-size:11px; font-style:italic;"
+                "color:#edae8c; font-size:11px; font-style:italic;"
             )
         else:
             self._fallback_note.setText(
                 "Best practice: keep at least one room as Fallback."
             )
             self._fallback_note.setStyleSheet(
-                "color:#777; font-size:11px; font-style:italic;"
+                "color:#756d61; font-size:11px; font-style:italic;"
             )
 
     def _trim_excess_slots(self, *, persist: bool = False):
@@ -233,11 +233,11 @@ class RoomPriorityPanel(QWidget):
         combo = QComboBox()
         combo.setFixedWidth(82)
         combo.setStyleSheet(
-            "QComboBox { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a;"
+            "QComboBox { background:#1c1914; color:#efe8d9; border:1px solid #2c2821;"
             " padding:2px 4px; font-size:11px; border-radius:3px; }"
             "QComboBox::drop-down { border:none; }"
-            "QComboBox QAbstractItemView { background:#101023; color:#ddd;"
-            " selection-background-color:#252545; }"
+            "QComboBox QAbstractItemView { background:#16140f; color:#efe8d9;"
+            " selection-background-color:#2c2821; }"
         )
         for key in choices:
             disp = ROOM_DISPLAY.get(key, key)
@@ -257,17 +257,17 @@ class RoomPriorityPanel(QWidget):
         row.addWidget(mode_combo)
 
         pairs_title = QLabel("Expected Pairs")
-        pairs_title.setStyleSheet("color:#777; font-size:11px; font-weight:bold;")
+        pairs_title.setStyleSheet("color:#756d61; font-size:11px; font-weight:bold;")
         row.addWidget(pairs_title)
 
         pairs_lbl = QLabel("—")
         pairs_lbl.setFixedWidth(28)
         pairs_lbl.setAlignment(Qt.AlignCenter)
-        pairs_lbl.setStyleSheet("color:#ddd; font-size:11px;")
+        pairs_lbl.setStyleSheet("color:#efe8d9; font-size:11px;")
         row.addWidget(pairs_lbl)
 
         cap_lbl = QLabel("Capacity")
-        cap_lbl.setStyleSheet("color:#777; font-size:11px; font-weight:bold;")
+        cap_lbl.setStyleSheet("color:#756d61; font-size:11px; font-weight:bold;")
         row.addWidget(cap_lbl)
 
         cap_spin = QSpinBox()
@@ -276,7 +276,7 @@ class RoomPriorityPanel(QWidget):
         cap_spin.setFixedWidth(66)
         cap_spin.setMinimumWidth(66)
         cap_spin.setStyleSheet(
-            "QSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:3px; padding:2px 4px; font-size:11px; }"
         )
         cap_spin.setToolTip(_tr("room_priority.capacity.tooltip", default="Maximum cats allowed in this room. 0 means unlimited."))
@@ -291,7 +291,7 @@ class RoomPriorityPanel(QWidget):
         row.addWidget(cap_spin)
 
         stim_lbl = QLabel("Stim")
-        stim_lbl.setStyleSheet("color:#777; font-size:11px; font-weight:bold;")
+        stim_lbl.setStyleSheet("color:#756d61; font-size:11px; font-weight:bold;")
         row.addWidget(stim_lbl)
 
         stim_spin = QSpinBox()
@@ -299,7 +299,7 @@ class RoomPriorityPanel(QWidget):
         stim_spin.setFixedWidth(78)
         stim_spin.setMinimumWidth(78)
         stim_spin.setStyleSheet(
-            "QSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:3px; padding:2px 4px; font-size:11px; }"
         )
         stim_spin.setToolTip(_tr("room_priority.stim_override.tooltip", default="User override for the room's base stimulation. The calculated value is shown beside it."))
@@ -311,7 +311,7 @@ class RoomPriorityPanel(QWidget):
         row.addWidget(stim_spin)
 
         calc_lbl = QLabel("(calc: —)")
-        calc_lbl.setStyleSheet("color:#999; font-size:10px; font-style:italic;")
+        calc_lbl.setStyleSheet("color:#a0968a; font-size:10px; font-style:italic;")
         calc_lbl.setToolTip(_tr("room_priority.calc_stim.tooltip", default="Calculated from the room's current furniture."))
         calc_lbl.setFixedWidth(82)
         row.addWidget(calc_lbl)
@@ -331,9 +331,9 @@ class RoomPriorityPanel(QWidget):
         rm_btn = QPushButton("×")
         rm_btn.setFixedWidth(20)
         rm_btn.setStyleSheet(
-            "QPushButton { background:#3a1a1a; color:#e08080; border:1px solid #5a2a2a;"
+            "QPushButton { background:#3b1f1b; color:#d9695d; border:1px solid #6e322b;"
             " border-radius:3px; font-size:11px; }"
-            "QPushButton:hover { background:#5a2a2a; }"
+            "QPushButton:hover { background:#6e322b; }"
         )
         rm_btn.setToolTip(_tr("room_priority.remove.tooltip", default="Remove this room from the priority list."))
         row.addWidget(rm_btn)
@@ -428,7 +428,7 @@ class RoomPriorityPanel(QWidget):
             s["cap_spin"].blockSignals(False)
             s["stim_spin"].blockSignals(False)
             key = s["combo"].currentData()
-            color = ROOM_COLORS.get(key, QColor(80, 80, 100))
+            color = ROOM_COLORS.get(key, QColor(75, 69, 57))
             r, g, b = color.red(), color.green(), color.blue()
             s["swatch"].setStyleSheet(
                 f"background-color: rgb({r},{g},{b}); border-radius: 2px;"

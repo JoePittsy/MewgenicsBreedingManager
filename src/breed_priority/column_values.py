@@ -42,7 +42,7 @@ def raw_col_value(
     if hdr == "Age":
         age = getattr(cat, 'age', None)
         if age is None:
-            return ("-", -1.0, "#666")
+            return ("-", -1.0, "#756d61")
         _age_thr = int(round(weights.get("age_threshold", 10.0)))
         _over = age - _age_thr
         t = 0.0 if _over <= 0 else min(1.0, _over / 20.0)
@@ -58,13 +58,13 @@ def raw_col_value(
     if hdr in _STAT_COL_NAMES:
         val = cat.base_stats.get(hdr, 0)
         # 7=green, 6=medium yellow, 5=greyer yellow, 4=grey
-        _STAT_VAL_COLORS = {7: "#44cc66", 6: "#bba844", 5: "#998855", 4: CLR_VALUE_NEUTRAL}
+        _STAT_VAL_COLORS = {7: "#93b86f", 6: "#dcab48", 5: "#a8822e", 4: CLR_VALUE_NEUTRAL}
         color = _STAT_VAL_COLORS.get(val, CLR_VALUE_NEUTRAL)
         return (str(val), float(val), color)
 
     if hdr == "Sum":
         s = sum(cat.base_stats.values())
-        return (str(s), float(s), "#aaaaaa")
+        return (str(s), float(s), "#a0968a")
 
     if hdr == SCORE_HEADER_7_COUNT:
         _stat_cnt_thr = int(round(weights.get("stat_count_threshold", 7.0)))
@@ -74,7 +74,7 @@ def raw_col_value(
         else:
             # grey→gold
             t = min(1.0, count_above_thr / 7.0)
-            color = ColorUtils.lerp(CLR_VALUE_NEUTRAL, "#ffcc00", t)
+            color = ColorUtils.lerp(CLR_VALUE_NEUTRAL, "#f0d48f", t)
         return (str(count_above_thr) if count_above_thr else "", float(count_above_thr), color)
 
     if hdr == "Trait":
@@ -83,7 +83,7 @@ def raw_col_value(
     if hdr == "Aggro":
         a = cat.aggression
         if a is None:
-            return ("?", 0.0, "#666")
+            return ("?", 0.0, "#756d61")
         _high_ag_w = weights.get("high_aggression", 0.0)
         _low_ag_w  = weights.get("low_aggression",  0.0)
         _high_clr, _low_clr = ChipColors.paired_weights(_high_ag_w, _low_ag_w)
@@ -105,7 +105,7 @@ def raw_col_value(
     if hdr == "Lib":
         lb = cat.libido
         if lb is None:
-            return ("?", 0.0, "#666")
+            return ("?", 0.0, "#756d61")
         _high_lb_w = weights.get("high_libido", 0.0)
         _low_lb_w  = weights.get("low_libido",  0.0)
         _high_clr, _low_clr = ChipColors.paired_weights(_high_lb_w, _low_lb_w)
@@ -142,9 +142,9 @@ def raw_col_value(
             elif pct >= 75:
                 color = CLR_UNDESIRABLE
             elif pct >= 50:
-                color = "#e08030"
+                color = "#d9784b"
             else:
-                color = "#b0a040"
+                color = "#dcab48"
         else:
             color = CLR_VALUE_NEUTRAL
         _gene_thr = float(weights.get("gene_risk_threshold", GENETIC_SAFE_RISK_FLOOR))

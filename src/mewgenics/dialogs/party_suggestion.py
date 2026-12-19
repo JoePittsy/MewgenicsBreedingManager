@@ -21,21 +21,21 @@ class PartySuggestionDialog(QDialog):
         self.setMinimumWidth(620)
         self.select_requested = False
         self.setStyleSheet(
-            "QDialog { background:#0d0d1c; }"
-            "QLabel { color:#ddd; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a;"
-            " gridline-color:#26264a; }"
-            "QHeaderView::section { background:#1a1a32; color:#aaa; border:none; padding:4px; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
+            "QDialog { background:#100e0b; }"
+            "QLabel { color:#efe8d9; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
+            " gridline-color:#2c2821; }"
+            "QHeaderView::section { background:#1c1914; color:#a0968a; border:none; padding:4px; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
             " border-radius:4px; padding:6px 12px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(10)
 
         title = QLabel(_tr("party.title", default="Suggested Party"))
-        title.setStyleSheet("color:#f0f0ff; font-size:16px; font-weight:bold;")
+        title.setStyleSheet("color:#efe8d9; font-size:16px; font-weight:bold;")
         root.addWidget(title)
 
         if not slots:
@@ -93,7 +93,7 @@ class PartySuggestionDialog(QDialog):
         )] + list(excluded_notes)
         notes_lbl = QLabel("\n".join(notes))
         notes_lbl.setWordWrap(True)
-        notes_lbl.setStyleSheet("color:#888; font-size:11px;")
+        notes_lbl.setStyleSheet("color:#a0968a; font-size:11px;")
         root.addWidget(notes_lbl)
 
         buttons = QHBoxLayout()

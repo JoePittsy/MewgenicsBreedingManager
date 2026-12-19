@@ -99,7 +99,7 @@ def show_weights_popup(parent, weights: dict) -> None:
         a_item = QTableWidgetItem(attr)
         a_item.setFlags(Qt.ItemIsEnabled)
         if is_header:
-            a_item.setForeground(QColor("#7070c0"))
+            a_item.setForeground(QColor("#4b6d89"))
             f = a_item.font()
             f.setItalic(True)
             a_item.setFont(f)

@@ -30,15 +30,15 @@ class PerfectPlannerFoundationPairsPanel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QComboBox { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a; "
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QComboBox { background:#1c1914; color:#efe8d9; border:1px solid #2c2821; "
             "border-radius:4px; padding:2px 6px; }"
-            "QComboBox QAbstractItemView { background:#101023; color:#ddd; "
-            "selection-background-color:#252545; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QComboBox QAbstractItemView { background:#16140f; color:#efe8d9; "
+            "selection-background-color:#2c2821; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:4px 8px; font-size:11px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._cats: list[Cat] = []
         self._cat_by_uid: dict[str, Cat] = {}
@@ -53,9 +53,9 @@ class PerfectPlannerFoundationPairsPanel(QWidget):
 
         header = QHBoxLayout()
         self._title = QLabel(_tr("perfect_planner.foundation.title", default="Foundation Pairs"))
-        self._title.setStyleSheet("color:#ddd; font-size:13px; font-weight:bold;")
+        self._title.setStyleSheet("color:#efe8d9; font-size:13px; font-weight:bold;")
         self._summary = QLabel("")
-        self._summary.setStyleSheet("color:#666; font-size:11px;")
+        self._summary.setStyleSheet("color:#756d61; font-size:11px;")
         header.addWidget(self._title)
         header.addStretch()
         header.addWidget(self._summary)
@@ -66,7 +66,7 @@ class PerfectPlannerFoundationPairsPanel(QWidget):
             default="Pick the starting pairs you plan to use, then mark each one as suggested or actively used. The selections are saved alongside the current save file.",
         ))
         self._desc.setWordWrap(True)
-        self._desc.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._desc.setStyleSheet("color:#82a9c8; font-size:11px;")
         root.addWidget(self._desc)
 
         self._rows_widget = QWidget()
@@ -85,7 +85,7 @@ class PerfectPlannerFoundationPairsPanel(QWidget):
     @staticmethod
     def _slot_color(slot_index: int) -> QColor:
         color = QColor(PAIR_COLORS[slot_index % len(PAIR_COLORS)])
-        return color if color.isValid() else QColor(90, 90, 110)
+        return color if color.isValid() else QColor(117, 109, 97)
 
     @staticmethod
     def _cat_label(cat: Cat) -> str:
@@ -132,14 +132,14 @@ class PerfectPlannerFoundationPairsPanel(QWidget):
         if selected:
             slot["state_lbl"].setText(state_text)
             slot["state_lbl"].setStyleSheet(
-                f"color:#fff; background:rgba({accent.red()},{accent.green()},{accent.blue()},160);"
+                f"color:#efe8d9; background:rgba({accent.red()},{accent.green()},{accent.blue()},160);"
                 " border:1px solid rgba(255,255,255,40); border-radius:4px; padding:2px 6px;"
                 " font-size:10px; font-weight:bold;"
             )
         else:
             slot["state_lbl"].setText(_tr("perfect_planner.foundation.empty", default="Empty"))
             slot["state_lbl"].setStyleSheet(
-                "color:#888; background:#15152e; border:1px solid #242447; "
+                "color:#a0968a; background:#1c1914; border:1px solid #2c2821; "
                 "border-radius:4px; padding:2px 6px; font-size:10px;"
             )
         if not selected and slot["use_btn"].isChecked():
@@ -150,20 +150,20 @@ class PerfectPlannerFoundationPairsPanel(QWidget):
         slot["use_btn"].setText(state_text)
         slot["use_btn"].setStyleSheet(
             "QPushButton { "
-            f"background:rgba({bg.red()},{bg.green()},{bg.blue()},180); color:#f2f2f7; "
+            f"background:rgba({bg.red()},{bg.green()},{bg.blue()},180); color:#efe8d9; "
             f"border:1px solid rgba({accent.red()},{accent.green()},{accent.blue()},180);"
             " border-radius:4px; padding:4px 8px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#252545; color:#fff; }"
-            "QPushButton:checked { background:#2a5a3a; color:#f0fff0; border-color:#4a8a5a; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
+            "QPushButton:checked { background:#3c5230; color:#efe8d9; border-color:#5f7f45; }"
         )
         slot["widget"].setStyleSheet(
             "QFrame { "
             f"background:rgba({max(16, accent.red()//5)},{max(16, accent.green()//5)},{max(16, accent.blue()//5)},120);"
-            " border:1px solid #242447; border-radius:6px; }"
+            " border:1px solid #2c2821; border-radius:6px; }"
         )
         slot["idx_lbl"].setStyleSheet(
             "QLabel { "
-            f"color:#fff; background:rgba({accent.red()},{accent.green()},{accent.blue()},190);"
+            f"color:#efe8d9; background:rgba({accent.red()},{accent.green()},{accent.blue()},190);"
             " border:1px solid rgba(255,255,255,30); border-radius:4px; padding:2px 4px;"
             " font-size:10px; font-weight:bold; }"
         )
@@ -237,7 +237,7 @@ class PerfectPlannerFoundationPairsPanel(QWidget):
         idx_lbl.setFixedWidth(52)
         idx_lbl.setAlignment(Qt.AlignCenter)
         idx_lbl.setStyleSheet(
-            "color:#fff; font-size:10px; font-weight:bold; border-radius:4px; padding:2px 4px;"
+            "color:#efe8d9; font-size:10px; font-weight:bold; border-radius:4px; padding:2px 4px;"
         )
         row_layout.addWidget(idx_lbl)
 

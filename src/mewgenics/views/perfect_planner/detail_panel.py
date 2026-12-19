@@ -23,18 +23,18 @@ from mewgenics.views.planner_traits import _planner_trait_color, _planner_trait_
 class PerfectPlannerDetailPanel(QWidget):
     def __init__(self):
         super().__init__()
-        self.setStyleSheet("background:#0a0a18; border-top:1px solid #1e1e38;")
+        self.setStyleSheet("background:#100e0b; border-top:1px solid #24201a;")
         root = QVBoxLayout(self)
         root.setContentsMargins(10, 6, 10, 8)
         root.setSpacing(6)
 
         self._summary = QLabel(_tr("perfect_planner.detail.summary.select_stage"))
-        self._summary.setStyleSheet("color:#aaa; font-size:11px;")
+        self._summary.setStyleSheet("color:#a0968a; font-size:11px;")
         self._summary.setWordWrap(True)
         root.addWidget(self._summary)
 
         self._context = QLabel("")
-        self._context.setStyleSheet("color:#7d8bb0; font-size:10px; font-style:italic;")
+        self._context.setStyleSheet("color:#82a9c8; font-size:10px; font-style:italic;")
         self._context.setWordWrap(True)
         self._context.hide()
         root.addWidget(self._context)
@@ -62,14 +62,14 @@ class PerfectPlannerDetailPanel(QWidget):
         self._actions_table.verticalHeader().setDefaultSectionSize(24)
         self._actions_table.setStyleSheet("""
             QTableWidget {
-                background:#0d0d1c; alternate-background-color:#131326;
-                color:#ddd; border:1px solid #26264a; font-size:10px;
+                background:#100e0b; alternate-background-color:#16140f;
+                color:#efe8d9; border:1px solid #2c2821; font-size:10px;
             }
             QTableWidget::item { padding:2px 4px; }
             QHeaderView::section {
-                background:#16213e; color:#888; padding:5px 4px;
-                border:none; border-bottom:1px solid #1e1e38;
-                border-right:1px solid #16213e; font-size:10px; font-weight:bold;
+                background:#24201a; color:#a0968a; padding:5px 4px;
+                border:none; border-bottom:1px solid #24201a;
+                border-right:1px solid #24201a; font-size:10px; font-weight:bold;
             }
         """)
         root.addWidget(self._actions_table, 1)
@@ -102,14 +102,14 @@ class PerfectPlannerDetailPanel(QWidget):
         self._excluded_table.verticalHeader().setDefaultSectionSize(22)
         self._excluded_table.setStyleSheet("""
             QTableWidget {
-                background:#0d0d1c; alternate-background-color:#131326;
-                color:#ddd; border:1px solid #26264a; font-size:10px;
+                background:#100e0b; alternate-background-color:#16140f;
+                color:#efe8d9; border:1px solid #2c2821; font-size:10px;
             }
             QTableWidget::item { padding:2px 3px; }
             QHeaderView::section {
-                background:#16213e; color:#888; padding:5px 4px;
-                border:none; border-bottom:1px solid #1e1e38;
-                border-right:1px solid #16213e; font-size:10px; font-weight:bold;
+                background:#24201a; color:#a0968a; padding:5px 4px;
+                border:none; border-bottom:1px solid #24201a;
+                border-right:1px solid #24201a; font-size:10px; font-weight:bold;
             }
         """)
         root.addWidget(self._excluded_table, 1)
@@ -161,7 +161,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 base_style
                 + f"background-color: rgba({color.red()},{color.green()},{color.blue()},{color.alpha()});"
                 + f" border:1px solid rgba({border.red()},{border.green()},{border.blue()},{border.alpha()});"
-                + " border-radius:3px; padding:1px 4px; color:#fff;"
+                + " border-radius:3px; padding:1px 4px; color:#efe8d9;"
             )
             tooltip = _planner_trait_tooltip(summary, label=label)
             if tooltip:
@@ -173,7 +173,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 continue
             hdr = QLabel(header)
             hdr.setAlignment(Qt.AlignCenter)
-            hdr.setStyleSheet("color:#6f7fa0; font-size:8px; font-weight:bold;")
+            hdr.setStyleSheet("color:#4b6d89; font-size:8px; font-weight:bold;")
             grid.addWidget(hdr, 0, row_idx)
 
         def _parent_row(row: int, parent: dict):
@@ -185,25 +185,25 @@ class PerfectPlannerDetailPanel(QWidget):
                 parent_summaries[row - 1] if row - 1 < len(parent_summaries) else None,
                 alpha=150,
                 label=parent.get("name", "Parent"),
-                base_style="color:#ddd; font-size:9px; font-weight:bold;",
+                base_style="color:#efe8d9; font-size:9px; font-weight:bold;",
             )
             if not name.toolTip():
                 name.setToolTip(parent.get("name", ""))
             grid.addWidget(name, row, 0)
             for col, stat in enumerate(STAT_NAMES, 1):
                 value = int(parent.get("stats", {}).get(stat, 0))
-                c = STAT_COLORS.get(value, QColor(100, 100, 115))
+                c = STAT_COLORS.get(value, QColor(117, 109, 97))
                 lbl = QLabel(str(value))
                 lbl.setAlignment(Qt.AlignCenter)
                 lbl.setStyleSheet(
                     f"background:rgb({c.red()},{c.green()},{c.blue()});"
-                    "color:#fff; font-size:9px; font-weight:bold;"
+                    "color:#efe8d9; font-size:9px; font-weight:bold;"
                     "border-radius:2px; padding:1px 4px;"
                 )
                 grid.addWidget(lbl, row, col)
             sum_lbl = QLabel(str(int(parent.get("sum", 0))))
             sum_lbl.setAlignment(Qt.AlignCenter)
-            sum_lbl.setStyleSheet("color:#9aa6ba; font-size:9px; font-weight:bold;")
+            sum_lbl.setStyleSheet("color:#82a9c8; font-size:9px; font-weight:bold;")
             grid.addWidget(sum_lbl, row, len(STAT_NAMES) + 1)
 
         def _offspring_row(row: int, info: dict):
@@ -213,7 +213,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 pair_summary,
                 alpha=120,
                 label=_tr("perfect_planner.detail.offspring"),
-                base_style="color:#777; font-size:8px; font-style:italic;",
+                base_style="color:#756d61; font-size:8px; font-style:italic;",
             )
             if not name.toolTip():
                 name.setToolTip(_tr("perfect_planner.detail.offspring"))
@@ -224,7 +224,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 lo = int(stat_info.get("lo", 0))
                 hi = int(stat_info.get("hi", 0))
                 expected = float(stat_info.get("expected", hi))
-                hi_color = STAT_COLORS.get(hi, QColor(100, 100, 115))
+                hi_color = STAT_COLORS.get(hi, QColor(117, 109, 97))
                 if lo == hi:
                     text = f"{lo}"
                 else:
@@ -244,7 +244,7 @@ class PerfectPlannerDetailPanel(QWidget):
                 sum_text = f"{sum_lo}-{sum_hi}"
             sum_lbl = QLabel(sum_text)
             sum_lbl.setAlignment(Qt.AlignCenter)
-            sum_lbl.setStyleSheet("color:#777; font-size:9px; font-weight:bold;")
+            sum_lbl.setStyleSheet("color:#756d61; font-size:9px; font-weight:bold;")
             grid.addWidget(sum_lbl, row, len(STAT_NAMES) + 1)
 
         if len(parents) >= 1:
@@ -285,7 +285,7 @@ class PerfectPlannerDetailPanel(QWidget):
                     value = int(cat_row["stats"].get(stat, 0))
                     item = QTableWidgetItem(str(value))
                     item.setTextAlignment(Qt.AlignCenter)
-                    item.setBackground(QBrush(STAT_COLORS.get(value, QColor(100, 100, 115))))
+                    item.setBackground(QBrush(STAT_COLORS.get(value, QColor(117, 109, 97))))
                     self._excluded_table.setItem(row_idx, stat_col, item)
                 sum_item = QTableWidgetItem(str(int(cat_row["sum"])))
                 sum_item.setTextAlignment(Qt.AlignCenter)
@@ -317,11 +317,11 @@ class PerfectPlannerDetailPanel(QWidget):
             coverage_item = QTableWidgetItem(f"{float(coverage_value):.1f}/7")
             coverage_item.setTextAlignment(Qt.AlignCenter)
             if float(coverage_value) >= 6.0:
-                coverage_item.setForeground(QBrush(QColor(98, 194, 135)))
+                coverage_item.setForeground(QBrush(QColor(147, 184, 111)))
             elif float(coverage_value) >= 4.5:
-                coverage_item.setForeground(QBrush(QColor(216, 181, 106)))
+                coverage_item.setForeground(QBrush(QColor(220, 171, 72)))
             else:
-                coverage_item.setForeground(QBrush(QColor(190, 145, 40)))
+                coverage_item.setForeground(QBrush(QColor(168, 130, 46)))
 
             risk_value = action.get("risk")
             risk_item = QTableWidgetItem("—" if risk_value is None else f"{float(risk_value):.0f}%")
@@ -329,11 +329,11 @@ class PerfectPlannerDetailPanel(QWidget):
             if risk_value is not None:
                 risk = float(risk_value)
                 if risk >= 50:
-                    risk_item.setForeground(QBrush(QColor(217, 119, 119)))
+                    risk_item.setForeground(QBrush(QColor(217, 105, 93)))
                 elif risk >= 20:
-                    risk_item.setForeground(QBrush(QColor(216, 181, 106)))
+                    risk_item.setForeground(QBrush(QColor(220, 171, 72)))
                 else:
-                    risk_item.setForeground(QBrush(QColor(98, 194, 135)))
+                    risk_item.setForeground(QBrush(QColor(147, 184, 111)))
 
             if action.get("target_grid"):
                 self._actions_table.setCellWidget(row, 0, self._build_target_grid(action))

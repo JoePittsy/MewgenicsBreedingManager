@@ -376,7 +376,7 @@ class _MutationPlannerTraitsMixin:
         self._cat_table.blockSignals(False)
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
         self._update_trait_detail_panel(self._active_trait_data)
         self._clear_outcome_panel()
         self._refresh_table()
@@ -389,7 +389,7 @@ class _MutationPlannerTraitsMixin:
             self._trait_detail_meta.setText(_tr("mutation_planner.no_traits_selected"))
             self._trait_detail_desc.setText(_tr("mutation_planner.no_traits_selected"))
             self._trait_info_label.setText("")
-            self._trait_info_label.setStyleSheet("color:#666; font-size:11px;")
+            self._trait_info_label.setStyleSheet("color:#756d61; font-size:11px;")
             return
 
         category, key = trait_data
@@ -410,7 +410,7 @@ class _MutationPlannerTraitsMixin:
         desc = row_data["desc"] or _tr("mutation_planner.no_description", default="No description available")
         self._trait_detail_desc.setText(desc)
         self._trait_info_label.setText(_tr("mutation_planner.trait_info.carriers_found", count=row_data["cats"]))
-        self._trait_info_label.setStyleSheet("color:#8fb8a0; font-size:11px;")
+        self._trait_info_label.setStyleSheet("color:#93b86f; font-size:11px;")
 
     def _on_target_trait_changed(self):
         data = self._trait_combo.currentData()
@@ -435,7 +435,7 @@ class _MutationPlannerTraitsMixin:
         self._update_trait_detail_panel(self._active_trait_data)
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
         self._clear_outcome_panel()
         self._refresh_table()
         self._save_session_state()
@@ -508,7 +508,7 @@ class _MutationPlannerTraitsMixin:
         self._set_active_mode_traits(new_traits)
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
         self._active_trait_data = trait_datas[-1] if trait_datas else None
         self._cat_table.blockSignals(True)
         self._cat_table.clearSelection()
@@ -580,7 +580,7 @@ class _MutationPlannerTraitsMixin:
         self._active_trait_data = None
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
         self._rebuild_traits_list()
         self._refresh_trait_table_name_styles()
         self._clear_outcome_panel()
@@ -601,7 +601,7 @@ class _MutationPlannerTraitsMixin:
         self._active_trait_data = None
         self._selected_pair.clear()
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
         self._update_trait_detail_panel(None)
         self._clear_outcome_panel()
         self._refresh_trait_table_name_styles()
@@ -661,7 +661,7 @@ class _MutationPlannerTraitsMixin:
 
         for i, trait in enumerate(self._selected_traits):
             row = QWidget()
-            row.setStyleSheet("QWidget { background:#151530; border-radius:3px; }")
+            row.setStyleSheet("QWidget { background:#1c1914; border-radius:3px; }")
             row_layout = QVBoxLayout(row)
             row_layout.setContentsMargins(6, 4, 4, 4)
             row_layout.setSpacing(3)
@@ -685,12 +685,12 @@ class _MutationPlannerTraitsMixin:
                     " border-radius:3px; padding:2px 4px; font-size:10px; text-align:left; }"
                 )
             else:
-                lbl.setStyleSheet("QToolButton { color:#ccc; font-size:10px; border:none; background:transparent; text-align:left; }")
+                lbl.setStyleSheet("QToolButton { color:#cfc6b4; font-size:10px; border:none; background:transparent; text-align:left; }")
             lbl.clicked.connect(lambda _checked=False, t=trait: self._activate_trait_filter((t["category"], t["key"]), source="selected_trait"))
             top_layout.addWidget(lbl, 1)
 
             wt_label = QLabel(_tr("mutation_planner.weight_short"))
-            wt_label.setStyleSheet("color:#888; font-size:10px;")
+            wt_label.setStyleSheet("color:#a0968a; font-size:10px;")
             top_layout.addWidget(wt_label)
 
             spin = QSpinBox()
@@ -700,9 +700,9 @@ class _MutationPlannerTraitsMixin:
 
             def _spin_style(v):
                 if v < 0:
-                    return ("QSpinBox { background:#0d0d1c; color:#c86060; border:1px solid #2a2a4a;"
+                    return ("QSpinBox { background:#100e0b; color:#d9695d; border:1px solid #2c2821;"
                             " border-radius:3px; padding:1px; font-size:10px; }")
-                return ("QSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+                return ("QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
                         " border-radius:3px; padding:1px; font-size:10px; }")
 
             spin.setStyleSheet(_spin_style(trait["weight"]))
@@ -710,9 +710,9 @@ class _MutationPlannerTraitsMixin:
             spin.valueChanged.connect(lambda v, ii=idx, s=spin: (
                 self._on_trait_weight_changed(ii, v),
                 s.setStyleSheet(
-                    "QSpinBox { background:#0d0d1c; color:#c86060; border:1px solid #2a2a4a;"
+                    "QSpinBox { background:#100e0b; color:#d9695d; border:1px solid #2c2821;"
                     " border-radius:3px; padding:1px; font-size:10px; }" if v < 0
-                    else "QSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+                    else "QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
                     " border-radius:3px; padding:1px; font-size:10px; }"
                 )
             ))
@@ -721,9 +721,9 @@ class _MutationPlannerTraitsMixin:
             remove_btn = QPushButton(_tr("mutation_planner.remove_trait"))
             remove_btn.setFixedSize(20, 20)
             remove_btn.setStyleSheet(
-                "QPushButton { background:#2a1a1a; color:#c88; border:none; "
+                "QPushButton { background:#24201a; color:#d9695d; border:none; "
                 "border-radius:3px; font-size:10px; font-weight:bold; }"
-                "QPushButton:hover { background:#3a2a2a; }"
+                "QPushButton:hover { background:#2c2821; }"
             )
             remove_btn.clicked.connect(lambda _, ii=idx: self._on_remove_trait(ii))
             top_layout.addWidget(remove_btn)
@@ -742,14 +742,14 @@ class _MutationPlannerTraitsMixin:
             if meta_parts:
                 meta_label = QLabel("  |  ".join(meta_parts))
                 meta_label.setWordWrap(True)
-                meta_label.setStyleSheet("color:#8d8da8; font-size:10px;")
+                meta_label.setStyleSheet("color:#82a9c8; font-size:10px;")
                 row_layout.addWidget(meta_label)
 
             desc = str(trait.get("desc") or "").strip()
             if desc:
                 desc_label = QLabel(desc)
                 desc_label.setWordWrap(True)
-                desc_label.setStyleSheet("color:#9ea8c6; font-size:10px;")
+                desc_label.setStyleSheet("color:#82a9c8; font-size:10px;")
                 row_layout.addWidget(desc_label)
 
             layout.insertWidget(layout.count() - 1, row)  # insert before stretch

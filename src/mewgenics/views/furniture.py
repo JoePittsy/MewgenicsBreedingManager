@@ -40,26 +40,26 @@ class FurnitureView(QWidget):
     }
 
     _STAT_ACCENTS = {
-        "Appeal": "#d8b25e",
-        "Comfort": "#68c7cf",
-        "Stimulation": "#8f8fff",
-        "Health": "#6fb07a",
-        "Evolution": "#d96fb4",
+        "Appeal": "#dcab48",
+        "Comfort": "#72ad9f",
+        "Stimulation": "#82a9c8",
+        "Health": "#93b86f",
+        "Evolution": "#c27a9c",
     }
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
-            "QTextBrowser { background:#0d0d1c; color:#ddd; border:1px solid #26264a; border-radius:6px; padding:10px; }"
-            "QFrame#furnitureStatCard { background:#111124; border:1px solid #26264a; border-radius:8px; }"
-            "QLabel#furnitureStatTitle { color:#9ca6c7; font-size:10px; font-weight:bold; }"
-            "QLabel#furnitureStatValue { color:#f3f3ff; font-size:18px; font-weight:bold; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
+            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
+            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; border-radius:6px; padding:10px; }"
+            "QFrame#furnitureStatCard { background:#16140f; border:1px solid #2c2821; border-radius:8px; }"
+            "QLabel#furnitureStatTitle { color:#82a9c8; font-size:10px; font-weight:bold; }"
+            "QLabel#furnitureStatValue { color:#efe8d9; font-size:18px; font-weight:bold; }"
         )
         self._cats: list[Cat] = []
         self._furniture: list[FurnitureItem] = []
@@ -91,9 +91,9 @@ class FurnitureView(QWidget):
 
         header = QHBoxLayout()
         self._title = QLabel()
-        self._title.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         self._subtitle = QLabel()
-        self._subtitle.setStyleSheet("color:#666; font-size:11px;")
+        self._subtitle.setStyleSheet("color:#756d61; font-size:11px;")
         self._subtitle.setWordWrap(True)
         self._subtitle.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         header.addWidget(self._title)
@@ -121,7 +121,7 @@ class FurnitureView(QWidget):
             value = QLabel("0")
             value.setObjectName("furnitureStatValue")
             note = QLabel("")
-            note.setStyleSheet("color:#8d8da8; font-size:10px;")
+            note.setStyleSheet("color:#82a9c8; font-size:10px;")
             note.setWordWrap(True)
 
             card_layout.addWidget(title)
@@ -140,12 +140,12 @@ class FurnitureView(QWidget):
                 default="Comfort includes the -1 per cat above 4 room penalty.",
             )
         )
-        self._note.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._note.setStyleSheet("color:#82a9c8; font-size:11px;")
         self._note.setWordWrap(True)
         root.addWidget(self._note)
 
         content_splitter = QSplitter(Qt.Horizontal)
-        content_splitter.setStyleSheet("QSplitter::handle { background:#1e1e38; }")
+        content_splitter.setStyleSheet("QSplitter::handle { background:#24201a; }")
         self._layout_splitter = content_splitter
 
         right_panel = QWidget()
@@ -154,7 +154,7 @@ class FurnitureView(QWidget):
         right_layout.setSpacing(8)
 
         splitter = QSplitter(Qt.Vertical)
-        splitter.setStyleSheet("QSplitter::handle { background:#1e1e38; }")
+        splitter.setStyleSheet("QSplitter::handle { background:#24201a; }")
 
         self._table = QTableWidget(0, 11)
         self._table.setIconSize(QSize(60, 20))
@@ -198,14 +198,14 @@ class FurnitureView(QWidget):
         self._browser.setOpenExternalLinks(False)
         self._browser.setFrameShape(QFrame.NoFrame)
         self._browser.setStyleSheet(
-            "QTextBrowser { background:#0d0d1c; color:#ddd; border:1px solid #26264a; border-radius:6px; padding:10px; }"
-            "QTextBrowser h2 { color:#f0f0ff; margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser h3 { color:#c9d6ff; margin-top: 12px; margin-bottom: 4px; }"
+            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; border-radius:6px; padding:10px; }"
+            "QTextBrowser h2 { color:#efe8d9; margin-top: 4px; margin-bottom: 8px; }"
+            "QTextBrowser h3 { color:#b9d0e2; margin-top: 12px; margin-bottom: 4px; }"
             "QTextBrowser table { border-collapse: collapse; margin-top: 4px; margin-bottom: 8px; }"
             "QTextBrowser td { padding: 2px 8px 2px 0; vertical-align: top; }"
             "QTextBrowser ul { margin-left: 18px; }"
             "QTextBrowser li { margin-bottom: 4px; }"
-            "QTextBrowser .muted { color:#8d8da8; }"
+            "QTextBrowser .muted { color:#82a9c8; }"
         )
 
         splitter.addWidget(self._table)
@@ -223,9 +223,9 @@ class FurnitureView(QWidget):
         item_panel_layout.setSpacing(8)
 
         self._item_title = QLabel()
-        self._item_title.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        self._item_title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         self._item_subtitle = QLabel()
-        self._item_subtitle.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._item_subtitle.setStyleSheet("color:#82a9c8; font-size:11px;")
         self._item_subtitle.setWordWrap(True)
         item_panel_layout.addWidget(self._item_title)
         item_panel_layout.addWidget(self._item_subtitle)
@@ -233,7 +233,7 @@ class FurnitureView(QWidget):
         search_row = QHBoxLayout()
         search_row.setSpacing(8)
         self._search_label = QLabel()
-        self._search_label.setStyleSheet("color:#888; font-size:11px;")
+        self._search_label.setStyleSheet("color:#a0968a; font-size:11px;")
         search_row.addWidget(self._search_label)
         self._search = QLineEdit()
         self._search.setClearButtonEnabled(True)
@@ -242,7 +242,7 @@ class FurnitureView(QWidget):
         )
         self._search.setToolTip(_tr("furniture.search.tooltip", default="Filter furniture items by name"))
         self._search.setStyleSheet(
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._search.textChanged.connect(self._refresh_current_item_table)
@@ -251,10 +251,10 @@ class FurnitureView(QWidget):
         self._pin_toggle_btn = QPushButton(_tr("bulk.toggle_pin", default="Toggle Pin"))
         self._pin_toggle_btn.setMinimumWidth(92)
         self._pin_toggle_btn.setStyleSheet(
-            "QPushButton { background:#2a3a2a; color:#c8dcc8; border:1px solid #4a6a4a;"
+            "QPushButton { background:#38332a; color:#cfc6b4; border:1px solid #5f7f45;"
             " border-radius:4px; padding:4px 10px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#3a4a3a; }"
-            "QPushButton:pressed { background:#1e2e1e; }"
+            "QPushButton:hover { background:#4b4539; }"
+            "QPushButton:pressed { background:#2c2821; }"
         )
         self._pin_toggle_btn.clicked.connect(self._toggle_selected_item_pins)
         search_row.addWidget(self._pin_toggle_btn)
@@ -265,10 +265,10 @@ class FurnitureView(QWidget):
         self._pin_only_check.setIconSize(QSize(16, 16))
         self._pin_only_check.setFixedSize(28, 24)
         self._pin_only_check.setStyleSheet(
-            "QToolButton { background:#1a1a32; color:#888; border:1px solid #2a2a4a;"
+            "QToolButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
             " border-radius:4px; padding:2px; }"
-            "QToolButton:hover { background:#222244; }"
-            "QToolButton:checked { background:#2a2a5a; border-color:#4a4a8a; }"
+            "QToolButton:hover { background:#2c2821; }"
+            "QToolButton:checked { background:#2c2821; border-color:#6d3b23; }"
         )
         self._pin_only_check.toggled.connect(self._on_pin_only_changed)
         self._pin_only_check.toggled.connect(lambda _: self._save_session_state())
@@ -298,8 +298,8 @@ class FurnitureView(QWidget):
         self._item_table.setAlternatingRowColors(True)
         self._item_table.setWordWrap(True)
         self._item_table.setStyleSheet(
-            "QTableWidget { background:#0d0d1c; color:#ddd; border:1px solid #26264a; border-radius:6px; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
+            "QTableWidget { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; border-radius:6px; }"
+            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
         )
         item_header = self._item_table.horizontalHeader()
         item_header.setSectionsMovable(False)
@@ -699,10 +699,10 @@ class FurnitureView(QWidget):
     @staticmethod
     def _stat_brush(value: float) -> QBrush:
         if value > 0:
-            return QBrush(QColor(98, 194, 135))
+            return QBrush(QColor(147, 184, 111))
         if value < 0:
-            return QBrush(QColor(216, 120, 120))
-        return QBrush(QColor(160, 160, 175))
+            return QBrush(QColor(217, 105, 93))
+        return QBrush(QColor(160, 150, 138))
 
     def _room_sort_key(self, room: str):
         if room == self._WHOLE_HOME_KEY:
@@ -885,7 +885,7 @@ class FurnitureView(QWidget):
                 if col >= 4:
                     item.setForeground(self._stat_brush(float(user_roles[col])))
                 if col == 1 and not summary.room:
-                    item.setForeground(QBrush(QColor(160, 160, 175)))
+                    item.setForeground(QBrush(QColor(160, 150, 138)))
                 self._table.setItem(row, col, item)
 
         if self._table.rowCount() == 0:
@@ -987,7 +987,7 @@ class FurnitureView(QWidget):
             if key in FURNITURE_ROOM_STAT_KEYS or not value:
                 continue
             parts.append(
-                f'<span style="color:#a8a8bd;">{html.escape(key)} {self._fmt(value)}</span>'
+                f'<span style="color:#a0968a;">{html.escape(key)} {self._fmt(value)}</span>'
             )
         return ", ".join(parts)
 
@@ -1078,7 +1078,7 @@ class FurnitureView(QWidget):
                     cell.setTextAlignment(Qt.AlignCenter)
                     cell.setIcon(_make_pin_icon(pinned, 16))
                     if pinned:
-                        cell.setForeground(QBrush(QColor(216, 182, 106)))
+                        cell.setForeground(QBrush(QColor(220, 171, 72)))
                 if col == 0:
                     cell.setTextAlignment(Qt.AlignCenter)
                 if col in stat_keys and value not in ("—", ""):

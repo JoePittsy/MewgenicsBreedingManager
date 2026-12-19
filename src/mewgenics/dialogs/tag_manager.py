@@ -28,11 +28,11 @@ class TagManagerDialog(QDialog):
         self.setWindowTitle("Manage Tags")
         self.setMinimumWidth(620)
         self.setStyleSheet(
-            "QDialog { background:#1a1a32; color:#ddd; }"
-            "QLabel { color:#ddd; }"
-            "QGroupBox { color:#f1f1f9; border:1px solid #34345a; border-radius:6px; margin-top:10px; padding-top:10px; }"
+            "QDialog { background:#1c1914; color:#efe8d9; }"
+            "QLabel { color:#efe8d9; }"
+            "QGroupBox { color:#efe8d9; border:1px solid #38332a; border-radius:6px; margin-top:10px; padding-top:10px; }"
             "QGroupBox::title { subcontrol-origin: margin; left:10px; padding:0 4px; }"
-            "QLineEdit { background:#101024; color:#ddd; border:1px solid #2a2a4a;"
+            "QLineEdit { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
             " padding:4px 8px; border-radius:4px; }"
         )
         layout = QVBoxLayout(self)
@@ -42,7 +42,7 @@ class TagManagerDialog(QDialog):
             "Create and edit your tag palette. Images are copied into the app's tag asset folder and shown as previews."
         )
         intro.setWordWrap(True)
-        intro.setStyleSheet("color:#aeb0d2;")
+        intro.setStyleSheet("color:#82a9c8;")
         layout.addWidget(intro)
 
         # Tag list area
@@ -90,7 +90,7 @@ class TagManagerDialog(QDialog):
             btn.setStyleSheet(
                 f"QPushButton {{ background:{color}; border:2px solid transparent;"
                 f" border-radius:11px; }}"
-                f"QPushButton:hover {{ border-color:#fff; }}"
+                f"QPushButton:hover {{ border-color:#efe8d9; }}"
             )
             btn.clicked.connect(lambda checked=False, c=color: self._select_color(c))
             self._color_btns.append((btn, color))
@@ -98,9 +98,9 @@ class TagManagerDialog(QDialog):
 
         self._custom_color_btn = QPushButton("Custom Color")
         self._custom_color_btn.setStyleSheet(
-            "QPushButton { background:#252545; color:#ddd; border:1px solid #3d3d68;"
+            "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
             " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#34345f; }"
+            "QPushButton:hover { background:#38332a; }"
         )
         self._custom_color_btn.clicked.connect(self._pick_custom_color)
         color_row.addWidget(self._custom_color_btn)
@@ -114,27 +114,27 @@ class TagManagerDialog(QDialog):
         self._image_preview.setAlignment(Qt.AlignCenter)
         self._image_preview.setFixedSize(36, 36)
         self._image_preview.setStyleSheet(
-            "QLabel { background:#101024; color:#9aa0c7; border:1px solid #2a2a4a;"
+            "QLabel { background:#16140f; color:#82a9c8; border:1px solid #2c2821;"
             " border-radius:4px; font-size:9px; }"
         )
         image_row.addWidget(self._image_preview)
         self._image_path_label = QLabel("None")
-        self._image_path_label.setStyleSheet("color:#9aa0c7;")
+        self._image_path_label.setStyleSheet("color:#82a9c8;")
         self._image_path_label.setWordWrap(False)
         image_row.addWidget(self._image_path_label, 1)
         self._pick_image_btn = QPushButton("Choose Image…")
         self._pick_image_btn.setStyleSheet(
-            "QPushButton { background:#252545; color:#ddd; border:1px solid #3d3d68;"
+            "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
             " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#34345f; }"
+            "QPushButton:hover { background:#38332a; }"
         )
         self._pick_image_btn.clicked.connect(self._pick_new_tag_image)
         image_row.addWidget(self._pick_image_btn)
         self._clear_image_btn = QPushButton("Clear")
         self._clear_image_btn.setStyleSheet(
-            "QPushButton { background:#2d2020; color:#f0b0b0; border:1px solid #5a3434;"
+            "QPushButton { background:#24201a; color:#eda59c; border:1px solid #6e322b;"
             " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#4a2a2a; }"
+            "QPushButton:hover { background:#3b1f1b; }"
         )
         self._clear_image_btn.clicked.connect(self._clear_new_tag_image)
         image_row.addWidget(self._clear_image_btn)
@@ -147,9 +147,9 @@ class TagManagerDialog(QDialog):
         add_btn.setMinimumHeight(30)
         add_btn.setMinimumWidth(108)
         add_btn.setStyleSheet(
-            "QPushButton { background:#2a4a2a; color:#d6f0d6; font-size:12px; font-weight:bold;"
-            " border:1px solid #4a7a4a; border-radius:4px; padding:4px 12px; }"
-            "QPushButton:hover { background:#3a6a3a; }"
+            "QPushButton { background:#3c5230; color:#c3dba7; font-size:12px; font-weight:bold;"
+            " border:1px solid #5f7f45; border-radius:4px; padding:4px 12px; }"
+            "QPushButton:hover { background:#3c5230; }"
         )
         add_btn.clicked.connect(self._add_tag)
         add_layout.addWidget(add_btn, alignment=Qt.AlignRight)
@@ -161,9 +161,9 @@ class TagManagerDialog(QDialog):
         # Close button
         close_btn = QPushButton("Close")
         close_btn.setStyleSheet(
-            "QPushButton { background:#252545; color:#aaa; padding:6px 16px;"
+            "QPushButton { background:#2c2821; color:#a0968a; padding:6px 16px;"
             " border:none; border-radius:4px; }"
-            "QPushButton:hover { background:#353565; color:#ddd; }"
+            "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
         )
         close_btn.clicked.connect(self.accept)
         layout.addWidget(close_btn, alignment=Qt.AlignRight)
@@ -178,41 +178,41 @@ class TagManagerDialog(QDialog):
         for btn, color in self._color_btns:
             if color == self._selected_color:
                 btn.setStyleSheet(
-                    f"QPushButton {{ background:{color}; border:2px solid #fff;"
+                    f"QPushButton {{ background:{color}; border:2px solid #efe8d9;"
                     f" border-radius:11px; }}"
                 )
             else:
                 btn.setStyleSheet(
                     f"QPushButton {{ background:{color}; border:2px solid transparent;"
                     f" border-radius:11px; }}"
-                    f"QPushButton:hover {{ border-color:#fff; }}"
+                    f"QPushButton:hover {{ border-color:#efe8d9; }}"
                 )
         if self._selected_color in TAG_PRESET_COLORS:
             self._custom_color_btn.setStyleSheet(
-                "QPushButton { background:#252545; color:#ddd; border:1px solid #3d3d68;"
+                "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
                 " border-radius:4px; padding:4px 10px; }"
-                "QPushButton:hover { background:#34345f; }"
+                "QPushButton:hover { background:#38332a; }"
             )
         else:
             custom_color = QColor(self._selected_color)
             if custom_color.isValid():
-                fg = "#111111" if custom_color.lightness() >= 140 else "#f6f6f6"
+                fg = "#100e0b" if custom_color.lightness() >= 140 else "#efe8d9"
                 self._custom_color_btn.setStyleSheet(
                     f"QPushButton {{ background:{custom_color.name()}; color:{fg}; border:1px solid #ffffff66;"
                     " border-radius:4px; padding:4px 10px; font-weight:bold; }}"
-                    f"QPushButton:hover {{ border-color:#fff; }}"
+                    f"QPushButton:hover {{ border-color:#efe8d9; }}"
                 )
             else:
                 self._custom_color_btn.setStyleSheet(
-                    "QPushButton { background:#252545; color:#ddd; border:1px solid #3d3d68;"
+                    "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
                     " border-radius:4px; padding:4px 10px; }"
-                    "QPushButton:hover { background:#34345f; }"
+                    "QPushButton:hover { background:#38332a; }"
                 )
 
     def _update_image_preview(self, label: QLabel, path: str, empty_text: str = "None"):
         label.setAlignment(Qt.AlignCenter)
         label.setStyleSheet(
-            "QLabel { background:#101024; color:#9aa0c7; border:1px solid #2a2a4a;"
+            "QLabel { background:#16140f; color:#82a9c8; border:1px solid #2c2821;"
             " border-radius:4px; font-size:9px; }"
         )
         clean = str(path or "").strip()
@@ -336,7 +336,7 @@ class TagManagerDialog(QDialog):
 
         if not _TAG_DEFS:
             empty = QLabel("No tags defined yet")
-            empty.setStyleSheet("color:#666; font-style:italic; padding:10px;")
+            empty.setStyleSheet("color:#756d61; font-style:italic; padding:10px;")
             empty.setAlignment(Qt.AlignCenter)
             self._list_layout.addWidget(empty)
         else:
@@ -350,7 +350,7 @@ class TagManagerDialog(QDialog):
                 swatch.setFixedSize(20, 20)
                 swatch.setStyleSheet(
                     f"QPushButton {{ background:{td['color']}; border:none; border-radius:10px; }}"
-                    f"QPushButton:hover {{ border:2px solid #fff; }}"
+                    f"QPushButton:hover {{ border:2px solid #efe8d9; }}"
                 )
                 tag_id = td["id"]
                 swatch.clicked.connect(lambda checked, tid=tag_id: self._show_color_picker(tid))
@@ -360,7 +360,7 @@ class TagManagerDialog(QDialog):
                 preview.setAlignment(Qt.AlignCenter)
                 preview.setFixedSize(32, 32)
                 preview.setStyleSheet(
-                    "QLabel { background:#101024; color:#9aa0c7; border:1px solid #2a2a4a;"
+                    "QLabel { background:#16140f; color:#82a9c8; border:1px solid #2c2821;"
                     " border-radius:4px; font-size:8px; }"
                 )
                 self._update_image_preview(preview, str(td.get("image_path", "") or ""), "None")
@@ -371,9 +371,9 @@ class TagManagerDialog(QDialog):
                 name_edit.setMaxLength(20)
                 name_edit.setPlaceholderText("Tag name")
                 name_edit.setStyleSheet(
-                    "QLineEdit { background:transparent; color:#ddd; border:none;"
-                    " border-bottom:1px solid #2a2a4a; padding:2px 4px; font-size:12px; }"
-                    "QLineEdit:focus { border-bottom-color:#5a5a8a; }"
+                    "QLineEdit { background:transparent; color:#efe8d9; border:none;"
+                    " border-bottom:1px solid #2c2821; padding:2px 4px; font-size:12px; }"
+                    "QLineEdit:focus { border-bottom-color:#4b6d89; }"
                 )
                 name_edit.editingFinished.connect(
                     lambda tid=tag_id, le=name_edit: self._rename_tag(tid, le.text())
@@ -381,7 +381,7 @@ class TagManagerDialog(QDialog):
                 rl.addWidget(name_edit, 1)
 
                 image_label = QLabel(os.path.basename(str(td.get("image_path", "") or "")) or "No image")
-                image_label.setStyleSheet("color:#9aa0c7; font-size:11px;")
+                image_label.setStyleSheet("color:#82a9c8; font-size:11px;")
                 image_label.setFixedWidth(150)
                 image_label.setToolTip(os.path.basename(str(td.get("image_path", "") or "")) or "No image")
                 rl.addWidget(image_label)
@@ -389,9 +389,9 @@ class TagManagerDialog(QDialog):
                 img_btn = QPushButton("Image…")
                 img_btn.setFixedWidth(70)
                 img_btn.setStyleSheet(
-                    "QPushButton { background:#252545; color:#ddd; border:1px solid #3d3d68;"
+                    "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
                     " border-radius:4px; padding:3px 8px; font-size:11px; }"
-                    "QPushButton:hover { background:#34345f; }"
+                    "QPushButton:hover { background:#38332a; }"
                 )
                 img_btn.clicked.connect(lambda checked=False, tid=tag_id: self._show_image_picker(tid))
                 rl.addWidget(img_btn)
@@ -399,9 +399,9 @@ class TagManagerDialog(QDialog):
                 clear_img_btn = QPushButton("Clear")
                 clear_img_btn.setFixedWidth(60)
                 clear_img_btn.setStyleSheet(
-                    "QPushButton { background:#2d2020; color:#f0b0b0; border:1px solid #5a3434;"
+                    "QPushButton { background:#24201a; color:#eda59c; border:1px solid #6e322b;"
                     " border-radius:4px; padding:3px 8px; font-size:11px; }"
-                    "QPushButton:hover { background:#4a2a2a; }"
+                    "QPushButton:hover { background:#3b1f1b; }"
                 )
                 clear_img_btn.clicked.connect(lambda checked=False, tid=tag_id: self._set_tag_image(tid, ""))
                 rl.addWidget(clear_img_btn)
@@ -409,9 +409,9 @@ class TagManagerDialog(QDialog):
                 del_btn = QPushButton("x")
                 del_btn.setFixedSize(22, 22)
                 del_btn.setStyleSheet(
-                    "QPushButton { background:transparent; color:#855; font-size:12px;"
-                    " font-weight:bold; border:1px solid #433; border-radius:11px; }"
-                    "QPushButton:hover { background:#4a2020; color:#f88; border-color:#855; }"
+                    "QPushButton { background:transparent; color:#a54b40; font-size:12px;"
+                    " font-weight:bold; border:1px solid #38332a; border-radius:11px; }"
+                    "QPushButton:hover { background:#3b1f1b; color:#eda59c; border-color:#a54b40; }"
                 )
                 del_btn.clicked.connect(lambda checked, tid=tag_id: self._delete_tag(tid))
                 rl.addWidget(del_btn)
@@ -424,7 +424,7 @@ class TagManagerDialog(QDialog):
         popup = QDialog(self)
         popup.setWindowTitle("Pick Color")
         popup.setFixedWidth(280)
-        popup.setStyleSheet("QDialog { background:#1a1a32; }")
+        popup.setStyleSheet("QDialog { background:#1c1914; }")
         grid = QGridLayout(popup)
         grid.setSpacing(6)
         for i, color in enumerate(TAG_PRESET_COLORS):
@@ -433,16 +433,16 @@ class TagManagerDialog(QDialog):
             btn.setStyleSheet(
                 f"QPushButton {{ background:{color}; border:2px solid transparent;"
                 f" border-radius:15px; }}"
-                f"QPushButton:hover {{ border-color:#fff; }}"
+                f"QPushButton:hover {{ border-color:#efe8d9; }}"
             )
             btn.clicked.connect(lambda checked=False, c=color: (self._recolor_tag(tag_id, c), popup.accept()))
             grid.addWidget(btn, i // 4, i % 4)
 
         custom = QPushButton("Custom Color")
         custom.setStyleSheet(
-            "QPushButton { background:#252545; color:#ddd; border:1px solid #3d3d68;"
+            "QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
             " border-radius:4px; padding:5px 10px; }"
-            "QPushButton:hover { background:#34345f; }"
+            "QPushButton:hover { background:#38332a; }"
         )
         custom.clicked.connect(lambda: self._pick_color_from_dialog(tag_id, popup))
         grid.addWidget(custom, len(TAG_PRESET_COLORS) // 4 + 1, 0, 1, 4)

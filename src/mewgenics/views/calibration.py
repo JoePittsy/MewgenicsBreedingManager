@@ -89,15 +89,15 @@ class CalibrationView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 10px; font-size:11px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
-            "QComboBox { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a; padding:2px 6px; }"
-            "QComboBox QAbstractItemView { background:#101023; color:#ddd; selection-background-color:#252545; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
+            "QComboBox { background:#1c1914; color:#efe8d9; border:1px solid #2c2821; padding:2px 6px; }"
+            "QComboBox QAbstractItemView { background:#16140f; color:#efe8d9; selection-background-color:#2c2821; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
+            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
         )
         self._save_path: Optional[str] = None
         self._cats: list[Cat] = []
@@ -108,23 +108,23 @@ class CalibrationView(QWidget):
         root.setSpacing(10)
 
         self._title_label = QLabel()
-        self._title_label.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        self._title_label.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         root.addWidget(self._title_label)
 
         self._desc_label = QLabel()
         self._desc_label.setWordWrap(True)
-        self._desc_label.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._desc_label.setStyleSheet("color:#82a9c8; font-size:11px;")
         root.addWidget(self._desc_label)
 
         filter_row = QHBoxLayout()
         filter_row.setSpacing(8)
         self._search_label = QLabel()
-        self._search_label.setStyleSheet("color:#888; font-size:11px;")
+        self._search_label.setStyleSheet("color:#a0968a; font-size:11px;")
         filter_row.addWidget(self._search_label)
         self._search_input = QLineEdit()
         self._search_input.setClearButtonEnabled(True)
         self._search_input.setStyleSheet(
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._search_input.setToolTip(_tr("calibration.search.tooltip", default="Filter cats by name"))
@@ -144,12 +144,12 @@ class CalibrationView(QWidget):
         self._clear_overrides_btn = QPushButton()
         self._clear_overrides_btn.setToolTip(_tr("calibration.clear_overrides.tooltip", default="Remove all calibration overrides"))
         self._clear_overrides_btn.setStyleSheet(
-            "QPushButton { background:#3a2a2a; color:#e0a0a0; border:1px solid #5a3a3a; "
+            "QPushButton { background:#2c2821; color:#eda59c; border:1px solid #6e322b; "
             "border-radius:4px; padding:6px 10px; font-size:11px; }"
-            "QPushButton:hover { background:#4a3a3a; color:#ffb0b0; }"
+            "QPushButton:hover { background:#4b4539; color:#eda59c; }"
         )
         self._status = QLabel("")
-        self._status.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._status.setStyleSheet("color:#82a9c8; font-size:11px;")
         actions.addWidget(self._save_btn)
         actions.addWidget(self._reload_btn)
         actions.addWidget(self._export_btn)
@@ -158,22 +158,22 @@ class CalibrationView(QWidget):
         actions.addSpacing(16)
 
         self._bulk_label = QLabel()
-        self._bulk_label.setStyleSheet("color:#888; font-size:11px;")
+        self._bulk_label.setStyleSheet("color:#a0968a; font-size:11px;")
         actions.addWidget(self._bulk_label)
 
         self._bulk_sexuality_combo = QComboBox()
         self._bulk_sexuality_combo.setFixedWidth(100)
         self._bulk_sexuality_combo.setStyleSheet(
-            "QComboBox { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a; padding:2px 6px; }"
-            "QComboBox QAbstractItemView { background:#101023; color:#ddd; selection-background-color:#252545; }"
+            "QComboBox { background:#1c1914; color:#efe8d9; border:1px solid #2c2821; padding:2px 6px; }"
+            "QComboBox QAbstractItemView { background:#16140f; color:#efe8d9; selection-background-color:#2c2821; }"
         )
         actions.addWidget(self._bulk_sexuality_combo)
 
         self._bulk_apply_btn = QPushButton()
         self._bulk_apply_btn.setStyleSheet(
-            "QPushButton { background:#2a3a2a; color:#aaa; border:1px solid #3a5a3a; "
+            "QPushButton { background:#38332a; color:#a0968a; border:1px solid #3c5230; "
             "border-radius:4px; padding:4px 10px; font-size:10px; }"
-            "QPushButton:hover { background:#3a4a3a; color:#ddd; }"
+            "QPushButton:hover { background:#4b4539; color:#efe8d9; }"
         )
         self._bulk_apply_btn.setToolTip(_tr("calibration.bulk_apply.tooltip", default="Apply selected sexuality to all checked cats"))
         self._bulk_apply_btn.clicked.connect(self._on_bulk_apply_sexuality)
@@ -182,9 +182,9 @@ class CalibrationView(QWidget):
         self._deselect_btn = QPushButton(_tr("calibration.deselect_all", default="Deselect All"))
         self._deselect_btn.setToolTip(_tr("calibration.deselect.tooltip", default="Deselect all checked cats"))
         self._deselect_btn.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#888; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:4px 10px; font-size:10px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         actions.addWidget(self._deselect_btn)
 

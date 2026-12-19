@@ -21,7 +21,7 @@ from mewgenics.utils.calibration import _trait_level_color
 class RoomOptimizerDetailPanel(QWidget):
     def __init__(self):
         super().__init__()
-        self.setStyleSheet("background:#0a0a18; border-top:1px solid #1e1e38;")
+        self.setStyleSheet("background:#100e0b; border-top:1px solid #24201a;")
         root = QVBoxLayout(self)
         root.setContentsMargins(14, 10, 14, 10)
         root.setSpacing(8)
@@ -30,7 +30,7 @@ class RoomOptimizerDetailPanel(QWidget):
         hdr = QHBoxLayout()
         hdr.setSpacing(8)
         self._summary = QLabel(_tr("room_optimizer.detail.summary.select_room"))
-        self._summary.setStyleSheet("color:#aaa; font-size:12px;")
+        self._summary.setStyleSheet("color:#a0968a; font-size:12px;")
         self._summary.setWordWrap(True)
         hdr.addWidget(self._summary, 1)
 
@@ -39,10 +39,10 @@ class RoomOptimizerDetailPanel(QWidget):
         self._best_pairs_btn.setChecked(False)
         self._best_pairs_btn.setMinimumWidth(90)
         self._best_pairs_btn.setStyleSheet(
-            "QPushButton { background:#1e1e38; color:#ccc; border:1px solid #2a2a4a; padding:4px;"
+            "QPushButton { background:#24201a; color:#cfc6b4; border:1px solid #2c2821; padding:4px;"
             "             font-size:11px; border-radius:3px; }"
-            "QPushButton:hover { background:#252555; }"
-            "QPushButton:checked { background:#3a5a7a; color:#fff; }"
+            "QPushButton:hover { background:#2c2821; }"
+            "QPushButton:checked { background:#4b6d89; color:#efe8d9; }"
         )
         self._best_pairs_btn.setToolTip(_tr("room_optimizer.detail.toggle.tooltip"))
         self._best_pairs_btn.clicked.connect(self._on_toggle_best_pairs)
@@ -93,14 +93,14 @@ class RoomOptimizerDetailPanel(QWidget):
         self._pairs_table.setColumnWidth(14, 50)
         self._pairs_table.setStyleSheet("""
             QTableWidget {
-                background:#0d0d1c; alternate-background-color:#131326;
-                color:#ddd; border:1px solid #26264a; font-size:12px;
+                background:#100e0b; alternate-background-color:#16140f;
+                color:#efe8d9; border:1px solid #2c2821; font-size:12px;
             }
             QTableWidget::item { padding:3px 4px; }
             QHeaderView::section {
-                background:#16213e; color:#888; padding:5px 4px;
-                border:none; border-bottom:1px solid #1e1e38;
-                border-right:1px solid #16213e; font-size:11px; font-weight:bold;
+                background:#24201a; color:#a0968a; padding:5px 4px;
+                border:none; border-bottom:1px solid #24201a;
+                border-right:1px solid #24201a; font-size:11px; font-weight:bold;
             }
         """)
         self._pairs_table.itemClicked.connect(self._on_pair_cell_clicked)
@@ -132,14 +132,14 @@ class RoomOptimizerDetailPanel(QWidget):
             ex_hh.setSectionResizeMode(col, QHeaderView.Interactive)
         self._excluded_table.setStyleSheet("""
             QTableWidget {
-                background:#0d0d1c; alternate-background-color:#131326;
-                color:#ddd; border:1px solid #26264a; font-size:12px;
+                background:#100e0b; alternate-background-color:#16140f;
+                color:#efe8d9; border:1px solid #2c2821; font-size:12px;
             }
             QTableWidget::item { padding:3px 4px; }
             QHeaderView::section {
-                background:#16213e; color:#888; padding:5px 4px;
-                border:none; border-bottom:1px solid #1e1e38;
-                border-right:1px solid #16213e; font-size:11px; font-weight:bold;
+                background:#24201a; color:#a0968a; padding:5px 4px;
+                border:none; border-bottom:1px solid #24201a;
+                border-right:1px solid #24201a; font-size:11px; font-weight:bold;
             }
         """)
         root.addWidget(self._excluded_table, 1)
@@ -227,7 +227,7 @@ class RoomOptimizerDetailPanel(QWidget):
 
     @staticmethod
     def _range_background(lo: int, hi: int) -> QColor:
-        base = STAT_COLORS.get(max(lo, hi), QColor(100, 100, 115))
+        base = STAT_COLORS.get(max(lo, hi), QColor(117, 109, 97))
         if lo != hi:
             return QColor(
                 min(255, int(base.red() * 0.55) + 22),
@@ -312,7 +312,7 @@ class RoomOptimizerDetailPanel(QWidget):
                     value = int(cat_row["stats"].get(stat, 0))
                     item = QTableWidgetItem(str(value))
                     item.setTextAlignment(Qt.AlignCenter)
-                    item.setBackground(QBrush(STAT_COLORS.get(value, QColor(100, 100, 115))))
+                    item.setBackground(QBrush(STAT_COLORS.get(value, QColor(117, 109, 97))))
                     self._excluded_table.setItem(row_idx, stat_col, item)
                 sum_item = QTableWidgetItem(str(int(cat_row["sum"])))
                 sum_item.setTextAlignment(Qt.AlignCenter)
@@ -369,10 +369,10 @@ class RoomOptimizerDetailPanel(QWidget):
             jump_btn.setAutoRaise(True)
             jump_btn.setFixedSize(24, 22)
             jump_btn.setStyleSheet(
-                "QToolButton { background:#1a1a32; color:#aaddff; border:1px solid #2a2a4a;"
+                "QToolButton { background:#1c1914; color:#b9d0e2; border:1px solid #2c2821;"
                 " border-radius:4px; font-size:12px; font-weight:bold; }"
-                "QToolButton:hover { background:#252545; }"
-                "QToolButton:pressed { background:#10101f; }"
+                "QToolButton:hover { background:#2c2821; }"
+                "QToolButton:pressed { background:#100e0b; }"
             )
             a_key, b_key = _pair_keys(pair)
             if self._navigate_to_pair_callback and a_key is not None and b_key is not None:
@@ -428,11 +428,11 @@ class RoomOptimizerDetailPanel(QWidget):
 
             risk = float(pair["risk"])
             if risk >= 50:
-                risk_item.setForeground(QBrush(QColor(217, 119, 119)))
+                risk_item.setForeground(QBrush(QColor(217, 105, 93)))
             elif risk >= 20:
-                risk_item.setForeground(QBrush(QColor(216, 181, 106)))
+                risk_item.setForeground(QBrush(QColor(220, 171, 72)))
             else:
-                risk_item.setForeground(QBrush(QColor(98, 194, 135)))
+                risk_item.setForeground(QBrush(QColor(147, 184, 111)))
 
             self._pairs_table.setItem(i - 1, 1, cat_a_item)
             self._pairs_table.setItem(i - 1, 2, cat_b_item)
@@ -440,7 +440,7 @@ class RoomOptimizerDetailPanel(QWidget):
             lover_item = QTableWidgetItem("\u2665" if pair.get("is_lovers") else "")
             lover_item.setTextAlignment(Qt.AlignCenter)
             if pair.get("is_lovers"):
-                lover_item.setForeground(QBrush(QColor(220, 100, 120)))
+                lover_item.setForeground(QBrush(QColor(217, 105, 93)))
                 lover_item.setToolTip("Mutual lovers")
             self._pairs_table.setItem(i - 1, 3, lover_item)
             for j, item in enumerate(stat_items, 4):
@@ -454,20 +454,20 @@ class RoomOptimizerDetailPanel(QWidget):
             if mutations:
                 shown = [
                     f"{_planner_trait_name_html(name, _planner_trait_weight(room_traits, display=name))} "
-                    f"<span style=\"color:#9aa6ba;\">{prob * 100:.0f}%</span>"
+                    f"<span style=\"color:#82a9c8;\">{prob * 100:.0f}%</span>"
                     for name, prob in mutations[:4]
                 ]
                 cell_text = ", ".join(shown)
                 if len(mutations) > 4:
-                    cell_text += f" <span style=\"color:#7d8bb0;\">(+{len(mutations) - 4})</span>"
+                    cell_text += f" <span style=\"color:#82a9c8;\">(+{len(mutations) - 4})</span>"
                 tooltip_lines = [f"{name}: {prob * 100:.0f}%" for name, prob in mutations]
                 mut_label = QLabel(cell_text)
                 mut_label.setTextFormat(Qt.RichText)
                 mut_label.setWordWrap(True)
-                mut_label.setStyleSheet("background:transparent; color:#ddd; padding:2px 4px;")
+                mut_label.setStyleSheet("background:transparent; color:#efe8d9; padding:2px 4px;")
                 mut_label.setToolTip("\n".join(tooltip_lines))
             else:
                 mut_label = QLabel("—")
-                mut_label.setStyleSheet("background:transparent; color:#777; padding:2px 4px;")
+                mut_label.setStyleSheet("background:transparent; color:#756d61; padding:2px 4px;")
             self._pairs_table.setCellWidget(i - 1, 15, mut_label)
         self._pairs_table.resizeRowsToContents()

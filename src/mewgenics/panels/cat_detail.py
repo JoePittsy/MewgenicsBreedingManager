@@ -136,10 +136,10 @@ class ChipRow(QWidget):
                 chip = QFrame()
                 chip.setObjectName("abilityChip")
                 chip.setStyleSheet(
-                    "QFrame#abilityChip { background:#252545; color:#ccc; border-radius:6px;"
+                    "QFrame#abilityChip { background:#2c2821; color:#cfc6b4; border-radius:6px;"
                     " padding:4px 7px; font-size:11px; }"
                     if not defect else
-                    "QFrame#abilityChip { background:#3a1a1a; color:#e0a0a0; border-radius:6px;"
+                    "QFrame#abilityChip { background:#3b1f1b; color:#eda59c; border-radius:6px;"
                     " padding:4px 7px; font-size:11px; }"
                 )
                 chip_col = QVBoxLayout(chip)
@@ -159,9 +159,9 @@ class ChipRow(QWidget):
                 text_lbl.setWordWrap(True)
                 text_lbl.setFixedWidth(uniform_size)
                 text_lbl.setStyleSheet(
-                    "background:transparent; color:#ccc; font-size:11px;"
+                    "background:transparent; color:#cfc6b4; font-size:11px;"
                     if not defect else
-                    "background:transparent; color:#e0a0a0; font-size:11px;"
+                    "background:transparent; color:#eda59c; font-size:11px;"
                 )
                 chip_col.addWidget(icon_lbl, 0, Qt.AlignHCenter)
                 chip_col.addWidget(text_lbl, 0, Qt.AlignHCenter)
@@ -200,11 +200,11 @@ def _defect_chip_row(items, tooltip_fn=None) -> QWidget:
 
 def _mutation_delta_chip(label: str, amount: str) -> QLabel:
     pos = str(amount or "").strip().startswith("+")
-    bg = "#183820" if pos else "#3a1818"
-    fg = "#d8f5d8" if pos else "#f3d7d7"
+    bg = "#243020" if pos else "#3b1f1b"
+    fg = "#c3dba7" if pos else "#eda59c"
     chip = QLabel(f"{label} {amount}")
     chip.setStyleSheet(
-        f"QLabel {{ background:{bg}; color:{fg}; border:1px solid {'#315b41' if pos else '#6b3838'};"
+        f"QLabel {{ background:{bg}; color:{fg}; border:1px solid {'#3c5230' if pos else '#6e322b'};"
         " border-radius:6px; padding:2px 7px; font-size:11px; font-weight:bold; }}"
     )
     chip.setToolTip(f"{label} {amount}")
@@ -216,7 +216,7 @@ def _mutation_card(text: str, tip: str, defect: bool = False) -> QWidget:
     card = QWidget()
     card.setObjectName("mutationCard")
     card.setStyleSheet(
-        "QWidget#mutationCard { background:#101024; border:1px solid #1e1e38; border-radius:4px; }"
+        "QWidget#mutationCard { background:#16140f; border:1px solid #24201a; border-radius:4px; }"
     )
     layout = QVBoxLayout(card)
     layout.setContentsMargins(6, 4, 6, 4)
@@ -242,7 +242,7 @@ def _mutation_card(text: str, tip: str, defect: bool = False) -> QWidget:
     if note_parts:
         note = QLabel("  |  ".join(note_parts))
         note.setWordWrap(True)
-        note.setStyleSheet("color:#8a8aa5; font-size:10px;")
+        note.setStyleSheet("color:#82a9c8; font-size:10px;")
         layout.addWidget(note)
 
     card.setToolTip(tip)
@@ -264,7 +264,7 @@ def _game_tag_badge(text: str) -> QLabel:
     tag_text = str(text or "").strip()
     badge = QLabel(tag_text)
     color = QColor(_game_tag_color(tag_text))
-    fg = "#111111" if color.lightness() >= 140 else "#f5f7ff"
+    fg = "#100e0b" if color.lightness() >= 140 else "#efe8d9"
     badge.setStyleSheet(
         f"color:{fg}; background:{color.name()}; border:1px solid {color.darker(140).name()};"
         " border-radius:2px; padding:1px 6px; font-size:10px; font-weight:bold;"
@@ -301,7 +301,7 @@ class CatDetailPanel(QWidget):
         self._scroll.setFrameShape(QFrame.NoFrame)
         self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self._scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-        self._scroll.setStyleSheet("QScrollArea { border:none; background:#0a0a18; }")
+        self._scroll.setStyleSheet("QScrollArea { border:none; background:#100e0b; }")
         self._content = QWidget()
         self._scroll.setWidget(self._content)
         outer.addWidget(self._scroll)
@@ -417,7 +417,7 @@ class CatDetailPanel(QWidget):
         name_row = QHBoxLayout()
         nl = QLabel(cat.name); nl.setStyleSheet(_NAME_STYLE)
         gl = QLabel(cat.gender_display)
-        gl.setStyleSheet("color:#7ac; font-size:12px; font-weight:bold;")
+        gl.setStyleSheet("color:#82a9c8; font-size:12px; font-weight:bold;")
         name_row.addWidget(nl); name_row.addWidget(gl); name_row.addStretch()
         if getattr(cat, "name_tag", ""):
             name_row.addWidget(_game_tag_badge(str(cat.name_tag).strip()))
@@ -428,7 +428,7 @@ class CatDetailPanel(QWidget):
         # Stats: compact grid with shared Base / Mod / Total row labels.
         id_col.addSpacing(4)
         stats_box = QWidget()
-        stats_box.setStyleSheet("background:#101024; border:1px solid #1e1e38; border-radius:4px;")
+        stats_box.setStyleSheet("background:#16140f; border:1px solid #24201a; border-radius:4px;")
         stats_grid = QGridLayout(stats_box)
         stats_grid.setContentsMargins(6, 4, 6, 4)
         stats_grid.setHorizontalSpacing(6)
@@ -436,7 +436,7 @@ class CatDetailPanel(QWidget):
         stats_box.setMinimumWidth(280)
 
         corner = QLabel("")
-        corner.setStyleSheet("color:#888; font-size:9px;")
+        corner.setStyleSheet("color:#a0968a; font-size:9px;")
         stats_grid.addWidget(corner, 0, 0)
         stats_grid.setColumnMinimumWidth(0, 34)
 
@@ -452,18 +452,18 @@ class CatDetailPanel(QWidget):
                     head.setToolTip(stat_name)
                 else:
                     head = QLabel(stat_name)
-                    head.setStyleSheet("color:#888; font-size:9px; font-weight:bold;")
+                    head.setStyleSheet("color:#a0968a; font-size:9px; font-weight:bold;")
                     head.setAlignment(Qt.AlignCenter)
             else:
                 head = QLabel(stat_name)
-                head.setStyleSheet("color:#888; font-size:9px; font-weight:bold;")
+                head.setStyleSheet("color:#a0968a; font-size:9px; font-weight:bold;")
                 head.setAlignment(Qt.AlignCenter)
             stats_grid.addWidget(head, 0, col)
             stats_grid.setColumnMinimumWidth(col, 28)
 
         for row, label in enumerate((_tr("cat_detail.base"), _tr("cat_detail.mod"), _tr("cat_detail.total")), start=1):
             row_lbl = QLabel(label)
-            row_lbl.setStyleSheet("color:#777; font-size:9px; font-weight:bold;")
+            row_lbl.setStyleSheet("color:#756d61; font-size:9px; font-weight:bold;")
             stats_grid.addWidget(row_lbl, row, 0)
 
         for col, stat_name in enumerate(STAT_NAMES, start=1):
@@ -471,13 +471,13 @@ class CatDetailPanel(QWidget):
             total = cat.total_stats[stat_name]
             delta = total - base
             delta_sign = "+" if delta > 0 else ""
-            delta_color = "#5a9" if delta > 0 else ("#c55" if delta < 0 else "#888")
-            base_bg = STAT_COLORS.get(base, QColor(45, 45, 60)).name()
-            total_bg = STAT_COLORS.get(total, QColor(45, 45, 60)).name()
+            delta_color = "#72ad9f" if delta > 0 else ("#a54b40" if delta < 0 else "#a0968a")
+            base_bg = STAT_COLORS.get(base, QColor(56, 51, 42)).name()
+            total_bg = STAT_COLORS.get(total, QColor(56, 51, 42)).name()
 
             base_lbl = QLabel(str(base))
             base_lbl.setStyleSheet(
-                f"background:{base_bg}; color:#fff; font-size:9px; font-weight:bold;"
+                f"background:{base_bg}; color:#efe8d9; font-size:9px; font-weight:bold;"
                 "border-radius:3px; padding:1px 4px;"
             )
             base_lbl.setAlignment(Qt.AlignCenter)
@@ -485,7 +485,7 @@ class CatDetailPanel(QWidget):
 
             mod_lbl = QLabel(f"{delta_sign}{delta}")
             mod_lbl.setStyleSheet(
-                f"background:{'#183820' if delta > 0 else ('#3a1818' if delta < 0 else '#101024')};"
+                f"background:{'#243020' if delta > 0 else ('#3b1f1b' if delta < 0 else '#16140f')};"
                 f"color:{delta_color}; font-size:9px; border-radius:3px; padding:1px 4px;"
             )
             mod_lbl.setAlignment(Qt.AlignCenter)
@@ -493,7 +493,7 @@ class CatDetailPanel(QWidget):
 
             total_lbl = QLabel(str(total))
             total_lbl.setStyleSheet(
-                f"background:{total_bg}; color:#fff; font-size:9px; font-weight:bold;"
+                f"background:{total_bg}; color:#efe8d9; font-size:9px; font-weight:bold;"
                 "border-radius:3px; padding:1px 4px;"
             )
             total_lbl.setAlignment(Qt.AlignCenter)
@@ -504,7 +504,7 @@ class CatDetailPanel(QWidget):
         # Attributes: quick-read combat traits that matter for adventure cats.
         id_col.addWidget(_sec("ATTRIBUTES"))
         attr_box = QWidget()
-        attr_box.setStyleSheet("background:#101024; border:1px solid #1e1e38; border-radius:4px;")
+        attr_box.setStyleSheet("background:#16140f; border:1px solid #24201a; border-radius:4px;")
         attr_grid = QGridLayout(attr_box)
         attr_grid.setContentsMargins(6, 4, 6, 4)
         attr_grid.setHorizontalSpacing(6)
@@ -513,7 +513,7 @@ class CatDetailPanel(QWidget):
 
         def _attr_chip(label: str, value: str, color: QColor, tooltip: str) -> QLabel:
             chip = QLabel(f"{label}: {value}")
-            fg = "#111111" if color.lightness() >= 140 else "#f5f7ff"
+            fg = "#100e0b" if color.lightness() >= 140 else "#efe8d9"
             chip.setStyleSheet(
                 f"background:{color.name()}; color:{fg}; font-size:9px; font-weight:bold;"
                 "border-radius:3px; padding:2px 5px;"
@@ -527,7 +527,7 @@ class CatDetailPanel(QWidget):
         inbred_label = _trait_label_from_value("inbredness", cat.inbredness) or "unknown"
         sexuality_raw = str(getattr(cat, "sexuality", "") or "").strip() or "unknown"
         sexuality_label = sexuality_raw.title() if sexuality_raw != "unknown" else "Unknown"
-        sexuality_color = QColor(72, 100, 140) if sexuality_raw != "unknown" else QColor(80, 80, 95)
+        sexuality_color = QColor(168, 90, 53) if sexuality_raw != "unknown" else QColor(75, 69, 57)
 
         attr_specs = [
             (
@@ -587,18 +587,18 @@ class CatDetailPanel(QWidget):
         if self._show_lineage:
             tree_btn = QPushButton(_tr("cat_detail.family_tree"))
             tree_btn.setStyleSheet(
-                "QPushButton { color:#5a8aaa; background:transparent; border:1px solid #252545;"
+                "QPushButton { color:#4b6d89; background:transparent; border:1px solid #2c2821;"
                 " padding:3px 8px; border-radius:4px; font-size:10px; }"
-                "QPushButton:hover { background:#131328; }")
+                "QPushButton:hover { background:#16140f; }")
             tree_btn.clicked.connect(lambda: LineageDialog(cat, self, navigate_fn=_navigate).exec())
             id_col.addWidget(tree_btn)
 
         # Blacklist toggle button
         blacklist_btn = QPushButton(_tr("cat_detail.include_in_breeding") if not cat.is_blacklisted else _tr("cat_detail.exclude_from_breeding"))
         blacklist_btn.setStyleSheet(
-            "QPushButton { color:#888; background:transparent; border:1px solid #252545;"
+            "QPushButton { color:#a0968a; background:transparent; border:1px solid #2c2821;"
             " padding:3px 8px; border-radius:4px; font-size:10px; }"
-            "QPushButton:hover { background:#131328; color:#ddd; }")
+            "QPushButton:hover { background:#16140f; color:#efe8d9; }")
         def _toggle_blacklist():
             cat.is_blacklisted = not cat.is_blacklisted
             if cat.is_blacklisted:
@@ -622,9 +622,9 @@ class CatDetailPanel(QWidget):
         # Must breed toggle button
         must_breed_btn = QPushButton(_tr("cat_detail.must_breed") if cat.must_breed else _tr("cat_detail.normal_priority"))
         must_breed_btn.setStyleSheet(
-            "QPushButton { color:#888; background:transparent; border:1px solid #252545;"
+            "QPushButton { color:#a0968a; background:transparent; border:1px solid #2c2821;"
             " padding:3px 8px; border-radius:4px; font-size:10px; }"
-            "QPushButton:hover { background:#131328; color:#ddd; }")
+            "QPushButton:hover { background:#16140f; color:#efe8d9; }")
         def _toggle_must_breed():
             cat.must_breed = not cat.must_breed
             if cat.must_breed:
@@ -745,7 +745,7 @@ class CatDetailPanel(QWidget):
             if gparents:
                 gp_names = "  ·  ".join(gp.short_name for gp in gparents)
                 gl2 = QLabel(gp_names)
-                gl2.setStyleSheet("color:#555; font-size:10px;")
+                gl2.setStyleSheet("color:#4b4539; font-size:10px;")
                 anc.addWidget(gl2)
 
             anc.addStretch()
@@ -764,7 +764,7 @@ class CatDetailPanel(QWidget):
                 for i in range(hl.layout().count() - 1):  # tint hater chips red
                     w = hl.layout().itemAt(i).widget()
                     if w:
-                        w.setStyleSheet(w.styleSheet().replace("background:#252545", "background:#452020"))
+                        w.setStyleSheet(w.styleSheet().replace("background:#2c2821", "background:#3b1f1b"))
                 rel.addWidget(hl)
             rel.addStretch()
             root.addLayout(rel)
@@ -790,7 +790,7 @@ class CatDetailPanel(QWidget):
             nl.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
             hdr.addWidget(nl)
             gl = QLabel(cat.gender_display)
-            gl.setStyleSheet("color:#7ac; font-size:12px; font-weight:bold;")
+            gl.setStyleSheet("color:#82a9c8; font-size:12px; font-weight:bold;")
             hdr.addWidget(gl)
             if getattr(cat, "name_tag", ""):
                 hdr.addWidget(_game_tag_badge(str(cat.name_tag).strip()))
@@ -799,7 +799,7 @@ class CatDetailPanel(QWidget):
             hdr.addWidget(rl)
             if cat is not b:
                 x = QLabel("×")
-                x.setStyleSheet("color:#444; font-size:14px; padding:0 10px;")
+                x.setStyleSheet("color:#4b4539; font-size:14px; padding:0 10px;")
                 hdr.addWidget(x)
 
         hdr.addStretch()
@@ -811,7 +811,7 @@ class CatDetailPanel(QWidget):
         stim_box.setValue(max(-100, min(200, int(self._pair_stimulation))))
         stim_box.setFixedWidth(64)
         stim_box.setStyleSheet(
-            "QSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:2px 6px; font-size:11px; }"
         )
         def _set_pair_stimulation(value: int):
@@ -864,16 +864,16 @@ class CatDetailPanel(QWidget):
                     h.setToolTip(stat)
                 else:
                     h = QLabel(stat)
-                    h.setStyleSheet("color:#555; font-size:9px; font-weight:bold;")
+                    h.setStyleSheet("color:#4b4539; font-size:9px; font-weight:bold;")
                     h.setAlignment(Qt.AlignCenter)
             else:
                 h = QLabel(stat)
-                h.setStyleSheet("color:#555; font-size:9px; font-weight:bold;")
+                h.setStyleSheet("color:#4b4539; font-size:9px; font-weight:bold;")
                 h.setAlignment(Qt.AlignCenter)
             grid.addWidget(h, 0, j + 1)
         sum_col = len(STAT_NAMES) + 1
         sh = QLabel(_tr("cat_detail.sum"))
-        sh.setStyleSheet("color:#455; font-size:9px; font-weight:bold;")
+        sh.setStyleSheet("color:#4b4539; font-size:9px; font-weight:bold;")
         sh.setAlignment(Qt.AlignCenter)
         grid.addWidget(sh, 0, sum_col)
 
@@ -888,18 +888,18 @@ class CatDetailPanel(QWidget):
 
             if is_cat:
                 name_lbl = QLabel(cat.name)
-                name_lbl.setStyleSheet("color:#ddd; font-size:11px; font-weight:bold;")
+                name_lbl.setStyleSheet("color:#efe8d9; font-size:11px; font-weight:bold;")
                 gen_lbl  = QLabel(cat.gender_display)
                 gen_lbl.setFixedWidth(20)
                 gen_lbl.setAlignment(Qt.AlignCenter)
                 gen_lbl.setStyleSheet(
-                    "color:#fff; background:#253555; border-radius:4px;"
+                    "color:#efe8d9; background:#38332a; border-radius:4px;"
                     " font-size:10px; font-weight:bold;")
                 lbl_hb.addWidget(name_lbl)
                 lbl_hb.addWidget(gen_lbl)
             else:
                 off_lbl = QLabel(_tr("cat_detail.offspring"))
-                off_lbl.setStyleSheet("color:#555; font-size:10px; font-style:italic;")
+                off_lbl.setStyleSheet("color:#4b4539; font-size:10px; font-style:italic;")
                 lbl_hb.addWidget(off_lbl)
 
             lbl_hb.addStretch()
@@ -909,17 +909,17 @@ class CatDetailPanel(QWidget):
             for j, stat in enumerate(STAT_NAMES):
                 if is_cat:
                     val  = cat.base_stats[stat]
-                    c    = STAT_COLORS.get(val, QColor(100, 100, 115))
+                    c    = STAT_COLORS.get(val, QColor(117, 109, 97))
                     cell = QLabel(str(val))
                     cell.setAlignment(Qt.AlignCenter)
                     cell.setStyleSheet(
                         f"background:rgb({c.red()},{c.green()},{c.blue()});"
-                        f"color:#fff; font-size:11px; font-weight:bold;"
+                        f"color:#efe8d9; font-size:11px; font-weight:bold;"
                         f"border-radius:2px; padding:2px 6px;")
                 else:
                     va, vb = a.base_stats[stat], b.base_stats[stat]
                     lo, hi = min(va, vb), max(va, vb)
-                    c      = STAT_COLORS.get(hi, QColor(100, 100, 115))
+                    c      = STAT_COLORS.get(hi, QColor(117, 109, 97))
                     text   = f"{lo}–{hi}" if lo != hi else str(lo)
                     cell   = QLabel(text)
                     cell.setAlignment(Qt.AlignCenter)
@@ -932,12 +932,12 @@ class CatDetailPanel(QWidget):
             if is_cat:
                 sv = sum(cat.base_stats.values())
                 sc = QLabel(str(sv))
-                sc.setStyleSheet("color:#aaa; font-size:11px; font-weight:bold;")
+                sc.setStyleSheet("color:#a0968a; font-size:11px; font-weight:bold;")
             else:
                 lo_s = sum(min(a.base_stats[st], b.base_stats[st]) for st in STAT_NAMES)
                 hi_s = sum(max(a.base_stats[st], b.base_stats[st]) for st in STAT_NAMES)
                 sc = QLabel(f"{lo_s}–{hi_s}" if lo_s != hi_s else str(lo_s))
-                sc.setStyleSheet("color:#777; font-size:11px; font-weight:bold;")
+                sc.setStyleSheet("color:#756d61; font-size:11px; font-weight:bold;")
             sc.setAlignment(Qt.AlignCenter)
             grid.addWidget(sc, row_num, sum_col)
 
@@ -969,7 +969,7 @@ class CatDetailPanel(QWidget):
             color = _trait_level_color(text)
             chip.setStyleSheet(
                 f"QLabel {{ background:rgb({color.red()},{color.green()},{color.blue()}); "
-                f"color:#fff; border-radius:6px; padding:2px 7px; font-size:11px; }}"
+                f"color:#efe8d9; border-radius:6px; padding:2px 7px; font-size:11px; }}"
             )
             return chip
 
@@ -982,11 +982,11 @@ class CatDetailPanel(QWidget):
             vb = getattr(b, field, None)
             row = QHBoxLayout()
             row.setSpacing(5)
-            row.addWidget(QLabel(f"{title}:", styleSheet="color:#555; font-size:10px;"))
+            row.addWidget(QLabel(f"{title}:", styleSheet="color:#4b4539; font-size:10px;"))
             row.addWidget(_trait_chip(_trait_text(field, va)))
-            row.addWidget(QLabel("x", styleSheet="color:#444; font-size:10px;"))
+            row.addWidget(QLabel("x", styleSheet="color:#4b4539; font-size:10px;"))
             row.addWidget(_trait_chip(_trait_text(field, vb)))
-            row.addWidget(QLabel("->", styleSheet="color:#666; font-size:10px;"))
+            row.addWidget(QLabel("->", styleSheet="color:#756d61; font-size:10px;"))
             row.addWidget(_trait_chip(_offspring_trait_text(field, va, vb)))
             row.addStretch()
             trait_col.addLayout(row)
@@ -1001,7 +1001,7 @@ class CatDetailPanel(QWidget):
         ab_col.addWidget(_sec("ABILITIES"))
         for cat in (a, b):
             if cat.abilities or cat.passive_abilities or cat.disorders:
-                ab_col.addWidget(QLabel(f"{cat.name}:", styleSheet="color:#555; font-size:10px;"))
+                ab_col.addWidget(QLabel(f"{cat.name}:", styleSheet="color:#4b4539; font-size:10px;"))
                 _pt = getattr(cat, "passive_tiers", {})
                 ability_items = [
                     (base if tier == 1 else f"{base}+",
@@ -1033,13 +1033,13 @@ class CatDetailPanel(QWidget):
                 mu_col.addWidget(_sec("MUTATIONS"))
                 for cat in (a, b):
                     if cat.mutations:
-                        mu_col.addWidget(QLabel(f"{cat.name}:", styleSheet="color:#555; font-size:10px;"))
+                        mu_col.addWidget(QLabel(f"{cat.name}:", styleSheet="color:#4b4539; font-size:10px;"))
                         mu_col.addWidget(_mutation_cards_block(cat.mutation_chip_items))
             if a.defects or b.defects:
                 mu_col.addWidget(_sec("BIRTH DEFECTS"))
                 for cat in (a, b):
                     if cat.defects:
-                        mu_col.addWidget(QLabel(f"{cat.name}:", styleSheet="color:#555; font-size:10px;"))
+                        mu_col.addWidget(QLabel(f"{cat.name}:", styleSheet="color:#4b4539; font-size:10px;"))
                         mu_col.addWidget(_mutation_cards_block(cat.defect_chip_items, defect=True))
             mu_col.addStretch()
             mid.addLayout(mu_col)
@@ -1079,7 +1079,7 @@ class CatDetailPanel(QWidget):
 
         active_label = QLabel(
             f"Active spell candidates  ({active_pct:.0f}% first, {active2_pct:.0f}% second)",
-            styleSheet="color:#555; font-size:10px;",
+            styleSheet="color:#4b4539; font-size:10px;",
         )
         inh.addWidget(active_label)
         if active_candidates:
@@ -1089,7 +1089,7 @@ class CatDetailPanel(QWidget):
 
         passive_label = QLabel(
             f"Passive candidates  ({passive_pct:.0f}% chance)",
-            styleSheet="color:#555; font-size:10px;",
+            styleSheet="color:#4b4539; font-size:10px;",
         )
         inh.addWidget(passive_label)
         if passive_candidates:
@@ -1100,7 +1100,7 @@ class CatDetailPanel(QWidget):
         # ── Trait inheritance probabilities ──
         trait_probs = _trait_inheritance_probabilities(a, b, stim)
         if trait_probs:
-            inh.addWidget(QLabel(_tr("cat_detail.trait_inheritance"), styleSheet="color:#555; font-size:10px;"))
+            inh.addWidget(QLabel(_tr("cat_detail.trait_inheritance"), styleSheet="color:#4b4539; font-size:10px;"))
             prob_chips: list[tuple[str, str]] = []
             for display, category, prob, detail in trait_probs:
                 pct = prob * 100
@@ -1114,34 +1114,34 @@ class CatDetailPanel(QWidget):
         compat = game_compatibility(a, b)
         compat_row = QHBoxLayout()
         compat_row.setSpacing(8)
-        compat_row.addWidget(QLabel("Compatibility:", styleSheet="color:#555; font-size:10px;"))
+        compat_row.addWidget(QLabel("Compatibility:", styleSheet="color:#4b4539; font-size:10px;"))
         compat_val = f"{compat:.2f}"
         if compat < 0.05:
-            compat_bg = "#6a2a2a"
+            compat_bg = "#6e322b"
             compat_note = "will not breed"
         elif compat < 0.15:
-            compat_bg = "#5a4a2a"
+            compat_bg = "#6d5520"
             compat_note = "low"
         elif compat < 0.40:
-            compat_bg = "#3a3a2a"
+            compat_bg = "#38332a"
             compat_note = "moderate"
         else:
-            compat_bg = "#2a3a2a"
+            compat_bg = "#38332a"
             compat_note = "high"
         compat_chip = _chip(f"{compat_val} ({compat_note})")
         compat_chip.setStyleSheet(
-            f"QLabel {{ background:{compat_bg}; color:#ddd; border-radius:6px;"
+            f"QLabel {{ background:{compat_bg}; color:#efe8d9; border-radius:6px;"
             f" padding:2px 7px; font-size:11px; }}")
         compat_row.addWidget(compat_chip)
         success = breeding_success_chance(compat)
         if success > 0:
             success_chip = _chip(f"~{success*100:.1f}% success/attempt")
             success_chip.setStyleSheet(
-                "QLabel { background:#1a2a3a; color:#8ab; border-radius:6px;"
+                "QLabel { background:#2c2821; color:#82a9c8; border-radius:6px;"
                 " padding:2px 7px; font-size:11px; }")
             compat_row.addWidget(success_chip)
         compat_tip = QLabel("(?)")
-        compat_tip.setStyleSheet("color:#555; font-size:10px;")
+        compat_tip.setStyleSheet("color:#4b4539; font-size:10px;")
         compat_tip.setToolTip(
             "Game formula: 0.15 × CHA × Libido × Lover × Sexuality\n"
             "Pairs below 0.05 are rejected by the game.\n"
@@ -1156,18 +1156,18 @@ class CatDetailPanel(QWidget):
         disorder_ch, part_defect_ch, combined_ch = _malady_breakdown(coi)
         risk_row = QHBoxLayout()
         risk_row.setSpacing(8)
-        risk_row.addWidget(QLabel("Risk:", styleSheet="color:#555; font-size:10px;"))
+        risk_row.addWidget(QLabel("Risk:", styleSheet="color:#4b4539; font-size:10px;"))
 
         def _risk_chip(text: str, value: float) -> QLabel:
             c = _chip(text)
             if value > 0.10:
-                bg = "#6a2a2a"
+                bg = "#6e322b"
             elif value > 0.03:
-                bg = "#5a4a2a"
+                bg = "#6d5520"
             else:
-                bg = "#2a3a2a"
+                bg = "#38332a"
             c.setStyleSheet(
-                f"QLabel {{ background:{bg}; color:#ddd; border-radius:6px;"
+                f"QLabel {{ background:{bg}; color:#efe8d9; border-radius:6px;"
                 f" padding:2px 7px; font-size:11px; }}")
             return c
 
@@ -1183,16 +1183,16 @@ class CatDetailPanel(QWidget):
                 dis_chips.append(f"15% from {a.name} ({', '.join(dis_info['disorders_a'])})")
             if dis_info["disorders_b"]:
                 dis_chips.append(f"15% from {b.name} ({', '.join(dis_info['disorders_b'])})")
-            risk_row.addWidget(QLabel("|", styleSheet="color:#333; font-size:10px;"))
+            risk_row.addWidget(QLabel("|", styleSheet="color:#38332a; font-size:10px;"))
             for dt in dis_chips:
                 dc = _chip(dt)
                 dc.setStyleSheet(
-                    "QLabel { background:#4a3a2a; color:#dda; border-radius:6px;"
+                    "QLabel { background:#6d3b23; color:#f0d48f; border-radius:6px;"
                     " padding:2px 7px; font-size:11px; }")
                 risk_row.addWidget(dc)
 
         disorder_tip = QLabel("(?)")
-        disorder_tip.setStyleSheet("color:#555; font-size:10px;")
+        disorder_tip.setStyleSheet("color:#4b4539; font-size:10px;")
         disorder_tip.setToolTip(
             "Inbred disorder: base 2%, scales above 0.20 CoI\n"
             "Part defect: 0 below 0.05 CoI, then 1.5× CoI\n"
@@ -1230,14 +1230,14 @@ class CatDetailPanel(QWidget):
         bp_table.setWordWrap(False)
         bp_table.setStyleSheet("""
             QTableWidget {
-                background:#0d0d1c; alternate-background-color:#131326;
-                color:#ddd; border:1px solid #26264a; font-size:11px;
+                background:#100e0b; alternate-background-color:#16140f;
+                color:#efe8d9; border:1px solid #2c2821; font-size:11px;
             }
             QTableWidget::item { padding:2px 4px; }
             QHeaderView::section {
-                background:#16213e; color:#888; padding:4px 3px;
-                border:none; border-bottom:1px solid #1e1e38;
-                border-right:1px solid #16213e; font-size:10px; font-weight:bold;
+                background:#24201a; color:#a0968a; padding:4px 3px;
+                border:none; border-bottom:1px solid #24201a;
+                border-right:1px solid #24201a; font-size:10px; font-weight:bold;
             }
         """)
         bp_hh = bp_table.horizontalHeader()
@@ -1248,11 +1248,11 @@ class CatDetailPanel(QWidget):
             bp_vh.setSectionResizeMode(row, QHeaderView.ResizeToContents)
         for col_idx, row in enumerate(breakpoint_info["rows"]):
             status_color = {
-                "locked": QColor(98, 194, 135),
-                "can hit 7": QColor(143, 201, 230),
-                "one step off": QColor(216, 181, 106),
-                "stalled": QColor(190, 145, 40),
-            }.get(row["status"], QColor(120, 120, 135))
+                "locked": QColor(147, 184, 111),
+                "can hit 7": QColor(185, 208, 226),
+                "one step off": QColor(220, 171, 72),
+                "stalled": QColor(168, 130, 46),
+            }.get(row["status"], QColor(117, 109, 97))
             range_item = QTableWidgetItem(f"{row['lo']}-{row['hi']}" if row["lo"] != row["hi"] else str(row["lo"]))
             exp_item = QTableWidgetItem(f"{row['expected']:.1f}")
             status_item = QTableWidgetItem(row["status"])
@@ -1311,11 +1311,11 @@ class CatDetailPanel(QWidget):
             shown_preview = True
             row = QHBoxLayout()
             row.setSpacing(5)
-            row.addWidget(QLabel(f"{title}:", styleSheet="color:#555; font-size:10px;"))
+            row.addWidget(QLabel(f"{title}:", styleSheet="color:#4b4539; font-size:10px;"))
             row.addWidget(_chip(" / ".join(a_names) if a_names else "Base"))
-            row.addWidget(QLabel("x", styleSheet="color:#444; font-size:10px;"))
+            row.addWidget(QLabel("x", styleSheet="color:#4b4539; font-size:10px;"))
             row.addWidget(_chip(" / ".join(b_names) if b_names else "Base"))
-            row.addWidget(QLabel("->", styleSheet="color:#666; font-size:10px;"))
+            row.addWidget(QLabel("->", styleSheet="color:#756d61; font-size:10px;"))
             row.addWidget(_chip(_appearance_preview_text(a_names, b_names)))
             row.addStretch()
             app_col.addLayout(row)
@@ -1370,11 +1370,11 @@ class LineageDialog(QDialog):
         self.setWindowTitle(_tr("family_tree.title", name=cat.name))
         self.setMinimumSize(700, 400)
         self.setStyleSheet(
-            "QDialog { background:#0a0a18; }"
-            "QScrollArea { border:none; background:#0a0a18; }"
-            "QPushButton { background:#1e1e38; color:#ccc; border:1px solid #2a2a4a;"
+            "QDialog { background:#100e0b; }"
+            "QScrollArea { border:none; background:#100e0b; }"
+            "QPushButton { background:#24201a; color:#cfc6b4; border:1px solid #2c2821;"
             " padding:5px 14px; border-radius:4px; font-size:11px; }"
-            "QPushButton:hover { background:#252555; }"
+            "QPushButton:hover { background:#2c2821; }"
         )
 
         outer = QVBoxLayout(self)
@@ -1387,17 +1387,17 @@ class LineageDialog(QDialog):
                 btn = QPushButton(_tr("family_tree.unknown"))
                 btn.setEnabled(False)
                 btn.setStyleSheet(
-                    "QPushButton { color:#252535; font-size:10px; padding:6px 10px;"
-                    " background:#0d0d1c; border:1px solid #141424; border-radius:5px; }")
+                    "QPushButton { color:#2c2821; font-size:10px; padding:6px 10px;"
+                    " background:#100e0b; border:1px solid #16140f; border-radius:5px; }")
             else:
                 line2 = cat_obj.gender_display
                 if cat_obj.room_display:
                     line2 += f"  {cat_obj.room_display}"
-                bg     = "#1a2840" if highlight else ("#0e0e1a" if dim else "#121222")
-                border = "#3060a0" if highlight else ("#1a1a28" if dim else "#222238")
-                col    = "#ddd"    if not dim    else "#333"
+                bg     = "#2c2821" if highlight else ("#100e0b" if dim else "#16140f")
+                border = "#a85a35" if highlight else ("#1c1914" if dim else "#24201a")
+                col    = "#efe8d9"    if not dim    else "#38332a"
                 can_nav = navigate_fn is not None and cat_obj is not cat
-                hover  = "#1d3560" if can_nav else bg
+                hover  = "#3a2418" if can_nav else bg
                 btn = QPushButton(f"{cat_obj.name}\n{line2}")
                 btn.setStyleSheet(
                     f"QPushButton {{ color:{col}; font-size:10px; padding:6px 10px;"
@@ -1417,7 +1417,7 @@ class LineageDialog(QDialog):
             lbl = QLabel(text)
             # letter-spacing is not a Qt QSS property — apply via QFont.
             lbl.setStyleSheet(
-                "color:#333; font-size:9px; font-weight:bold;"
+                "color:#38332a; font-size:9px; font-weight:bold;"
                 " min-width:90px;")
             f = lbl.font()
             f.setLetterSpacing(QFont.AbsoluteSpacing, 1.0)
@@ -1458,14 +1458,14 @@ class LineageDialog(QDialog):
             if len(children) > 8:
                 outer.addWidget(
                     QLabel(_tr("family_tree.more_children", count=len(children)-8),
-                           styleSheet="color:#444; font-size:10px; padding-left:100px;"))
+                           styleSheet="color:#4b4539; font-size:10px; padding-left:100px;"))
         if grandchildren:
             unique_gc = list({id(g): g for g in grandchildren}.values())
             make_gen_row(_tr("family_tree.lineage_grandchildren"), unique_gc[:8])
             if len(unique_gc) > 8:
                 outer.addWidget(
                     QLabel(_tr("family_tree.more_grandchildren", count=len(unique_gc)-8),
-                           styleSheet="color:#444; font-size:10px; padding-left:100px;"))
+                           styleSheet="color:#4b4539; font-size:10px; padding-left:100px;"))
 
         outer.addStretch()
         close_btn = QPushButton(_tr("family_tree.close"))

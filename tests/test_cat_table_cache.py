@@ -78,13 +78,14 @@ def test_focus_change_keeps_cache_but_updates_focus_cells(model, cats):
 
 def test_compat_colours_follow_focus(model, cats):
     row = 1
-    plain = _cell(model, row, COL_STAT, Qt.BackgroundRole)
+    role = Qt.ForegroundRole
+    plain = _cell(model, row, COL_STAT, role)
     model.set_focus_cat(cats[0])
-    focused = _cell(model, row, COL_STAT, Qt.BackgroundRole)
-    expected = model._compute_data(model.index(row, COL_STAT), Qt.BackgroundRole)
+    focused = _cell(model, row, COL_STAT, role)
+    expected = model._compute_data(model.index(row, COL_STAT), role)
     assert focused.color() == expected.color()
     model.set_focus_cat(None)
-    assert _cell(model, row, COL_STAT, Qt.BackgroundRole).color() == plain.color()
+    assert _cell(model, row, COL_STAT, role).color() == plain.color()
 
 
 def test_total_stats_toggle_refreshes_stat_cells(model, cats):

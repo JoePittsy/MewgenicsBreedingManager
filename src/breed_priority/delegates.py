@@ -87,7 +87,7 @@ def _readable_text_for_bg(bg: QColor, preferred: QColor) -> QColor:
 
     if abs(_luma(preferred) - _luma(bg)) >= 0.34:
         return preferred
-    return QColor("#f0f0f0" if _luma(bg) < 0.45 else "#181820")
+    return QColor("#efe8d9" if _luma(bg) < 0.45 else "#1c1914")
 
 
 def _overflow_chip_style(index, hidden_chips: list) -> tuple[QColor, QColor]:
@@ -164,7 +164,7 @@ class _ChipOverflowPopup(QFrame):
         painter.setPen(Qt.NoPen)
         painter.setBrush(QColor(CLR_SURFACE_APP_ALT))
         painter.drawRoundedRect(self.rect(), 6, 6)
-        painter.setPen(QColor("#334466"))
+        painter.setPen(QColor("#6d3b23"))
         painter.setBrush(Qt.NoBrush)
         painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 6, 6)
 
@@ -196,7 +196,7 @@ class _HoverTooltipPopup(QFrame):
         super().__init__(None, Qt.ToolTip | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_ShowWithoutActivating, True)
         self.setStyleSheet(
-            f"QFrame {{ background:{CLR_SURFACE_APP_ALT}; border:1px solid #2c3e5a; border-radius:4px; }}"
+            f"QFrame {{ background:{CLR_SURFACE_APP_ALT}; border:1px solid #38332a; border-radius:4px; }}"
             f"QLabel {{ background:transparent; color:{CLR_TEXT_CONTENT_SECONDARY}; }}"
         )
         vb = QVBoxLayout(self)
@@ -553,8 +553,8 @@ class _HeatmapDelegate(QStyledItemDelegate):
 
 # ── Complex Weight column delegate ───────────────────────────────────────────
 
-_CW_CHIP_BG = "#163030"
-_CW_CHIP_FG = "#44ddcc"
+_CW_CHIP_BG = "#1b2d2a"
+_CW_CHIP_FG = "#a9d4c9"
 _CW_CHIP_STAR = "⭐"
 
 
@@ -635,7 +635,7 @@ class _HateRowOverlay(QWidget):
     Sits above all items (transparent to mouse), redraws on scroll/resize.
     """
 
-    _PEN_COLOR = "#bb2222"
+    _PEN_COLOR = "#6e322b"
     _PEN_WIDTH = 2
 
     def __init__(self, table):
@@ -714,7 +714,7 @@ class _NumericSortItem(QTableWidgetItem):
             return super().__lt__(other)
 
 
-_RATING_DESC_COLOR = QColor("#666677")
+_RATING_DESC_COLOR = QColor("#756d61")
 _RATING_ITEM_PADDING = 4
 
 
@@ -795,9 +795,9 @@ class _SortHighlightHeader(QHeaderView):
     """
 
     _NORMAL_BG   = QColor(CLR_SURFACE_HEADER)
-    _SORTED_BG   = QColor("#1a3060")
+    _SORTED_BG   = QColor("#3a2418")
     _NORMAL_FG   = QColor(CLR_TEXT_LABEL_UI)
-    _SORTED_FG   = QColor("#ccd8f0")
+    _SORTED_FG   = QColor("#b9d0e2")
     _BORDER_R    = QColor(CLR_SURFACE_HEADER)
     _BORDER_B    = QColor(CLR_SURFACE_HEADER_BORDER)
 
@@ -1011,10 +1011,10 @@ class _WeightSpin(QWidget):
     valueChanged = Signal(float)
 
     _BTN_STYLE = (
-        "QPushButton { color:#ccc; background:#3a3a60; border:1px solid #4a4a80;"
+        "QPushButton { color:#cfc6b4; background:#6d3b23; border:1px solid #6d3b23;"
         " font-size:10px; padding:0; }"
-        "QPushButton:hover { background:#5050a0; }"
-        "QPushButton:pressed { background:#6060c0; }"
+        "QPushButton:hover { background:#4b6d89; }"
+        "QPushButton:pressed { background:#4b6d89; }"
     )
     _LBL_BASE = (
         f"background:{CLR_SURFACE_APP_ALT};"
@@ -1162,11 +1162,11 @@ class _ConfirmDialog(QDialog):
         self.setStyleSheet(
             f"QDialog {{ background:{CLR_SURFACE_APP_MAIN}; }}"
             f"QLabel  {{ color:{CLR_TEXT_CONTENT_SECONDARY}; font-size:14px; background:transparent; border:none; }}"
-            "QPushButton { background:#14142e; color:#8899bb; border:1px solid #2a2a55;"
+            "QPushButton { background:#16140f; color:#82a9c8; border:1px solid #2c2821;"
             "  border-radius:4px; padding:5px 18px; font-size:14px; }"
-            "QPushButton:hover { background:#1c1c3a; color:#ccd; border-color:#4444aa; }"
-            "QPushButton#ok { background:#0e2030; color:#88aadd; border-color:#2244aa; }"
-            "QPushButton#ok:hover { background:#122840; color:#aaccff; border-color:#3366cc; }"
+            "QPushButton:hover { background:#24201a; color:#cfc6b4; border-color:#2f4658; }"
+            "QPushButton#ok { background:#24201a; color:#82a9c8; border-color:#6d3b23; }"
+            "QPushButton#ok:hover { background:#2c2821; color:#b9d0e2; border-color:#4b6d89; }"
         )
         vb = QVBoxLayout(self)
         vb.setContentsMargins(24, 20, 24, 16)

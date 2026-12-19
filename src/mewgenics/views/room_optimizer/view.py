@@ -49,13 +49,13 @@ class RoomOptimizerView(
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
+            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._cats: list[Cat] = []
         self._cache: Optional[BreedingCache] = None
@@ -82,9 +82,9 @@ class RoomOptimizerView(
         # Header
         header = QHBoxLayout()
         self._title = QLabel()
-        self._title.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         self._summary = QLabel("")
-        self._summary.setStyleSheet("color:#666; font-size:11px;")
+        self._summary.setStyleSheet("color:#756d61; font-size:11px;")
         self._summary.setWordWrap(True)
         self._summary.setMaximumHeight(50)
         self._summary.setAlignment(Qt.AlignRight | Qt.AlignTop)
@@ -105,14 +105,14 @@ class RoomOptimizerView(
         self._room_priority_panel.setStyleSheet("background:transparent;")
         self._room_priority_panel.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self._configure_rooms_tab = QWidget()
-        self._configure_rooms_tab.setStyleSheet("background:#0a0a18;")
+        self._configure_rooms_tab.setStyleSheet("background:#100e0b;")
         configure_rooms_layout = QVBoxLayout(self._configure_rooms_tab)
         configure_rooms_layout.setContentsMargins(0, 0, 0, 0)
         configure_rooms_layout.setSpacing(8)
         configure_rooms_layout.addWidget(self._room_priority_panel, 1)
         self._stat_priorities_tab = RoomOptimizerStatPrioritiesPanel(self._on_optimizer_stat_priority_changed)
         self._setup_tab = QWidget()
-        self._setup_tab.setStyleSheet("background:#0a0a18;")
+        self._setup_tab.setStyleSheet("background:#100e0b;")
         self._setup_tab_layout = QVBoxLayout(self._setup_tab)
         self._setup_tab_layout.setContentsMargins(0, 0, 0, 0)
         self._setup_tab_layout.setSpacing(8)
@@ -120,7 +120,7 @@ class RoomOptimizerView(
         self._setup_splitter = QSplitter(Qt.Horizontal)
         self._setup_splitter.setObjectName("room_optimizer_setup_splitter")
         self._setup_splitter.setChildrenCollapsible(False)
-        self._setup_splitter.setStyleSheet("QSplitter::handle:horizontal { background:#1e1e38; }")
+        self._setup_splitter.setStyleSheet("QSplitter::handle:horizontal { background:#24201a; }")
         self._setup_tab_layout.addWidget(self._setup_splitter, 1)
 
         controls_wrap = QScrollArea()
@@ -153,13 +153,13 @@ class RoomOptimizerView(
         self._min_stats_box_layout.setContentsMargins(0, 0, 0, 0)
         self._min_stats_box_layout.setSpacing(6)
         self._min_stats_label = QLabel()
-        self._min_stats_label.setStyleSheet("color:#888; font-size:11px;")
+        self._min_stats_label.setStyleSheet("color:#a0968a; font-size:11px;")
         self._min_stats_box_layout.addWidget(self._min_stats_label)
         self._min_stats_input = QLineEdit()
         self._min_stats_input.setPlaceholderText("")
         self._min_stats_input.setFixedWidth(60)
         self._min_stats_input.setStyleSheet(
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._min_stats_input.textChanged.connect(lambda _: self._save_session_state())
@@ -172,13 +172,13 @@ class RoomOptimizerView(
         self._max_risk_box_layout.setContentsMargins(0, 0, 0, 0)
         self._max_risk_box_layout.setSpacing(6)
         self._max_risk_label = QLabel()
-        self._max_risk_label.setStyleSheet("color:#888; font-size:11px;")
+        self._max_risk_label.setStyleSheet("color:#a0968a; font-size:11px;")
         self._max_risk_box_layout.addWidget(self._max_risk_label)
         self._max_risk_input = QLineEdit()
         self._max_risk_input.setPlaceholderText("")
         self._max_risk_input.setFixedWidth(60)
         self._max_risk_input.setStyleSheet(
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._max_risk_input.textChanged.connect(lambda _: self._save_session_state())
@@ -190,7 +190,7 @@ class RoomOptimizerView(
             "menu.settings.optimizer_search_settings.summary",
             default="Shared annealing settings live in Settings and apply to both planners.",
         ))
-        self._shared_search_note.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._shared_search_note.setStyleSheet("color:#82a9c8; font-size:11px;")
         self._shared_search_note.setWordWrap(True)
         self._setup_controls_layout.addWidget(self._shared_search_note)
 
@@ -199,10 +199,10 @@ class RoomOptimizerView(
         self._mode_toggle_btn.setChecked(False)
         self._mode_toggle_btn.setToolTip("")
         self._mode_toggle_btn.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#3a2f54; color:#ddd; border:1px solid #6a5a9a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#38332a; color:#efe8d9; border:1px solid #6c5a88; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._mode_toggle_btn.toggled.connect(self._on_optimizer_mode_toggled)
         self._mode_toggle_btn.toggled.connect(lambda _: self._save_session_state())
@@ -212,10 +212,10 @@ class RoomOptimizerView(
         self._minimize_variance_checkbox.setCheckable(True)
         self._minimize_variance_checkbox.setChecked(_saved_optimizer_flag("minimize_variance", True))
         self._minimize_variance_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#2a4a5a; color:#ddd; border:1px solid #4a6a7a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#2f4658; color:#efe8d9; border:1px solid #4b6d89; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(self._minimize_variance_checkbox, "room_optimizer.toggle.minimize_variance", "minimize_variance")
         self._minimize_variance_checkbox.toggled.connect(lambda _: self._save_session_state())
@@ -226,10 +226,10 @@ class RoomOptimizerView(
         self._avoid_lovers_checkbox.setChecked(_saved_optimizer_flag("avoid_lovers", True))
         self._avoid_lovers_checkbox.setToolTip(_tr("room_optimizer.tooltip.avoid_lovers"))
         self._avoid_lovers_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#5a3a2a; color:#ddd; border:1px solid #8a5a4a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#6d3b23; color:#efe8d9; border:1px solid #a85a35; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(self._avoid_lovers_checkbox, "room_optimizer.toggle.avoid_lovers", "avoid_lovers")
         self._avoid_lovers_checkbox.toggled.connect(lambda _: self._save_session_state())
@@ -240,10 +240,10 @@ class RoomOptimizerView(
         self._prefer_low_aggression_checkbox.setChecked(_saved_optimizer_flag("prefer_low_aggression", True))
         self._prefer_low_aggression_checkbox.setToolTip(_tr("room_optimizer.tooltip.prefer_low_aggression"))
         self._prefer_low_aggression_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#4a2a2a; color:#ddd; border:1px solid #7a4a4a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#3b1f1b; color:#efe8d9; border:1px solid #a54b40; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(self._prefer_low_aggression_checkbox, "room_optimizer.toggle.prefer_low_aggression", "prefer_low_aggression")
         self._prefer_low_aggression_checkbox.toggled.connect(lambda _: self._save_session_state())
@@ -254,10 +254,10 @@ class RoomOptimizerView(
         self._prefer_high_libido_checkbox.setChecked(_saved_optimizer_flag("prefer_high_libido", True))
         self._prefer_high_libido_checkbox.setToolTip(_tr("room_optimizer.tooltip.prefer_high_libido"))
         self._prefer_high_libido_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#2a4a36; color:#ddd; border:1px solid #4a7a5a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(self._prefer_high_libido_checkbox, "room_optimizer.toggle.prefer_high_libido", "prefer_high_libido")
         self._prefer_high_libido_checkbox.toggled.connect(lambda _: self._save_session_state())
@@ -268,10 +268,10 @@ class RoomOptimizerView(
         self._maximize_throughput_checkbox.setChecked(_saved_optimizer_flag("maximize_throughput", False))
         self._maximize_throughput_checkbox.setToolTip(_tr("room_optimizer.tooltip.maximize_throughput"))
         self._maximize_throughput_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#304a2a; color:#e6f6dd; border:1px solid #5b8750; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(
             self._maximize_throughput_checkbox,
@@ -294,10 +294,10 @@ class RoomOptimizerView(
             )
         )
         self._ignore_stat_priority_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#4a3a1f; color:#f6e2c1; border:1px solid #8a6f3a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#6d3b23; color:#edae8c; border:1px solid #a85a35; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(
             self._ignore_stat_priority_checkbox,
@@ -320,10 +320,10 @@ class RoomOptimizerView(
             )
         )
         self._send_kittens_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#4a3a1f; color:#f6e2c1; border:1px solid #8a6f3a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#6d3b23; color:#edae8c; border:1px solid #a85a35; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(
             self._send_kittens_checkbox,
@@ -346,10 +346,10 @@ class RoomOptimizerView(
             )
         )
         self._avoid_trait_loss_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#4a3a1f; color:#f6e2c1; border:1px solid #8a6f3a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#6d3b23; color:#edae8c; border:1px solid #a85a35; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(
             self._avoid_trait_loss_checkbox,
@@ -368,12 +368,12 @@ class RoomOptimizerView(
         self._setup_info_panel_layout.setSpacing(8)
 
         self._setup_info_title = QLabel()
-        self._setup_info_title.setStyleSheet("color:#ddd; font-size:14px; font-weight:bold;")
+        self._setup_info_title.setStyleSheet("color:#efe8d9; font-size:14px; font-weight:bold;")
         self._setup_info_title.setWordWrap(True)
         self._setup_info_panel_layout.addWidget(self._setup_info_title)
 
         self._setup_info_subtitle = QLabel("")
-        self._setup_info_subtitle.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._setup_info_subtitle.setStyleSheet("color:#82a9c8; font-size:11px;")
         self._setup_info_subtitle.setWordWrap(True)
         self._setup_info_panel_layout.addWidget(self._setup_info_subtitle)
 
@@ -382,14 +382,14 @@ class RoomOptimizerView(
         self._setup_info_browser.setFocusPolicy(Qt.NoFocus)
         self._setup_info_browser.setFrameShape(QFrame.NoFrame)
         self._setup_info_browser.setStyleSheet(
-            "QTextBrowser { background:#0d0d1c; color:#ddd; border:1px solid #26264a; "
+            "QTextBrowser { background:#100e0b; color:#efe8d9; border:1px solid #2c2821; "
             "border-radius:6px; padding:10px; }"
-            "QTextBrowser h2 { color:#f0f0ff; margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser h3 { color:#c9d6ff; margin-top: 10px; margin-bottom: 4px; }"
+            "QTextBrowser h2 { color:#efe8d9; margin-top: 4px; margin-bottom: 8px; }"
+            "QTextBrowser h3 { color:#b9d0e2; margin-top: 10px; margin-bottom: 4px; }"
             "QTextBrowser ul { margin-left: 18px; }"
             "QTextBrowser li { margin-bottom: 6px; }"
             "QTextBrowser p { margin-top: 4px; margin-bottom: 8px; }"
-            "QTextBrowser .muted { color:#8d8da8; }"
+            "QTextBrowser .muted { color:#82a9c8; }"
         )
         self._setup_info_panel_layout.addWidget(self._setup_info_browser, 1)
 
@@ -397,10 +397,10 @@ class RoomOptimizerView(
         self._optimize_btn.clicked.connect(lambda: self._calculate_optimal_distribution(use_sa=self._deep_optimize_btn.isChecked()))
         self._optimize_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self._optimize_btn.setStyleSheet(
-            "QPushButton { background:#1f5f4a; color:#f2f7f3; border:1px solid #3f8f72; "
+            "QPushButton { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; "
             "border-radius:4px; padding:6px 14px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#26735a; }"
-            "QPushButton:pressed { background:#184b3a; }"
+            "QPushButton:hover { background:#5f7f45; }"
+            "QPushButton:pressed { background:#3c5230; }"
         )
 
         self._deep_optimize_btn = QPushButton()
@@ -408,11 +408,11 @@ class RoomOptimizerView(
         self._deep_optimize_btn.setChecked(_saved_optimizer_flag("use_sa", False))
         self._deep_optimize_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self._deep_optimize_btn.setStyleSheet(
-            "QPushButton { background:#2a2a5a; color:#bbbbee; border:1px solid #4a4a8a; "
+            "QPushButton { background:#2c2821; color:#b9d0e2; border:1px solid #6d3b23; "
             "border-radius:4px; padding:6px 12px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#3a3a6a; color:#ddd; }"
-            "QPushButton:checked { background:#3a5a3a; color:#aaffaa; border:1px solid #4a8a4a; }"
-            "QPushButton:disabled { background:#1a1a32; color:#555; border-color:#2a2a4a; }"
+            "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
+            "QPushButton:checked { background:#3c5230; color:#c3dba7; border:1px solid #5f7f45; }"
+            "QPushButton:disabled { background:#1c1914; color:#4b4539; border-color:#2c2821; }"
         )
         self._bind_persistent_toggle(self._deep_optimize_btn, "room_optimizer.toggle.use_sa", "use_sa")
         self._deep_optimize_btn.toggled.connect(lambda _: self._save_session_state())
@@ -421,10 +421,10 @@ class RoomOptimizerView(
         self._cancel_btn.setText(_tr("room_optimizer.cancel_btn", default="Cancel"))
         self._cancel_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self._cancel_btn.setStyleSheet(
-            "QPushButton { background:#5a1f1f; color:#f7f2f2; border:1px solid #8f3f3f; "
+            "QPushButton { background:#3b1f1b; color:#efe8d9; border:1px solid #a54b40; "
             "border-radius:4px; padding:6px 14px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#732626; }"
-            "QPushButton:pressed { background:#4b1818; }"
+            "QPushButton:hover { background:#6e322b; }"
+            "QPushButton:pressed { background:#3b1f1b; }"
         )
         self._cancel_btn.clicked.connect(self._cancel_optimization)
         self._cancel_btn.setVisible(False)
@@ -449,9 +449,9 @@ class RoomOptimizerView(
         self._must_breed_action_btn = QPushButton()
         RoomOptimizerView._style_room_action_button(
             self._must_breed_action_btn,
-            "#3b355f",
-            "#5d58a0",
-            "#49417a",
+            "#38332a",
+            "#4b6d89",
+            "#6d3b23",
         )
         self._must_breed_action_btn.clicked.connect(lambda: self._apply_room_action("must_breed"))
         room_actions.addWidget(self._must_breed_action_btn)
@@ -459,9 +459,9 @@ class RoomOptimizerView(
         self._breeding_block_action_btn = QPushButton()
         RoomOptimizerView._style_room_action_button(
             self._breeding_block_action_btn,
-            "#5a2d22",
-            "#8b4c3e",
-            "#6c382a",
+            "#6e322b",
+            "#a54b40",
+            "#6e322b",
         )
         self._breeding_block_action_btn.clicked.connect(lambda: self._apply_room_action("breeding_block"))
         room_actions.addWidget(self._breeding_block_action_btn)
@@ -469,9 +469,9 @@ class RoomOptimizerView(
         self._pin_action_btn = QPushButton()
         RoomOptimizerView._style_room_action_button(
             self._pin_action_btn,
-            "#2a3a2a",
-            "#4a6a4a",
-            "#3a4a3a",
+            "#38332a",
+            "#5f7f45",
+            "#4b4539",
         )
         self._pin_action_btn.setMinimumWidth(90)
         self._pin_action_btn.clicked.connect(lambda: self._apply_room_action("pin"))
@@ -484,7 +484,7 @@ class RoomOptimizerView(
         # Splitter to hold table and details pane
         self._splitter = QSplitter(Qt.Vertical)
         self._splitter.setObjectName("room_optimizer_splitter")
-        self._splitter.setStyleSheet("QSplitter::handle:vertical { background:#1e1e38; }")
+        self._splitter.setStyleSheet("QSplitter::handle:vertical { background:#24201a; }")
 
         # Results table
         self._table = QTableWidget(0, 7)
@@ -540,11 +540,11 @@ class RoomOptimizerView(
         # Bottom tabs: Configure Rooms, Setup, Breeding Pairs, Cat Locator
         self._bottom_tabs = QTabWidget()
         self._bottom_tabs.setStyleSheet(
-            "QTabWidget::pane { border:1px solid #1e1e38; background:#0a0a18; }"
-            "QTabBar::tab { background:#14142a; color:#888; padding:6px 14px; border:1px solid #1e1e38;"
+            "QTabWidget::pane { border:1px solid #24201a; background:#100e0b; }"
+            "QTabBar::tab { background:#16140f; color:#a0968a; padding:6px 14px; border:1px solid #24201a;"
             " border-bottom:none; margin-right:2px; font-size:11px; }"
-            "QTabBar::tab:selected { background:#1a1a36; color:#ddd; font-weight:bold; }"
-            "QTabBar::tab:hover { background:#1e1e3a; color:#bbb; }"
+            "QTabBar::tab:selected { background:#1c1914; color:#efe8d9; font-weight:bold; }"
+            "QTabBar::tab:hover { background:#24201a; color:#cfc6b4; }"
         )
 
         # Tab 0: Configure Rooms

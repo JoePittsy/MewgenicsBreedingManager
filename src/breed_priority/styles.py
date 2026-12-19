@@ -22,26 +22,26 @@ SPLITTER_V_STYLE = (
     "QSplitter::handle:vertical {"
     " min-height:6px;"
     " background: qlineargradient(x1:0,y1:0,x2:0,y2:1,"
-    " stop:0 #131326, stop:0.25 #1a1a36, stop:0.45 #2e2e58,"
-    " stop:0.5 #3c3c70, stop:0.55 #2e2e58, stop:0.75 #1a1a36, stop:1 #131326);"
+    " stop:0 #16140f, stop:0.25 #1c1914, stop:0.45 #38332a,"
+    " stop:0.5 #6d3b23, stop:0.55 #38332a, stop:0.75 #1c1914, stop:1 #16140f);"
     " }"
     "QSplitter::handle:vertical:hover {"
     " background: qlineargradient(x1:0,y1:0,x2:0,y2:1,"
-    " stop:0 #16162e, stop:0.25 #22224a, stop:0.45 #44449a,"
-    " stop:0.5 #5555c0, stop:0.55 #44449a, stop:0.75 #22224a, stop:1 #16162e);"
+    " stop:0 #1c1914, stop:0.25 #2c2821, stop:0.45 #2f4658,"
+    " stop:0.5 #4b6d89, stop:0.55 #2f4658, stop:0.75 #2c2821, stop:1 #1c1914);"
     " }"
 )
 SPLITTER_H_STYLE = (
     "QSplitter::handle:horizontal {"
     " min-width:6px;"
     " background: qlineargradient(x1:0,y1:0,x2:1,y2:0,"
-    " stop:0 #131326, stop:0.25 #1a1a36, stop:0.45 #2e2e58,"
-    " stop:0.5 #3c3c70, stop:0.55 #2e2e58, stop:0.75 #1a1a36, stop:1 #131326);"
+    " stop:0 #16140f, stop:0.25 #1c1914, stop:0.45 #38332a,"
+    " stop:0.5 #6d3b23, stop:0.55 #38332a, stop:0.75 #1c1914, stop:1 #16140f);"
     " }"
     "QSplitter::handle:horizontal:hover {"
     " background: qlineargradient(x1:0,y1:0,x2:1,y2:0,"
-    " stop:0 #16162e, stop:0.25 #22224a, stop:0.45 #44449a,"
-    " stop:0.5 #5555c0, stop:0.55 #44449a, stop:0.75 #22224a, stop:1 #16162e);"
+    " stop:0 #1c1914, stop:0.25 #2c2821, stop:0.45 #2f4658,"
+    " stop:0.5 #4b6d89, stop:0.55 #2f4658, stop:0.75 #2c2821, stop:1 #1c1914);"
     " }"
 )
 
@@ -49,7 +49,7 @@ SPLITTER_H_STYLE = (
 
 SEGMENTED_CONTROL_BUTTON_STYLE = """
     QPushButton {{
-        color: {fg_dim}; background: {bg_dim}; border: 1px solid #333;
+        color: {fg_dim}; background: {bg_dim}; border: 1px solid #38332a;
         padding: 1px 7px; font-size: 12px; border-radius: 0px;
     }}
     QPushButton:checked {{
@@ -87,30 +87,30 @@ ACTION_BUTTON_PRIMARY_COMPACT_STYLE = (
     f"QPushButton:hover {{ background:{CLR_INTERACTIVE_BDR}; }}"
 )
 ACTION_BUTTON_PRIMARY_LARGE_STYLE = (
-    f"QPushButton {{ color:#fff; background:{CLR_INTERACTIVE_BG};"
+    f"QPushButton {{ color:#efe8d9; background:{CLR_INTERACTIVE_BG};"
     f" border:1px solid {CLR_INTERACTIVE};"
     " border-radius:4px; padding:4px 14px; font-size:13px; }"
     f"QPushButton:hover {{ background:{CLR_INTERACTIVE_BDR}; }}"
 )
 ACTION_BUTTON_SECONDARY_STYLE = (
-    "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
+    "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821;"
     " border-radius:4px; padding:3px 4px; font-size:12px; }"
     f"QPushButton:hover {{ background:{CLR_SURFACE_SEPARATOR}; color:{CLR_TEXT_CONTENT_PRIMARY}; }}"
 )
 ACTION_BUTTON_SECONDARY_LARGE_STYLE = (
-    f"QPushButton {{ color:{CLR_TEXT_CONTENT_SECONDARY}; background:#1a1a32; border:1px solid #2a2a4a;"
+    f"QPushButton {{ color:{CLR_TEXT_CONTENT_SECONDARY}; background:#1c1914; border:1px solid #2c2821;"
     " border-radius:4px; padding:4px 14px; font-size:13px; }"
     f"QPushButton:hover {{ background:{CLR_SURFACE_SEPARATOR}; color:{CLR_TEXT_CONTENT_PRIMARY}; }}"
 )
 TOGGLE_BUTTON_INACTIVE_STYLE = (
-    "QPushButton { background:#1a1a2e; color:#555566; border:1px solid #2a2a44;"
+    "QPushButton { background:#1c1914; color:#4b4539; border:1px solid #2c2821;"
     " border-radius:4px; padding:3px 4px; font-size:12px; }"
-    f"QPushButton:hover {{ background:#222238; color:{ColorUtils.blend('#555566', CLR_INTERACTIVE, 0.35)}; }}"
+    f"QPushButton:hover {{ background:#24201a; color:{ColorUtils.blend('#4b4539', CLR_INTERACTIVE, 0.35)}; }}"
 )
 TOGGLE_BUTTON_INACTIVE_COMPACT_STYLE = (
-    "QPushButton { background:#1a1a2e; color:#555566; border:1px solid #2a2a44;"
+    "QPushButton { background:#1c1914; color:#4b4539; border:1px solid #2c2821;"
     " border-radius:2px; padding:0 2px; font-size:11px; }"
-    f"QPushButton:hover {{ background:#222238; color:{ColorUtils.blend('#555566', CLR_INTERACTIVE, 0.35)}; }}"
+    f"QPushButton:hover {{ background:#24201a; color:{ColorUtils.blend('#4b4539', CLR_INTERACTIVE, 0.35)}; }}"
 )
 
 # ── Checkbox styles ────────────────────────────────────────────────────────────
@@ -151,7 +151,7 @@ PRIORITY_TABLE_STYLE = f"""
         padding:3px 4px;
         border-right:1px solid {CLR_SURFACE_HEADER};
     }}
-    QTableWidget::item:selected {{ background:#1e3060; color:#fff; }}
+    QTableWidget::item:selected {{ background:#3a2418; color:#efe8d9; }}
     QHeaderView::section {{
         background:{CLR_SURFACE_HEADER}; color:{CLR_TEXT_LABEL_UI}; padding:5px 4px;
         border:none; border-bottom:1px solid {CLR_SURFACE_HEADER_BORDER};
@@ -167,11 +167,11 @@ PRIORITY_TABLE_STYLE = f"""
 PRIORITY_COMBO_STYLE = (
     f"QComboBox {{ background:{CLR_SURFACE_APP_ALT}; color:{CLR_TEXT_CONTENT_SECONDARY}; border:1px solid {CLR_SURFACE_SEPARATOR};"
     " padding:1px 4px; font-size:13px; }"
-    "QComboBox:hover { border-color:#3a3a7a; }"
+    "QComboBox:hover { border-color:#6d3b23; }"
     "QComboBox::drop-down { border:none; }"
     # No `color` here — item colors come from setForeground() on each model item
     f"QComboBox QAbstractItemView {{ background:{CLR_SURFACE_APP_ALT};"
-    f" selection-background-color:#1e3060; border:1px solid {CLR_SURFACE_SEPARATOR}; }}"
+    f" selection-background-color:#3a2418; border:1px solid {CLR_SURFACE_SEPARATOR}; }}"
 )
 
 # ── Trait tab widget styles ───────────────────────────────────────────────────
@@ -179,18 +179,18 @@ PRIORITY_COMBO_STYLE = (
 _TRAIT_TAB_BASE = (
     f"QTabWidget::pane {{ border: none; background: {CLR_SURFACE_APP_MAIN}; }}"
     f"QTabBar::tab {{"
-    f" background: {CLR_SURFACE_APP_ALT}; color: #888;"
+    f" background: {CLR_SURFACE_APP_ALT}; color: #a0968a;"
     f" padding: 3px 10px; font-size: 12px; font-weight: bold; letter-spacing: 0.5px;"
     f" border: 1px solid {CLR_SURFACE_SEPARATOR}; border-bottom: none; margin-right: 2px;"
     f"}}"
-    f"QTabBar::tab:selected {{ background: {CLR_SURFACE_APP_MAIN}; color: #ccc; }}"
+    f"QTabBar::tab:selected {{ background: {CLR_SURFACE_APP_MAIN}; color: #cfc6b4; }}"
     f"QTabBar::tab:hover:!selected {{ background: {CLR_SURFACE_NEUTRAL}; }}"
 )
 
 TRAIT_TAB_ABILITIES_STYLE = _TRAIT_TAB_BASE
 
-_CLR_MUTATIONS_TAB_SEL = ColorUtils.blend(CLR_DESIRABLE, "#ffffff", 0.35)
-_CLR_DEFECTS_TAB_SEL = ColorUtils.blend(CLR_UNDESIRABLE, "#ffffff", 0.35)
+_CLR_MUTATIONS_TAB_SEL = ColorUtils.blend(CLR_DESIRABLE, "#efe8d9", 0.35)
+_CLR_DEFECTS_TAB_SEL = ColorUtils.blend(CLR_UNDESIRABLE, "#efe8d9", 0.35)
 
 TRAIT_TAB_MUTATIONS_STYLE = (
     _TRAIT_TAB_BASE

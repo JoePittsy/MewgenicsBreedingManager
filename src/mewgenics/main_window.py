@@ -298,8 +298,8 @@ class MainWindow(
         self._cache_progress.setTextVisible(True)
         self._cache_progress.setFormat(_tr("loading.cache.computing"))
         self._cache_progress.setStyleSheet(
-            "QProgressBar { background:#1a1a32; border:1px solid #2a2a4a; border-radius:4px; color:#aaa; font-size:10px; }"
-            "QProgressBar::chunk { background:#3f8f72; border-radius:3px; }"
+            "QProgressBar { background:#1c1914; border:1px solid #2c2821; border-radius:4px; color:#a0968a; font-size:10px; }"
+            "QProgressBar::chunk { background:#5f7f45; border-radius:3px; }"
         )
         self._cache_progress.hide()
         self.statusBar().addPermanentWidget(self._cache_progress)

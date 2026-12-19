@@ -41,20 +41,20 @@ class _MutationPlannerOutcomeMixin:
         if len(selected) == 2:
             self._selected_pair = selected
             self._pair_label.setText(f"Pair: {selected[0].name} \u00d7 {selected[1].name}")
-            self._pair_label.setStyleSheet("color:#8fb8a0; font-size:11px; font-weight:bold;")
+            self._pair_label.setStyleSheet("color:#93b86f; font-size:11px; font-weight:bold;")
             self._update_outcome_panel(selected[0], selected[1])
             self._session_state["last_mode"] = "pair"
             self._save_session_state()
         elif len(selected) == 1:
             self._selected_pair = selected
             self._pair_label.setText(_tr("mutation_planner.selected_one", name=selected[0].name))
-            self._pair_label.setStyleSheet("color:#aa8; font-size:11px;")
+            self._pair_label.setStyleSheet("color:#dcab48; font-size:11px;")
             self._clear_outcome_panel()
             self._save_session_state()
         else:
             self._selected_pair.clear()
             self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-            self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+            self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
             self._clear_outcome_panel()
             self._save_session_state()
 
@@ -65,19 +65,19 @@ class _MutationPlannerOutcomeMixin:
             if child.widget():
                 child.widget().deleteLater()
         self._outcome_placeholder = QLabel(_tr("mutation_planner.outcome.placeholder_pair"))
-        self._outcome_placeholder.setStyleSheet("color:#555; font-size:12px;")
+        self._outcome_placeholder.setStyleSheet("color:#4b4539; font-size:12px;")
         self._outcome_placeholder.setWordWrap(True)
         layout.addWidget(self._outcome_placeholder)
         layout.addStretch()
 
     def _sec_label(self, text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet("color:#7d8bb0; font-size:13px; font-weight:bold; padding:4px 0 2px 0;")
+        lbl.setStyleSheet("color:#82a9c8; font-size:13px; font-weight:bold; padding:4px 0 2px 0;")
         return lbl
 
     def _info_label(self, text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet("color:#bbb; font-size:11px;")
+        lbl.setStyleSheet("color:#cfc6b4; font-size:11px;")
         lbl.setWordWrap(True)
         return lbl
 
@@ -109,7 +109,7 @@ class _MutationPlannerOutcomeMixin:
         stat_table.setSelectionMode(QAbstractItemView.NoSelection)
         stat_table.setMaximumHeight(30 + 7 * 26)
         stat_table.setStyleSheet(
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; font-size:11px; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; font-size:11px; }"
         )
         shh = stat_table.horizontalHeader()
         shh.setSectionResizeMode(0, QHeaderView.Interactive)
@@ -144,7 +144,7 @@ class _MutationPlannerOutcomeMixin:
         )
 
         pair_context = QFrame()
-        pair_context.setStyleSheet("QFrame { background:#0e0e20; border:1px solid #26264a; border-radius:4px; }")
+        pair_context.setStyleSheet("QFrame { background:#100e0b; border:1px solid #2c2821; border-radius:4px; }")
         pair_context_layout = QVBoxLayout(pair_context)
         pair_context_layout.setContentsMargins(10, 8, 10, 8)
         pair_context_layout.setSpacing(4)
@@ -221,7 +221,7 @@ class _MutationPlannerOutcomeMixin:
         ))
 
         note_lbl = QLabel(_tr("mutation_planner.pair.note"))
-        note_lbl.setStyleSheet("color:#665; font-size:10px; font-style:italic;")
+        note_lbl.setStyleSheet("color:#756d61; font-size:10px; font-style:italic;")
         note_lbl.setWordWrap(True)
         layout.addWidget(note_lbl)
         # ── Visual Mutation Inheritance ──
@@ -254,7 +254,7 @@ class _MutationPlannerOutcomeMixin:
             mut_table.setSelectionMode(QAbstractItemView.NoSelection)
             mut_table.setMaximumHeight(min(30 + len(all_groups) * 26, 300))
             mut_table.setStyleSheet(
-                "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; font-size:11px; }"
+                "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; font-size:11px; }"
             )
             mhh = mut_table.horizontalHeader()
             mhh.setSectionResizeMode(0, QHeaderView.Interactive)

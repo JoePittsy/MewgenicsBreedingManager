@@ -27,7 +27,7 @@ class _MutationPlannerPlanningMixin:
         self._selected_pair.clear()
         self._active_trait_data = None
         self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
         self._trait_combo.blockSignals(True)
         self._trait_combo.setCurrentIndex(0)
         self._trait_combo.blockSignals(False)
@@ -145,7 +145,7 @@ class _MutationPlannerPlanningMixin:
         pair_table.setSelectionMode(QAbstractItemView.SingleSelection)
         pair_table.setMaximumHeight(min(30 + len(show_pairs) * 26, 500))
         pair_table.setStyleSheet(
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; font-size:11px; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; font-size:11px; }"
         )
         phh = pair_table.horizontalHeader()
         phh.setSectionResizeMode(0, QHeaderView.Stretch)
@@ -168,7 +168,7 @@ class _MutationPlannerPlanningMixin:
             a_icon = _make_tag_icon(_cat_tags(a), dot_size=14, spacing=4)
             if not a_icon.isNull():
                 a_item.setIcon(a_icon)
-            a_item.setForeground(QColor("#5b9bd5"))
+            a_item.setForeground(QColor("#82a9c8"))
             a_item.setToolTip(_tr("mutation_planner.tooltip.jump_to_cat"))
             pair_table.setItem(row, 0, a_item)
 
@@ -177,16 +177,16 @@ class _MutationPlannerPlanningMixin:
             b_icon = _make_tag_icon(_cat_tags(b), dot_size=14, spacing=4)
             if not b_icon.isNull():
                 b_item.setIcon(b_icon)
-            b_item.setForeground(QColor("#5b9bd5"))
+            b_item.setForeground(QColor("#82a9c8"))
             b_item.setToolTip(_tr("mutation_planner.tooltip.jump_to_cat"))
             pair_table.setItem(row, 1, b_item)
 
             score_item = QTableWidgetItem(f"{score:.0f}/{max_possible}")
             score_item.setTextAlignment(Qt.AlignCenter)
             if score >= max_possible:
-                score_item.setForeground(QColor("#8fb8a0"))
+                score_item.setForeground(QColor("#93b86f"))
             elif score < 0:
-                score_item.setForeground(QColor("#cc6666"))
+                score_item.setForeground(QColor("#d9695d"))
             pair_table.setItem(row, 2, score_item)
 
             cov_html = ", ".join(
@@ -196,7 +196,7 @@ class _MutationPlannerPlanningMixin:
             cov_label = QLabel(cov_html or "—")
             cov_label.setTextFormat(Qt.RichText)
             cov_label.setWordWrap(True)
-            cov_label.setStyleSheet("background:transparent; color:#ddd; padding:2px 4px;")
+            cov_label.setStyleSheet("background:transparent; color:#efe8d9; padding:2px 4px;")
             pair_table.setCellWidget(row, 3, cov_label)
 
             # Build uncovered + penalized cell
@@ -220,24 +220,24 @@ class _MutationPlannerPlanningMixin:
                 unc_label.setWordWrap(True)
                 unc_label.setStyleSheet(
                     "background:transparent;"
-                    + (" color:#cc8833;" if penalized else " color:#cc6666;")
+                    + (" color:#d9784b;" if penalized else " color:#d9695d;")
                     + " padding:2px 4px;"
                 )
                 pair_table.setCellWidget(row, 4, unc_label)
             else:
                 full_item = QTableWidgetItem(_tr("mutation_planner.multi_trait.all_covered"))
-                full_item.setForeground(QColor("#8fb8a0"))
+                full_item.setForeground(QColor("#93b86f"))
                 pair_table.setItem(row, 4, full_item)
 
             risk_pct = int(round(pair_risk))
             inbred_item = QTableWidgetItem(f"{risk_pct}%")
             inbred_item.setTextAlignment(Qt.AlignCenter)
             if risk_pct >= 100:
-                inbred_item.setForeground(QColor("#d97777"))
+                inbred_item.setForeground(QColor("#d9695d"))
             elif risk_pct >= 50:
-                inbred_item.setForeground(QColor("#d8b56a"))
+                inbred_item.setForeground(QColor("#dcab48"))
             elif risk_pct >= 20:
-                inbred_item.setForeground(QColor("#8fc9e6"))
+                inbred_item.setForeground(QColor("#b9d0e2"))
             pair_table.setItem(row, 5, inbred_item)
 
         layout.addWidget(pair_table)
@@ -250,10 +250,10 @@ class _MutationPlannerPlanningMixin:
             w = t["weight"]
             if w < 0:
                 prefix = "\u26a0 "
-                color = "#cc8833" if carriers else "#888"
+                color = "#d9784b" if carriers else "#a0968a"
             else:
                 prefix = ""
-                color = "#8fb8a0" if carriers else "#cc6666"
+                color = "#93b86f" if carriers else "#d9695d"
             lbl = self._info_label(
                 f"  {prefix}{trait_short} (wt {w}): {len(carriers)} carrier(s)"
                 + (f" -- {', '.join(c.name for c in carriers[:8])}" if carriers else " -- NONE")
@@ -292,7 +292,7 @@ class _MutationPlannerPlanningMixin:
         trait_display = self._trait_combo.currentText()
         self._trait_info_label.setText(_tr("mutation_planner.trait_info.carriers_found", count=len(carriers)))
         self._trait_info_label.setStyleSheet(
-            f"color:{'#8fb8a0' if carriers else '#cc6666'}; font-size:11px;"
+            f"color:{'#93b86f' if carriers else '#d9695d'}; font-size:11px;"
         )
 
         # Clear and rebuild outcome panel
@@ -319,7 +319,7 @@ class _MutationPlannerPlanningMixin:
         carrier_table.setSelectionMode(QAbstractItemView.NoSelection)
         carrier_table.setMaximumHeight(min(30 + len(carriers) * 26, 250))
         carrier_table.setStyleSheet(
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; font-size:11px; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; font-size:11px; }"
         )
         chh = carrier_table.horizontalHeader()
         chh.setSectionResizeMode(0, QHeaderView.Stretch)
@@ -409,7 +409,7 @@ class _MutationPlannerPlanningMixin:
             pair_table.setSelectionMode(QAbstractItemView.NoSelection)
             pair_table.setMaximumHeight(min(30 + len(pairs) * 26, 400))
             pair_table.setStyleSheet(
-                "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; font-size:11px; }"
+                "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; font-size:11px; }"
             )
             phh = pair_table.horizontalHeader()
             phh.setSectionResizeMode(0, QHeaderView.Stretch)
@@ -426,11 +426,11 @@ class _MutationPlannerPlanningMixin:
                 inbred_item = QTableWidgetItem(f"{risk_pct}%")
                 inbred_item.setTextAlignment(Qt.AlignCenter)
                 if risk_pct >= 100:
-                    inbred_item.setForeground(QColor("#d97777"))
+                    inbred_item.setForeground(QColor("#d9695d"))
                 elif risk_pct >= 50:
-                    inbred_item.setForeground(QColor("#d8b56a"))
+                    inbred_item.setForeground(QColor("#dcab48"))
                 elif risk_pct >= 20:
-                    inbred_item.setForeground(QColor("#8fc9e6"))
+                    inbred_item.setForeground(QColor("#b9d0e2"))
                 pair_table.setItem(row, 3, inbred_item)
             layout.addWidget(pair_table)
 

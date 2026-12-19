@@ -111,7 +111,7 @@ class _MutationPlannerSessionMixin:
             self._active_trait_data = None
             self._browse_trait_datas = []
             self._pair_label.setText(_tr("mutation_planner.pair_hint"))
-            self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+            self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
             if self._trait_combo.count():
                 self._trait_combo.setCurrentIndex(0)
             self._cat_table.clearSelection()

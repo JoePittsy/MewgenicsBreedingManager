@@ -16,24 +16,24 @@ from mewgenics.utils.tags import TAG_PRESET_COLORS
 class TagColorDialog(QDialog):
     """Pick a tag color using either hex or RGB inputs."""
 
-    def __init__(self, parent=None, initial_color: str = "#555555", title: str = "Tag Color"):
+    def __init__(self, parent=None, initial_color: str = "#4b4539", title: str = "Tag Color"):
         super().__init__(parent)
         self.setModal(True)
         self.setWindowTitle(title)
         self.setMinimumWidth(460)
         self.setStyleSheet(
-            "QDialog { background:#1a1a32; color:#ddd; }"
-            "QLabel { color:#ddd; }"
-            "QLineEdit { background:#101024; color:#ddd; border:1px solid #2a2a4a;"
+            "QDialog { background:#1c1914; color:#efe8d9; }"
+            "QLabel { color:#efe8d9; }"
+            "QLineEdit { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
             " padding:4px 8px; border-radius:4px; }"
-            "QSpinBox { background:#101024; color:#ddd; border:1px solid #2a2a4a;"
+            "QSpinBox { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
             " padding:3px 6px; border-radius:4px; }"
-            "QGroupBox { color:#f1f1f9; border:1px solid #34345a; border-radius:6px;"
+            "QGroupBox { color:#efe8d9; border:1px solid #38332a; border-radius:6px;"
             " margin-top:10px; padding-top:10px; }"
             "QGroupBox::title { subcontrol-origin: margin; left:10px; padding:0 4px; }"
-            "QDialogButtonBox QPushButton { background:#252545; color:#ddd; border:1px solid #3d3d68;"
+            "QDialogButtonBox QPushButton { background:#2c2821; color:#efe8d9; border:1px solid #6d3b23;"
             " border-radius:4px; padding:6px 12px; }"
-            "QDialogButtonBox QPushButton:hover { background:#34345f; }"
+            "QDialogButtonBox QPushButton:hover { background:#38332a; }"
         )
 
         root = QVBoxLayout(self)
@@ -42,12 +42,12 @@ class TagColorDialog(QDialog):
 
         intro = QLabel("Set a tag color using RGB or hex. The preview updates live, and your recent colors stay available below.")
         intro.setWordWrap(True)
-        intro.setStyleSheet("color:#aeb0d2;")
+        intro.setStyleSheet("color:#82a9c8;")
         root.addWidget(intro)
 
         self._color = QColor(initial_color)
         if not self._color.isValid():
-            self._color = QColor("#555555")
+            self._color = QColor("#4b4539")
         self._updating = False
         self._palette_buttons: list[tuple[QPushButton, str]] = []
 
@@ -57,7 +57,7 @@ class TagColorDialog(QDialog):
         palette_layout.setSpacing(10)
 
         recent_label = QLabel("Recent Colors")
-        recent_label.setStyleSheet("color:#9aa0c7; font-size:11px; font-weight:bold;")
+        recent_label.setStyleSheet("color:#82a9c8; font-size:11px; font-weight:bold;")
         palette_layout.addWidget(recent_label)
 
         recent_colors = _saved_tag_color_history(limit=12)
@@ -71,11 +71,11 @@ class TagColorDialog(QDialog):
         else:
             recent_empty = QLabel("No saved colors yet. Confirm a color once and it will appear here.")
             recent_empty.setWordWrap(True)
-            recent_empty.setStyleSheet("color:#7f84a8; font-style:italic;")
+            recent_empty.setStyleSheet("color:#82a9c8; font-style:italic;")
             palette_layout.addWidget(recent_empty)
 
         preset_label = QLabel("Preset Colors")
-        preset_label.setStyleSheet("color:#9aa0c7; font-size:11px; font-weight:bold;")
+        preset_label.setStyleSheet("color:#82a9c8; font-size:11px; font-weight:bold;")
         palette_layout.addWidget(preset_label)
 
         preset_grid = QGridLayout()
@@ -124,7 +124,7 @@ class TagColorDialog(QDialog):
 
         self._status_label = QLabel("")
         self._status_label.setWordWrap(True)
-        self._status_label.setStyleSheet("color:#9aa0c7;")
+        self._status_label.setStyleSheet("color:#82a9c8;")
         form_layout.addWidget(self._status_label, 3, 0, 1, 4)
 
         root.addWidget(form_group)
@@ -159,12 +159,12 @@ class TagColorDialog(QDialog):
             if not swatch.isValid():
                 continue
             selected = swatch.name().lower() == current
-            border = "#ffffff" if selected else "#2f3254"
+            border = "#efe8d9" if selected else "#38332a"
             width = "2px" if selected else "1px"
             btn.setStyleSheet(
                 f"QPushButton {{ background:{swatch.name()}; border:{width} solid {border};"
                 f" border-radius:5px; }}"
-                f"QPushButton:hover {{ border-color:#ffffff; }}"
+                f"QPushButton:hover {{ border-color:#efe8d9; }}"
             )
 
     @staticmethod
@@ -205,28 +205,28 @@ class TagColorDialog(QDialog):
     def _refresh_preview(self, valid: bool):
         color_name = self._color.name()
         rgb_text = f"RGB {self._color.red()}, {self._color.green()}, {self._color.blue()}"
-        fg = "#111111" if self._color.lightness() >= 140 else "#f6f6f6"
+        fg = "#100e0b" if self._color.lightness() >= 140 else "#efe8d9"
         self._preview_label.setText(f"{color_name.upper()}\n{rgb_text}")
         self._preview_label.setStyleSheet(
-            f"background:{color_name}; color:{fg}; border:1px solid #3d3d68; "
+            f"background:{color_name}; color:{fg}; border:1px solid #6d3b23; "
             "border-radius:6px; padding:12px; font-weight:bold;"
         )
         if valid:
             self._hex_input.setStyleSheet(
-                "QLineEdit { background:#101024; color:#ddd; border:1px solid #2a2a4a;"
+                "QLineEdit { background:#16140f; color:#efe8d9; border:1px solid #2c2821;"
                 " padding:4px 8px; border-radius:4px; }"
             )
             self._status_label.setText("Enter values in either field to update the preview.")
-            self._status_label.setStyleSheet("color:#9aa0c7;")
+            self._status_label.setStyleSheet("color:#82a9c8;")
         else:
             self._hex_input.setStyleSheet(
-                "QLineEdit { background:#101024; color:#ddd; border:1px solid #7a3f3f;"
+                "QLineEdit { background:#16140f; color:#efe8d9; border:1px solid #6e322b;"
                 " padding:4px 8px; border-radius:4px; }"
             )
             self._status_label.setText(
-                "Hex must be a 3- or 6-digit value such as #E74C3C. The current color stays unchanged until you enter a valid value."
+                "Hex must be a 3- or 6-digit value such as #a54b40. The current color stays unchanged until you enter a valid value."
             )
-            self._status_label.setStyleSheet("color:#f0b0b0;")
+            self._status_label.setStyleSheet("color:#eda59c;")
 
     def _on_hex_edited(self, text: str):
         if self._updating:

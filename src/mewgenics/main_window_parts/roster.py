@@ -1,4 +1,5 @@
 """MainWindow mixin: Roster table: selection -> detail panel, room filters, header/count, bulk and per-cat toggles."""
+from mewgenics.theme import set_role
 from PySide6.QtWidgets import QPushButton, QMenu
 from PySide6.QtCore import Qt, QModelIndex
 from save_parser import Cat, _is_hater_pair
@@ -21,16 +22,11 @@ class RosterMixin:
         btn.setText(_tr("bulk.label_template", label=label, state=_tr("common.on" if enabled else "common.off")))
 
     @staticmethod
-    def _style_room_action_button(btn: QPushButton, background: str, border: str, hover_background: str, width: int = 110):
+    def _style_room_action_button(btn: QPushButton, role: str = "", width: int = 110):
         btn.setCheckable(False)
         btn.setMinimumWidth(width)
-        btn.setStyleSheet(
-            "QPushButton { "
-            f"background:{background}; color:#f1f1f1; border:1px solid {border}; "
-            "border-radius:4px; padding:4px 10px; font-size:11px; font-weight:bold; }"
-            f"QPushButton:hover {{ background:{hover_background}; }}"
-            "QPushButton:pressed { background:#1a1a1a; }"
-        )
+        if role:
+            set_role(btn, role)
 
     def _set_room_action_button_texts(self):
         self._room_must_breed_btn.setText(_tr("bulk.toggle_must_breed"))
@@ -567,7 +563,7 @@ class RosterMixin:
         elif room_key is None:
             self._header_lbl.setText(_tr("header.filter.alive"))
             total_stats_mode = hasattr(self, "_source_model") and self._source_model is not None and self._source_model.show_total_stats()
-            self._mode_badge_lbl.setText(_tr("header.badge.total_stats", default="TOTAL STATS"))
+            self._mode_badge_lbl.setText(_tr("header.badge.total_stats", default="Total stats"))
             self._mode_badge_lbl.setToolTip(
                 _tr(
                     "header.badge.total_stats.tooltip",
@@ -586,7 +582,7 @@ class RosterMixin:
             self._mode_badge_lbl.setVisible(False)
         elif room_key == "__fight_club__":
             self._header_lbl.setText(_tr("header.filter.fight_club", default="Fight Club"))
-            self._mode_badge_lbl.setText(_tr("header.badge.full_stats", default="FULL STATS"))
+            self._mode_badge_lbl.setText(_tr("header.badge.full_stats", default="Full stats"))
             self._mode_badge_lbl.setToolTip(
                 _tr(
                     "header.badge.full_stats.tooltip",

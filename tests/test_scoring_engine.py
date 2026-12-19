@@ -73,12 +73,12 @@ from mewgenics.scoring.engine import (
 
 
 def test_priority_tier_boundaries():
-    assert priority_tier(10.0) == ("Keep", "#f0c060")
-    assert priority_tier(4.0) == ("Good", "#1ec8a0")
-    assert priority_tier(0.0) == ("Neutral", "#777777")
-    assert priority_tier(-1.0) == ("Consider", "#e08030")
-    assert priority_tier(-5.0) == ("Consider", "#e08030")
-    assert priority_tier(-6.0) == ("Cull", "#e04040")
+    assert priority_tier(10.0) == ("Keep", "#ecc35c")
+    assert priority_tier(4.0) == ("Good", "#93b86f")
+    assert priority_tier(0.0) == ("Neutral", "#756d61")
+    assert priority_tier(-1.0) == ("Consider", "#dcab48")
+    assert priority_tier(-5.0) == ("Consider", "#dcab48")
+    assert priority_tier(-6.0) == ("Cull", "#d9695d")
 
 
 def test_ability_base_strips_tier2():

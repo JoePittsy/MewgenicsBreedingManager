@@ -22,15 +22,15 @@ class _MutationPlannerUiMixin:
         # Header
         header = QHBoxLayout()
         self._title = QLabel(_tr("mutation_planner.title"))
-        self._title.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         header.addWidget(self._title)
         self._mode_label = QLabel("Tree:")
-        self._mode_label.setStyleSheet("color:#888; font-size:11px;")
+        self._mode_label.setStyleSheet("color:#a0968a; font-size:11px;")
         header.addWidget(self._mode_label)
         self._mode_combo = QComboBox()
         self._mode_combo.setFixedWidth(130)
         self._mode_combo.setStyleSheet(
-            "QComboBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QComboBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         for mode in MUTATION_CLASS_MODES:
@@ -51,14 +51,14 @@ class _MutationPlannerUiMixin:
         self._room_combo = QComboBox()
         self._room_combo.setFixedWidth(200)
         self._room_combo.setStyleSheet(
-            "QComboBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QComboBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._room_combo.currentIndexChanged.connect(self._refresh_table)
         self._room_combo.currentIndexChanged.connect(lambda _: self._save_session_state())
         controls.addStretch()
         self._pair_label = QLabel(_tr("mutation_planner.pair_hint"))
-        self._pair_label.setStyleSheet("color:#666; font-size:11px;")
+        self._pair_label.setStyleSheet("color:#756d61; font-size:11px;")
         controls.addWidget(self._pair_label)
         root.addLayout(controls)
 
@@ -72,7 +72,7 @@ class _MutationPlannerUiMixin:
         self._trait_search.setFixedWidth(160)
         self._trait_search.setClearButtonEnabled(True)
         self._trait_search.setStyleSheet(
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._trait_search.textChanged.connect(self._on_trait_search_changed)
@@ -81,7 +81,7 @@ class _MutationPlannerUiMixin:
         self._trait_combo = QComboBox()
         self._trait_combo.setFixedWidth(300)
         self._trait_combo.setStyleSheet(
-            "QComboBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QComboBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._trait_combo.currentIndexChanged.connect(self._on_target_trait_changed)
@@ -95,7 +95,7 @@ class _MutationPlannerUiMixin:
         self._stim_spin.setValue(10)
         self._stim_spin.setFixedWidth(60)
         self._stim_spin.setStyleSheet(
-            "QSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px; }"
         )
         self._stim_spin.valueChanged.connect(self._on_stim_changed)
@@ -105,18 +105,18 @@ class _MutationPlannerUiMixin:
         self._deselect_traits_btn = QPushButton(_tr("mutation_planner.deselect_traits", default="Deselect"))
         self._deselect_traits_btn.setFixedWidth(90)
         self._deselect_traits_btn.setStyleSheet(
-            "QPushButton { background:#2a2a1a; color:#cc8; border:1px solid #4a4a2a; "
+            "QPushButton { background:#2c2821; color:#f0d48f; border:1px solid #6d5520; "
             "border-radius:4px; padding:4px 8px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#3a3a2a; }"
+            "QPushButton:hover { background:#38332a; }"
         )
         self._deselect_traits_btn.clicked.connect(self._on_deselect_traits)
         trait_row.addWidget(self._deselect_traits_btn)
         self._add_trait_btn = QPushButton(_tr("mutation_planner.add_trait", default="Add Desired"))
         self._add_trait_btn.setFixedWidth(120)
         self._add_trait_btn.setStyleSheet(
-            "QPushButton { background:#1f5f4a; color:#f2f7f3; border:1px solid #3f8f72; "
+            "QPushButton { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; "
             "border-radius:4px; padding:4px 8px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#26735a; }"
+            "QPushButton:hover { background:#5f7f45; }"
         )
         self._add_trait_btn.clicked.connect(self._on_add_trait)
         trait_row.addWidget(self._add_trait_btn)
@@ -124,25 +124,25 @@ class _MutationPlannerUiMixin:
         self._add_undesired_btn = QPushButton(_tr("mutation_planner.add_undesired", default="Add Undesired"))
         self._add_undesired_btn.setFixedWidth(120)
         self._add_undesired_btn.setStyleSheet(
-            "QPushButton { background:#4a1a2a; color:#e8a0a0; border:1px solid #6a2a3a; "
+            "QPushButton { background:#321f29; color:#eda59c; border:1px solid #6e322b; "
             "border-radius:4px; padding:4px 8px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#5a2a3a; }"
+            "QPushButton:hover { background:#5a3447; }"
         )
         self._add_undesired_btn.clicked.connect(self._on_add_undesired_trait)
         trait_row.addWidget(self._add_undesired_btn)
         self._remove_trait_btn = QPushButton(_tr("mutation_planner.remove_selected_trait", default="Remove Trait"))
         self._remove_trait_btn.setFixedWidth(120)
         self._remove_trait_btn.setStyleSheet(
-            "QPushButton { background:#2a1a1a; color:#c88; border:1px solid #4a2a2a; "
+            "QPushButton { background:#24201a; color:#d9695d; border:1px solid #3b1f1b; "
             "border-radius:4px; padding:4px 8px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#3a2a2a; }"
+            "QPushButton:hover { background:#2c2821; }"
         )
         self._remove_trait_btn.clicked.connect(self._on_remove_selected_trait)
         trait_row.addWidget(self._remove_trait_btn)
         # Master list of (display_text, user_data) for filtering
         self._trait_items_master: list[tuple[str, object]] = []
         self._trait_info_label = QLabel("")
-        self._trait_info_label.setStyleSheet("color:#666; font-size:11px;")
+        self._trait_info_label.setStyleSheet("color:#756d61; font-size:11px;")
         trait_row.addWidget(self._trait_info_label)
         self._trait_info_label.setVisible(False)
         trait_row.addStretch()
@@ -151,7 +151,7 @@ class _MutationPlannerUiMixin:
         # Main splitter: trait browser left, cat list + outcome panel right
         splitter = QSplitter(Qt.Horizontal)
         splitter.setObjectName("mutation_planner_main_splitter")
-        splitter.setStyleSheet("QSplitter::handle { background:#26264a; width:3px; }")
+        splitter.setStyleSheet("QSplitter::handle { background:#2c2821; width:3px; }")
         self._splitter = splitter
 
         # Left: trait browser
@@ -161,19 +161,19 @@ class _MutationPlannerUiMixin:
         left_layout.setSpacing(4)
 
         trait_detail = QFrame()
-        trait_detail.setStyleSheet("QFrame { background:#0e0e20; border:1px solid #26264a; border-radius:4px; }")
+        trait_detail.setStyleSheet("QFrame { background:#100e0b; border:1px solid #2c2821; border-radius:4px; }")
         trait_detail_layout = QVBoxLayout(trait_detail)
         trait_detail_layout.setContentsMargins(8, 6, 8, 6)
         trait_detail_layout.setSpacing(3)
         self._trait_detail_title = QLabel(_tr("mutation_planner.target_trait"))
-        self._trait_detail_title.setStyleSheet("color:#8fb8a0; font-size:12px; font-weight:bold;")
+        self._trait_detail_title.setStyleSheet("color:#93b86f; font-size:12px; font-weight:bold;")
         trait_detail_layout.addWidget(self._trait_detail_title)
         self._trait_detail_meta = QLabel("")
-        self._trait_detail_meta.setStyleSheet("color:#bbb; font-size:11px;")
+        self._trait_detail_meta.setStyleSheet("color:#cfc6b4; font-size:11px;")
         self._trait_detail_meta.setWordWrap(True)
         trait_detail_layout.addWidget(self._trait_detail_meta)
         self._trait_detail_desc = QLabel(_tr("mutation_planner.no_traits_selected"))
-        self._trait_detail_desc.setStyleSheet("color:#888; font-size:11px;")
+        self._trait_detail_desc.setStyleSheet("color:#a0968a; font-size:11px;")
         self._trait_detail_desc.setWordWrap(True)
         trait_detail_layout.addWidget(self._trait_detail_desc)
         left_layout.addWidget(trait_detail)
@@ -223,7 +223,7 @@ class _MutationPlannerUiMixin:
 
         right_splitter = QSplitter(Qt.Vertical)
         right_splitter.setObjectName("mutation_planner_right_splitter")
-        right_splitter.setStyleSheet("QSplitter::handle { background:#26264a; height:3px; }")
+        right_splitter.setStyleSheet("QSplitter::handle { background:#2c2821; height:3px; }")
         self._right_splitter = right_splitter
 
         # -- Cat table --
@@ -263,31 +263,31 @@ class _MutationPlannerUiMixin:
         # -- Selected traits panel --
         traits_panel = QWidget()
         self._traits_panel = traits_panel
-        traits_panel.setStyleSheet("QWidget { background:#0e0e20; }")
+        traits_panel.setStyleSheet("QWidget { background:#100e0b; }")
         traits_panel_layout = QVBoxLayout(traits_panel)
         traits_panel_layout.setContentsMargins(6, 4, 6, 4)
         traits_panel_layout.setSpacing(3)
         traits_header = QHBoxLayout()
         traits_header.setContentsMargins(0, 0, 0, 0)
         self._traits_title = QLabel(_tr("mutation_planner.selected_traits"))
-        self._traits_title.setStyleSheet("color:#8fb8a0; font-size:12px; font-weight:bold;")
+        self._traits_title.setStyleSheet("color:#93b86f; font-size:12px; font-weight:bold;")
         traits_header.addWidget(self._traits_title)
         traits_header.addStretch()
         self._clear_traits_btn = QPushButton(_tr("mutation_planner.clear_all"))
         self._clear_traits_btn.setFixedHeight(22)
         self._clear_traits_btn.setStyleSheet(
-            "QPushButton { background:#2a1a1a; color:#c88; border:1px solid #4a2a2a; "
+            "QPushButton { background:#24201a; color:#d9695d; border:1px solid #3b1f1b; "
             "border-radius:3px; padding:2px 8px; font-size:10px; }"
-            "QPushButton:hover { background:#3a2a2a; }"
+            "QPushButton:hover { background:#2c2821; }"
         )
         self._clear_traits_btn.clicked.connect(self._on_clear_all_traits)
         traits_header.addWidget(self._clear_traits_btn)
         self._find_pairs_btn = QPushButton(_tr("mutation_planner.find_best_pairs"))
         self._find_pairs_btn.setFixedHeight(22)
         self._find_pairs_btn.setStyleSheet(
-            "QPushButton { background:#1f5f4a; color:#f2f7f3; border:1px solid #3f8f72; "
+            "QPushButton { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; "
             "border-radius:3px; padding:2px 8px; font-size:10px; font-weight:bold; }"
-            "QPushButton:hover { background:#26735a; }"
+            "QPushButton:hover { background:#5f7f45; }"
         )
         self._find_pairs_btn.clicked.connect(self._on_find_best_pairs)
         traits_header.addWidget(self._find_pairs_btn)
@@ -306,7 +306,7 @@ class _MutationPlannerUiMixin:
         traits_scroll.setWidget(self._traits_list_widget)
         traits_panel_layout.addWidget(traits_scroll, 1)
         self._traits_empty_label = QLabel(_tr("mutation_planner.no_traits_selected"))
-        self._traits_empty_label.setStyleSheet("color:#555; font-size:10px;")
+        self._traits_empty_label.setStyleSheet("color:#4b4539; font-size:10px;")
         self._traits_empty_label.setWordWrap(True)
         traits_panel_layout.addWidget(self._traits_empty_label)
         right_splitter.addWidget(traits_panel)
@@ -315,13 +315,13 @@ class _MutationPlannerUiMixin:
         self._outcome_scroll = QScrollArea()
         self._outcome_scroll.setWidgetResizable(True)
         self._outcome_scroll.setFrameShape(QFrame.NoFrame)
-        self._outcome_scroll.setStyleSheet("QScrollArea { border:none; background:#0a0a18; }")
+        self._outcome_scroll.setStyleSheet("QScrollArea { border:none; background:#100e0b; }")
         self._outcome_widget = QWidget()
         self._outcome_layout = QVBoxLayout(self._outcome_widget)
         self._outcome_layout.setContentsMargins(12, 8, 12, 8)
         self._outcome_layout.setSpacing(6)
         self._outcome_placeholder = QLabel(_tr("mutation_planner.outcome.placeholder_initial"))
-        self._outcome_placeholder.setStyleSheet("color:#555; font-size:12px;")
+        self._outcome_placeholder.setStyleSheet("color:#4b4539; font-size:12px;")
         self._outcome_placeholder.setWordWrap(True)
         self._outcome_layout.addWidget(self._outcome_placeholder)
         self._outcome_layout.addStretch()

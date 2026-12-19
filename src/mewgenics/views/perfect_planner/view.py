@@ -56,14 +56,14 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         # Deferred import to avoid circular dependency
         from mewgenics.views.room_optimizer import RoomOptimizerCatLocator
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QTableWidget { background:#16140f; color:#efe8d9; border:1px solid #2c2821; }"
+            "QHeaderView::section { background:#1c1914; color:#82a9c8; border:none; padding:4px; font-weight:bold; }"
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
-            "QSpinBox, QDoubleSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a; "
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
+            "QSpinBox, QDoubleSpinBox { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821; "
             "border-radius:4px; padding:3px 6px; }"
         )
         self._cats: list[Cat] = []
@@ -83,9 +83,9 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
 
         header = QHBoxLayout()
         self._title = QLabel(_tr("perfect_planner.title"))
-        self._title.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        self._title.setStyleSheet("color:#efe8d9; font-size:18px; font-weight:bold;")
         self._summary = QLabel("")
-        self._summary.setStyleSheet("color:#666; font-size:11px;")
+        self._summary.setStyleSheet("color:#756d61; font-size:11px;")
         header.addWidget(self._title)
         header.addStretch()
         header.addWidget(self._summary)
@@ -95,8 +95,8 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         self._loading_bar.setFixedHeight(10)
         self._loading_bar.setTextVisible(False)
         self._loading_bar.setStyleSheet(
-            "QProgressBar { background:#151527; border:1px solid #2a2a4a; border-radius:4px; }"
-            "QProgressBar::chunk { background:#4a86c5; border-radius:4px; }"
+            "QProgressBar { background:#16140f; border:1px solid #2c2821; border-radius:4px; }"
+            "QProgressBar::chunk { background:#4b6d89; border-radius:4px; }"
         )
         self._loading_bar.hide()
         header.addWidget(self._loading_bar)
@@ -104,7 +104,7 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
 
         self._desc = QLabel()
         self._desc.setWordWrap(True)
-        self._desc.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._desc.setStyleSheet("color:#82a9c8; font-size:11px;")
         root.addWidget(self._desc)
 
         controls_wrap = QScrollArea()
@@ -119,14 +119,14 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         controls.setContentsMargins(0, 0, 0, 0)
 
         self._min_stats_label = QLabel(_tr("perfect_planner.min_stats"))
-        self._min_stats_label.setStyleSheet("color:#888; font-size:11px;")
+        self._min_stats_label.setStyleSheet("color:#a0968a; font-size:11px;")
         controls.addWidget(self._min_stats_label)
 
         self._min_stats_input = QLineEdit()
         self._min_stats_input.setPlaceholderText(_tr("perfect_planner.placeholder.min_stats"))
         self._min_stats_input.setFixedWidth(60)
         self._min_stats_input.setStyleSheet(
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._min_stats_input.textChanged.connect(lambda _: self._save_session_state())
@@ -135,14 +135,14 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         controls.addSpacing(12)
 
         self._max_risk_label = QLabel(_tr("perfect_planner.max_risk"))
-        self._max_risk_label.setStyleSheet("color:#888; font-size:11px;")
+        self._max_risk_label.setStyleSheet("color:#a0968a; font-size:11px;")
         controls.addWidget(self._max_risk_label)
 
         self._max_risk_input = QLineEdit()
         self._max_risk_input.setPlaceholderText(_tr("perfect_planner.placeholder.max_risk"))
         self._max_risk_input.setFixedWidth(60)
         self._max_risk_input.setStyleSheet(
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
+            "QLineEdit { background:#100e0b; color:#cfc6b4; border:1px solid #2c2821;"
             " border-radius:4px; padding:4px 8px; }"
         )
         self._max_risk_input.textChanged.connect(lambda _: self._save_session_state())
@@ -153,7 +153,7 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         self._min_compat_label = QLabel(_tr(
             "perfect_planner.min_compat", default="Min breed %"
         ))
-        self._min_compat_label.setStyleSheet("color:#888; font-size:11px;")
+        self._min_compat_label.setStyleSheet("color:#a0968a; font-size:11px;")
         controls.addWidget(self._min_compat_label)
 
         self._min_compat_input = QSpinBox()
@@ -176,7 +176,7 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         controls.addSpacing(12)
 
         self._starter_label = QLabel(_tr("perfect_planner.start_pairs"))
-        self._starter_label.setStyleSheet("color:#888; font-size:11px;")
+        self._starter_label.setStyleSheet("color:#a0968a; font-size:11px;")
         controls.addWidget(self._starter_label)
         self._starter_pairs_input = QSpinBox()
         self._starter_pairs_input.setRange(1, 12)
@@ -189,7 +189,7 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         controls.addSpacing(12)
 
         self._stimulation_label = QLabel(_tr("perfect_planner.stimulation"))
-        self._stimulation_label.setStyleSheet("color:#888; font-size:11px;")
+        self._stimulation_label.setStyleSheet("color:#a0968a; font-size:11px;")
         controls.addWidget(self._stimulation_label)
         self._stimulation_input = QSpinBox()
         self._stimulation_input.setRange(0, 200)
@@ -203,10 +203,10 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
 
         self._plan_btn = QPushButton(_tr("perfect_planner.build_plan"))
         self._plan_btn.setStyleSheet(
-            "QPushButton { background:#1f5f4a; color:#f2f7f3; border:1px solid #3f8f72; "
+            "QPushButton { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; "
             "border-radius:4px; padding:6px 14px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#26735a; }"
-            "QPushButton:pressed { background:#184b3a; }"
+            "QPushButton:hover { background:#5f7f45; }"
+            "QPushButton:pressed { background:#3c5230; }"
         )
         self._plan_btn.clicked.connect(self._calculate_plan)
         controls.addWidget(self._plan_btn)
@@ -218,12 +218,12 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         self._deep_optimize_btn.setChecked(_saved_optimizer_flag("perfect_planner_use_sa", False))
         self._deep_optimize_btn.setToolTip(_tr("perfect_planner.more_depth_tooltip", default="Use simulated annealing for a slower, deeper search."))
         self._deep_optimize_btn.setStyleSheet(
-            "QPushButton { background:#2a2a5a; color:#bbbbee; border:1px solid #4a4a8a; "
+            "QPushButton { background:#2c2821; color:#b9d0e2; border:1px solid #6d3b23; "
             "border-radius:4px; padding:6px 12px; font-size:11px; font-weight:bold; }"
-            "QPushButton:hover { background:#3a3a6a; color:#ddd; }"
-            "QPushButton:checked { background:#4a4a7a; color:#f0f0ff; border-color:#6a6a9a; }"
-            "QPushButton:pressed { background:#202048; }"
-            "QPushButton:disabled { background:#1a1a32; color:#555; border-color:#2a2a4a; }"
+            "QPushButton:hover { background:#6d3b23; color:#efe8d9; }"
+            "QPushButton:checked { background:#6d3b23; color:#efe8d9; border-color:#4b6d89; }"
+            "QPushButton:pressed { background:#24201a; }"
+            "QPushButton:disabled { background:#1c1914; color:#4b4539; border-color:#2c2821; }"
         )
         self._bind_persistent_toggle(
             self._deep_optimize_btn,
@@ -247,10 +247,10 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         self._avoid_lovers_checkbox.setCheckable(True)
         self._avoid_lovers_checkbox.setChecked(_saved_optimizer_flag("perfect_planner_avoid_lovers", False))
         self._avoid_lovers_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#5a3a2a; color:#ddd; border:1px solid #8a5a4a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#6d3b23; color:#efe8d9; border:1px solid #a85a35; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(self._avoid_lovers_checkbox, "perfect_planner.toggle.avoid_lovers", "perfect_planner_avoid_lovers")
         self._avoid_lovers_checkbox.toggled.connect(lambda _: self._save_session_state())
@@ -260,10 +260,10 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         self._prefer_low_aggression_checkbox.setCheckable(True)
         self._prefer_low_aggression_checkbox.setChecked(_saved_optimizer_flag("prefer_low_aggression", True))
         self._prefer_low_aggression_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#4a2a2a; color:#ddd; border:1px solid #7a4a4a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#3b1f1b; color:#efe8d9; border:1px solid #a54b40; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(
             self._prefer_low_aggression_checkbox,
@@ -277,10 +277,10 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         self._prefer_high_libido_checkbox.setCheckable(True)
         self._prefer_high_libido_checkbox.setChecked(_saved_optimizer_flag("prefer_high_libido", True))
         self._prefer_high_libido_checkbox.setStyleSheet(
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a; "
+            "QPushButton { background:#1c1914; color:#a0968a; border:1px solid #2c2821; "
             "border-radius:4px; padding:6px 12px; font-size:11px; }"
-            "QPushButton:checked { background:#2a4a36; color:#ddd; border:1px solid #4a7a5a; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
+            "QPushButton:checked { background:#3c5230; color:#efe8d9; border:1px solid #5f7f45; }"
+            "QPushButton:hover { background:#2c2821; color:#efe8d9; }"
         )
         self._bind_persistent_toggle(
             self._prefer_high_libido_checkbox,
@@ -297,7 +297,7 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
 
         self._splitter = QSplitter(Qt.Vertical)
         self._splitter.setObjectName("perfect_planner_main_splitter")
-        self._splitter.setStyleSheet("QSplitter::handle:vertical { background:#1e1e38; }")
+        self._splitter.setStyleSheet("QSplitter::handle:vertical { background:#24201a; }")
         self._selected_stage_row = 0
         self._plan_refresh_timer = QTimer(self)
         self._plan_refresh_timer.setSingleShot(True)
@@ -343,17 +343,17 @@ class PerfectCatPlannerView(_PerfectPlannerSessionMixin, _PerfectPlannerCalculat
         self._detail_actions_header.sortIndicatorChanged.connect(lambda *_: self._save_session_state())
         self._bottom_splitter = QSplitter(Qt.Horizontal)
         self._bottom_splitter.setObjectName("perfect_planner_bottom_splitter")
-        self._bottom_splitter.setStyleSheet("QSplitter::handle:horizontal { background:#1e1e38; }")
+        self._bottom_splitter.setStyleSheet("QSplitter::handle:horizontal { background:#24201a; }")
         self._bottom_splitter.setChildrenCollapsible(False)
         self._bottom_splitter.addWidget(self._details_pane)
 
         self._bottom_tabs = QTabWidget()
         self._bottom_tabs.setStyleSheet(
-            "QTabWidget::pane { border:1px solid #1e1e38; background:#0a0a18; }"
-            "QTabBar::tab { background:#14142a; color:#888; padding:6px 14px; border:1px solid #1e1e38;"
+            "QTabWidget::pane { border:1px solid #24201a; background:#100e0b; }"
+            "QTabBar::tab { background:#16140f; color:#a0968a; padding:6px 14px; border:1px solid #24201a;"
             " border-bottom:none; margin-right:2px; font-size:11px; }"
-            "QTabBar::tab:selected { background:#1a1a36; color:#ddd; font-weight:bold; }"
-            "QTabBar::tab:hover { background:#1e1e3a; color:#bbb; }"
+            "QTabBar::tab:selected { background:#1c1914; color:#efe8d9; font-weight:bold; }"
+            "QTabBar::tab:hover { background:#24201a; color:#cfc6b4; }"
         )
 
         self._guide_panel = PerfectPlannerGuidePanel()

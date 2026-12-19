@@ -3,6 +3,8 @@ import re
 
 from PySide6.QtGui import QColor
 
+from mewgenics import theme as _theme
+
 _IDENT_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 
@@ -16,50 +18,47 @@ def _blend_color(a: QColor, b: QColor, t: float) -> QColor:
 
 # ── Stat / room / pair colors ────────────────────────────────────────────────
 
+# Stat cell grounds: quiet below 7, the gold seal at 7 and above (see theme.py).
 STAT_COLORS = {
-    1: QColor(170, 40,  40),
-    2: QColor(195, 85,  40),
-    3: QColor(190, 145, 40),
-    4: QColor(100, 100, 115),
-    5: QColor(80,  160, 70),
-    6: QColor(50,  195, 80),
-    7: QColor(30,  215, 100),
+    1: QColor("#3b1f1b"),
+    2: QColor("#36231a"),
+    3: QColor("#2e281c"),
+    4: QColor(_theme.N3),
+    5: QColor("#252d1f"),
+    6: QColor("#2a3621"),
 }
-
-_STAT_COLOR_START = STAT_COLORS[7]
-_STAT_COLOR_END = QColor(10, 245, 180)
-for value in range(8, 21):
-    STAT_COLORS[value] = _blend_color(_STAT_COLOR_START, _STAT_COLOR_END, (value - 7) / 13.0)
+for value in range(7, 21):
+    STAT_COLORS[value] = QColor(_theme.SEAL_SOFT)
 
 ROOM_COLORS = {
-    "Floor1_Large":   QColor(60, 100, 180),    # blue
-    "Floor1_Small":   QColor(100, 140, 200),   # light blue
-    "Floor2_Large":   QColor(180, 100, 60),    # orange
-    "Floor2_Small":   QColor(200, 140, 100),   # light orange
-    "Attic":          QColor(120, 100, 180),   # purple
+    "Floor1_Large":   QColor(75, 109, 137),    # blue
+    "Floor1_Small":   QColor(130, 169, 200),   # light blue
+    "Floor2_Large":   QColor(168, 90, 53),    # orange
+    "Floor2_Small":   QColor(217, 120, 75),   # light orange
+    "Attic":          QColor(108, 90, 136),   # purple
 }
 
 PAIR_COLORS = [
-    QColor(78, 126, 206),   # blue
-    QColor(206, 126, 78),   # orange
-    QColor(96, 182, 148),   # teal
-    QColor(170, 108, 212),  # purple
-    QColor(216, 152, 74),   # gold
-    QColor(210, 98, 138),   # rose
-    QColor(102, 170, 214),  # sky
-    QColor(148, 184, 82),   # lime
+    QColor(75, 109, 137),   # blue
+    QColor(217, 120, 75),   # orange
+    QColor(147, 184, 111),   # teal
+    QColor(163, 140, 192),  # purple
+    QColor(217, 120, 75),   # gold
+    QColor(194, 122, 156),   # rose
+    QColor(130, 169, 200),  # sky
+    QColor(147, 184, 111),   # lime
 ]
 
 STATUS_COLOR = {
-    "In House":  QColor(50,  170, 110),
-    "Adventure": QColor(70,  120, 200),
-    "Gone":      QColor(80,   80,  90),
+    "In House":  QColor(_theme.GOOD),
+    "Adventure": QColor(_theme.INFO),
+    "Gone":      QColor(_theme.T3),
 }
 
 
 def _room_color(room_key: str | None) -> QColor:
-    color = ROOM_COLORS.get(room_key, QColor(80, 80, 100))
-    return QColor(color) if color.isValid() else QColor(80, 80, 100)
+    color = ROOM_COLORS.get(room_key, QColor(75, 69, 57))
+    return QColor(color) if color.isValid() else QColor(75, 69, 57)
 
 
 def _room_tint(room_key: str | None, strength: float = 0.2, lift: int = 16) -> QColor:
@@ -129,30 +128,22 @@ _ZOOM_STEP = 10
 
 # ── Stylesheet constants ────────────────────────────────────────────────────
 
-_CHIP_STYLE = ("QLabel { background:#252545; color:#ccc; border-radius:6px;"
-               " padding:2px 7px; font-size:11px; }")
-_CHIP_UPGRADED_STYLE = ("QLabel { background:#1a3028; color:#78d8a8; border-radius:6px;"
-                        " padding:2px 7px; font-size:11px; }")
-_DEFECT_CHIP_STYLE = ("QLabel { background:#3a1a1a; color:#e0a0a0; border-radius:6px;"
-                      " padding:2px 7px; font-size:11px; }")
-# NOTE: Qt Style Sheets do NOT support `letter-spacing` — it emits a
-# "Could not parse stylesheet" warning. Letter tracking is applied via
-# QFont.setLetterSpacing() in styling._sec() instead.
-_SEC_STYLE  = "color:#555; font-size:10px; font-weight:bold;"
-_NAME_STYLE = "color:#eee; font-size:13px; font-weight:bold;"
-_META_STYLE = "color:#777; font-size:11px;"
-_WARN_STYLE = "color:#e07050; font-size:11px; font-weight:bold;"
-_SAFE_STYLE = "color:#50c080; font-size:11px;"
-_ANCS_STYLE = "color:#aaa; font-size:11px;"
-_PANEL_BG   = "background:#0a0a18; border-top:1px solid #1e1e38;"
-_DETAIL_TEXT_STYLE = "color:#d7d7e6; font-size:11px;"
-_NOTE_STYLE = "color:#666; font-size:10px;"
+_CHIP_STYLE = (f"QLabel {{ background:{_theme.N3}; color:{_theme.T1}; border:1px solid {_theme.N5}; border-radius:4px;"
+               f" padding:1px 7px; font-size:{_theme.SIZE_SM}px; }}")
+_CHIP_UPGRADED_STYLE = (f"QLabel {{ background:{_theme.GOOD_SOFT}; color:{_theme.GOOD}; border:1px solid #3c5230; border-radius:4px;"
+                        f" padding:1px 7px; font-size:{_theme.SIZE_SM}px; }}")
+_DEFECT_CHIP_STYLE = (f"QLabel {{ background:{_theme.BAD_SOFT}; color:#eaa198; border:1px solid #5a2c27; border-radius:4px;"
+                      f" padding:1px 7px; font-size:{_theme.SIZE_SM}px; }}")
+_SEC_STYLE  = f"color:{_theme.T2}; font-size:{_theme.SIZE_SM}px; font-weight:600;"
+_NAME_STYLE = f"color:{_theme.T0}; font-size:{_theme.SIZE_LG}px; font-weight:600;"
+_META_STYLE = f"color:{_theme.T2}; font-size:{_theme.SIZE_SM}px;"
+_WARN_STYLE = f"color:{_theme.BAD}; font-size:{_theme.SIZE_SM}px; font-weight:600;"
+_SAFE_STYLE = f"color:{_theme.GOOD}; font-size:{_theme.SIZE_SM}px;"
+_ANCS_STYLE = f"color:{_theme.T1}; font-size:{_theme.SIZE_SM}px;"
+_PANEL_BG   = f"background:{_theme.N2}; border-top:1px solid {_theme.N4};"
+_DETAIL_TEXT_STYLE = f"color:{_theme.T1}; font-size:{_theme.SIZE_SM}px;"
+_NOTE_STYLE = f"color:{_theme.T3}; font-size:{_theme.SIZE_SM}px;"
 
-_SIDEBAR_BTN = """
-QPushButton {
-    color:#ccc; background:transparent; border:none;
-    text-align:left; padding:6px 10px; border-radius:4px; font-size:12px;
-}
-QPushButton:hover   { background:#252545; }
-QPushButton:checked { background:#353568; color:#fff; font-weight:bold; }
-"""
+# Sidebar buttons are styled by the global stylesheet via role="nav".
+_SIDEBAR_BTN = ""
+

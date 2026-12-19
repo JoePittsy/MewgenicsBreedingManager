@@ -83,11 +83,11 @@ _TRAIT_SUMMARY_ROLE    = Qt.UserRole + 11
 # ── Room display name → text color ───────────────────────────────────────────
 
 _ROOM_STYLE = {
-    "1F Left":  "#55bbdd",
-    "1F Right": "#ddbb55",
-    "2F Left":  "#bb77ee",
-    "2F Right": "#66cc77",
-    "Attic":    "#ee7788",
+    "1F Left":  "#82a9c8",
+    "1F Right": "#dcab48",
+    "2F Left":  "#a38cc0",
+    "2F Right": "#93b86f",
+    "Attic":    "#d9695d",
 }
 
 

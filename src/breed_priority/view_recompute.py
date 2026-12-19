@@ -111,9 +111,9 @@ class RecomputeMixin:
                 if _room_avg_r <= 2.0:
                     _r_color = CLR_DESIRABLE
                 elif _room_avg_r <= 4.0:
-                    _r_color = "#b0a040"
+                    _r_color = "#dcab48"
                 elif _room_avg_r <= 8.0:
-                    _r_color = "#e08030"
+                    _r_color = "#d9784b"
                 else:
                     _r_color = CLR_UNDESIRABLE
                 _r_lbl.setStyleSheet(f"color:{_r_color}; font-size:14px;")

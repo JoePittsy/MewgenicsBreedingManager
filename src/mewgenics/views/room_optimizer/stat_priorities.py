@@ -20,10 +20,10 @@ class RoomOptimizerStatPrioritiesPanel(QWidget):
         self._profiles: dict[str, dict] = _normalize_mutation_mode_profiles({})
         self._mode_sections: dict[str, dict] = {}
         self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QPushButton { background:#1a1a32; color:#ddd; border:1px solid #2a2a4a; border-radius:4px; padding:4px 10px; font-size:11px; }"
-            "QPushButton:hover { background:#252545; }"
+            "QWidget { background:#100e0b; }"
+            "QLabel { color:#cfc6b4; }"
+            "QPushButton { background:#1c1914; color:#efe8d9; border:1px solid #2c2821; border-radius:4px; padding:4px 10px; font-size:11px; }"
+            "QPushButton:hover { background:#2c2821; }"
         )
 
         root = QVBoxLayout(self)
@@ -32,13 +32,13 @@ class RoomOptimizerStatPrioritiesPanel(QWidget):
 
         header = QHBoxLayout()
         self._title = QLabel("Class Stat Priorities")
-        self._title.setStyleSheet("color:#ddd; font-size:16px; font-weight:bold;")
+        self._title.setStyleSheet("color:#efe8d9; font-size:16px; font-weight:bold;")
         header.addWidget(self._title)
         header.addStretch(1)
         root.addLayout(header)
 
         self._summary = QLabel("Adjust the class stat orders here. Each room mode uses its own list.")
-        self._summary.setStyleSheet("color:#8d8da8; font-size:11px;")
+        self._summary.setStyleSheet("color:#82a9c8; font-size:11px;")
         self._summary.setWordWrap(True)
         root.addWidget(self._summary)
 
@@ -56,7 +56,7 @@ class RoomOptimizerStatPrioritiesPanel(QWidget):
         root.addWidget(scroll, 1)
 
         self._empty = QLabel("Connect the mutation planner to edit class priorities.")
-        self._empty.setStyleSheet("color:#666; font-size:11px;")
+        self._empty.setStyleSheet("color:#756d61; font-size:11px;")
         self._empty.setWordWrap(True)
         root.addWidget(self._empty)
 
@@ -96,17 +96,17 @@ class RoomOptimizerStatPrioritiesPanel(QWidget):
 
         for index, stat in enumerate(order):
             row = QWidget()
-            row.setStyleSheet("QWidget { background:#101023; border:1px solid #26264a; border-radius:5px; }")
+            row.setStyleSheet("QWidget { background:#16140f; border:1px solid #2c2821; border-radius:5px; }")
             row_layout = QHBoxLayout(row)
             row_layout.setContentsMargins(8, 6, 8, 6)
             row_layout.setSpacing(8)
 
             rank = QLabel(f"{index + 1}.")
-            rank.setStyleSheet("color:#8fb8a0; font-size:11px; font-weight:bold;")
+            rank.setStyleSheet("color:#93b86f; font-size:11px; font-weight:bold;")
             row_layout.addWidget(rank)
 
             stat_label = QLabel(stat)
-            stat_label.setStyleSheet("color:#ddd; font-size:12px; font-weight:bold;")
+            stat_label.setStyleSheet("color:#efe8d9; font-size:12px; font-weight:bold;")
             row_layout.addWidget(stat_label, 1)
 
             up_btn = QPushButton("↑")
@@ -134,7 +134,7 @@ class RoomOptimizerStatPrioritiesPanel(QWidget):
         has_any = False
         for mode in MUTATION_CLASS_MODES:
             card = QFrame()
-            card.setStyleSheet("QFrame { background:#0f0f22; border:1px solid #26264a; border-radius:6px; }")
+            card.setStyleSheet("QFrame { background:#100e0b; border:1px solid #2c2821; border-radius:6px; }")
             card.setMinimumWidth(235)
             card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
             card_layout = QVBoxLayout(card)
@@ -143,7 +143,7 @@ class RoomOptimizerStatPrioritiesPanel(QWidget):
 
             header = QHBoxLayout()
             title = QLabel(_mutation_class_label(mode))
-            title.setStyleSheet("color:#8fb8a0; font-size:13px; font-weight:bold;")
+            title.setStyleSheet("color:#93b86f; font-size:13px; font-weight:bold;")
             header.addWidget(title)
             header.addStretch(1)
             reset_btn = QPushButton("Reset to Recommended")
@@ -152,7 +152,7 @@ class RoomOptimizerStatPrioritiesPanel(QWidget):
             card_layout.addLayout(header)
 
             summary = QLabel("")
-            summary.setStyleSheet("color:#8d8da8; font-size:11px;")
+            summary.setStyleSheet("color:#82a9c8; font-size:11px;")
             summary.setWordWrap(True)
             card_layout.addWidget(summary)
 
