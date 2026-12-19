@@ -7,8 +7,10 @@ access. Uses whatever account Claude Code is logged in with on this computer.
 from __future__ import annotations
 
 import asyncio
+import collections
 import json
 import logging
+import shutil
 import threading
 from typing import Callable, Optional
 
@@ -77,6 +79,7 @@ class AssistantWorker(QThread):
         super().__init__(parent)
         self._get_ctx = get_ctx
         self._cwd = cwd
+        self._stderr: collections.deque = collections.deque(maxlen=25)
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._queue: Optional[asyncio.Queue] = None
         self._client = None
@@ -101,11 +104,33 @@ class AssistantWorker(QThread):
             self.wait(10000)
 
     def run(self) -> None:
+        self._stderr.clear()
         try:
             asyncio.run(self._main())
         except Exception as exc:  # noqa: BLE001 - surface anything to the panel
             logger.exception("assistant session failed")
-            self.failed.emit(str(exc) or exc.__class__.__name__)
+            self.failed.emit(self._explain(exc))
+
+    def _on_stderr(self, line: str) -> None:
+        line = line.rstrip()
+        if line:
+            self._stderr.append(line)
+            logger.warning("claude: %s", line)
+
+    def _explain(self, exc: Exception) -> str:
+        """The error plus what Claude Code printed, so the cause is visible."""
+        message = str(exc).split("\n")[0] or exc.__class__.__name__
+        details = "\n".join(self._stderr) or (getattr(exc, "stderr", None) or "").strip()
+        text = f"Claude couldn't start: {message}"
+        if details:
+            text += "\n\nClaude Code said:\n\n```\n" + details[-3000:] + "\n```"
+        low = details.lower()
+        if "login" in low or "api key" in low or "auth" in low:
+            text += "\n\nRun claude in a terminal and use /login, then try again."
+        elif "bash" in low:
+            text += ("\n\nOn Windows, Claude Code needs Git for Windows (git-bash). Install it, "
+                     "or set CLAUDE_CODE_GIT_BASH_PATH to your bash.exe, then restart the app.")
+        return text
 
     async def _main(self) -> None:
         from claude_agent_sdk import (
@@ -127,7 +152,9 @@ class AssistantWorker(QThread):
             setting_sources=[],             # ignore the user's Claude Code settings
             system_prompt=SYSTEM_PROMPT,
             cwd=self._cwd,
-            stderr=lambda line: logger.debug("claude: %s", line),
+            # Prefer the Claude Code you installed and log in with; else the SDK's own copy.
+            cli_path=shutil.which("claude"),
+            stderr=self._on_stderr,
         )
         try:
             async with ClaudeSDKClient(options=options) as client:
