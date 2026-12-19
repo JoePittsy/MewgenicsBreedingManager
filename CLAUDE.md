@@ -60,7 +60,8 @@ src/
     constants.py                    # Backwards-compat re-exports
   mewgenics/
     __init__.py                     # Package init + module-level setup (locale, tags, thresholds)
-    app.py                          # main() — QApplication, palette, save selector
+    app.py                          # main() — QApplication, theme, save selector
+    theme.py                        # Design tokens, role-based app stylesheet, bundled font (see DESIGN.md)
     main_window.py                  # MainWindow class shell (signals, __init__) + re-exports
     main_window_parts/              # MainWindow mixins: menus, appearance, layout, roster, tags,
                                     #   fight_club, views (table-driven view switching), navigation,
@@ -210,6 +211,7 @@ Cat sprites are composited from DefinedShape PNGs in `src/CatAssets/DefinedShape
 - Utility modules use `_` prefix convention — functions are module-private but importable across the package
 - Mutable module-level state (dicts, lists) must use in-place mutation (`.clear()` + `.update()`, slice assignment) when shared across modules, not rebinding
 - Big classes are split into mixin modules; Qt `Signal`s stay on the concrete class. Tests that monkeypatch a module global must target the module whose code reads it (e.g. `main_window_parts.save_loading.QTimer`)
+- Styling: follow `DESIGN.md`. Use `theme.set_role(widget, "role")` and `theme` colour tokens; no per-widget `setStyleSheet` except for runtime-computed values, no hex literals outside `theme.py`, no emoji/glyph icons, sentence case
 - Wrap optional work in `try/except Exception: log_suppressed()` (from `error_logging`), never a bare `pass`
 
 ## Known Design Decisions

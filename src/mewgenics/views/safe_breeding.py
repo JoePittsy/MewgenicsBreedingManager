@@ -786,7 +786,7 @@ class SafeBreedingView(QWidget):
         self._table.setRowCount(0)
         self._table_row_cat_keys = []
         if cat is None:
-            self._title.setText("Mating Pair Search")
+            self._title.setText("Mating pair search")
             self._summary.setText(_tr("safe_breeding.summary_empty"))
             self._apply_mode_headers()
             return

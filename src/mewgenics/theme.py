@@ -211,6 +211,7 @@ QPushButton[role="ghost"]:checked {{ background: {ACCENT_SOFT}; color: {T0}; }}
 QPushButton[role="active"] {{ background: {ACCENT_SOFT}; border-color: {ACCENT_LINE}; color: {T0}; }}
 QPushButton::menu-indicator {{ width: 0; }}
 QPushButton[role="compact"], QToolButton[role="compact"] {{ padding: 1px 8px; font-size: {SM}px; border-radius: 4px; }}
+QAbstractItemView QComboBox {{ padding: 0 4px; border-color: transparent; background: transparent; }}
 
 /* Sidebar navigation */
 QWidget[role="sidebar"] {{ background: {N0}; }}
