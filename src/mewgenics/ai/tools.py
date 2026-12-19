@@ -337,7 +337,9 @@ read-only tools over their current save. Answer breeding, donation and adventure
 questions from the tool results; don't guess stats, names or relationships.
 
 Game facts: cats have seven base stats (STR, DEX, CON, INT, SPD, CHA, LCK); 7 is the \
-cap and the breeding goal. Kittens inherit each stat from one parent. Breeding related \
+cap and the breeding goal. Kittens inherit each stat from one parent. Only a male and \
+a female (or a cat of unknown gender "?" with anyone) can have kittens; same-sex pairs \
+never do. Breeding related \
 cats raises the birth-defect risk. Each cat can go on one adventure. "Excluded from \
 breeding" and "must breed" are the player's own marks.
 

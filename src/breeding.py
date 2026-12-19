@@ -108,8 +108,8 @@ def estimate_breeding_compatibility(initiator: Cat, partner: Cat) -> float:
       compat = 0.15 * initiator_CHA * partner_libido * lover_mult * sexuality_mult
 
     where sexuality_mult uses the partner's sexuality_coeff with
-    cos(0.5π·coeff) for opposite-sex pairs and sin(0.5π·coeff) for same-sex
-    pairs.  Unknown-gender pairs take sexuality_mult = 1.
+    cos(0.5π·coeff) for opposite-sex pairs.  Same-sex pairs never produce a
+    kitten, so they score 0.  Unknown-gender pairs take sexuality_mult = 1.
 
     Returns the raw compatibility (roll probability per the wiki, before the
     sqrt(1+0.1·comfort) comfort multiplier).  Values below ~0.05 correspond
@@ -147,7 +147,7 @@ def estimate_breeding_compatibility(initiator: Cat, partner: Cat) -> float:
     else:
         coeff = _sexuality_coeff(partner)
         if ga == gb:
-            sex_mult = math.sin(0.5 * math.pi * coeff)
+            sex_mult = 0.0  # same-sex pairs never produce a kitten
         else:
             sex_mult = math.cos(0.5 * math.pi * coeff)
 
@@ -159,10 +159,9 @@ def pair_breeding_compatibility(a: Cat, b: Cat) -> float:
 
     Returns the *worst-direction* compat so the planner filter matches
     "this pair reliably produces kittens regardless of who initiates".
-    The game picks a random initiator each day and same-sex pairs see
-    wildly asymmetric sex_mult values when the two cats have different
-    sexuality coefficients — using max would let those pairs slip past
-    a floor even though half of initiations would fail.
+    The game picks a random initiator each day, and the two directions can
+    differ a lot (charisma vs libido, and each cat's sexuality) — using max
+    would let a pair slip past a floor even though half of initiations fail.
     """
     return min(
         estimate_breeding_compatibility(a, b),
