@@ -631,6 +631,10 @@ class CatTableModel(QAbstractTableModel):
         # Bumped whenever the cache is cleared; other caches of cat data
         # (e.g. the detail panel's built widgets) key on it.
         self.data_generation = 0
+        # Bumped on any change that can reorder a sort, focus changes included
+        # (the relation column depends on the focus cat). The proxy re-ranks
+        # rows when it moves.
+        self.sort_epoch = 0
         self._focus_change_emitting = False
         self.modelReset.connect(self.invalidate_cache)
         self.layoutChanged.connect(self.invalidate_cache)
@@ -642,6 +646,7 @@ class CatTableModel(QAbstractTableModel):
         """Forget cached cell values (call after changing cats without a model signal)."""
         self._cell_cache.clear()
         self.data_generation += 1
+        self.sort_epoch += 1
 
     def _on_own_data_changed(self, *_args):
         if not self._focus_change_emitting:
@@ -822,6 +827,7 @@ class CatTableModel(QAbstractTableModel):
         if cat is self._focus_cat:
             return
         self._focus_cat = cat
+        self.sort_epoch += 1
         self._relation_cache.clear()
         self._compat_cache.clear()
         if self._cats:

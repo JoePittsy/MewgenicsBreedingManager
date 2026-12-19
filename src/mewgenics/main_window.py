@@ -1843,22 +1843,22 @@ class MainWindow(QMainWindow):
             self._active_btn.setChecked(False)
         btn.setChecked(True)
         self._active_btn = btn
-        self._proxy_model.set_room(room_key)
-
-        # Set multi-column sort for donation candidates and exceptional breeders
+        # Room filter and multi-column sort (donation candidates, exceptional
+        # breeders, Fight Club) are set together: one re-filter and re-sort.
         if room_key == "__fight_club__":
-            self._proxy_model.set_sort_columns([
+            sort_columns = [
                 (COL_SUM, Qt.DescendingOrder),
                 (COL_NAME, Qt.AscendingOrder),
-            ])
+            ]
         elif room_key in ("__donation__", "__exceptional__"):
-            self._proxy_model.set_sort_columns([
+            sort_columns = [
                 (COL_ROOM, Qt.AscendingOrder),
                 (COL_AGE, Qt.AscendingOrder),
                 (COL_NAME, Qt.AscendingOrder),
-            ])
+            ]
         else:
-            self._proxy_model.set_sort_columns([])
+            sort_columns = []
+        self._proxy_model.set_room_and_sort_columns(room_key, sort_columns)
 
         self._apply_fight_club_layout(room_key == "__fight_club__")
         if room_key != "__fight_club__":
