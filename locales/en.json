@@ -108,6 +108,8 @@
   "table.column.generation": "Gen",
   "table.column.source": "Source",
   "table.column.tags": "Tags",
+  "table.column.suggested_class": "Class",
+  "table.tooltip.suggested_class": "Suggested adventure class for cats without one. Hover a cell for the top 3 fits.",
   "table.tooltip.tags": "Game tag first, then custom tags, shown as icons.",
   "header.filter.all_cats": "All Cats",
   "header.filter.alive": "Alive",

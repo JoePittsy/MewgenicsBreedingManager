@@ -22,8 +22,9 @@ from mewgenics.constants import (
     STAT_COLORS, STATUS_COLOR,
     COL_NAME, COL_TAGS, COL_AGE, COL_GEN, COL_ROOM, COL_STAT, COL_ADV, COL_BL, COL_MB, COL_PIN,
     STAT_COLS, COL_SUM, COL_AGG, COL_LIB, COL_INBRD, COL_SEXUALITY,
-    COL_RELNS, COL_REL, COL_ABIL, COL_MUTS, COL_GEN_DEPTH, COL_SRC,
+    COL_RELNS, COL_REL, COL_ABIL, COL_MUTS, COL_GEN_DEPTH, COL_SRC, COL_CLASS,
 )
+from mewgenics.utils.class_suggest import available_classes, class_fits, class_fit_tooltip
 from mewgenics.utils.localization import ROOM_DISPLAY, STATUS_ABBREV, COLUMNS, _tr
 from mewgenics.utils.tags import (
     _cat_tag_pixmap, _cat_tag_summary, _cat_tag_tooltip,
@@ -617,6 +618,8 @@ class CatTableModel(QAbstractTableModel):
         self._visual_mode: bool = False
         self._visual_sprite_size: int = 48
         self._accessible_cat_keys: set[int] = set()
+        self._available_classes: list[str] = []
+        self._class_fit_cache: dict[int, list] = {}
 
     def set_breeding_cache(self, cache):
         self._breeding_cache = cache
@@ -706,6 +709,8 @@ class CatTableModel(QAbstractTableModel):
             self._accessible_cat_keys = set(accessible_cats)
         self._relation_cache.clear()
         self._compat_cache.clear()
+        self._available_classes = available_classes(cats)
+        self._class_fit_cache.clear()
         # Cheap caches — computed inline
         self._parent_ids_cache = {
             id(cat): frozenset(id(parent) for parent in get_parents(cat))
@@ -851,6 +856,15 @@ class CatTableModel(QAbstractTableModel):
         self._compat_cache[key] = compat
         return compat
 
+    def _class_fits_for(self, cat: Cat) -> list:
+        """Ranked class fits for a cat (empty without game data)."""
+        key = id(cat)
+        fits = self._class_fit_cache.get(key)
+        if fits is None:
+            fits = class_fits(cat.total_stats, self._available_classes)
+            self._class_fit_cache[key] = fits
+        return fits
+
     def _inbred_score_for(self, cat: Cat) -> int:
         return self._inbred_score_cache.get(id(cat), 0)
 
@@ -864,6 +878,11 @@ class CatTableModel(QAbstractTableModel):
             return _tr(
                 "table.tooltip.tags",
                 default="Game tag first, then custom tags, shown as icons.",
+            )
+        if orientation == Qt.Horizontal and role == Qt.ToolTipRole and section == COL_CLASS:
+            return _tr(
+                "table.tooltip.suggested_class",
+                default="Suggested adventure class for cats without one. Hover a cell for the top 3 fits.",
             )
         if orientation == Qt.Horizontal and role == Qt.ToolTipRole and section == COL_ADV:
             return _tr(
@@ -933,6 +952,11 @@ class CatTableModel(QAbstractTableModel):
                     return "Dead"
                 return STATUS_ABBREV.get(cat.status, cat.status)
             if col == COL_ADV:  return "✓" if can_adventure else "—"
+            if col == COL_CLASS:
+                if cat.cat_class:
+                    return cat.cat_class
+                fits = self._class_fits_for(cat)
+                return fits[0].name if fits else "—"
             if col == COL_BL:   return "X" if cat.is_blacklisted else ""
             if col == COL_MB:   return "★" if cat.must_breed else ""
             if col == COL_PIN:  return "\u25C6" if cat.is_pinned else ""
@@ -991,6 +1015,12 @@ class CatTableModel(QAbstractTableModel):
                 return sum(display_stats.values())
             if col == COL_ADV:
                 return 0 if can_adventure else 1
+            if col == COL_CLASS:
+                # Cats with a suggestion first, best fit first; classed cats last.
+                if cat.cat_class:
+                    return -1
+                fits = self._class_fits_for(cat)
+                return fits[0].score if fits else -1
             if col == COL_REL:
                 return self._relation_for(cat) if self._focus_cat is not None else -1.0
             if col == COL_AGE:
@@ -1077,6 +1107,8 @@ class CatTableModel(QAbstractTableModel):
                 return QBrush(QColor(130, 110, 60))
             if col == COL_ADV:
                 return QBrush(QColor(230, 255, 240)) if can_adventure else QBrush(QColor(150, 160, 170))
+            if col == COL_CLASS and cat.cat_class:
+                return QBrush(QColor(150, 160, 170))
             if col in STAT_COLS or col == COL_STAT or col in (COL_AGG, COL_LIB, COL_INBRD, COL_NAME, COL_SUM, COL_TAGS):
                 return QBrush(QColor(255, 255, 255))
 
@@ -1102,6 +1134,13 @@ class CatTableModel(QAbstractTableModel):
                 return f"{n}  {mode}: {shown}{extra}"
             if col == COL_ROOM:
                 return cat.room
+            if col == COL_CLASS:
+                if cat.cat_class:
+                    return f"Current class: {cat.cat_class}"
+                fits = self._class_fits_for(cat)
+                if not fits:
+                    return "Class suggestions need the game's resources.gpak (Settings → Locations…)."
+                return class_fit_tooltip(fits)
             if col == COL_ADV:
                 if can_adventure:
                     if cat.status == "Adventure":
@@ -1158,7 +1197,7 @@ class CatTableModel(QAbstractTableModel):
                 return Qt.Checked if cat.is_pinned else Qt.Unchecked
 
         elif role == Qt.TextAlignmentRole:
-            if col in STAT_COLS or col in (COL_GEN, COL_STAT, COL_ADV, COL_AGE, COL_BL, COL_MB, COL_PIN, COL_SUM, COL_REL, COL_GEN_DEPTH, COL_AGG, COL_LIB, COL_INBRD, COL_SEXUALITY, COL_TAGS):
+            if col in STAT_COLS or col in (COL_GEN, COL_STAT, COL_ADV, COL_AGE, COL_BL, COL_MB, COL_PIN, COL_SUM, COL_REL, COL_GEN_DEPTH, COL_AGG, COL_LIB, COL_INBRD, COL_SEXUALITY, COL_TAGS, COL_CLASS):
                 return Qt.AlignCenter
 
         return None

@@ -30,7 +30,7 @@ from save_parser import (
 from mewgenics.constants import (
     COL_NAME, COL_TAGS, COL_AGE, COL_GEN, COL_ROOM, COL_STAT, COL_ADV, COL_BL, COL_MB, COL_PIN,
     STAT_COLS, COL_SUM, COL_AGG, COL_LIB, COL_INBRD, COL_SEXUALITY,
-    COL_RELNS, COL_REL, COL_ABIL, COL_MUTS, COL_GEN_DEPTH, COL_SRC,
+    COL_RELNS, COL_REL, COL_ABIL, COL_MUTS, COL_GEN_DEPTH, COL_SRC, COL_CLASS,
     _W_STATUS, _W_STAT, _W_GEN, _W_RELNS, _W_REL, _W_TRAIT, _W_TRAIT_NARROW,
     _ZOOM_MIN, _ZOOM_MAX, _ZOOM_STEP,
     _NAME_STYLE, _META_STYLE,
@@ -317,6 +317,7 @@ class MainWindow(QMainWindow):
             COL_GEN: _W_GEN,
             COL_STAT: _W_STATUS,
             COL_ADV: 72,
+            COL_CLASS: 92,
             COL_BL: 34,
             COL_MB: 34,
             COL_PIN: 34,
@@ -920,7 +921,7 @@ class MainWindow(QMainWindow):
             return
         col_count = self._table.model().columnCount()
         for col in range(col_count):
-            self._table.setColumnHidden(col, col in (COL_GEN_DEPTH, COL_SRC))
+            self._table.setColumnHidden(col, col in (COL_GEN_DEPTH, COL_SRC, COL_CLASS))
         self._pin_roster_special_columns()
 
     def _pin_roster_special_columns(self):
@@ -1538,7 +1539,8 @@ class MainWindow(QMainWindow):
         self._table.setProperty("_keep_adv_ready_last", True)
         self._table.setProperty("_keep_tags_first", True)
         self._table.setProperty("_min_tags_width", 122)
-        self._table.setProperty("_table_state_version", 2)
+        # v3: added COL_CLASS; older saved header layouts have one column fewer.
+        self._table.setProperty("_table_state_version", 3)
         self._table.setSortingEnabled(True)
         self._table.sortByColumn(COL_NAME, Qt.AscendingOrder)
         self._table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -1577,6 +1579,7 @@ class MainWindow(QMainWindow):
             (COL_GEN, _W_GEN),
             (COL_STAT, _W_STATUS),
             (COL_ADV, 72),
+            (COL_CLASS, 92),
             (COL_BL, 34),
             (COL_MB, 34),
             (COL_PIN, 34),
@@ -3114,7 +3117,7 @@ class MainWindow(QMainWindow):
                 if col < col_count:
                     self._table.setColumnHidden(col, True)
             for col in (COL_TAGS, COL_NAME, COL_ROOM, COL_STAT, COL_SUM, COL_AGG, COL_ADV,
-                        COL_AGE, COL_PIN, COL_ABIL, COL_MUTS):
+                        COL_AGE, COL_PIN, COL_ABIL, COL_MUTS, COL_CLASS):
                 if col < col_count:
                     self._table.setColumnHidden(col, False)
             if hasattr(self, "_fight_club_abilities_filter"):
@@ -3134,6 +3137,8 @@ class MainWindow(QMainWindow):
             hidden_state = self._fight_club_hidden_state or {}
             for col in range(col_count):
                 self._table.setColumnHidden(col, hidden_state.get(col, False))
+            if COL_CLASS < col_count:
+                self._table.setColumnHidden(COL_CLASS, True)
             self._fight_club_hidden_state = {}
             if hasattr(self, "_fight_club_abilities_filter"):
                 self._fight_club_abilities_filter.setVisible(False)

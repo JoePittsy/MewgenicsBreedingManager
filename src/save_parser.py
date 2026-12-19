@@ -272,6 +272,7 @@ class GameData:
     game_tag_data: list[dict[str, str]] = field(default_factory=list)
     swf_symbol_data: dict[str, list[str]] = field(default_factory=dict)
     class_stat_mods: dict[str, dict[str, int]] = field(default_factory=dict)
+    class_levelup_stats: dict[str, list[str]] = field(default_factory=dict)
 
     @classmethod
     def from_gpak(cls, gpak_path: str | None) -> "GameData":
@@ -335,7 +336,11 @@ class GameData:
                         if symbol_names:
                             swf_symbol_data[fname] = symbol_names
                 class_stat_mods = _load_class_stat_mods(f, file_offsets)
-                return cls(result, furniture_data, game_tag_data, swf_symbol_data, class_stat_mods)
+                class_levelup_stats = _load_class_levelup_stats(f, file_offsets)
+                return cls(
+                    result, furniture_data, game_tag_data, swf_symbol_data, class_stat_mods,
+                    class_levelup_stats=class_levelup_stats,
+                )
         except Exception:
             return cls()
 
@@ -363,6 +368,29 @@ _GON_STAT_KEY_TO_NAME = {
     "str": "STR", "con": "CON", "int": "INT",
     "dex": "DEX", "spd": "SPD", "lck": "LCK", "cha": "CHA",
 }
+
+
+# Stats each class grows on level-up: {class_name: ["STR", "CON", "SPD"]}.
+# Populated at runtime via set_class_levelup_stats().
+_CLASS_LEVELUP_STATS: dict[str, list[str]] = {}
+
+_CLASS_GON_FILES = ("data/classes/classes.gon", "data/classes/advanced_classes.gon")
+
+
+def set_class_levelup_stats(data: dict[str, list[str]]):
+    """Update the class level-up stat lookup data (called after gpak loading)."""
+    _CLASS_LEVELUP_STATS.clear()
+    _CLASS_LEVELUP_STATS.update(data)
+
+
+def get_class_levelup_stats(class_name: str) -> list[str]:
+    """Return the stats a class grows on level-up, or [] if unknown."""
+    return list(_CLASS_LEVELUP_STATS.get(class_name, []))
+
+
+def all_class_levelup_stats() -> dict[str, list[str]]:
+    """Return a copy of the full {class_name: levelup stats} table."""
+    return {k: list(v) for k, v in _CLASS_LEVELUP_STATS.items()}
 
 
 def set_class_stat_mods(data: dict[str, dict[str, int]]):
@@ -409,10 +437,40 @@ def _parse_class_stat_mods_gon(content: str) -> dict[str, dict[str, int]]:
     return result
 
 
+def _parse_class_levelup_stats_gon(content: str) -> dict[str, list[str]]:
+    """Parse ``levelup_stats [str con spd]`` for each class in a class GON file."""
+    result: dict[str, list[str]] = {}
+    for class_name, block in _iter_gon_blocks(content):
+        match = re.search(r"(?m)^\s*levelup_stats\s*\[([^\]]*)\]", block)
+        if not match:
+            continue
+        stats = [
+            _GON_STAT_KEY_TO_NAME[tok]
+            for tok in match.group(1).lower().split()
+            if tok in _GON_STAT_KEY_TO_NAME
+        ]
+        if stats:
+            result[class_name] = stats
+    return result
+
+
+def _load_class_levelup_stats(file_obj, file_offsets: dict[str, tuple[int, int]]) -> dict[str, list[str]]:
+    """Load class level-up stats from class GON files in the gpak."""
+    merged: dict[str, list[str]] = {}
+    for fname in _CLASS_GON_FILES:
+        if fname not in file_offsets:
+            continue
+        foff, fsz = file_offsets[fname]
+        file_obj.seek(foff)
+        content = file_obj.read(fsz).decode("utf-8", errors="replace")
+        merged.update(_parse_class_levelup_stats_gon(content))
+    return merged
+
+
 def _load_class_stat_mods(file_obj, file_offsets: dict[str, tuple[int, int]]) -> dict[str, dict[str, int]]:
     """Load class stat modifiers from class GON files in the gpak."""
     merged: dict[str, dict[str, int]] = {}
-    for fname in ("data/classes/classes.gon", "data/classes/advanced_classes.gon"):
+    for fname in _CLASS_GON_FILES:
         if fname not in file_offsets:
             continue
         foff, fsz = file_offsets[fname]
