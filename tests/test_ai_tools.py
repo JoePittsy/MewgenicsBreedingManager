@@ -160,3 +160,49 @@ def test_wiki_offline_is_a_tool_error(monkeypatch, tmp_path, ctx):
     monkeypatch.setattr(wiki, "WIKI_BASE", "http://127.0.0.1:9/api.php")
     with pytest.raises(ToolError, match="Couldn't reach"):
         call_tool(ctx, "wiki_search", {"query": "mage"})
+
+
+# ── birth defects, mutations, inbreeding ─────────────────────────────────────
+
+def test_traits_parse_the_apps_mutation_tooltips():
+    from mewgenics.ai.tools import _traits
+    out = _traits([("Leg Birth Defect",
+                    "Leg Birth Defect (ID 706)\nLeg Birth Defect\n-1 SPD\nAffects: Left Leg, Right Leg")])
+    assert out == [{"name": "Leg Birth Defect", "effect": "-1 SPD", "body_parts": "Left Leg, Right Leg"}]
+
+
+def test_summary_and_get_cat_show_defects_and_current_stats(ctx):
+    cat = ctx.cats[0]
+    cat.defects = ["Leg Birth Defect"]
+    cat.defect_chip_items = [("Leg Birth Defect", "Leg Birth Defect (ID 706)\nLeg Birth Defect\n-1 SPD")]
+    cat.mutations, cat.mutation_chip_items, cat.disorders = [], [], []
+    cat.total_stats = {**cat.base_stats, "SPD": 4}
+    cat.mutation_stat_bonus = {"SPD": -1, "STR": 0}
+    cat.inbredness = 0.263
+    cat.lovers, cat.haters, cat.children = [], [], []
+    cat.parent_a = cat.parent_b = None
+    row = list_cats(ctx, sort_by="lck")["cats"][0]
+    assert row["birth_defects"] == ["Leg Birth Defect"]
+    assert row["current_stats"]["SPD"] == 4 and row["inbreeding_percent"] == 26.3
+    full = call_tool(ctx, "get_cat", {"cat": "Gelatina"})
+    assert full["birth_defects"][0]["effect"] == "-1 SPD"
+    assert full["mutation_and_defect_stat_mods"] == {"SPD": -1}
+
+
+def test_pedigree_inbreeding_replaces_the_parsed_sexuality_value():
+    from save_parser import apply_pedigree_inbreeding
+
+    def cat(key, a=None, b=None, raw=0.9):
+        gen = 0 if a is None else max(a.generation, b.generation) + 1
+        return SimpleNamespace(db_key=key, parent_a=a, parent_b=b, inbredness=raw,
+                               parsed_inbredness=raw, generation=gen)
+
+    mom, dad = cat(1), cat(2)
+    kid1, kid2 = cat(3, mom, dad), cat(4, mom, dad)
+    inbred = cat(5, kid1, kid2)
+    override = cat(6, kid1, kid2)
+    override.inbredness = 0.5        # manual calibration override is kept
+    apply_pedigree_inbreeding([mom, dad, kid1, kid2, inbred, override])
+    assert mom.inbredness == 0.0 and kid1.inbredness == 0.0
+    assert inbred.inbredness == 0.25  # full siblings
+    assert override.inbredness == 0.5

@@ -17,7 +17,7 @@ from save_parser import (
     Cat, STAT_NAMES,
     can_breed, risk_percent,
     get_all_ancestors, get_parents, find_common_ancestors,
-    _is_hater_pair, _kinship,
+    _is_hater_pair, _kinship, apply_pedigree_inbreeding,
 )
 from mewgenics import theme
 from mewgenics.constants import (
@@ -788,16 +788,7 @@ class CatTableModel(QAbstractTableModel):
         # from the actual family tree using the kinship coefficient.
         # Stored as raw COI (0.25 = full siblings, 0.50+ = multi-gen inbreeding).
         # For strays (no parents), scale the game's 0-1 value to approx COI range.
-        kinship_memo: dict[tuple[int, int], float] = {}
-        for cat in cats:
-            # Preserve manual calibration overrides
-            if cat.inbredness != cat.parsed_inbredness:
-                continue
-            if cat.parent_a is not None and cat.parent_b is not None:
-                cat.inbredness = _kinship(cat.parent_a, cat.parent_b, kinship_memo)
-            else:
-                # Stray — no parents means no inbreeding; parsed values are noise.
-                cat.inbredness = 0.0
+        apply_pedigree_inbreeding(cats)
         self.endResetModel()
 
     def apply_room_patch(self, patch: dict[int, tuple[str, str]]) -> bool:

@@ -125,6 +125,7 @@ from .kinship import (
     _combined_malady_chance,
     _is_hater_pair,
     _kinship,
+    apply_pedigree_inbreeding,
     _malady_breakdown,
     _raw_coi_from_paths,
     can_breed,

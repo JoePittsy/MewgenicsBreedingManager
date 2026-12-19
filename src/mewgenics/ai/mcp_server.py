@@ -35,7 +35,7 @@ def newest_save() -> str | None:
 
 def load_context(save_path: str):
     """Parse a save headlessly with the same sidecars the app applies."""
-    from save_parser import parse_save
+    from save_parser import apply_pedigree_inbreeding, parse_save
     from mewgenics.utils.calibration import _apply_calibration, _load_gender_overrides
     from mewgenics.utils.cat_persistence import (
         _load_blacklist, _load_must_breed, _load_not_adventured, _load_pinned, _load_tags,
@@ -49,6 +49,7 @@ def load_context(save_path: str):
     for load in (_load_blacklist, _load_must_breed, _load_pinned, _load_tags,
                  _load_not_adventured, _load_gender_overrides, _apply_calibration):
         load(save_path, cats)
+    apply_pedigree_inbreeding(cats)  # as the roster does; the parser leaves sexuality there
     return SaveContext(cats=cats, accessible_keys=set(save.accessible_cats), save_path=save_path)
 
 

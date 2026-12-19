@@ -418,5 +418,22 @@ def can_breed(a: Cat, b: Cat) -> tuple[bool, str]:
     return True, ""
 
 
+def apply_pedigree_inbreeding(cats) -> None:
+    """Set each cat's ``inbredness`` to its COI from the family tree.
+
+    The parser leaves the raw sexuality float in ``inbredness``; this replaces
+    it with the kinship of the cat's parents (0.25 = full siblings), or 0 for
+    strays. Manual calibration overrides (inbredness != parsed_inbredness) win.
+    """
+    memo: dict[tuple[int, int], float] = {}
+    for cat in cats:
+        if cat.inbredness != cat.parsed_inbredness:
+            continue
+        if cat.parent_a is not None and cat.parent_b is not None:
+            cat.inbredness = _kinship(cat.parent_a, cat.parent_b, memo)
+        else:
+            cat.inbredness = 0.0
+
+
 def _is_hater_pair(a: 'Cat', b: 'Cat') -> bool:
     return b in getattr(a, 'haters', []) or a in getattr(b, 'haters', [])

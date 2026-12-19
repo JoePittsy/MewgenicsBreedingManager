@@ -251,15 +251,30 @@ def cat_card_html(cat, *, can_adventure: Optional[bool] = None,
         lines.append(f"Lovers: {_names(cat.lovers)}")
     if getattr(cat, "haters", None):
         lines.append(f"Hates: {_names(cat.haters)}")
+    defects = [str(x) for x in (getattr(cat, "defects", None) or [])]
+    if defects:
+        lines.append(f'<span style="color:{theme.BAD}">Birth defects: {html.escape(", ".join(defects))}</span>')
+    inbred = getattr(cat, "inbredness", None)
+    if isinstance(inbred, (int, float)) and inbred >= 0.10:
+        lines.append(f"Inbreeding: {inbred * 100:.0f}%")
     for label, attr in (("Mutations", "mutations"), ("Disorders", "disorders")):
         items = [str(x) for x in (getattr(cat, attr, None) or [])]
         if items:
             lines.append(f"{label}: {html.escape(', '.join(items[:6]))}" + (" …" if len(items) > 6 else ""))
+    current = dict(getattr(cat, "total_stats", None) or {})
+    now_row = ""
+    if current and any(current.get(s, 0) != stats.get(s, 0) for s in STAT_NAMES):
+        cells = []
+        for s in STAT_NAMES:
+            v, base = current.get(s, 0), stats.get(s, 0)
+            color = theme.BAD if v < base else theme.GOOD if v > base else theme.T2
+            cells.append(f'<td align="center" style="color:{color}">{v}</td>')
+        now_row = f'<tr>{"".join(cells)}<td style="color:{theme.T2}">now</td></tr>'
     extra = "".join(f'<p style="margin:2px 0">{ln}</p>' for ln in lines)
     return (
         f'<p style="margin:0"><b>{html.escape(cat.name)}</b>'
         f' <span style="color:{theme.T2}">{html.escape(head)}</span></p>'
         f'<table cellspacing="0" cellpadding="3" style="margin-top:4px"><tr>{cells_h}'
         f'<td style="color:{theme.T2}">Sum</td></tr><tr>{"".join(cells_v)}'
-        f'<td align="center"><b>{total}</b></td></tr></table>{extra}'
+        f'<td align="center"><b>{total}</b></td></tr>{now_row}</table>{extra}'
     )

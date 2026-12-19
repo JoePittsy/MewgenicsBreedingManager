@@ -50,6 +50,23 @@ def _flags(cat, ctx: SaveContext) -> dict:
     }
 
 
+def _traits(chip_items) -> list[dict]:
+    """[(name, tooltip)] -> [{name, effect, body_parts}] from the app's mutation chips."""
+    out = []
+    for name, tip in chip_items or []:
+        lines = [ln.strip() for ln in str(tip or "").split("\n") if ln.strip()]
+        affects = next((ln.split(":", 1)[1].strip() for ln in lines if ln.startswith("Affects:")), None)
+        effect = [ln for ln in lines[1:] if ln != name and not ln.startswith("Affects:")
+                  and "(ID " not in ln]
+        out.append({"name": name, "effect": "; ".join(effect) or None, "body_parts": affects})
+    return out
+
+
+def _inbreeding_percent(cat) -> Optional[float]:
+    v = getattr(cat, "inbredness", None)
+    return round(float(v) * 100, 1) if isinstance(v, (int, float)) else None
+
+
 def _summary(cat, ctx: SaveContext) -> dict:
     return {
         "name": cat.name,
@@ -61,6 +78,11 @@ def _summary(cat, ctx: SaveContext) -> dict:
         "class": getattr(cat, "cat_class", "") or None,
         "base_stats": dict(cat.base_stats or {}),
         "base_sum": _base_sum(cat),
+        "current_stats": dict(getattr(cat, "total_stats", None) or {}),
+        "birth_defects": list(getattr(cat, "defects", None) or []),
+        "mutations": list(getattr(cat, "mutations", None) or []),
+        "disorders": list(getattr(cat, "disorders", None) or []),
+        "inbreeding_percent": _inbreeding_percent(cat),
         **_flags(cat, ctx),
     }
 
@@ -145,7 +167,9 @@ def list_cats(ctx: SaveContext, status: str = "house", sort_by: str = "base_sum"
 
 
 def get_cat(ctx: SaveContext, cat: str) -> dict:
-    """Everything known about one cat."""
+    """Everything known about one cat: stats (base and current, with what changes them),
+    birth defects, mutations and disorders with their effects, inbreeding, abilities,
+    equipment, personality, relationships and family."""
     c = find_cat(ctx, cat)
 
     def names(cats: Iterable) -> list[str]:
@@ -153,11 +177,20 @@ def get_cat(ctx: SaveContext, cat: str) -> dict:
 
     out = _summary(c, ctx)
     out.update({
-        "total_stats": dict(getattr(c, "total_stats", {}) or {}),
-        "abilities": list(getattr(c, "abilities", []) or []),
-        "passive_abilities": list(getattr(c, "passive_abilities", []) or []),
-        "mutations": list(getattr(c, "mutations", []) or []),
+        "stats_note": "base_stats are what kittens inherit; current_stats add class, "
+                      "mutation/defect and other modifiers",
+        "class_stat_mods": dict(getattr(c, "class_stat_mods", None) or {}),
+        "mutation_and_defect_stat_mods": {
+            k: v for k, v in (getattr(c, "mutation_stat_bonus", None) or {}).items() if v},
+        "birth_defects": _traits(getattr(c, "defect_chip_items", None)),
+        "mutations": _traits(getattr(c, "mutation_chip_items", None)),
         "disorders": list(getattr(c, "disorders", []) or []),
+        "abilities": list(getattr(c, "abilities", []) or []),
+        "passive_abilities": [
+            {"name": p, "tier": (getattr(c, "passive_tiers", None) or {}).get(p)}
+            for p in getattr(c, "passive_abilities", []) or []],
+        "equipment": [str(e) for e in getattr(c, "equipment", None) or []],
+        "collar": None if getattr(c, "collar", None) in (None, "", "None") else c.collar,
         "aggression": c.aggression,
         "libido": c.libido,
         "sexuality": getattr(c, "sexuality", None),
@@ -188,6 +221,12 @@ def pair_report(ctx: SaveContext, cat_a: str, cat_b: str) -> dict:
         "stats_where_7_is_certain": list(proj.locked_stats),
         "lovers": b in (a.lovers or []) or a in (b.lovers or []),
         "haters": b in (a.haters or []) or a in (b.haters or []),
+        "parents_traits": {
+            x.name: {"birth_defects": list(x.defects or []), "mutations": list(x.mutations or []),
+                     "disorders": list(x.disorders or []),
+                     "inbreeding_percent": _inbreeding_percent(x)} for x in (a, b)},
+        "traits_note": "Kittens can inherit body parts, mutations and defects from a parent; "
+                       "read wiki 'Breeding' (Kitten Birth Process) and 'Mutations' for the odds.",
     }
 
 
@@ -335,6 +374,10 @@ def call_tool(ctx: SaveContext, name: str, args: Optional[dict] = None) -> dict:
 SYSTEM_PROMPT = """You help a player of the game Mewgenics manage their cats, using \
 read-only tools over their current save. Answer breeding, donation and adventure \
 questions from the tool results; don't guess stats, names or relationships.
+
+Each cat's birth defects, mutations and disorders, and their stat effects, are in \
+list_cats and get_cat: always check them when judging a cat or a pair. A current stat \
+below base usually means a defect or class penalty; get_cat says which.
 
 Game facts: cats have seven base stats (STR, DEX, CON, INT, SPD, CHA, LCK); 7 is the \
 cap and the breeding goal. Kittens inherit each stat from one parent. Only a male and \
