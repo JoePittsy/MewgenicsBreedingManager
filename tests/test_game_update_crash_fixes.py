@@ -42,6 +42,7 @@ from mewgenics.workers.save_loader import SaveLoadWorker
 from mewgenics.workers.room_refresh import QuickRoomRefreshWorker
 from mewgenics.utils.retry import retry_transient
 import mewgenics.main_window as main_window_module
+import mewgenics.main_window_parts.save_loading as save_loading_mixin_module
 import mewgenics.workers.save_loader as save_loader_module
 import mewgenics.workers.room_refresh as room_refresh_module
 
@@ -234,7 +235,7 @@ class TestSaveLoadFailureRetryPolicy:
     def test_non_transient_failure_does_not_schedule_retry(self, qt_app):
         window = self._bare_window()
         scheduled = []
-        with patch.object(main_window_module, "QTimer") as qt:
+        with patch.object(save_loading_mixin_module, "QTimer") as qt:
             qt.singleShot = lambda ms, fn: scheduled.append((ms, fn))
             main_window_module.MainWindow._on_save_load_failed(
                 window, "KeyError('foo')", False
@@ -245,7 +246,7 @@ class TestSaveLoadFailureRetryPolicy:
     def test_transient_failure_under_cap_schedules_retry(self, qt_app):
         window = self._bare_window()
         scheduled = []
-        with patch.object(main_window_module, "QTimer") as qt:
+        with patch.object(save_loading_mixin_module, "QTimer") as qt:
             qt.singleShot = lambda ms, fn: scheduled.append((ms, fn))
             main_window_module.MainWindow._on_save_load_failed(
                 window, "OperationalError('locked')", True
@@ -258,7 +259,7 @@ class TestSaveLoadFailureRetryPolicy:
         window = self._bare_window()
         window._save_load_retries = main_window_module.MainWindow._SAVE_LOAD_RETRY_CAP
         scheduled = []
-        with patch.object(main_window_module, "QTimer") as qt:
+        with patch.object(save_loading_mixin_module, "QTimer") as qt:
             qt.singleShot = lambda ms, fn: scheduled.append((ms, fn))
             main_window_module.MainWindow._on_save_load_failed(
                 window, "OperationalError('locked')", True
@@ -271,7 +272,7 @@ class TestSaveLoadFailureRetryPolicy:
         window = self._bare_window()
         window._save_load_worker = SimpleNamespace(name="current")
         stale = SimpleNamespace(name="stale")
-        with patch.object(main_window_module, "QTimer") as qt:
+        with patch.object(save_loading_mixin_module, "QTimer") as qt:
             scheduled = []
             qt.singleShot = lambda ms, fn: scheduled.append((ms, fn))
             main_window_module.MainWindow._on_save_load_failed(
@@ -496,7 +497,7 @@ class TestQuickRefreshGenerationGuard:
         window._reload = lambda: reloads.append(True)
         # Monkeypatch QTimer.singleShot for the fallback so we can assert
         # it was scheduled without actually deferring.
-        with patch.object(main_window_module, "QTimer") as qtimer_mock:
+        with patch.object(save_loading_mixin_module, "QTimer") as qtimer_mock:
             qtimer_mock.singleShot = lambda ms, fn: fn()
             # The try/except body does not crash the process:
             main_window_module.MainWindow._on_room_patch(

@@ -19,7 +19,7 @@ sys.path.insert(0, str(_proj_root))
 import mewgenics_manager as mm
 from mewgenics.utils import config as config_utils
 from mewgenics.utils import paths as path_utils
-import mewgenics.main_window as main_window_module
+import mewgenics.main_window_parts.breeding_cache as breeding_cache_mixin_module
 import mewgenics.workers.optimizer_worker as optimizer_worker_module
 from mewgenics_manager import (
     BreedingCache,
@@ -587,7 +587,7 @@ def test_start_breeding_cache_uses_save_signature_for_disk_lookup(monkeypatch):
             return None
 
         monkeypatch.setattr(mm.BreedingCache, "load_from_disk", staticmethod(_load_from_disk))
-        monkeypatch.setattr(main_window_module, "BreedingCacheWorker", _DummyWorker)
+        monkeypatch.setattr(breeding_cache_mixin_module, "BreedingCacheWorker", _DummyWorker)
 
         window = mm.MainWindow.__new__(mm.MainWindow)
         window._breeding_cache = None
