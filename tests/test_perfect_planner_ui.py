@@ -707,7 +707,7 @@ def test_furniture_view_includes_whole_home_row_excluding_unplaced(qt_app, plann
     assert view._table.item(1, 2).text() == "1"
     assert view._table.item(2, 0).text() == "7"
     assert view._table.item(2, 1).text() == "Unplaced"
-    assert view._table.item(2, 1).foreground().color() == QColor(160, 150, 138)
+    assert view._table.item(2, 1).foreground().color() == QColor(157, 157, 157)
     assert "Whole Home" in view._browser.toPlainText()
     assert view._item_table.rowCount() == 1
     assert view._item_table.selectionMode() == QAbstractItemView.ExtendedSelection

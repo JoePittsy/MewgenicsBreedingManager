@@ -15,8 +15,8 @@ from mewgenics.utils.paths import APPDATA_CONFIG_DIR, _app_dir, _bundle_dir
 
 
 TAG_PRESET_COLORS = [
-    "#a54b40", "#d9784b", "#dcab48", "#93b86f",
-    "#82a9c8", "#6c5a88", "#8b5370", "#a0968a",
+    "#c75050", "#3b82f6", "#e2b04a", "#73c991",
+    "#6cb6ff", "#8c7ab8", "#b0688a", "#9d9d9d",
 ]
 
 _TAG_DEFS: list[dict] = []  # [{id, name, color}, ...]
@@ -99,7 +99,7 @@ _GAME_ICON_COORDS = {
 }
 
 
-def _normalize_color_value(color_value: object, default: str = "#4b4539") -> str:
+def _normalize_color_value(color_value: object, default: str = "#555555") -> str:
     text = str(color_value or "").strip()
     if not text:
         return default
@@ -129,7 +129,7 @@ def _normalize_tag_definition(tag_def: dict | None) -> dict | None:
     normalized = dict(tag_def)
     normalized["id"] = tag_id
     normalized["name"] = str(normalized.get("name", "") or "").strip()
-    normalized["color"] = _normalize_color_value(normalized.get("color", ""), "#4b4539")
+    normalized["color"] = _normalize_color_value(normalized.get("color", ""), "#555555")
     image_path = normalized.get("image_path", "")
     normalized["image_path"] = str(image_path).strip() if image_path else ""
     return normalized
@@ -146,7 +146,7 @@ def _normalize_game_tag_definition(tag_def: dict | None) -> dict | None:
     normalized = dict(tag_def)
     normalized["id"] = tag_id or tag_name
     normalized["name"] = tag_name or normalized["id"]
-    normalized["color"] = _normalize_color_value(normalized.get("color", ""), "#4b4539")
+    normalized["color"] = _normalize_color_value(normalized.get("color", ""), "#555555")
     normalized["image_path"] = image_path
     normalized["tooltip"] = str(normalized.get("tooltip", "") or "").strip()
     normalized["source"] = str(normalized.get("source", "") or "").strip()
@@ -236,10 +236,10 @@ def _game_tag_color(tag_value: str) -> str:
     """Look up hex color for a game tag value, defaulting to a stable hash color."""
     td = _game_tag_definition(tag_value)
     if td is not None:
-        return _normalize_color_value(td.get("color", "#4b4539"), "#4b4539")
+        return _normalize_color_value(td.get("color", "#555555"), "#555555")
     text = str(tag_value or "").strip()
     if not text:
-        return "#4b4539"
+        return "#555555"
     digest = hashlib.sha1(text.encode("utf-8")).digest()
     r = 48 + digest[0] // 3
     g = 64 + digest[1] // 3
@@ -444,8 +444,8 @@ def _tag_color(tag_id: str) -> str:
     """Look up hex color for a tag ID, default gray."""
     td = _tag_definition(tag_id)
     if td is None:
-        return "#4b4539"
-    return _normalize_color_value(td.get("color", "#4b4539"), "#4b4539")
+        return "#555555"
+    return _normalize_color_value(td.get("color", "#555555"), "#555555")
 
 
 def _game_tag_defs() -> list[dict]:
@@ -674,7 +674,7 @@ def _draw_tag_mark(painter: QPainter, td: dict, rect: QRectF, size: int):
                 painter.restore()
                 return
 
-    color = QColor(str(td.get("color", "#4b4539") or "#4b4539"))
+    color = QColor(str(td.get("color", "#555555") or "#555555"))
     painter.setBrush(QBrush(color))
     painter.setPen(Qt.NoPen)
     painter.drawEllipse(rect)
@@ -856,13 +856,13 @@ def _make_pin_icon(active: bool = True, size: int = 16) -> QIcon:
     painter.setRenderHint(QPainter.Antialiasing)
 
     if active:
-        head = QColor(217, 105, 93)
-        stem = QColor(110, 50, 43)
-        outline = QColor(59, 31, 27)
+        head = QColor(240, 107, 107)
+        stem = QColor(138, 58, 58)
+        outline = QColor(61, 36, 36)
     else:
-        head = QColor(75, 109, 137)
+        head = QColor(78, 121, 167)
         stem = QColor(109, 59, 35)
-        outline = QColor(36, 32, 26)
+        outline = QColor(45, 45, 48)
 
     # Leave a little breathing room so the glyph doesn't feel cramped in the button.
     painter.translate(size * 0.5, size * 0.5)

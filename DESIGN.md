@@ -4,9 +4,9 @@ Mewgenics Breeding Manager is a dense working tool: people keep it open beside t
 game, scan tables of 100–4,000 cats and make breeding calls. The design gets out of
 the way of the numbers.
 
-**Direction: a breeder's studbook read at night.** Warm ink-dark paper, bone text,
-one terracotta accent for things you can act on, and gold reserved for the thing
-breeders actually hunt for: a stat of 7.
+**Direction: plain desktop software.** A neutral dark grey theme like common
+developer tools: grey surfaces, light-grey text, one blue accent for things you can
+act on, standard green/amber/red for state, and a yellow highlight for a stat of 7.
 
 All tokens and the app-wide stylesheet live in `src/mewgenics/theme.py`. Nothing else
 should define colours, fonts or stylesheets for ordinary widgets.
@@ -15,31 +15,31 @@ should define colours, fonts or stylesheets for ordinary widgets.
 
 | Token | Hex | Use |
 |---|---|---|
-| `N0` | `#100e0b` | Shell: sidebar, menu bar, status bar |
-| `N1` | `#16140f` | App ground |
-| `N2` | `#1c1914` | Content surface: tables, panels |
-| `N3` | `#24201a` | Raised: headers, inputs, buttons |
-| `N4` | `#2c2821` | Hover, alternate rows |
-| `N5` | `#38332a` | Borders, dividers |
-| `N6` | `#4b4539` | Strong borders, disabled fills, incompatible-row text |
-| `T0` | `#efe8d9` | Primary text |
-| `T1` | `#cfc6b4` | Body text in dense tables |
-| `T2` | `#a0968a` | Secondary text |
-| `T3` | `#756d61` | Muted / disabled text |
-| `ACCENT` | `#d9784b` | Primary actions, selection, current navigation item |
-| `ACCENT_SOFT` | `#3d2519` | Selected row, checked toggle ground |
-| `GOOD` / `GOOD_SOFT` | `#93b86f` / `#243020` | Safe, ready, improves |
-| `WARN` / `WARN_SOFT` | `#dcab48` / `#3a2f17` | Risky, needs attention |
-| `BAD` / `BAD_SOFT` | `#d9695d` / `#3b1f1b` | Unsafe, destructive, worse |
-| `INFO` / `INFO_SOFT` | `#82a9c8` / `#1d2a35` | Neutral information (on adventure) |
-| `SEAL` / `SEAL_SOFT` | `#ecc35c` / `#3a2f14` | The 7 seal, exceptional breeders |
+| `N0` | `#181818` | Shell: sidebar, menu bar, status bar |
+| `N1` | `#1f1f1f` | App ground |
+| `N2` | `#252526` | Content surface: tables, panels |
+| `N3` | `#2d2d30` | Raised: headers, inputs, buttons |
+| `N4` | `#333337` | Hover, alternate rows |
+| `N5` | `#3f3f46` | Borders, dividers |
+| `N6` | `#555555` | Strong borders, disabled fills, incompatible-row text |
+| `T0` | `#e6e6e6` | Primary text |
+| `T1` | `#cccccc` | Body text in dense tables |
+| `T2` | `#9d9d9d` | Secondary text |
+| `T3` | `#6e6e6e` | Muted / disabled text |
+| `ACCENT` | `#3b82f6` | Primary actions, selection, current navigation item |
+| `ACCENT_SOFT` | `#1f3a5f` | Selected row, checked toggle ground |
+| `GOOD` / `GOOD_SOFT` | `#73c991` / `#1d3324` | Safe, ready, improves |
+| `WARN` / `WARN_SOFT` | `#e2b04a` / `#3a311d` | Risky, needs attention |
+| `BAD` / `BAD_SOFT` | `#f06b6b` / `#3d2424` | Unsafe, destructive, worse |
+| `INFO` / `INFO_SOFT` | `#6cb6ff` / `#1c2b3d` | Neutral information (on adventure) |
+| `SEAL` / `SEAL_SOFT` | `#f5cf5a` / `#3d3519` | Stats of 7+, exceptional breeders |
 
-Stat values use `theme.stat_text_color(v)` (a quiet red → sage ramp for 1–6) and
+Stat values use `theme.stat_text_color(v)` (red → grey → green for 1–6) and
 `theme.stat_background(v)`, which is `None` below 7.
 
 ## Type
 
-One family: **IBM Plex Sans** (bundled, OFL), with tabular figures for numbers.
+The system UI font: **Segoe UI** on Windows, the platform default elsewhere.
 Sizes: 11 (headers, captions), 12 (dense cells, chips), 13 (default), 15 (panel
 titles), 18 (view titles). Weights: Regular, Medium for labels and headings,
 SemiBold only for titles. Sentence case everywhere; no all-caps labels, no
@@ -76,11 +76,11 @@ the user zooms or changes the font offset. Don't set `font-size` per widget.
 
 ## Rules
 
-1. **The 7 seal is the one signature move.** Only a stat of 7+ (and an exceptional
-   breeder's name and sum) gets gold. Nothing else uses gold.
+1. **Yellow means 7.** Only a stat of 7+ (and an exceptional breeder's name and sum)
+   gets the yellow highlight. Nothing else uses it.
 2. **Colour means state.** Good, warn and bad are used only for real states. Other
    stats are coloured text on the normal ground, never filled cells.
-3. **One accent.** Terracotta means "you can act on this" or "this is selected". Do
+3. **One accent.** Blue means "you can act on this" or "this is selected". Do
    not use it for decoration or headings.
 4. **No emoji or Unicode glyphs as icons** (⚠ ★ 📌 ⟳ ❤ ●). Use a word, or a proper
    icon if one is needed.

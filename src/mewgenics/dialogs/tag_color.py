@@ -195,7 +195,7 @@ class TagColorDialog(QDialog):
     def _refresh_preview(self, valid: bool):
         color_name = self._color.name()
         rgb_text = f"RGB {self._color.red()}, {self._color.green()}, {self._color.blue()}"
-        # The swatch itself is the one runtime colour; text picks ink or bone for contrast.
+        # The swatch itself is the one runtime colour; text picks dark or light for contrast.
         fg = theme.N0 if self._color.lightness() >= 140 else theme.T0
         self._preview_label.setText(f"{color_name.upper()}\n{rgb_text}")
         self._preview_label.setStyleSheet(

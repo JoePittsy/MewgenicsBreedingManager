@@ -122,15 +122,15 @@ def _make_stat_header_icon(stat_name: str, size: int = 16) -> QIcon:
     painter = QPainter(pix)
     painter.setRenderHint(QPainter.Antialiasing)
     _STAT_ICON_COLORS = {
-        "STR": QColor(165, 75, 64),
-        "DEX": QColor(130, 169, 200),
-        "CON": QColor(147, 184, 111),
-        "INT": QColor(163, 140, 192),
-        "SPD": QColor(237, 174, 140),
-        "CHA": QColor(194, 122, 156),
-        "LCK": QColor(147, 184, 111),
+        "STR": QColor("#e06c75"),
+        "DEX": QColor("#6cb6ff"),
+        "CON": QColor("#73c991"),
+        "INT": QColor("#c49bd8"),
+        "SPD": QColor("#e5c07b"),
+        "CHA": QColor("#d68fb8"),
+        "LCK": QColor("#56b6c2"),
     }
-    color = _STAT_ICON_COLORS.get(stat_name, QColor(117, 109, 97))
+    color = _STAT_ICON_COLORS.get(stat_name, QColor(110, 110, 110))
     painter.setBrush(QBrush(color))
     painter.setPen(QColor(color.darker(150)))
     painter.drawRoundedRect(1, 1, size - 2, size - 2, 3, 3)
@@ -138,7 +138,7 @@ def _make_stat_header_icon(stat_name: str, size: int = 16) -> QIcon:
     font.setBold(True)
     font.setPointSize(max(6, size // 3))
     painter.setFont(font)
-    painter.setPen(QColor(239, 232, 217))
+    painter.setPen(QColor(230, 230, 230))
     painter.drawText(pix.rect(), Qt.AlignCenter, stat_name[:1])
     painter.end()
     icon = QIcon(pix)
@@ -263,8 +263,8 @@ def _cat_sprite_pixmap(cat: Cat, size: int) -> Optional[QPixmap]:
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
-    p.setBrush(QBrush(QColor(239, 232, 217)))
-    p.setPen(QColor(207, 198, 180))
+    p.setBrush(QBrush(QColor(230, 230, 230)))
+    p.setPen(QColor(204, 204, 204))
     p.drawRoundedRect(0, 0, phys - 1, phys - 1, 4, 4)
     scaled = raw.scaled(inner, inner, Qt.KeepAspectRatio, Qt.SmoothTransformation)
     p.drawPixmap(
@@ -574,8 +574,8 @@ class VisualIconDelegate(QStyledItemDelegate):
 
             # Dark rounded-rect background behind each icon.
             painter.setRenderHint(QPainter.Antialiasing)
-            painter.setBrush(QBrush(QColor(22, 20, 15)))
-            painter.setPen(QColor(44, 40, 33))
+            painter.setBrush(QBrush(QColor(31, 31, 31)))
+            painter.setPen(QColor(51, 51, 55))
             painter.drawRoundedRect(int(x), int(y_top), int(icon_size), int(icon_size), 4, 4)
 
             if pix is not None and not pix.isNull():
@@ -586,7 +586,7 @@ class VisualIconDelegate(QStyledItemDelegate):
                 painter.drawPixmap(x, y_top, icon_size, icon_size, pix)
             else:
                 # Fallback: first letter of the label.
-                painter.setPen(QColor(75, 69, 57))
+                painter.setPen(QColor(85, 85, 85))
                 painter.drawText(
                     int(x), int(y_top),
                     int(icon_size), int(icon_size),
@@ -595,7 +595,7 @@ class VisualIconDelegate(QStyledItemDelegate):
                 )
 
             # Label line
-            label_color = QColor(237, 165, 156) if is_defect else QColor(207, 198, 180)
+            label_color = QColor(244, 163, 163) if is_defect else QColor(204, 204, 204)
             painter.setPen(label_color)
             text = fm.elidedText(label, Qt.ElideRight, icon_size + self._ICON_SPACING)
             painter.drawText(
@@ -1133,7 +1133,7 @@ class CatTableModel(QAbstractTableModel):
                 compat = 'ok'
             if compat == 'incompatible':
                 return None
-            # The 7 seal: the only filled cell in a healthy roster.
+            # 7+ highlight: the only filled cell in a healthy roster.
             if col in STAT_COLS:
                 return _brush(theme.stat_background(display_stats[STAT_NAMES[col - STAT_COLS[0]]]))
             if col == COL_SUM and is_exceptional:

@@ -135,7 +135,7 @@ def _sidebar_btn(label: str) -> QPushButton:
 def _high_contrast_stylesheet(scale: float = 1.0, offset_px: int = 0) -> str:
     """The app stylesheet with a high-contrast overlay (accessibility preset).
 
-    Same palette, pushed apart: the darkest shell ground, bone text everywhere,
+    Same palette, pushed apart: the darkest shell ground, light text everywhere,
     strong borders on every control and a solid accent for selection.
     """
     t = _theme

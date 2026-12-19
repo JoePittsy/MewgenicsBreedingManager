@@ -393,7 +393,7 @@ class SafeBreedingView(QWidget):
     @staticmethod
     def _metric_item(label: str, fg: QColor, tooltip: str, *, bg: QColor | None = None,
                      row_bg: QColor | None = None, align=Qt.AlignCenter) -> QTableWidgetItem:
-        """Coloured text on the row's ground; ``bg`` is only for the 7 seal."""
+        """Coloured text on the row's ground; ``bg`` is only for a 7+ highlight."""
         item = QTableWidgetItem(label)
         item.setTextAlignment(align)
         if bg is not None and row_bg is not None:

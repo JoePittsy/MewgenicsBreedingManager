@@ -21,7 +21,6 @@ a = Analysis(
         # 16.5 MB ZIP extracts in milliseconds and is then unpacked once per
         # install into APPDATA (see shape_extractor.defined_shapes_dir).
         (os.path.join(_S, 'CatAssets', 'DefinedShapes.zip'), 'CatAssets'),
-        (os.path.join(_S, 'mewgenics', 'assets', 'fonts'), 'mewgenics/assets/fonts'),
     ],
     hiddenimports=[
         'lz4.frame',

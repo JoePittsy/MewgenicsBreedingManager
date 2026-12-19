@@ -20,33 +20,33 @@ def _blend_color(a: QColor, b: QColor, t: float) -> QColor:
 
 # Stat cell grounds: quiet below 7, the gold seal at 7 and above (see theme.py).
 STAT_COLORS = {
-    1: QColor("#3b1f1b"),
-    2: QColor("#36231a"),
-    3: QColor("#2e281c"),
+    1: QColor("#3d2424"),
+    2: QColor("#3a2b24"),
+    3: QColor("#2d2d30"),
     4: QColor(_theme.N3),
-    5: QColor("#252d1f"),
-    6: QColor("#2a3621"),
+    5: QColor("#233026"),
+    6: QColor("#1f3326"),
 }
 for value in range(7, 21):
     STAT_COLORS[value] = QColor(_theme.SEAL_SOFT)
 
 ROOM_COLORS = {
-    "Floor1_Large":   QColor(75, 109, 137),    # blue
-    "Floor1_Small":   QColor(130, 169, 200),   # light blue
-    "Floor2_Large":   QColor(168, 90, 53),    # orange
-    "Floor2_Small":   QColor(217, 120, 75),   # light orange
-    "Attic":          QColor(108, 90, 136),   # purple
+    "Floor1_Large":   QColor("#4e79a7"),   # blue
+    "Floor1_Small":   QColor("#76b7b2"),   # teal
+    "Floor2_Large":   QColor("#b07aa1"),   # purple
+    "Floor2_Small":   QColor("#9c9c5a"),   # olive
+    "Attic":          QColor("#8c7ab8"),   # violet
 }
 
 PAIR_COLORS = [
-    QColor(75, 109, 137),   # blue
-    QColor(217, 120, 75),   # orange
-    QColor(147, 184, 111),   # teal
-    QColor(163, 140, 192),  # purple
-    QColor(217, 120, 75),   # gold
-    QColor(194, 122, 156),   # rose
-    QColor(130, 169, 200),  # sky
-    QColor(147, 184, 111),   # lime
+    QColor("#4e79a7"),   # blue
+    QColor("#76b7b2"),   # teal
+    QColor("#59a14f"),   # green
+    QColor("#b07aa1"),   # purple
+    QColor("#edc948"),   # yellow
+    QColor("#d68fb8"),   # pink
+    QColor("#6cb6ff"),   # sky
+    QColor("#9c9c5a"),   # olive
 ]
 
 STATUS_COLOR = {
@@ -57,8 +57,8 @@ STATUS_COLOR = {
 
 
 def _room_color(room_key: str | None) -> QColor:
-    color = ROOM_COLORS.get(room_key, QColor(75, 69, 57))
-    return QColor(color) if color.isValid() else QColor(75, 69, 57)
+    color = ROOM_COLORS.get(room_key, QColor(85, 85, 85))
+    return QColor(color) if color.isValid() else QColor(85, 85, 85)
 
 
 def _room_tint(room_key: str | None, strength: float = 0.2, lift: int = 16) -> QColor:
@@ -130,9 +130,9 @@ _ZOOM_STEP = 10
 
 _CHIP_STYLE = (f"QLabel {{ background:{_theme.N3}; color:{_theme.T1}; border:1px solid {_theme.N5}; border-radius:4px;"
                f" padding:1px 7px; font-size:{_theme.SIZE_SM}px; }}")
-_CHIP_UPGRADED_STYLE = (f"QLabel {{ background:{_theme.GOOD_SOFT}; color:{_theme.GOOD}; border:1px solid #3c5230; border-radius:4px;"
+_CHIP_UPGRADED_STYLE = (f"QLabel {{ background:{_theme.GOOD_SOFT}; color:{_theme.GOOD}; border:1px solid #2f5a3d; border-radius:4px;"
                         f" padding:1px 7px; font-size:{_theme.SIZE_SM}px; }}")
-_DEFECT_CHIP_STYLE = (f"QLabel {{ background:{_theme.BAD_SOFT}; color:#eaa198; border:1px solid #5a2c27; border-radius:4px;"
+_DEFECT_CHIP_STYLE = (f"QLabel {{ background:{_theme.BAD_SOFT}; color:#f4a3a3; border:1px solid #6b3434; border-radius:4px;"
                       f" padding:1px 7px; font-size:{_theme.SIZE_SM}px; }}")
 _SEC_STYLE  = f"color:{_theme.T2}; font-size:{_theme.SIZE_SM}px; font-weight:600;"
 _NAME_STYLE = f"color:{_theme.T0}; font-size:{_theme.SIZE_LG}px; font-weight:600;"
