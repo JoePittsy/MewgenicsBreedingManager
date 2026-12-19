@@ -110,6 +110,7 @@ src/
     ai/
       tools.py                      # Read-only save tools for Claude (SaveContext, TOOLS, call_tool; no Qt)
       mcp_server.py                 # Standalone stdio MCP server over the same tools
+      wiki.py                       # Mewgenics wiki (wiki.gg) search/page as plain text, disk-cached
       abilities.py                  # Ability/mutation descriptions, tooltips, effect lines
       ability_icons.py              # SWF shape parser, ability icon rendering from GPAK
       shape_extractor.py            # DefinedShape PNG extraction from ZIP or GPAK catparts.swf

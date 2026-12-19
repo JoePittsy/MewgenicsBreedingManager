@@ -83,8 +83,10 @@ The app looks for `resources.gpak` in common Steam paths, the configured save ro
 ## Ask Claude (optional)
 
 Ask questions about your save in plain English: who to breed, keep, donate or send on an
-adventure. Claude only gets read-only tools over the loaded save: it can't change your save,
-read other files or use the web. It uses your own Claude login.
+adventure, or how a class, ability, mutation or disorder works. Claude gets read-only tools
+over the loaded save plus search and page reading on the
+[Mewgenics wiki](https://mewgenics.wiki.gg) (cached for a week). It can't change your save,
+read other files or browse anywhere else. It uses your own Claude login.
 
 ```bash
 pip install -r requirements-ai.txt

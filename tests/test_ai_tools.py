@@ -108,3 +108,55 @@ def test_tools_on_a_real_save(tmp_path):
     assert 0 <= report["birth_defect_risk_percent"] <= 100
     lo, hi = report["kitten_sum_range"]
     assert lo <= hi
+
+
+# ── wiki ─────────────────────────────────────────────────────────────────────
+
+from mewgenics.ai import wiki  # noqa: E402
+
+_PAGE_HTML = """<div class="mw-parser-output">
+<p>Mages use <b>INT</b>.<sup class="reference">[1]</sup></p>
+<div class="toc">Contents 1 Stats</div>
+<h2><span class="mw-headline">Stats</span><span class="mw-editsection">[edit]</span></h2>
+<table><tr><th>Stat</th><th>Bonus</th></tr><tr><td><img alt="INT.png"></td><td>+2</td></tr></table>
+<ul><li>Fireball</li><li>Blink</li></ul>
+<div class="navbox">Classes: Fighter Mage Tank</div>
+</div>"""
+
+
+def test_html_to_text_keeps_content_and_drops_chrome():
+    text = wiki.html_to_text(_PAGE_HTML)
+    assert "Mages use INT." in text
+    assert "## Stats" in text
+    assert "Stat | Bonus" in text and "INT | +2" in text
+    assert "- Fireball" in text and "- Blink" in text
+    for junk in ("[1]", "[edit]", "Contents", "Classes:"):
+        assert junk not in text
+
+
+def test_wiki_tools_with_fake_api(monkeypatch, ctx):
+    def fake_api(params):
+        if params.get("list") == "search":
+            return {"query": {"search": [{"title": "Mage", "snippet": 'A <span class="searchmatch">mage</span>'}]}}
+        if params.get("prop") == "sections":
+            return {"parse": {"title": "Mage", "sections": [
+                {"index": "1", "line": "Stats", "level": "2"}]}}
+        assert params.get("section") in (None, "1")
+        return {"parse": {"text": _PAGE_HTML}}
+
+    monkeypatch.setattr(wiki, "_api", fake_api)
+    found = call_tool(ctx, "wiki_search", {"query": "mage"})
+    assert found["results"] == [{"title": "Mage", "snippet": "A mage"}]
+    page = call_tool(ctx, "wiki_page", {"title": "mage"})
+    assert page["title"] == "Mage" and page["sections"] == ["Stats"]
+    assert page["url"].endswith("/wiki/Mage")
+    assert call_tool(ctx, "wiki_page", {"title": "Mage", "section": "stat"})["section"] == "stat"
+    with pytest.raises(ToolError, match="No section"):
+        call_tool(ctx, "wiki_page", {"title": "Mage", "section": "lore"})
+
+
+def test_wiki_offline_is_a_tool_error(monkeypatch, tmp_path, ctx):
+    monkeypatch.setattr(wiki, "_cache_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(wiki, "WIKI_BASE", "http://127.0.0.1:9/api.php")
+    with pytest.raises(ToolError, match="Couldn't reach"):
+        call_tool(ctx, "wiki_search", {"query": "mage"})

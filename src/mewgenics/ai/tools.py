@@ -260,6 +260,31 @@ def suggest_party(ctx: SaveContext, size: int = 4, include_keepers: bool = False
     }
 
 
+def _wiki(fn):
+    def run(ctx: SaveContext, **kwargs) -> dict:
+        from mewgenics.ai.wiki import WikiError
+        try:
+            return fn(**kwargs)
+        except WikiError as exc:
+            raise ToolError(str(exc)) from exc
+    run.__doc__ = fn.__doc__
+    return run
+
+
+def wiki_search(ctx: SaveContext, query: str, limit: int = 8) -> dict:
+    """Search the Mewgenics community wiki for game rules: classes, abilities, mutations,
+    disorders, breeding, furniture, events. Returns page titles and snippets."""
+    from mewgenics.ai import wiki
+    return _wiki(wiki.wiki_search)(ctx, query=query, limit=limit)
+
+
+def wiki_page(ctx: SaveContext, title: str, section: str = "") -> dict:
+    """Read a Mewgenics wiki page as plain text (tables as 'a | b' rows). Long pages
+    are cut short: read the listed sections one at a time."""
+    from mewgenics.ai import wiki
+    return _wiki(wiki.wiki_page)(ctx, title=title, section=section)
+
+
 # name -> (function, description, parameters as {name: (type, description, default or REQUIRED)})
 REQUIRED = object()
 TOOLS: dict[str, tuple] = {
@@ -284,6 +309,14 @@ TOOLS: dict[str, tuple] = {
         "size": (int, "Party size", 4),
         "include_keepers": (bool, "Also consider must-breed cats and exceptional breeders", False),
     }),
+    "wiki_search": (wiki_search, wiki_search.__doc__, {
+        "query": (str, "Words to search for, e.g. 'Necromancer' or 'inbreeding'", REQUIRED),
+        "limit": (int, "How many results (1-20)", 8),
+    }),
+    "wiki_page": (wiki_page, wiki_page.__doc__, {
+        "title": (str, "Exact page title from wiki_search", REQUIRED),
+        "section": (str, "Optional section heading to read on its own", ""),
+    }),
 }
 
 
@@ -307,6 +340,12 @@ Game facts: cats have seven base stats (STR, DEX, CON, INT, SPD, CHA, LCK); 7 is
 cap and the breeding goal. Kittens inherit each stat from one parent. Breeding related \
 cats raises the birth-defect risk. Each cat can go on one adventure. "Excluded from \
 breeding" and "must breed" are the player's own marks.
+
+For game rules (what a class, ability, mutation, disorder, item or event does, how \
+breeding or inheritance works) use wiki_search then wiki_page, and name the wiki page you \
+used. The save tools are the truth for this player's cats; the wiki is the truth for \
+rules. The wiki is community-written and can be out of date: say so if it conflicts \
+with the save.
 
 Keep answers short and concrete: name the cats, give the numbers that matter, and say \
 why. You can't change the save or the app; tell the player what to do in the game or app."""
