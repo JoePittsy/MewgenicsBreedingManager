@@ -14,6 +14,7 @@ from PySide6.QtGui import (
 )
 
 from mewgenics.utils.gpak import extract_entry as _gpak_extract_entry
+from save_parser import _swf_rect_size
 
 
 _ABILITY_SWF_NAME = "swfs/ability_icons.swf"
@@ -78,14 +79,6 @@ def _gpak_entry_bytes(gpak_path: str | None, target_name: str) -> bytes | None:
     if not gpak_path:
         return None
     return _gpak_extract_entry(gpak_path, target_name)
-
-
-def _swf_rect_size(data: bytes, offset: int) -> int:
-    if offset >= len(data):
-        return 0
-    nbits = data[offset] >> 3
-    bit_length = 5 + (4 * nbits)
-    return (bit_length + 7) // 8
 
 
 def _read_rect(br: _BitReader) -> QRectF:

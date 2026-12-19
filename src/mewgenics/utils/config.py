@@ -437,16 +437,9 @@ def _candidate_gpak_paths() -> list[str]:
 
 
 def find_save_files() -> list[str]:
-    saves = []
-    base  = Path(_save_root_dir())
-    if not base.is_dir():
-        return saves
-    for profile in base.iterdir():
-        saves_dir = profile / "saves"
-        if saves_dir.is_dir():
-            saves.extend(str(p) for p in saves_dir.glob("*.sav"))
-    saves.sort(key=lambda p: os.path.getmtime(p), reverse=True)
-    return saves
+    """Saves under the configured save root, newest first."""
+    from save_parser import find_save_files as _find_save_files_in
+    return _find_save_files_in(_save_root_dir())
 
 
 # ── Optimizer flags ──────────────────────────────────────────────────────────

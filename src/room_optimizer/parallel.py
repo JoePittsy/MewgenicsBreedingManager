@@ -141,6 +141,7 @@ def _select_room_pairs_pure(
 
 
 def _throughput_density_bonus(valid_pairs: int, total_possible: float, enabled: bool) -> float:
+    """Return an exponential bonus for denser, higher-throughput pairing layouts."""
     if not enabled or valid_pairs <= 0 or total_possible <= 0:
         return 0.0
     density = max(0.0, min(1.0, valid_pairs / total_possible))
