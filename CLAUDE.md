@@ -92,6 +92,7 @@ src/
       planner_traits.py             # _planner_trait_* helpers shared by both planners
       furniture.py                  # FurnitureView
       recommendations.py            # RecommendationsView (keep / adventure / donate per cat)
+      assistant.py                  # AssistantView: Ask Claude chat (Claude Agent SDK, read-only tools)
     utils/
       paths.py                      # Bundle dir, save dir, gpak paths, file finders
       config.py                     # App config load/save, UI state, splitter persistence
@@ -106,6 +107,9 @@ src/
       cat_persistence.py            # Blacklist, must-breed, pinned, tags load/save
       cat_analysis.py               # _cat_base_sum, exceptional/donation checks
       recommendations.py            # recommend_actions(): keep/adventure/donate rules (no Qt)
+    ai/
+      tools.py                      # Read-only save tools for Claude (SaveContext, TOOLS, call_tool; no Qt)
+      mcp_server.py                 # Standalone stdio MCP server over the same tools
       abilities.py                  # Ability/mutation descriptions, tooltips, effect lines
       ability_icons.py              # SWF shape parser, ability icon rendering from GPAK
       shape_extractor.py            # DefinedShape PNG extraction from ZIP or GPAK catparts.swf
@@ -170,6 +174,7 @@ All PySide6 code lives here. `mewgenics/__init__.py` runs one-time initializatio
 - `views/mutation_planner/` — `MutationDisorderPlannerView` (mutation/disorder targeting)
 - `views/furniture.py` — `FurnitureView` (furniture stat viewer per room)
 - `views/recommendations.py` — `RecommendationsView` (Recommended actions: keep, adventure, donate)
+- `views/assistant.py` — `AssistantView` (Ask Claude: chat over `ai/tools.py`; needs the optional `claude-agent-sdk`)
 - `views/manual_scoring.py` — `ManualScoringView` (Simple Scoring — point-value editor)
 - `../breed_priority/` — `BreedPriorityView` (Detailed Scoring — weighted breed-priority ranker with profiles, complex weights, filters, heatmap)
 

@@ -81,6 +81,8 @@ def _load_locale_catalog(language: str) -> dict[str, str]:
         os.path.join(LOCALES_DIR, f"{language}.json"),
         os.path.join(_bundle_dir(), f"{language}.json"),
         os.path.join(_app_dir(), "locales", f"{language}.json"),
+        # Running from source: locales/ sits next to src/.
+        os.path.join(os.path.dirname(_app_dir()), "locales", f"{language}.json"),
         os.path.join(_app_dir(), f"{language}.json"),
         os.path.join(os.getcwd(), "locales", f"{language}.json"),
         os.path.join(os.getcwd(), f"{language}.json"),

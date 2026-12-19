@@ -230,6 +230,8 @@ class SaveLoadingMixin:
                 self._perfect_planner_view.set_cache(None)
             self._refresh_threshold_runtime(cats)
             self._source_model.load(cats, accessible_cats=accessible_cats)
+            if self._assistant_view is not None:
+                self._assistant_view.set_context(cats, accessible_cats, self._current_save or "")
             self._rebuild_room_buttons(cats)
             self._refresh_filter_button_counts()
             self._filter(None, self._btn_all)
@@ -393,6 +395,8 @@ class SaveLoadingMixin:
             if self._furniture_view is not None:
                 self._furniture_view.set_context(self._cats, self._furniture, self._furniture_data, available_rooms=self._available_house_rooms)
                 self._view_generation["furniture"] = self._cats_generation
+            if self._assistant_view is not None:
+                self._assistant_view.set_context(self._cats, self._accessible_cat_keys, self._current_save or "")
             if self._recommendations_view is not None and self._recommendations_view.isVisible():
                 self._present_recommendations_view(self._recommendations_view)
             if self._tree_view is not None and self._tree_view.isVisible():

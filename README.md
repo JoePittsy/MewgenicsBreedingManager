@@ -80,6 +80,29 @@ On Windows you can also run `run.bat` which auto-installs dependencies on first 
 
 The app looks for `resources.gpak` in common Steam paths, the configured save root, and the working directory. If it can't find it, you'll be prompted to browse for it.
 
+## Ask Claude (optional)
+
+Ask questions about your save in plain English: who to breed, keep, donate or send on an
+adventure. Claude only gets read-only tools over the loaded save: it can't change your save,
+read other files or use the web. It uses your own Claude login.
+
+```bash
+pip install -r requirements-ai.txt
+claude          # log in once with /login, if you haven't already
+```
+
+**In the app:** open **Ask Claude** in the sidebar.
+
+**From Claude Code (or any MCP client):** add the save tools as an MCP server, from this folder:
+
+```bash
+claude mcp add mewgenics -- python src/mewgenics/ai/mcp_server.py
+```
+
+It reads your most recently written save and reloads it when the game saves. Add
+`--save "PATH\TO\file.sav"` after the script to pin one save. The packaged `.exe` doesn't
+include the chat; run from source to use it.
+
 ## Build
 
 ```bash

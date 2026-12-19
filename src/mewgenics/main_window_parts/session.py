@@ -43,6 +43,8 @@ class SessionMixin:
         except Exception:
             log_suppressed()
         self._flush_persistent_view_state()
+        if getattr(self, "_assistant_view", None) is not None:
+            self._assistant_view.new_chat()  # ends the Claude session
         # Stop background workers so they don't fire signals into a
         # half-destroyed widget tree during shutdown.
         self._retire_worker(self._save_load_worker)

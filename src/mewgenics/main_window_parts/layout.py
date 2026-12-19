@@ -145,6 +145,9 @@ class LayoutMixin:
         self._btn_recommendations = _sidebar_btn(_tr("sidebar.button.recommendations", default="Recommended actions"))
         self._btn_recommendations.clicked.connect(self._open_recommendations_view)
         vb.addWidget(self._btn_recommendations)
+        self._btn_assistant = _sidebar_btn(_tr("sidebar.button.assistant", default="Ask Claude"))
+        self._btn_assistant.clicked.connect(self._open_assistant_view)
+        vb.addWidget(self._btn_assistant)
 
         vb.addWidget(_hsep())
         self._sorting_section_label = sl(_tr("sidebar.section.cat_sorting", default="CAT SCORING"))
@@ -317,6 +320,7 @@ class LayoutMixin:
         self._btn_calibration.setText(_tr("sidebar.button.calibration"))
         self._btn_furniture_view.setText(_tr("sidebar.button.furniture", default="Furniture"))
         self._btn_recommendations.setText(_tr("sidebar.button.recommendations", default="Recommended actions"))
+        self._btn_assistant.setText(_tr("sidebar.button.assistant", default="Ask Claude"))
         self._update_threshold_button_copy()
 
     def _update_threshold_button_copy(self):
