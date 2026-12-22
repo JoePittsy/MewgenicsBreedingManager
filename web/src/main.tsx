@@ -5,13 +5,14 @@ import { followAddress } from './state/history';
 import { restoreLastSave } from './state/saveActions';
 import { isInstalled } from './state/screen';
 import { openSettings } from './state/settingsStore';
+import { followSharedLinks } from './state/sharedLink';
 import { App } from './ui/App';
 import './ui/theme.css';
 import { AREAS } from './ui/topBar/areas';
 
 followAddress(AREAS.flatMap(({ pages }) => pages.map(([page]) => page)));
 void openSettings();
-void restoreLastSave();
+void restoreLastSave().then(followSharedLinks);
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

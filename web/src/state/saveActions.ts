@@ -1,4 +1,5 @@
-import type { SaveSource } from '../live/saveSource';
+import { downloadSave } from '../live/saveLink';
+import { type SaveSource, uploadSource } from '../live/saveSource';
 import { watchSave } from '../live/watchSave';
 import { type LastSave, loadLastSave, storeLastSave } from '../storage/lastSave';
 import { readSave } from '../worker/saveClient';
@@ -23,7 +24,8 @@ async function show({ bytes, fileName, savedAt }: LastSave, signal: AbortSignal)
   setState({ open: { save, catsByKey, fileName, savedAt }, isStarting: false, problem: null });
 }
 
-function report(error: unknown): void {
+/** Tells the player what went wrong. */
+export function report(error: unknown): void {
   setState({ problem: error instanceof Error ? error.message : String(error), isStarting: false });
 }
 
@@ -62,6 +64,11 @@ export function connect(source: SaveSource, chosenPath: string | null = null): v
     },
     signal,
   );
+}
+
+/** Opens a save from its link on Steam. Throws an error that can be shown to the player. */
+export async function openLink(text: string): Promise<void> {
+  connect(uploadSource(await downloadSave(text)));
 }
 
 /** Switches to another save in the connected folder. */

@@ -26,7 +26,22 @@
   content: counter(step);
 }
 
+/* A button, and what went wrong with it. */
+.tryout {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
 .note {
   margin-top: 10px;
   color: var(--t2);
+}
+
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 14px;
 }

@@ -1,4 +1,5 @@
 import { LinkButton } from './Button';
+import { PasteLinkButton } from './PasteLinkButton';
 import { SaveFilePicker } from './SaveFilePicker';
 import styles from './Steps.module.css';
 
@@ -13,12 +14,18 @@ export function SteamSteps() {
         <li>
           <LinkButton href={STEAM_SAVES}>Open your Steam saves</LinkButton>
         </li>
-        <li>Sign in if it asks, then download the save you play, such as steamcampaign01.sav</li>
+        <li>Hold your finger on Download beside the save with the latest date, and copy the link</li>
         <li>
-          <SaveFilePicker look="primary" />
+          <PasteLinkButton />
         </li>
       </ol>
-      <p className={styles.note}>Steam usually gets your latest save when you close the game.</p>
+      <p className={styles.note}>
+        Steam may ask you to sign in first. It usually gets your latest save when you close the game.
+      </p>
+      <div className={styles.other}>
+        <span>Already have the file?</span>
+        <SaveFilePicker />
+      </div>
     </div>
   );
 }

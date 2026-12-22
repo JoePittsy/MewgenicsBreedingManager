@@ -25,8 +25,11 @@ If you don't need live updates, **Choose save file** loads a save once.
 A phone has no save of its own to follow, but Steam keeps a copy that you can load:
 
 1. Tap **Open your Steam saves**, and sign in if it asks. It goes straight to your Mewgenics files.
-2. Download the save you play, such as `steamcampaign01.sav`.
-3. Come back and tap **Choose save file**.
+2. Hold your finger on **Download** beside the save with the latest date, and copy the link.
+3. Come back and tap **Paste link**.
+
+If you add the site to an Android home screen, it is also in the **Share** menu, so you can share the link with it instead.
+Downloading the file and tapping **Choose save file** works too.
 
 Steam usually gets your latest save when you close the game. To open the site like an app, choose **Add to Home Screen** in the
 browser's Share menu, or in its main menu on Android.
