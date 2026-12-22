@@ -6,6 +6,6 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   worker: { format: 'es' },
-  build: { target: 'es2023' },
+  build: { target: 'es2023', rolldownOptions: { input: ['index.html', 'game-files.html'] } },
   test: { include: ['tests/**/*.test.ts'] },
 });

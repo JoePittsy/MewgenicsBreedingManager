@@ -1,24 +1,7 @@
-import { useState } from 'react';
 import { findSaveFolder } from '../../live/saveFolderPath';
-import { Button } from './Button';
-
-const CONFIRM_MS = 2_000;
-
-interface CopyPathButtonProps {
-  look?: 'primary' | 'plain';
-}
+import { CopyButton } from './CopyButton';
 
 /** Browsers will not open a folder for a web page, so the next best thing is one paste away. */
-export function CopyPathButton({ look }: CopyPathButtonProps) {
-  const [isCopied, setIsCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard.writeText(findSaveFolder(navigator.userAgent).path);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), CONFIRM_MS);
-  };
-  return (
-    <Button look={look} onClick={() => void copy()}>
-      {isCopied ? 'Copied' : 'Copy save folder path'}
-    </Button>
-  );
+export function CopyPathButton({ look }: { look?: 'primary' | 'plain' }) {
+  return <CopyButton label="Copy save folder path" text={findSaveFolder(navigator.userAgent).path} look={look} />;
 }
