@@ -1,0 +1,10 @@
+[
+  { "name": "Fighter", "bonuses": [2, 0, 0, -1, 1, 0, 0], "growth": [0, 1, 4] },
+  { "name": "Hunter", "bonuses": [0, 3, -1, 0, 0, 0, 2], "growth": [1, 4, 6] },
+  { "name": "Mage", "bonuses": [-1, 0, -1, 2, 0, 2, 0], "growth": [3, 5, 6] },
+  { "name": "Medic", "bonuses": [0, 0, 2, 0, -1, 2, 0], "growth": [2, 3, 5] },
+  { "name": "Tank", "bonuses": [0, -1, 4, 0, -1, 0, 0], "growth": [0, 2, 5] },
+  { "name": "Thief", "bonuses": [0, 1, 0, 0, 3, 0, 1], "growth": [1, 4, 6] },
+  { "name": "Necromancer", "bonuses": [0, 0, 1, 1, 0, 1, -2], "growth": [2, 3, 5] },
+  { "name": "Jester", "bonuses": [0, 0, 0, 0, 0, 0, 0], "growth": [0, 1, 2, 3, 4, 5, 6] }
+]

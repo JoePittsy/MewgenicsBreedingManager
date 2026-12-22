@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { type CatFilter, matchesFilter } from '../core/cats/filters';
+import { listRooms } from '../core/cats/labels';
 import { matchesSearch, toSearchWords } from '../core/cats/search';
 import type { Cat } from '../core/model/cat';
 import { useNotesStore } from './notesStore';
@@ -26,6 +27,12 @@ export function useVisibleCats(): readonly Cat[] {
       return matchesFilter(cat, filter) && matchesSearch(cat, words);
     });
   }, [cats, notes, filter, tagId, pinnedOnly, search]);
+}
+
+/** Rooms that have cats in them, top floor first. */
+export function useRooms(): readonly string[] {
+  const cats = useCats();
+  return useMemo(() => listRooms(cats), [cats]);
 }
 
 /** How many cats each filter would show. */

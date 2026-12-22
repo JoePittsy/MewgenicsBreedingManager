@@ -1,24 +1,29 @@
 import { useSaveStore } from '../state/saveStore';
+import { type Page, useViewStore } from '../state/viewStore';
 import styles from './App.module.css';
-import { DetailsPanel } from './details/DetailsPanel';
 import { DropOverlay } from './DropOverlay';
-import { Header } from './header/Header';
-import { NoticeBar } from './header/NoticeBar';
+import { NoticeBar } from './notice/NoticeBar';
+import { Recommendations } from './recommendations/Recommendations';
+import { Roster } from './roster/Roster';
 import { Sidebar } from './sidebar/Sidebar';
-import { CatTable } from './table/CatTable';
+import { StatusBar } from './statusBar/StatusBar';
 import { useSaveDrop } from './useSaveDrop';
 import { Welcome } from './welcome/Welcome';
 
+const PAGES: Record<Page, () => React.JSX.Element> = { roster: Roster, recommendations: Recommendations };
+
 function Workspace() {
+  const CurrentPage = PAGES[useViewStore((state) => state.page)];
   return (
     <div className={styles.app}>
-      <Header />
       <NoticeBar />
-      <main className={styles.workspace}>
+      <div className={styles.workspace}>
         <Sidebar />
-        <CatTable />
-        <DetailsPanel />
-      </main>
+        <main className={styles.page}>
+          <CurrentPage />
+        </main>
+      </div>
+      <StatusBar />
     </div>
   );
 }

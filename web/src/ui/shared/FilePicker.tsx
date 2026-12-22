@@ -1,20 +1,18 @@
 import { useRef } from 'react';
 import { Button } from './Button';
-import type { IconName } from './iconPaths';
 
 interface FilePickerProps {
   label: string;
   /** File endings to offer, such as `.sav`. */
   accept: string;
-  icon?: IconName;
   onPick(file: File): void;
 }
 
-export function FilePicker({ label, accept, icon, onPick }: FilePickerProps) {
+export function FilePicker({ label, accept, onPick }: FilePickerProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <Button icon={icon} onClick={() => input.current?.click()}>
+      <Button onClick={() => input.current?.click()}>
         {label}
       </Button>
       <input

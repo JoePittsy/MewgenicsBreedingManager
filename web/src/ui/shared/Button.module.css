@@ -1,28 +1,47 @@
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid var(--border);
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--n5);
   border-radius: var(--radius);
-  background: var(--surface-raised);
+  background: var(--n3);
   white-space: nowrap;
 }
 
 .button:hover {
-  border-color: var(--text-quiet);
+  border-color: var(--n6);
+  background: var(--n4);
 }
 
 .button[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
 }
 
-.primary {
+.primary,
+.primary:hover {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--accent-text);
+  color: #fff;
   font-weight: 600;
+}
+
+.primary:hover {
+  background: var(--accent-hover);
+}
+
+.danger,
+.danger:hover {
+  border-color: var(--bad-line);
+  color: var(--bad);
+}
+
+.danger:hover {
+  background: var(--bad-soft);
+}
+
+.button:disabled {
+  border-color: var(--n4);
+  background: var(--n2);
+  color: var(--t3);
+  cursor: default;
 }

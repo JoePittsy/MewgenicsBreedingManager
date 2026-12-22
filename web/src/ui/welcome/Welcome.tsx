@@ -11,8 +11,8 @@ export function Welcome() {
   const { steps } = findSaveFolder(navigator.userAgent);
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Mewgenics Breeding Manager</h1>
-      <p className={styles.intro}>See every cat in your save: stats, abilities, mutations and family.</p>
+      <h1>Mewgenics Breeding Manager</h1>
+      <p>See every cat in your save: stats, abilities, mutations and family.</p>
 
       <section className={styles.card}>
         <h2>Follow your game live</h2>
@@ -27,7 +27,7 @@ export function Welcome() {
 
       <section className={styles.card}>
         <h2>Or look at a save once</h2>
-        <FilePicker label="Choose save file" accept=".sav" icon="folder" onPick={(file) => connect(uploadSource(file))} />
+        <FilePicker label="Choose save file" accept=".sav" onPick={(file) => connect(uploadSource(file))} />
       </section>
 
       {problem && (

@@ -17,7 +17,7 @@ export function CopyPathButton({ look }: CopyPathButtonProps) {
     setTimeout(() => setIsCopied(false), CONFIRM_MS);
   };
   return (
-    <Button look={look} icon={isCopied ? 'check' : 'copy'} onClick={() => void copy()}>
+    <Button look={look} onClick={() => void copy()}>
       {isCopied ? 'Copied' : 'Copy save folder path'}
     </Button>
   );

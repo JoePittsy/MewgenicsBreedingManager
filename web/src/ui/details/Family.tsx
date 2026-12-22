@@ -1,44 +1,56 @@
 import type { Cat } from '../../core/model/cat';
 import { useSaveStore } from '../../state/saveStore';
-import { selectCat } from '../../state/viewStore';
+import { selectCats } from '../../state/viewStore';
 import styles from './DetailsPanel.module.css';
 
 interface RelativesProps {
   title: string;
-  keys: readonly (number | null)[];
+  keys: readonly (number | null | undefined)[];
 }
 
 function Relatives({ title, keys }: RelativesProps) {
   const catsByKey = useSaveStore((state) => state.open?.catsByKey);
-  const cats = keys.map((key) => (key === null ? undefined : catsByKey?.get(key))).filter((cat) => cat !== undefined);
+  const cats = [...new Set(keys)].map((key) => catsByKey?.get(key ?? -1)).filter((cat) => cat !== undefined);
   if (cats.length === 0) return null;
   return (
-    <div>
-      <dt>{title}</dt>
-      <dd className={styles.relatives}>
+    <section>
+      <h3>{title}</h3>
+      <ul className={styles.relatives}>
         {cats.map(({ key, name, status }) => (
-          <button key={key} type="button" onClick={() => selectCat(key)}>
-            {name}
-            {status === 'gone' && <span className={styles.quiet}> (gone)</span>}
-          </button>
+          <li key={key}>
+            <button type="button" onClick={() => selectCats([key])}>
+              {name}
+            </button>
+            {status === 'gone' && ' (gone)'}
+          </li>
         ))}
-      </dd>
-    </div>
+      </ul>
+    </section>
   );
 }
 
+/** The cat's relatives and relationships. Each name shows that cat instead. */
 export function Family({ cat }: { cat: Cat }) {
+  const catsByKey = useSaveStore((state) => state.open?.catsByKey);
+  const grandparents = cat.parents.flatMap((key) => catsByKey?.get(key ?? -1)?.parents ?? []);
   const isStray = cat.parents.every((parent) => parent === null);
   return (
-    <section>
-      <h3>Family</h3>
-      {isStray && <p>A stray, with no known parents.</p>}
-      <dl className={styles.facts}>
-        <Relatives title="Parents" keys={[...new Set(cat.parents)]} />
+    <>
+      <div>
+        {isStray && (
+          <section>
+            <h3>Parents</h3>
+            <p>None known, this cat is a stray.</p>
+          </section>
+        )}
+        <Relatives title="Parents" keys={cat.parents} />
+        <Relatives title="Grandparents" keys={grandparents} />
         <Relatives title="Children" keys={cat.children} />
+      </div>
+      <div>
         <Relatives title="Loves" keys={[cat.loverKey]} />
         <Relatives title="Hates" keys={[cat.haterKey]} />
-      </dl>
-    </section>
+      </div>
+    </>
   );
 }

@@ -1,6 +1,14 @@
 import { create } from 'zustand';
-import { toggled } from '../core/toggled';
-import { EMPTY_NOTE, loadNotes, type Mark, mergeNotes, type Notes, storeNotes, withNote } from '../storage/notes';
+import {
+  type CatNote,
+  EMPTY_NOTE,
+  loadNotes,
+  type Mark,
+  mergeNotes,
+  type Notes,
+  storeNotes,
+  withNote,
+} from '../storage/notes';
 
 interface NotesState {
   campaignId: string | null;
@@ -22,25 +30,32 @@ function change(notes: Notes): void {
   void storeNotes(campaignId, notes);
 }
 
-export function toggleMark(catId: string, mark: Mark): void {
-  const { notes } = getState();
-  const note = notes[catId] ?? EMPTY_NOTE;
-  change(withNote(notes, catId, { ...note, marks: toggled(note.marks, mark) }));
+/** Adds an item to one of the lists in every cat's note, or removes it if they all have it already. */
+function toggleForAll<K extends keyof CatNote>(catIds: readonly string[], list: K, item: CatNote[K][number]): void {
+  let { notes } = getState();
+  const has = (note: CatNote) => (note[list] as readonly unknown[]).includes(item);
+  const doAllHaveIt = catIds.every((id) => has(notes[id] ?? EMPTY_NOTE));
+  for (const id of catIds) {
+    const note = notes[id] ?? EMPTY_NOTE;
+    const others = note[list].filter((other) => other !== item);
+    notes = withNote(notes, id, { ...note, [list]: doAllHaveIt ? others : [...others, item] });
+  }
+  change(notes);
 }
 
-export function toggleCatTag(catId: string, tagId: string): void {
-  const { notes } = getState();
-  const note = notes[catId] ?? EMPTY_NOTE;
-  change(withNote(notes, catId, { ...note, tags: toggled(note.tags, tagId) }));
+export function toggleMark(catIds: readonly string[], mark: Mark): void {
+  toggleForAll(catIds, 'marks', mark);
+}
+
+export function toggleCatTag(catIds: readonly string[], tagId: string): void {
+  toggleForAll(catIds, 'tags', tagId);
 }
 
 /** Takes a deleted tag off every cat in this playthrough. */
 export function removeTagFromCats(tagId: string): void {
-  let { notes } = getState();
-  for (const [catId, note] of Object.entries(notes)) {
-    if (note.tags.includes(tagId)) notes = withNote(notes, catId, { ...note, tags: toggled(note.tags, tagId) });
-  }
-  change(notes);
+  const { notes } = getState();
+  const tagged = Object.keys(notes).filter((id) => notes[id]?.tags.includes(tagId));
+  toggleCatTag(tagged, tagId);
 }
 
 export function addNotes(extra: Notes): void {

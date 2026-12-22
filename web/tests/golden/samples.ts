@@ -25,4 +25,8 @@ export interface ExpectedSave {
   unreadable: number[];
   furniture: { key: number; name: string; room: string }[];
   unlockedRooms: string[];
+  /** Key, number of possible partners, and the sum of those partners' keys. */
+  pairs: [number, number, number][];
+  /** Key, action and reason. */
+  recommendations: [number, string, string][];
 }

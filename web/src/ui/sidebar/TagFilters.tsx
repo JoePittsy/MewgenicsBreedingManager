@@ -1,31 +1,25 @@
+import { useKnownTags } from '../../state/knownTags';
 import { useNotesStore } from '../../state/notesStore';
 import { useViewStore } from '../../state/viewStore';
-import { useKnownTags } from '../../state/knownTags';
-import { FilterButton } from './FilterButton';
+import { NavButton } from './NavButton';
 
-/** Narrows whichever group is chosen above to pinned cats, or to those with a tag. */
+/** Narrows whichever list is on show to the cats with one tag. */
 export function TagFilters() {
   const tags = useKnownTags();
-  const notes = useNotesStore((state) => state.notes);
-  const { tagId, pinnedOnly } = useViewStore();
-  const all = Object.values(notes);
+  const notes = Object.values(useNotesStore((state) => state.notes));
+  const current = useViewStore((state) => state.tagId);
+  if (tags.length === 0) return null;
   return (
     <section>
-      <h2>Narrow down</h2>
-      <FilterButton
-        name="Pinned only"
-        count={all.filter((note) => note.marks.includes('pinned')).length}
-        isSelected={pinnedOnly}
-        onSelect={() => useViewStore.setState({ pinnedOnly: !pinnedOnly })}
-      />
+      <h3>Only with tag</h3>
       {tags.map(({ id, name, color }) => (
-        <FilterButton
+        <NavButton
           key={id}
           name={name}
           color={color}
-          count={all.filter((note) => note.tags.includes(id)).length}
-          isSelected={tagId === id}
-          onSelect={() => useViewStore.setState({ tagId: tagId === id ? null : id })}
+          count={notes.filter((note) => note.tags.includes(id)).length}
+          isCurrent={id === current}
+          onClick={() => useViewStore.setState({ page: 'roster', tagId: id === current ? null : id })}
         />
       ))}
     </section>

@@ -1,16 +1,16 @@
 import { withClickedColumn } from '../../core/cats/sorting';
 import { useViewStore } from '../../state/viewStore';
 import styles from './CatTable.module.css';
-import type { Column } from './columns';
+import type { Column } from './column';
 
 function ColumnHeading({ column }: { column: Column }) {
-  const { id, name, heading = name, startDescending = false } = column;
+  const { id, name, heading = name, isCentred, startDescending = false } = column;
   const first = useViewStore((state) => state.sort[0]);
   const direction = first?.column === id ? (first.descending ? 'descending' : 'ascending') : undefined;
   const sort = () =>
     useViewStore.setState((state) => ({ sort: withClickedColumn(state.sort, id, startDescending) }));
   return (
-    <th scope="col" aria-sort={direction}>
+    <th scope="col" className={isCentred ? styles.centred : undefined} aria-sort={direction}>
       <button type="button" title={`Sort by ${name}`} onClick={sort}>
         {heading}
       </button>

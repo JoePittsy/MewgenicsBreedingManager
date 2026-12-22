@@ -1,10 +1,10 @@
-/** House rooms by the id used in the save, with the name shown to players. */
+/** House rooms by the id used in the save, with the name shown to players. Top floor first. */
 export const ROOM_NAMES = {
-  Floor1_Large: '1st floor left',
-  Floor1_Small: '1st floor right',
-  Floor2_Small: '2nd floor left',
-  Floor2_Large: '2nd floor right',
   Attic: 'Attic',
+  Floor2_Large: '2F Right',
+  Floor2_Small: '2F Left',
+  Floor1_Large: '1F Left',
+  Floor1_Small: '1F Right',
 } as const;
 
 export type RoomId = keyof typeof ROOM_NAMES;

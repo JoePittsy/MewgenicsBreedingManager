@@ -1,0 +1,57 @@
+.menu {
+  position: relative;
+}
+
+.menu > summary {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--n5);
+  border-radius: var(--radius);
+  background: var(--n3);
+  line-height: 26px;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.menu > summary:hover,
+.menu[open] > summary {
+  border-color: var(--n6);
+  background: var(--n4);
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  width: 260px;
+  max-height: 70vh;
+  margin-top: 4px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--n5);
+  border-radius: var(--radius);
+  background: var(--n2);
+}
+
+.panel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: var(--radius);
+  color: var(--t1);
+  cursor: pointer;
+}
+
+.panel label:hover {
+  background: var(--n4);
+}
+
+.panel hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--n4);
+}

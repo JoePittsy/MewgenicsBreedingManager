@@ -46,6 +46,12 @@ function untilVisible(signal: AbortSignal): Promise<void> {
   });
 }
 
+/** The browser's own errors are too technical to show, and all mean that the files can't be reached. */
+function describe(error: unknown): string {
+  if (error instanceof DOMException) return "Your save can't be found or opened right now";
+  return error instanceof Error ? error.message : String(error);
+}
+
 /**
  * Follows a save until `signal` is aborted. Only file dates and sizes are checked each time.
  * The file itself is opened once per change, as briefly as possible, to stay out of the game's way.
@@ -82,7 +88,7 @@ export async function watchSave(source: SaveSource, watcher: SaveWatcher, signal
   while (!signal.aborted) {
     let latest: string | null = null;
     await check().catch((error: unknown) => {
-      latest = error instanceof Error ? error.message : String(error);
+      latest = describe(error);
     });
     if (signal.aborted) return;
     if (latest !== problem) watcher.onProblem(latest);

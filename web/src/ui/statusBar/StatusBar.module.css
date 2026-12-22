@@ -1,0 +1,15 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 4px 10px;
+  border-top: 1px solid var(--n3);
+  background: var(--n0);
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+.totals {
+  margin-left: auto;
+}

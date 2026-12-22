@@ -1,0 +1,21 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.chips li {
+  padding: 1px 7px;
+  border: 1px solid var(--n5);
+  border-radius: var(--radius);
+  background: var(--n3);
+  color: var(--t1);
+  font-size: var(--size-sm);
+}
+
+.bad li {
+  border-color: var(--bad-line);
+  background: var(--bad-soft);
+  color: #f4a3a3;
+}

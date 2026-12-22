@@ -12,15 +12,15 @@ export interface Settings {
   tags: readonly Tag[];
   hiddenColumns: readonly string[];
   /** Show stats as they are now instead of at birth. */
-  showCurrentStats: boolean;
+  showTotalStats: boolean;
   /** Playthroughs whose desktop app notes were already offered. */
   desktopNotesSeen: readonly string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   tags: [],
-  hiddenColumns: ['className', 'sexuality', 'libido', 'aggression', 'parents'],
-  showCurrentStats: false,
+  hiddenColumns: ['generation', 'parents', 'className'],
+  showTotalStats: false,
   desktopNotesSeen: [],
 };
 

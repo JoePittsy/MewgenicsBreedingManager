@@ -42,6 +42,7 @@ describe.each(SAMPLE_NAMES)('%s', (name) => {
 
   it('reads the same house', () => {
     expect(save.furniture).toEqual(expected.furniture);
-    expect(save.unlockedRooms).toEqual(expected.unlockedRooms);
+    // Only which rooms are unlocked matters. The two apps list them in a different order.
+    expect([...save.unlockedRooms].sort()).toEqual([...expected.unlockedRooms].sort());
   });
 });

@@ -1,49 +1,32 @@
-import type { Gender } from '../../core/model/cat';
+import { toggleMark } from '../../state/notesStore';
 import type { Mark } from '../../storage/notes';
 import type { Tag } from '../../storage/settings';
-import { Icon } from '../shared/Icon';
-import { MARK_STYLES } from '../shared/markStyles';
-import { TagChip } from '../shared/TagChip';
-import styles from './CatTable.module.css';
+import { Swatch } from '../shared/Swatch';
 
-const GENDER_NAMES: Record<Gender, string> = { male: 'Male', female: 'Female', unknown: 'Unknown' };
+interface MarkBoxProps {
+  catId: string;
+  mark: Mark;
+  name: string;
+  isOn: boolean;
+}
 
-export function GenderIcon({ gender }: { gender: Gender }) {
+/** Skipped by the Tab key, because the table has a letter key for each mark. */
+export function MarkBox({ catId, mark, name, isOn }: MarkBoxProps) {
   return (
-    <span className={styles[gender]}>
-      <Icon name={gender} label={GENDER_NAMES[gender]} />
-    </span>
+    <input
+      type="checkbox"
+      aria-label={name}
+      checked={isOn}
+      tabIndex={-1}
+      onClick={(event) => event.stopPropagation()}
+      onChange={() => toggleMark([catId], mark)}
+    />
   );
 }
 
-export function Marks({ marks }: { marks: readonly Mark[] }) {
-  return marks.map((mark) => (
-    <span key={mark} className={styles[mark]}>
-      <Icon name={MARK_STYLES[mark].icon} label={MARK_STYLES[mark].name} />
-    </span>
-  ));
-}
-
-export function Tags({ ids, tags }: { ids: readonly string[]; tags: ReadonlyMap<string, Tag> }) {
+export function TagSwatches({ ids, tags }: { ids: readonly string[]; tags: ReadonlyMap<string, Tag> }) {
   return ids.map((id) => {
     const tag = tags.get(id);
-    return tag && <TagChip key={id} tag={tag} />;
+    return tag && <Swatch key={id} color={tag.color} title={tag.name} />;
   });
-}
-
-export function Relationships({ lover, hater }: { lover: string; hater: string }) {
-  return (
-    <>
-      {lover && (
-        <span className={styles.lover}>
-          <Icon name="heart" label="Loves" size={13} /> {lover}
-        </span>
-      )}
-      {hater && (
-        <span className={styles.hater}>
-          <Icon name="cross" label="Hates" size={13} /> {hater}
-        </span>
-      )}
-    </>
-  );
 }

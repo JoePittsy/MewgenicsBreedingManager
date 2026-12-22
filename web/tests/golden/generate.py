@@ -5,6 +5,7 @@ Run from the repository root after changing the Python parser:
 """
 import gzip
 import json
+import os
 import sys
 import tempfile
 import zipfile
@@ -14,7 +15,20 @@ ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = Path(__file__).resolve().parent / "expected"
 sys.path.insert(0, str(ROOT / "src"))
 
-from save_parser import kinship_coi, parse_save  # noqa: E402
+from save_parser import (  # noqa: E402
+    STAT_NAMES, can_breed, get_parents, kinship_coi, parse_save, set_class_levelup_stats, set_class_stat_mods,
+)
+
+# The app's own settings are read and written under the home folder, so point it at an empty one.
+os.environ["HOME"] = os.environ["LOCALAPPDATA"] = os.environ["APPDATA"] = tempfile.mkdtemp()
+from mewgenics.utils.cat_analysis import _donation_candidate_reason, _is_exceptional_breeder  # noqa: E402
+from mewgenics.utils.class_suggest import available_classes  # noqa: E402
+from mewgenics.utils.recommendations import recommend_actions  # noqa: E402
+
+# Made-up classes, since the real ones are in the game's files.
+CLASSES = json.loads((Path(__file__).resolve().parent / "classes.json").read_text())
+set_class_stat_mods({c["name"]: dict(zip(STAT_NAMES, c["bonuses"])) for c in CLASSES})
+set_class_levelup_stats({c["name"]: [STAT_NAMES[i] for i in c["growth"]] for c in CLASSES})
 
 STATUS = {"In House": "house", "Adventure": "adventure", "Gone": "gone"}
 
@@ -57,6 +71,33 @@ def describe_cat(cat, accessible, memo):
     }
 
 
+def describe_recommendations(save):
+    """Marks some cats so that every rule is used. The web tests mark the same ones."""
+    for cat in save.cats:
+        cat.must_breed = cat.db_key % 11 == 0
+        cat.is_blacklisted = cat.db_key % 7 == 0
+    recommendations = recommend_actions(
+        save.cats, save.accessible_cats, available_classes(save.cats),
+        is_exceptional=_is_exceptional_breeder, donation_reason=_donation_candidate_reason,
+    )
+    return [[r.cat.db_key, r.action, r.reason_text] for r in recommendations]
+
+
+def is_possible_pair(a, b):
+    enemies = b in a.haters or a in b.haters
+    return can_breed(a, b)[0] and not enemies and a not in get_parents(b) and b not in get_parents(a)
+
+
+def describe_pairs(save):
+    """For some of the cats, how many partners they have and the sum of those partners' keys."""
+    living = [cat for cat in save.cats if cat.status != "Gone"]
+    rows = []
+    for cat in living[::5]:
+        partners = [other.db_key for other in living if other is not cat and is_possible_pair(cat, other)]
+        rows.append([cat.db_key, len(partners), sum(partners)])
+    return rows
+
+
 def describe_save(path):
     save = parse_save(str(path))
     memo = {}
@@ -65,6 +106,8 @@ def describe_save(path):
         "unreadable": [key for key, _reason in save.errors],
         "furniture": [{"key": f.key, "name": f.item_name, "room": f.room} for f in save.furniture],
         "unlockedRooms": save.unlocked_house_rooms,
+        "pairs": describe_pairs(save),
+        "recommendations": describe_recommendations(save),
     }
 
 

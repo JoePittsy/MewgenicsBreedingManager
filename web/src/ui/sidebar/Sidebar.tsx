@@ -1,48 +1,50 @@
 import { useMemo } from 'react';
 import type { CatFilter, GroupId } from '../../core/cats/filters';
-import { ROOM_NAMES, type RoomId } from '../../core/model/rooms';
-import { useSaveStore } from '../../state/saveStore';
-import { useViewStore } from '../../state/viewStore';
-import { useFilterCounts } from '../../state/visibleCats';
-import { FilterButton } from './FilterButton';
+import { showFilter, useViewStore } from '../../state/viewStore';
+import { useFilterCounts, useRooms } from '../../state/visibleCats';
+import { filterName } from '../filterNames';
+import { NavButton } from './NavButton';
 import styles from './Sidebar.module.css';
 import { TagFilters } from './TagFilters';
 
-const GROUP_NAMES: Record<GroupId, string> = {
-  alive: 'All living cats',
-  adventure: 'On an adventure',
-  canAdventure: 'Ready for adventure',
-  exceptional: 'Exceptional breeders',
-  donation: 'Donation candidates',
-  gone: 'Gone',
-  everyone: 'Every cat ever',
-};
-const GROUPS = Object.keys(GROUP_NAMES) as GroupId[];
-const NO_ROOMS: readonly RoomId[] = [];
+const MAIN_GROUPS: readonly GroupId[] = ['everyone', 'alive', 'exceptional', 'donation', 'fightClub'];
+const OTHER_GROUPS: readonly GroupId[] = ['away', 'gone'];
 
 export function Sidebar() {
-  const rooms = useSaveStore((state) => state.open?.save.unlockedRooms ?? NO_ROOMS);
-  const selected = useViewStore((state) => state.filter);
-  const counts = useFilterCounts(useMemo(() => [...GROUPS, ...rooms], [rooms]));
+  const page = useViewStore((state) => state.page);
+  const current = useViewStore((state) => state.filter);
+  const rooms = useRooms();
+  const roomFilters = useMemo(() => rooms.map((room): CatFilter => `room:${room}`), [rooms]);
+  const counts = useFilterCounts(useMemo(() => [...MAIN_GROUPS, ...roomFilters, ...OTHER_GROUPS], [roomFilters]));
 
-  const button = (filter: CatFilter, name: string) => (
-    <FilterButton
-      key={filter}
-      name={name}
-      count={counts.get(filter) ?? 0}
-      isSelected={selected === filter}
-      onSelect={() => useViewStore.setState({ filter })}
-    />
-  );
+  const showButtons = (filters: readonly CatFilter[]) =>
+    filters.map((filter) => (
+      <NavButton
+        key={filter}
+        name={filterName(filter)}
+        count={counts.get(filter)}
+        isCurrent={page === 'roster' && filter === current}
+        onClick={() => showFilter(filter)}
+      />
+    ));
   return (
-    <nav className={styles.sidebar} aria-label="Filter cats">
+    <nav className={styles.sidebar} aria-label="Views and filters">
       <section>
-        <h2>Cats</h2>
-        {GROUPS.map((group) => button(group, GROUP_NAMES[group]))}
+        <h3>Filters</h3>
+        {showButtons(MAIN_GROUPS)}
+        <NavButton
+          name="Recommended actions"
+          isCurrent={page === 'recommendations'}
+          onClick={() => useViewStore.setState({ page: 'recommendations' })}
+        />
       </section>
       <section>
-        <h2>Rooms</h2>
-        {rooms.map((room) => button(room, ROOM_NAMES[room]))}
+        <h3>Rooms</h3>
+        {showButtons(roomFilters)}
+      </section>
+      <section>
+        <h3>Other</h3>
+        {showButtons(OTHER_GROUPS)}
       </section>
       <TagFilters />
     </nav>

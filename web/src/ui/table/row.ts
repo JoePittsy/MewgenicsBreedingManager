@@ -1,4 +1,5 @@
 import type { Cat } from '../../core/model/cat';
+import type { ClassInfo } from '../../core/model/gameData';
 import type { CatNote } from '../../storage/notes';
 import type { Tag } from '../../storage/settings';
 
@@ -7,7 +8,9 @@ export interface RowContext {
   today: number;
   tags: ReadonlyMap<string, Tag>;
   catsByKey: ReadonlyMap<number, Cat>;
-  showCurrentStats: boolean;
+  /** Classes the player can use. Empty without the game's data. */
+  classes: readonly ClassInfo[];
+  showTotalStats: boolean;
 }
 
 export interface Row {
@@ -19,6 +22,6 @@ export function nameOf(key: number | null, { catsByKey }: RowContext): string {
   return (key !== null && catsByKey.get(key)?.name) || '';
 }
 
-export function shownStats(cat: Cat, { showCurrentStats }: RowContext): readonly number[] {
-  return showCurrentStats ? cat.totalStats : cat.baseStats;
+export function shownStats(cat: Cat, { showTotalStats }: RowContext): readonly number[] {
+  return showTotalStats ? cat.totalStats : cat.baseStats;
 }
