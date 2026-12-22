@@ -114,7 +114,7 @@ Not drawn: grey hair, wrinkles, claws and worn items.
 
 ## Offline use
 
-A service worker keeps the whole site except the artwork, about 1 MB. Artwork is kept once a cat needed it. Pages always come from
+A service worker keeps the whole site except the artwork, about 1.3 MB. Artwork is kept once a cat needed it. Pages always come from
 the site when it can be reached within 4 seconds, so a new version is never held back by an old copy.
 
 ## Phases
