@@ -2,7 +2,15 @@ import { create } from 'zustand';
 import type { CatFilter } from '../core/cats/filters';
 import type { SortRule } from '../core/cats/sorting';
 
-export type Page = 'roster' | 'recommendations' | 'pairs' | 'familyTree' | 'furniture' | 'scoring' | 'mutationPlanner';
+export type Page =
+  | 'roster'
+  | 'recommendations'
+  | 'pairs'
+  | 'familyTree'
+  | 'furniture'
+  | 'scoring'
+  | 'mutationPlanner'
+  | 'roomOptimizer';
 
 /** What the player is looking at right now. Starts afresh on each visit. */
 interface ViewState {

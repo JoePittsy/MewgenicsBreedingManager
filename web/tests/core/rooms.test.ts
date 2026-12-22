@@ -130,6 +130,22 @@ describe('planning rooms', () => {
     expect(planRooms(makeSave(cats), wish({}, [1])).moves).toHaveLength(1);
   });
 
+  it('sticks to a plan while it is carried out', () => {
+    const cats = makeCats(16, (i) => ({ room: i % 3 ? 'Attic' : 'Floor2_Large' }));
+    const plan = planRooms(makeSave(cats), wish());
+    expect(plan.moves.length).toBeGreaterThan(1);
+    const [[moved, to] = [0, 'Attic'] as const, ...left] = plan.moves;
+    const updated = cats.map((cat) => (cat.key === moved ? { ...cat, room: to } : cat));
+    expect(planRooms(makeSave(updated), wish(), plan).moves).toEqual(left);
+  });
+
+  it('makes a new plan when the wishes change', () => {
+    const cats = makeCats(8, () => ({ room: 'Attic' }));
+    const plan = planRooms(makeSave(cats), wish());
+    const blocked = planRooms(makeSave(cats), wish({}, [1, 2, 3, 4, 5, 6, 7, 8]), plan);
+    expect(blocked.planned.unwanted).toBeLessThan(blocked.now.unwanted);
+  });
+
   it('leaves out cats that are away or in a room to leave alone', () => {
     const cats = makeCats(4, (i) => ({ room: i < 2 ? 'Attic' : '', status: i < 2 ? 'house' : 'adventure' }));
     const plan = planRooms(makeSave(cats), wish({ rooms: { Attic: { use: 'leave', limit: null } } }));

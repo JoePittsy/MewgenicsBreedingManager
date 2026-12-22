@@ -1,0 +1,21 @@
+.rooms {
+  display: grid;
+  gap: 6px;
+}
+
+.rooms li {
+  display: grid;
+  grid-template-columns: 1fr 116px 74px;
+  gap: 6px;
+  align-items: center;
+}
+
+.rooms [aria-hidden] {
+  color: var(--t2);
+  font-size: var(--size-xs);
+}
+
+.rooms select {
+  width: 100%;
+  min-width: 0;
+}

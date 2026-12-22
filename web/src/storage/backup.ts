@@ -1,10 +1,12 @@
 import type { Goals } from '../core/planning/goals';
+import type { RoomSetup } from '../core/planning/rooms/setup';
 import type { ScoringProfile } from '../core/scoring/setup';
 import { readAll } from './database';
 import { asList, asObject } from './json';
 import { MARKS, type Mark, type Notes } from './notes';
 import { readGoals } from './readGoals';
 import { readProfile } from './readProfile';
+import { readRoomSetup } from './readRoomSetup';
 import type { Tag } from './settings';
 
 const APP = 'mewgenics-breeding-manager';
@@ -15,11 +17,12 @@ export interface Backup {
   notes: Record<string, Notes>;
   tags: readonly Tag[];
   profiles: readonly ScoringProfile[];
-  /** Backups from before there were goals have none. */
+  /** Backups from before there were planners have no goals or room setup. */
   goals?: Goals;
+  roomSetup?: RoomSetup;
 }
 
-export async function writeBackup(settings: Pick<Backup, 'tags' | 'profiles' | 'goals'>): Promise<string> {
+export async function writeBackup(settings: Omit<Backup, 'notes'>): Promise<string> {
   return JSON.stringify({ app: APP, version: 1, notes: await readAll<Notes>('notes'), ...settings }, null, 1);
 }
 
@@ -50,6 +53,7 @@ export function readBackup(text: string): Backup {
       tags: asList(file.tags).flatMap(readTag),
       profiles: asList(file.profiles).map(readProfile),
       ...(file.goals !== undefined && { goals: readGoals(file.goals) }),
+      ...(file.roomSetup !== undefined && { roomSetup: readRoomSetup(file.roomSetup) }),
     };
   }
   if (Array.isArray(file.tag_definitions)) return { notes: {}, tags: file.tag_definitions.flatMap(readTag), profiles: [] };

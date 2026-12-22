@@ -1,9 +1,10 @@
 import { bestNursery, type RoomSummary } from '../../house/roomStats';
 import type { RoomId } from '../../model/rooms';
-import type { GoalId, Goals } from '../goals';
+import { GOAL_IDS, type Goals } from '../goals';
 
 /** A goal to breed for, `spare` for cats that need not breed, or `leave` to keep out of the plan. */
-export type RoomUse = GoalId | 'spare' | 'leave';
+export const ROOM_USES = [...GOAL_IDS, 'spare', 'leave'] as const;
+export type RoomUse = (typeof ROOM_USES)[number];
 
 export interface RoomChoice {
   use: RoomUse;

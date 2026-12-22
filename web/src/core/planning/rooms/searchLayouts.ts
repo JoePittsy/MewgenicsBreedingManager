@@ -1,6 +1,6 @@
 import { makeRandom } from '../../random';
 import type { HouseModel, RoomModel } from './houseModel';
-import { type Layout, makeCosts, membersOf, type Preferences } from './layoutValue';
+import { type Layout, layoutValue, makeCosts, membersOf, type Preferences } from './layoutValue';
 import { roomValue } from './roomValue';
 
 const TRIES_PER_CAT = 700;
@@ -9,6 +9,8 @@ const MOST_TRIES = 60_000;
 /** How much worse a layout may be at first and still be tried further. Goes down along the way. */
 const LENIENCES = [0.1, 1] as const;
 const LAST_LENIENCE = 0.005;
+/** How much better a new plan must be to replace the previous one. */
+const CHANGE_OF_PLAN = 0.5;
 
 interface Move {
   cat: number;
@@ -96,8 +98,15 @@ function improve(search: Search, house: HouseModel, tries: number, firstLenience
   return best;
 }
 
-/** Looks for the best layout. A cautious search does better in some houses and a bold one in others, so it does both. */
-export function searchLayouts(house: HouseModel, preferences: Preferences, tries = countTries(house)): Layout {
-  const results = LENIENCES.map((lenience) => improve(new Search(house, preferences), house, tries / 2, lenience));
-  return results.reduce((best, result) => (result.gain > best.gain ? result : best)).layout;
+/**
+ * Looks for the best layout. A cautious search does better in some houses and a bold one in others, so it does both.
+ * Sticks to the previous plan if that is nearly as good, so that it doesn't change while the player is carrying it out.
+ */
+export function searchLayouts(house: HouseModel, preferences: Preferences, previous?: Layout): Layout {
+  const tries = countTries(house) / LENIENCES.length;
+  const results = LENIENCES.map((lenience) => improve(new Search(house, preferences), house, tries, lenience));
+  const { layout } = results.reduce((best, result) => (result.gain > best.gain ? result : best));
+  if (!previous) return layout;
+  const isWorthIt = layoutValue(house, layout, preferences) > layoutValue(house, previous, preferences) + CHANGE_OF_PLAN;
+  return isWorthIt ? layout : previous;
 }

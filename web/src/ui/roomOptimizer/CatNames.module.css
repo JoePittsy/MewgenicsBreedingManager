@@ -1,0 +1,21 @@
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.names button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t1);
+}
+
+.names button[data-new] {
+  color: var(--accent-hover);
+}
+
+.names button:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}

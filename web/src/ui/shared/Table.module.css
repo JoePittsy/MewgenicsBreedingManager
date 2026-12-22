@@ -15,6 +15,7 @@
   background: var(--n3);
   color: var(--t2);
   font-size: var(--size-xs);
+  white-space: nowrap;
 }
 
 .table td {
@@ -90,7 +91,6 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  white-space: nowrap;
 }
 
 .list td {

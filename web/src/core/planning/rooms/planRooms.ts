@@ -93,13 +93,24 @@ function addUp(rooms: readonly PlannedRoom[]): Outlook {
   return { wanted: total('wanted'), unwanted: total('unwanted'), fights: total('fights') };
 }
 
+/** Where an earlier plan put each cat. Cats that were not in it stay where they are. */
+function toLayout(house: HouseModel, { rooms }: RoomPlan): Layout {
+  const planned = new Map(rooms.flatMap(({ id, cats }) => cats.map((key) => [key, id] as const)));
+  return house.home.map((home, cat) => {
+    const id = planned.get(house.cats[cat]?.key as number);
+    const room = house.rooms.findIndex((room) => room.id === id);
+    return room === -1 ? home : room;
+  });
+}
+
 /** Works out which room each cat in the house should be in tonight. */
-export function planRooms(save: Save, wishes: PlanWishes): RoomPlan {
+export function planRooms(save: Save, wishes: PlanWishes, previous?: RoomPlan): RoomPlan {
   const house = modelHouse(save, summariseRooms(save), wishes);
-  const layout = searchLayouts(house, {
+  const preferences = {
     wishes: Object.values(wishes.goals).map((goal) => goal.wishes),
     keepsCouples: wishes.setup.keepsCouples,
-  });
+  };
+  const layout = searchLayouts(house, preferences, previous && toLayout(house, previous));
   const rooms = describeLayout(house, layout);
   const roomOf = new Map(rooms.flatMap(({ id, cats }) => cats.map((key) => [key, id] as const)));
   return {

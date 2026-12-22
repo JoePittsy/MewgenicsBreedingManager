@@ -1,9 +1,11 @@
 import type { Save } from '../core/model/save';
+import type { RoomPlan } from '../core/planning/rooms/planRooms';
+import type { PlanWishes } from '../core/planning/rooms/setup';
 import { applyChanges, byKey } from './changes';
-import type { ReadReply, ReadRequest } from './protocol';
+import type { JobName, Jobs, Reply } from './protocol';
 
 interface Waiting {
-  resolve(save: Save): void;
+  resolve(result: unknown): void;
   reject(error: Error): void;
 }
 
@@ -15,27 +17,38 @@ let nextId = 0;
 
 function startWorker(): Worker {
   const started = new Worker(new URL('./saveWorker.ts', import.meta.url), { type: 'module' });
-  started.onmessage = ({ data }: MessageEvent<ReadReply>) => {
+  started.onmessage = ({ data }: MessageEvent<Reply>) => {
     const request = waiting.get(data.id);
     waiting.delete(data.id);
-    if ('error' in data) return request?.reject(new Error(data.error));
-    const save = applyChanges(data.changes, received);
-    received = byKey(save.cats);
-    request?.resolve(save);
+    if ('error' in data) request?.reject(new Error(data.error));
+    else request?.resolve(data.result);
   };
   started.onerror = () => {
     for (const { reject } of waiting.values()) reject(new Error('The save reader stopped unexpectedly'));
     waiting.clear();
-    worker = undefined; // The next read starts a new one.
+    worker = undefined; // The next request starts a new one.
   };
   return started;
 }
 
-/** Reads a save in the background. Hands the bytes over, so the caller can no longer use them. */
-export function readSave(bytes: Uint8Array<ArrayBuffer>): Promise<Save> {
+function ask<K extends JobName>(job: K, input: Jobs[K]['input'], transfer: Transferable[] = []) {
   worker ??= startWorker();
-  const request: ReadRequest = { id: nextId++, bytes };
-  const reply = new Promise<Save>((resolve, reject) => waiting.set(request.id, { resolve, reject }));
-  worker.postMessage(request, [bytes.buffer]);
+  const id = nextId++;
+  const reply = new Promise<Jobs[K]['result']>((resolve, reject) => {
+    waiting.set(id, { resolve: resolve as Waiting['resolve'], reject });
+  });
+  worker.postMessage({ id, job, input }, transfer);
   return reply;
+}
+
+/** Reads a save in the background. Hands the bytes over, so the caller can no longer use them. */
+export async function readSave(bytes: Uint8Array<ArrayBuffer>): Promise<Save> {
+  const save = applyChanges(await ask('read', bytes, [bytes.buffer]), received);
+  received = byKey(save.cats);
+  return save;
+}
+
+/** Works out where the cats of the save that was read last should sleep. */
+export function planRooms(wishes: PlanWishes): Promise<RoomPlan> {
+  return ask('planRooms', wishes);
 }
