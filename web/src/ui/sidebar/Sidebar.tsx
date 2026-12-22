@@ -16,6 +16,7 @@ const PAGES: readonly [Page, string][] = [
   ['pairs', 'Breeding pairs'],
   ['mutationPlanner', 'Mutation planner'],
   ['roomOptimizer', 'Room optimizer'],
+  ['perfectPlanner', 'Perfect 7 planner'],
   ['familyTree', 'Family tree'],
   ['furniture', 'Furniture'],
 ];

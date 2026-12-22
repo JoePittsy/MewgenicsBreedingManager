@@ -1,9 +1,10 @@
 import type { Save } from '../core/model/save';
 import { planRooms, type RoomPlan } from '../core/planning/rooms/planRooms';
 import type { PlanWishes } from '../core/planning/rooms/setup';
+import { planSevens } from '../core/planning/sevens/planSevens';
 import { SaveReader } from '../core/save/saveReader';
 import { byKey, findChanges, type SaveChanges } from './changes';
-import type { Reply, Request } from './protocol';
+import type { JobName, Jobs, Reply, Request } from './protocol';
 
 /* Reads saves and works out plans away from the page, so that it never stutters. */
 
@@ -20,21 +21,37 @@ function read(bytes: Uint8Array): SaveChanges {
   return changes;
 }
 
-function plan(wishes: PlanWishes): RoomPlan {
+function latestSave(): Save {
   if (!latest) throw new Error('No save has been read yet');
-  const { campaignId } = latest;
-  const plan = planRooms(latest, wishes, rooms?.campaignId === campaignId ? rooms.plan : undefined);
+  return latest;
+}
+
+function plan(wishes: PlanWishes): RoomPlan {
+  const save = latestSave();
+  const { campaignId } = save;
+  const plan = planRooms(save, wishes, rooms?.campaignId === campaignId ? rooms.plan : undefined);
   rooms = { campaignId, plan };
   return plan;
 }
 
-function work(request: Request): Reply {
+function work(request: Request): Jobs[JobName]['result'] {
+  switch (request.job) {
+    case 'read':
+      return read(request.input);
+    case 'planRooms':
+      return plan(request.input);
+    case 'planSevens':
+      return planSevens(latestSave(), request.input);
+  }
+}
+
+function reply(request: Request): Reply {
   const { id } = request;
   try {
-    return { id, result: request.job === 'read' ? read(request.input) : plan(request.input) };
+    return { id, result: work(request) };
   } catch (error) {
     return { id, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
-self.onmessage = ({ data }: MessageEvent<Request>) => self.postMessage(work(data));
+self.onmessage = ({ data }: MessageEvent<Request>) => self.postMessage(reply(data));

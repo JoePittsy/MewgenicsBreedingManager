@@ -4,7 +4,7 @@ import { useSaveStore } from '../../state/saveStore';
 import { selectCats } from '../../state/viewStore';
 import { percent, riskTone } from '../shared/format';
 import tables from '../shared/Table.module.css';
-import { CatNames } from './CatNames';
+import { CatNames } from '../shared/CatNames';
 import styles from './RoomSection.module.css';
 import { USE_NAMES } from './roomUseNames';
 

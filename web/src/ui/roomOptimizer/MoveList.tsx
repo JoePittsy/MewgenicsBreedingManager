@@ -3,7 +3,7 @@ import { roomName } from '../../core/cats/labels';
 import type { RoomPlan } from '../../core/planning/rooms/planRooms';
 import { useSaveStore } from '../../state/saveStore';
 import tables from '../shared/Table.module.css';
-import { CatNames } from './CatNames';
+import { CatNames } from '../shared/CatNames';
 
 interface Trip {
   from: string;

@@ -10,7 +10,8 @@ export type Page =
   | 'furniture'
   | 'scoring'
   | 'mutationPlanner'
-  | 'roomOptimizer';
+  | 'roomOptimizer'
+  | 'perfectPlanner';
 
 /** What the player is looking at right now. Starts afresh on each visit. */
 interface ViewState {

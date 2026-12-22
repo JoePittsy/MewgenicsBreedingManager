@@ -58,6 +58,8 @@ web/
 - **Speed.** With 4,188 cats, a live update appears in about 0.1 s, sorting takes about 0.1 s and scrolling is
   smooth. Ranking all 8,517 possible pairs of a house of 175 cats takes about 0.03 s, and opening the page about 0.1 s.
   Scoring that house takes about 0.1 s to open and 0.05 s to follow a change to the setup.
+- **Planners.** Room plans take 0.1 to 1 s in most sample saves and 1.9 s in the largest. Perfect 7 lines take up to
+  0.3 s. Both run in the background, so the page stays smooth.
 
 **Not tested yet:** Edge and Safari.
 
@@ -116,9 +118,10 @@ Each phase ends with something usable on the site.
 - Limits for exceptional cats and donation candidates, by stats or by score
 
 ### 4. Planners
-- Mutation Planner first, because the other two use its traits
-- Room Optimizer
-- Perfect 7 Planner
+- Mutation planner: wanted and unwanted traits and stats for four goals (all-round, melee, ranged, magic), and the pairs
+  most likely to pass them on
+- Room optimizer: a use for each room, tonight's expected kittens and fights, and the list of cats to move
+- Perfect 7 planner: up to four separate breeding lines, step by step, with the nights each one takes
 
 ### 5. Finish
 - Cat artwork, loaded only when needed
@@ -134,8 +137,11 @@ alternative is that each player pastes in their own API key, which costs them mo
 ## How we know it is right
 
 - A script runs the Python code over the sample saves and stores the results. The TypeScript must match them for
-  parsing, risk, pair scores, both scoring systems and the optimisers.
-- The optimisers use fixed random seeds. Copying Python's random number generator lets us compare exact answers.
+  parsing, risk, pair scores and both scoring systems.
+- The planners were written afresh, so their results are not meant to match. On every sample save, the Room optimizer's
+  layout must beat both the current one and the desktop app's by the web version's own measure. In small houses it must
+  find the best of all possible layouts. Its nightly odds must be close to a simulation of the game's rules.
+- Perfect 7 lines are carried out by chance thousands of times, and must take as many nights as they say.
 - Where we fix a bug on purpose, the difference goes on a short written list, so any other mismatch is a failure.
 - The existing Python tests give 294 passes and 10 failures before any change. Two fail only because the sample
   saves are zipped. The other eight are in interface and dialog tests, not the calculations.
@@ -155,6 +161,12 @@ alternative is that each player pastes in their own API key, which costs them mo
 - **Stats to score** are one choice of three. Two of the desktop app's options counted mutations twice when used together.
 - **A stat above 7** counts as a 7. The desktop app only counts exactly 7.
 - **High aggression** never makes a cat a donation candidate by itself. The desktop app does that when going by score.
+- **Wished traits** count by the chance that a kitten gets them, compared with the best chance any pair has. The desktop
+  app only looks at whether the parents have them.
+- **Room plans** play out the night by the game's own rules, so a pair's chance depends on who else is in the room. They
+  also count fights and comfort, and keep to the plan while the player is carrying it out.
+- **Perfect 7 lines** are the fastest recipes over up to four generations, including kittens that are still to be born.
+  New kittens join in as the save updates, so there is no list of offspring to keep by hand.
 - **Scoring profiles** save themselves, so custom rules are no longer lost, and traits are told apart by id, not name.
 
 ## Desktop bugs we will not copy
@@ -167,7 +179,7 @@ Confirmed:
 
 Found by reading the code, to be confirmed as we reach them:
 - Breeding risk may not be recalculated when the same save reloads.
-- Saved planner results can be restored after stats or rooms have changed.
+- Saved planner results can be restored after stats or rooms have changed. The web version always works them out again.
 - "Avoid Lovers" actually keeps lovers together, so it needs a clearer name.
 - Choosing a keeper kitten in the Perfect 7 Planner does not change the plan, although the guide says it does.
 
@@ -178,7 +190,8 @@ Found by reading the code, to be confirmed as we reach them:
 - Zoom and font settings, which the browser already has.
 - The "genetically unique" condition, which no cat can meet because every pair has a risk of at least 2%.
 - Limits that move with the average of the house. It takes a very large change to move them at all.
-- Importing scoring setups from the desktop app.
+- Importing scoring and planner setups from the desktop app.
+- The optimizer's stimulation override and search settings. It uses each room's real stats and picks its own effort.
 - Pinning furniture. Sorting and searching cover the same need.
 - Save and game folder discovery, the splash screen, window layout, on-disk risk cache, and unused code.
 

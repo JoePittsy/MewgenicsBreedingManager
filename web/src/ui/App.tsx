@@ -7,6 +7,7 @@ import { Furniture } from './furniture/Furniture';
 import { MutationPlanner } from './mutationPlanner/MutationPlanner';
 import { NoticeBar } from './notice/NoticeBar';
 import { Pairs } from './pairs/Pairs';
+import { PerfectPlanner } from './perfectPlanner/PerfectPlanner';
 import { Recommendations } from './recommendations/Recommendations';
 import { RoomOptimizer } from './roomOptimizer/RoomOptimizer';
 import { Roster } from './roster/Roster';
@@ -23,6 +24,7 @@ const PAGES: Record<Page, () => React.ReactNode> = {
   pairs: Pairs,
   mutationPlanner: MutationPlanner,
   roomOptimizer: RoomOptimizer,
+  perfectPlanner: PerfectPlanner,
   familyTree: FamilyTree,
   furniture: Furniture,
 };
