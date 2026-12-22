@@ -61,15 +61,17 @@ web/
   smooth. Ranking all 8,517 possible pairs of a house of 175 cats takes about 0.03 s, and opening the page about 0.1 s.
   Scoring that house takes about 0.1 s to open and 0.05 s to follow a change to the setup.
 - **Planners.** Room plans take 0.1 to 1 s in most sample saves and 1.9 s in the largest. Perfect 7 lines take up to
-  0.3 s. Both run in the background, so the page stays smooth.
-
+  0.3 s. Both run in the background, so the page stays smooth. They are only worked out again when something they depend on
+  changes.
+- **Today.** Opens in about 0.3 s with 4,188 cats, with both plans in after another 1.3 s. Live updates cause no pause that
+  can be noticed.
 - **Cat pictures.** Compared by eye with the wiki's pictures of cats from the game. A screen of 42 pictures is drawn in about a
   second, and scrolling stays smooth meanwhile. One cat downloads about 0.5 MB, and a list of 200 at most 2.7 MB.
 - **Export.** The files open in LibreOffice and openpyxl with the same cats, columns and numbers as on screen.
 - **Offline.** With the server switched off, the last cats, planners, export and opening another save all work. A new version
   shows on the first reload.
-- **Browsers.** Everything above in Chrome. In Firefox, live updates, pictures, export, offline use, and opening the pairs,
-  scoring and planner pages.
+- **Browsers.** Everything above in Chrome. In Firefox, pictures, export, offline use, the back button, and opening every
+  page. Live updates in Firefox were last tested before the new look.
 
 **Not tested:** Edge and Safari. The files have not been opened in Excel itself.
 

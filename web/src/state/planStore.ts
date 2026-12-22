@@ -13,6 +13,8 @@ export function createPlanStore<Wishes, Plan>(workOut: (wishes: Wishes) => Promi
   const useStore = create<PlanState<Plan>>(() => NO_PLAN);
   let next: { campaignId: string; wishes: Wishes } | undefined;
   let campaign: string | undefined;
+  /** What the current plan is for, or will be. */
+  let asked: Wishes | undefined;
 
   async function workThrough(): Promise<void> {
     useStore.setState({ isWorking: true });
@@ -24,14 +26,17 @@ export function createPlanStore<Wishes, Plan>(workOut: (wishes: Wishes) => Promi
         // The player may have opened another save in the meantime.
         if (campaignId === campaign) useStore.setState({ plan, problem: null });
       } catch (error) {
+        asked = undefined; // So that asking again tries again.
         useStore.setState({ plan: null, problem: error instanceof Error ? error.message : String(error) });
       }
     }
     useStore.setState({ isWorking: false });
   }
 
-  /** Asks for a plan for the open save. */
+  /** Asks for a plan for the open save. Asking for the same one again, as every page that shows it does, costs nothing. */
   function ask(campaignId: string, wishes: Wishes): void {
+    if (wishes === asked) return;
+    asked = wishes;
     if (campaignId !== campaign) useStore.setState({ plan: null, problem: null });
     campaign = campaignId;
     next = { campaignId, wishes };
