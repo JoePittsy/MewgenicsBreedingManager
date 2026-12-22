@@ -1,143 +1,159 @@
-"""Breed Priority — color theme and chip color pairs.
+"""Breed Priority — semantic colour names mapped onto the app theme.
 
-All semantic colors, chip (bg, fg) pairs, and heatmap colors.
-Derived colors are computed via ColorUtils so the entire theme
-changes consistently when a base color is adjusted.
+Every value here is a token from :mod:`mewgenics.theme` (or a blend of two
+tokens). Nothing defines its own palette: this module only gives the Detailed
+Scoring view names for what each token *means* here (trait ratings, chip
+pairs, heatmap washes). The many legacy aliases are kept so existing imports
+keep working.
 """
 
 from PySide6.QtGui import QColor
+
+from mewgenics import theme as _t
 
 from .color_utils import ColorUtils
 
 
 # ── Trait rating colors ───────────────────────────────────────────────────────
+# Top priority is a stronger sage than desirable; neutral is plain body text,
+# undecided is muted. Only real states (good/bad) carry a state colour.
 
-CLR_TOP_PRIORITY = "#40d0c0"
-CLR_DESIRABLE = "#6aaa6a"
-CLR_NEUTRAL = "#b0a040"
-CLR_UNDECIDED = "#888899"
-CLR_UNDESIRABLE = "#aa6a6a"
-RATING_ITEM_COLORS = [CLR_TOP_PRIORITY, CLR_DESIRABLE, CLR_NEUTRAL, CLR_UNDECIDED, CLR_UNDESIRABLE]
+CLR_TOP_PRIORITY = ColorUtils.blend(_t.GOOD, _t.T0, 0.35)
+CLR_DESIRABLE = _t.GOOD
+CLR_NEUTRAL = _t.WARN            # "middle" in paired-weight comparisons
+CLR_RATING_NEUTRAL = _t.T1       # a trait reviewed and rated neutral
+CLR_UNDECIDED = _t.T3
+CLR_UNDESIRABLE = _t.BAD
+RATING_ITEM_COLORS = [CLR_TOP_PRIORITY, CLR_DESIRABLE, CLR_RATING_NEUTRAL, CLR_UNDECIDED, CLR_UNDESIRABLE]
 
 # ── Base anchors ──────────────────────────────────────────────────────────────
 
-_THEME_DARK = "#0c0c20"
-_CLR_RED = "#cc3333"
-_CLR_YELLOW = "#b0a040"
+_THEME_DARK = _t.N0
+_CLR_RED = _t.BAD
+_CLR_YELLOW = _t.WARN
 
-# ── Dynamic stat column color anchors ─────────────────────────────────────────
-# Used when "Use Current Stats" or "Add Mutation Stats" is active.
-# Values are colored by their position in each column's min–max range.
+# ── Dynamic stat column colours ───────────────────────────────────────────────
+# Used when "Use current stats" or "Add mutation stats" is active: a value's
+# rank in its column picks a step on the app's 1–6 stat ramp (7+ is the seal).
 
-_CLR_STAT_DYNAMIC_LOW = "#7a5028"   # warm brown — column minimum
-_CLR_STAT_DYNAMIC_HIGH = "#44cc66"  # bright teal-green — column maximum
+_CLR_STAT_DYNAMIC_LOW = _t.stat_text_color(1).name()
+_CLR_STAT_DYNAMIC_HIGH = _t.stat_text_color(6).name()
 
 # ── UI state colors ───────────────────────────────────────────────────────────
 
-CLR_STATE_SELECTED_BG = "#0a1e18"
-CLR_STATE_SELECTED_FG = "#aaddcc"
-CLR_STATE_SELECTED_BORDER = "#1ec8a0"
+CLR_STATE_SELECTED_BG = _t.ACCENT_SOFT
+CLR_STATE_SELECTED_FG = _t.T0
+CLR_STATE_SELECTED_BORDER = _t.ACCENT_LINE
 
-CLR_STATE_SUBDUED_FG = "#ccccdd"
-CLR_STATE_SUBDUED_BG = "#1a1a26"
-CLR_STATE_SUBDUED_HOVER_FG = "#ddddf0"
-CLR_STATE_SUBDUED_HOVER_BG = "#222230"
-CLR_LABEL_SUBDUED = "#ccccdd"
+CLR_STATE_SUBDUED_FG = _t.T2
+CLR_STATE_SUBDUED_BG = _t.N3
+CLR_STATE_SUBDUED_HOVER_FG = _t.T0
+CLR_STATE_SUBDUED_HOVER_BG = _t.N4
+CLR_LABEL_SUBDUED = _t.T2
 
-# ── Text roles (defined + derived) ───────────────────────────────────────────
+# ── Text roles ────────────────────────────────────────────────────────────────
 
-CLR_TEXT_CONTENT_PRIMARY = "#dddddd"
-CLR_TEXT_CONTENT_SECONDARY = ColorUtils.blend(CLR_TEXT_CONTENT_PRIMARY, _THEME_DARK, 0.24)
-CLR_TEXT_LABEL_UI = ColorUtils.blend(CLR_TEXT_CONTENT_PRIMARY, _THEME_DARK, 0.40)
-CLR_TEXT_LABEL_GROUP = ColorUtils.blend(CLR_TEXT_CONTENT_PRIMARY, _THEME_DARK, 0.65)
-CLR_TEXT_LABEL_SUBGROUP = CLR_TEXT_LABEL_GROUP
-CLR_TEXT_LABEL_COUNT = ColorUtils.blend(CLR_TEXT_CONTENT_PRIMARY, _THEME_DARK, 0.72)
-CLR_TEXT_CONTENT_UNSCORED = CLR_TEXT_LABEL_GROUP
-CLR_TEXT_CONTENT_MUTED = ColorUtils.blend(CLR_TEXT_CONTENT_PRIMARY, _THEME_DARK, 0.80)
+CLR_TEXT_CONTENT_PRIMARY = _t.T0
+CLR_TEXT_CONTENT_SECONDARY = _t.T1
+CLR_TEXT_LABEL_UI = _t.T2
+CLR_TEXT_LABEL_GROUP = _t.T2
+CLR_TEXT_LABEL_SUBGROUP = _t.T3
+CLR_TEXT_LABEL_COUNT = _t.T3
+CLR_TEXT_CONTENT_UNSCORED = _t.T3
+CLR_TEXT_CONTENT_MUTED = _t.T3
 
-# ── Surface roles (defined + derived) ────────────────────────────────────────
+# ── Surface roles ─────────────────────────────────────────────────────────────
 
-CLR_SURFACE_APP_MAIN = "#07071a"
-CLR_SURFACE_APP_ALT = ColorUtils.blend(CLR_SURFACE_APP_MAIN, "#1c1c34", 0.45)
-CLR_SURFACE_PANEL = ColorUtils.blend(CLR_SURFACE_APP_MAIN, "#1f1f38", 0.55)
-CLR_SURFACE_HEADER = ColorUtils.blend(CLR_SURFACE_APP_MAIN, "#2a4478", 0.48)
-CLR_SURFACE_HEADER_BORDER = ColorUtils.blend(CLR_SURFACE_HEADER, _THEME_DARK, 0.35)
-CLR_SURFACE_SCORE_AREA = ColorUtils.blend(CLR_SURFACE_APP_MAIN, _THEME_DARK, 0.50)
-CLR_SURFACE_DEEP = ColorUtils.blend(CLR_SURFACE_SCORE_AREA, _THEME_DARK, 0.30)
+CLR_SURFACE_APP_MAIN = _t.N2
+CLR_SURFACE_APP_ALT = _t.N3
+CLR_SURFACE_PANEL = _t.N1
+CLR_SURFACE_HEADER = _t.N3
+CLR_SURFACE_HEADER_BORDER = _t.N5
+CLR_SURFACE_SCORE_AREA = _t.N2
+CLR_SURFACE_DEEP = _t.N2
 
-# ── Neutral surfaces (defined + derived) ─────────────────────────────────────
+# ── Neutral surfaces ──────────────────────────────────────────────────────────
 
-CLR_SURFACE_NEUTRAL_OVERLAY = "rgba(0, 0, 0, 140)"
-CLR_SURFACE_NEUTRAL = ColorUtils.blend(CLR_SURFACE_APP_MAIN, "#2a2a36", 0.52)
-CLR_SURFACE_SEPARATOR = ColorUtils.blend(CLR_SURFACE_HEADER_BORDER, "#3a3a66", 0.45)
-CLR_CHIP_NEUTRAL_TEXT = "#9a9ab0"
+CLR_SURFACE_NEUTRAL_OVERLAY = _t.N3
+CLR_SURFACE_NEUTRAL = _t.N4
+CLR_SURFACE_SEPARATOR = _t.N5
+CLR_CHIP_NEUTRAL_TEXT = _t.T2
 
 # ── Interaction accent colors ────────────────────────────────────────────────
 
-CLR_INTERACTIVE = CLR_STATE_SELECTED_BORDER
-CLR_INTERACTIVE_BG = ColorUtils.blend(_THEME_DARK, CLR_INTERACTIVE, 0.22)
-CLR_INTERACTIVE_BDR = ColorUtils.blend(_THEME_DARK, CLR_INTERACTIVE, 0.34)
-CLR_INTERACTIVE_HOV = ColorUtils.blend(CLR_INTERACTIVE, "#8ff8e0", 0.30)
-CLR_HIGHLIGHT = "#eee"
+CLR_INTERACTIVE = _t.ACCENT
+CLR_INTERACTIVE_BG = _t.ACCENT_SOFT
+CLR_INTERACTIVE_BDR = _t.ACCENT_LINE
+CLR_INTERACTIVE_HOV = _t.ACCENT_HOVER
+CLR_HIGHLIGHT = _t.T0
 
 # ── Value colors ──────────────────────────────────────────────────────────────
 
-CLR_VALUE_POS = CLR_INTERACTIVE
-CLR_VALUE_POS_BG = CLR_INTERACTIVE_BG
-CLR_VALUE_NEG = "#e04040"
-CLR_VALUE_NEG_BG = ColorUtils.blend(_THEME_DARK, CLR_VALUE_NEG, 0.15)
-CLR_VALUE_NEUTRAL = "#888888"
-_CLR_AGE_OLD = _CLR_RED
+CLR_VALUE_POS = _t.GOOD
+CLR_VALUE_POS_BG = _t.GOOD_SOFT
+CLR_VALUE_NEG = _t.BAD
+CLR_VALUE_NEG_BG = _t.BAD_SOFT
+CLR_VALUE_NEUTRAL = _t.T2
+_CLR_AGE_OLD = _t.WARN
 
 # ── Gender colors ─────────────────────────────────────────────────────────────
+# Gender is a category, not a state: M and F are plain text. Unknown gender
+# is something the scoring reacts to, so it reads as "needs attention".
 
-CLR_GENDER_MALE = "#2aaa99"
-CLR_GENDER_FEMALE = "#bb88dd"
-CLR_GENDER_UNKNOWN = "#ccaa44"
+CLR_GENDER_MALE = _t.T1
+CLR_GENDER_FEMALE = _t.T1
+CLR_GENDER_UNKNOWN = _t.WARN
 
-_CHIP_GENDER_MALE = (ColorUtils.derive_chip_bg(CLR_GENDER_MALE, CLR_SURFACE_SCORE_AREA), CLR_GENDER_MALE)
-_CHIP_GENDER_FEMALE = (ColorUtils.derive_chip_bg(CLR_GENDER_FEMALE, CLR_SURFACE_SCORE_AREA), CLR_GENDER_FEMALE)
-_CHIP_GENDER_UNKNOWN = (ColorUtils.derive_chip_bg(CLR_GENDER_UNKNOWN, CLR_SURFACE_SCORE_AREA), CLR_GENDER_UNKNOWN)
+_CHIP_GENDER_MALE = (_t.N3, _t.T1)
+_CHIP_GENDER_FEMALE = (_t.N3, _t.T1)
+_CHIP_GENDER_UNKNOWN = (_t.WARN_SOFT, _t.WARN)
 
-# ── Sexuality display ─────────────────────────────────────────────────────────
+# ── Sexuality display (words, not glyphs) ─────────────────────────────────────
 
-_SEX_EMOJI_GAY = "🏳️‍🌈"
-_SEX_EMOJI_BI = "BI"
+_SEX_EMOJI_GAY = "Gay"
+_SEX_EMOJI_BI = "Bi"
 
 # ── Chip appearance constants ─────────────────────────────────────────────────
 
-_CHIP_H = 15
+_CHIP_H = 16
 _CHIP_PAD_X = 5
 _CHIP_GAP = 4
-_CHIP_RADIUS = 5
+_CHIP_RADIUS = 4
 
 # ── Chip color pairs (bg, fg) ─────────────────────────────────────────────────
+# A chip on a state ground always uses that state's own text colour.
 
-_CHIP_TOP_PRIORITY = ("#004040", "#60e8d8")
-_CHIP_DESIRABLE = ("#1d4a1d", "#a0e8a0")
-_CHIP_UNDESIRABLE = (CLR_SURFACE_NEUTRAL_OVERLAY, "#e8a0a0")
-_CHIP_NEUTRAL = ("#3a3a10", "#d8d870")
-_CHIP_UNDECIDED = ("#252535", CLR_VALUE_NEUTRAL)
-_CHIP_LOVE = ("#581838", "#ff88cc")   # bright pink/magenta — combined love (scope + room)
-_CHIP_HATE = ("#4a2000", "#ff8822")   # bright orange — combined hate (scope + room)
-_CHIP_LOVE_OUTLINE = ColorUtils.with_saturation("#581838", 1.0, min_value=0.75)
-_CHIP_HATE_OUTLINE = ColorUtils.with_saturation("#4a2000", 1.0, min_value=0.75)
-_CHIP_AGGRO_HI = ("#3a1a1a", "#cc6666")
-_CHIP_AGGRO_LO = ("#1a2a3a", "#6699cc")
-_CHIP_AGE_WARN = ("#3a2010", "#cc8833")
-# Low-rarity dim: warm brown — visible against dark navy, distinct from green/red
-_CHIP_RARITY_DIM = ("#2e1a06", "#a07840")
-_CHIP_DIM = (CLR_SURFACE_NEUTRAL, CLR_TEXT_CONTENT_UNSCORED)
-_CHIP_NEUTRAL_STABLE = (CLR_SURFACE_NEUTRAL, CLR_CHIP_NEUTRAL_TEXT)
-_CHIP_NEUTRAL_FAINT = ("#13131a", "#7d7d96")
-_CHIP_OVERFLOW_LOVE = ("#60284c", "#f08de4")
-_CHIP_OVERFLOW_HATE = ("#502810", "#f2a45a")
+_CHIP_TOP_PRIORITY = (_t.GOOD_SOFT, CLR_TOP_PRIORITY)
+_CHIP_DESIRABLE = (_t.GOOD_SOFT, _t.GOOD)
+_CHIP_UNDESIRABLE = (_t.BAD_SOFT, _t.BAD)
+_CHIP_NEUTRAL = (_t.WARN_SOFT, _t.WARN)
+_CHIP_UNDECIDED = (_t.N4, _t.T2)
+_CHIP_LOVE = (_t.GOOD_SOFT, _t.GOOD)       # love interest: a bonus
+_CHIP_HATE = (_t.BAD_SOFT, _t.BAD)         # rival: a penalty
+_CHIP_LOVE_OUTLINE = _t.GOOD_SOFT          # same as ground: no visible outline
+_CHIP_HATE_OUTLINE = _t.BAD_SOFT
+_CHIP_AGGRO_HI = (_t.BAD_SOFT, _t.BAD)
+_CHIP_AGGRO_LO = (_t.N3, _t.T1)
+_CHIP_AGE_WARN = (_t.WARN_SOFT, _t.WARN)
+# A rare 7 is the seal; a 7 most of the scope already has fades to neutral.
+_CHIP_SEAL = (_t.SEAL_SOFT, _t.SEAL)
+_CHIP_RARITY_DIM = (_t.N3, _t.T3)
+_CHIP_DIM = (_t.N3, _t.T3)
+_CHIP_NEUTRAL_STABLE = (_t.N3, _t.T2)
+# No ground at all: plain stat values are coloured text on the table ground.
+_CHIP_NEUTRAL_FAINT = ("transparent", _t.T3)
+_CHIP_OVERFLOW_LOVE = _CHIP_LOVE
+_CHIP_OVERFLOW_HATE = _CHIP_HATE
 
 # ── Table separators / heatmap visuals ───────────────────────────────────────
 
-_SEP_BAND_BG = QColor(CLR_SURFACE_HEADER)
-_HEAT_POS = QColor(*ColorUtils.parse_hex(CLR_DESIRABLE), 55)
-_HEAT_NEG = QColor(*ColorUtils.parse_hex(CLR_UNDESIRABLE), 55)
+_SEP_BAND_BG = QColor(_t.N1)
+# Heatmap washes: the state colour at low alpha over the dark table ground.
+# delegates._paint_heatmap_bar scales the alpha with intensity.
+_HEAT_POS = QColor(_t.GOOD)
+_HEAT_NEG = QColor(_t.BAD)
+_HEAT_ALPHA_MIN = 14
+_HEAT_ALPHA_MAX = 74
 
 # ── Backward-compatible aliases ───────────────────────────────────────────────
 

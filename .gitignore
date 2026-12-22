@@ -73,3 +73,6 @@ src/CatAssets/DefinedShapes/*.png
 
 # Web app
 web/node_modules/
+
+# Reverse-engineering screenshots (large; keep local)
+tools/saves/**/*.png

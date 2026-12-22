@@ -4,7 +4,7 @@
 >
 > This repo is archived and I am no longer accepting issues or pull requests. The latest release (`v5.8.4`) is in a working state against the version of Mewgenics at the time of archiving, and the Windows build in the [Releases](../../releases) page should run out of the box.
 >
-> **Anyone is free to fork it and keep it going.** The build is straightforward (`pip install -r requirements.txt && python src/mewgenics_manager.py`, or `build.bat` for a standalone Windows exe), and the architecture is documented in [`CLAUDE.md`](CLAUDE.md). If Mewgenics updates break the save parser, the binary offsets live in `src/save_parser.py` and `tools/field_mapper/` has the reverse-engineering pipeline used to find them.
+> **Anyone is free to fork it and keep it going.** The build is straightforward (`pip install -r requirements.txt && python src/mewgenics_manager.py`, or `build.bat` for a standalone Windows exe), and the architecture is documented in [`CLAUDE.md`](CLAUDE.md). If Mewgenics updates break the save parser, the binary offsets live in `src/save_parser/` (mainly `cat.py` and `save_file.py`) and `tools/field_mapper/` has the reverse-engineering pipeline used to find them.
 >
 > If you fork and ship a maintained successor, feel free to open a PR against this README linking to your fork and I'll merge it before archiving is finalized.
 
@@ -79,6 +79,31 @@ python src/mewgenics_manager.py
 On Windows you can also run `run.bat` which auto-installs dependencies on first run.
 
 The app looks for `resources.gpak` in common Steam paths, the configured save root, and the working directory. If it can't find it, you'll be prompted to browse for it.
+
+## Ask Claude (optional)
+
+Ask questions about your save in plain English: who to breed, keep, donate or send on an
+adventure, or how a class, ability, mutation or disorder works. Claude gets read-only tools
+over the loaded save plus search and page reading on the
+[Mewgenics wiki](https://mewgenics.wiki.gg) (cached for a week). It can't change your save,
+read other files or browse anywhere else. It uses your own Claude login.
+
+```bash
+pip install -r requirements-ai.txt
+claude          # log in once with /login, if you haven't already
+```
+
+**In the app:** open **Ask Claude** in the sidebar.
+
+**From Claude Code (or any MCP client):** add the save tools as an MCP server, from this folder:
+
+```bash
+claude mcp add mewgenics -- python src/mewgenics/ai/mcp_server.py
+```
+
+It reads your most recently written save and reloads it when the game saves. Add
+`--save "PATH\TO\file.sav"` after the script to pin one save. The packaged `.exe` doesn't
+include the chat; run from source to use it.
 
 ## Build
 

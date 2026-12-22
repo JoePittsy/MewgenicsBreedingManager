@@ -22,11 +22,11 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication, QAbstractItemView, QBoxLayout, QFrame, QHeaderView, QSplitter, QTableWidget, QTableWidgetItem
 
 import mewgenics_manager as mm
-import mewgenics.main_window as main_window_module
+import mewgenics.main_window_parts.session as session_mixin_module
 from mewgenics.utils import config as config_utils
 from mewgenics.utils import paths as path_utils
-import mewgenics.views.perfect_planner as perfect_planner_module
-import mewgenics.views.room_optimizer as room_optimizer_view_module
+import mewgenics.views.perfect_planner.calculation as perfect_planner_calculation_module
+import mewgenics.views.room_optimizer.view_run as room_optimizer_run_module
 from save_parser import STAT_NAMES
 
 
@@ -307,8 +307,8 @@ def test_room_optimizer_configure_rooms_stacks_vertically(qt_app):
     qt_app.processEvents()
 
     assert panel._slots_layout.direction() == QBoxLayout.TopToBottom
-    assert panel._slots[0]["up_btn"].text() == "↑"
-    assert panel._slots[0]["dn_btn"].text() == "↓"
+    assert panel._slots[0]["up_btn"].text() == "Up"
+    assert panel._slots[0]["dn_btn"].text() == "Down"
     assert panel._slots[0]["cap_spin"].minimumWidth() >= 66
     assert panel._slots[0]["stim_spin"].minimumWidth() >= 78
 
@@ -378,7 +378,7 @@ def test_room_optimizer_places_setup_between_rooms_and_pairs(qt_app, planner_con
     assert view._bottom_tabs.widget(3) is view._details_pane
     assert view._bottom_tabs.widget(4) is view._cat_locator
     assert view._setup_splitter.orientation() == Qt.Horizontal
-    assert view._deep_optimize_btn.text().startswith("More Depth")
+    assert view._deep_optimize_btn.text().startswith("More depth")
 
 
 def test_room_optimizer_result_table_preserves_room_cat_mapping_with_sorting(qt_app, planner_config):
@@ -492,8 +492,8 @@ def test_cat_locator_marks_cats_with_lovers(qt_app):
     ])
     qt_app.processEvents()
 
-    assert "♥" in locator._table.item(0, locator.COL_CAT).text()
-    assert "♥" not in locator._table.item(1, locator.COL_CAT).text()
+    assert "lover" in locator._table.item(0, locator.COL_CAT).text()
+    assert "lover" not in locator._table.item(1, locator.COL_CAT).text()
 
 
 def test_breeding_partners_view_stays_stable_with_sorting_enabled(qt_app):
@@ -707,7 +707,7 @@ def test_furniture_view_includes_whole_home_row_excluding_unplaced(qt_app, plann
     assert view._table.item(1, 2).text() == "1"
     assert view._table.item(2, 0).text() == "7"
     assert view._table.item(2, 1).text() == "Unplaced"
-    assert view._table.item(2, 1).foreground().color() == QColor(160, 160, 175)
+    assert view._table.item(2, 1).foreground().color() == QColor(157, 157, 157)
     assert "Whole Home" in view._browser.toPlainText()
     assert view._item_table.rowCount() == 1
     assert view._item_table.selectionMode() == QAbstractItemView.ExtendedSelection
@@ -983,8 +983,8 @@ def test_suggested_foundation_pairs_do_not_override_auto_plan(qt_app, planner_co
             stat_priority_bonus=0.0,
         )
 
-    monkeypatch.setattr(perfect_planner_module, "score_pair_factors", _fake_score_pair_factors)
-    monkeypatch.setattr(perfect_planner_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
+    monkeypatch.setattr(perfect_planner_calculation_module, "score_pair_factors", _fake_score_pair_factors)
+    monkeypatch.setattr(perfect_planner_calculation_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
 
     view = mm.PerfectCatPlannerView()
     view.set_cats(cats)
@@ -1042,8 +1042,8 @@ def test_using_foundation_pairs_override_auto_plan(qt_app, planner_config, monke
             stat_priority_bonus=0.0,
         )
 
-    monkeypatch.setattr(perfect_planner_module, "score_pair_factors", _fake_score_pair_factors)
-    monkeypatch.setattr(perfect_planner_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
+    monkeypatch.setattr(perfect_planner_calculation_module, "score_pair_factors", _fake_score_pair_factors)
+    monkeypatch.setattr(perfect_planner_calculation_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
 
     view = mm.PerfectCatPlannerView()
     view.set_cats(cats)
@@ -1165,7 +1165,7 @@ def test_cat_locator_includes_offspring_and_pair_colors(qt_app):
     ])
 
     assert locator._table.rowCount() == 5
-    assert any("♥" in locator._table.item(row, 0).text() for row in range(locator._table.rowCount()))
+    assert any("lover" in locator._table.item(row, 0).text() for row in range(locator._table.rowCount()))
     assert locator._table.item(2, 0).text().startswith("Kid")
     first_color = locator._table.item(0, 0).background().color()
     assert first_color == locator._table.item(1, 0).background().color()
@@ -1460,7 +1460,7 @@ def test_flush_persistent_view_state_saves_room_optimizer_on_exit(planner_config
             calls.append(self._name)
 
     monkeypatch.setattr(
-        main_window_module,
+        session_mixin_module,
         "_save_room_priority_config",
         lambda config, save_path: captured.update({"config": config, "save_path": save_path}),
     )
@@ -1497,7 +1497,7 @@ def test_room_optimizer_uses_shared_sa_settings_when_calculating(qt_app, planner
         def start(self):
             captured["started"] = True
 
-    monkeypatch.setattr(room_optimizer_view_module, "RoomOptimizerWorker", _DummyWorker)
+    monkeypatch.setattr(room_optimizer_run_module, "RoomOptimizerWorker", _DummyWorker)
 
     view = mm.RoomOptimizerView()
     view.set_cats([
@@ -1673,8 +1673,8 @@ def test_perfect_planner_passes_sa_parameters_to_refinement(qt_app, planner_conf
             stat_priority_bonus=0.0,
         )
 
-    monkeypatch.setattr(perfect_planner_module, "score_pair_factors", _fake_score_pair_factors)
-    monkeypatch.setattr(perfect_planner_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
+    monkeypatch.setattr(perfect_planner_calculation_module, "score_pair_factors", _fake_score_pair_factors)
+    monkeypatch.setattr(perfect_planner_calculation_module, "planner_pair_allows_breeding", lambda *args, **kwargs: True)
     mm._save_optimizer_search_settings({"temperature": 12.5, "neighbors": 73})
 
     captured = {}
@@ -1816,7 +1816,7 @@ def test_mutation_planner_trait_table_filters_cats(qt_app, planner_config):
     assert view._trait_table.rowCount() > 0
     row = next(
         i for i in range(view._trait_table.rowCount())
-        if view._trait_table.item(i, 0).text() == "Two-Toed Arm"
+        if view._trait_table.item(i, 1).text() == "Two-Toed Arm"
     )
     view._trait_table.selectRow(row)
     qt_app.processEvents()
@@ -1871,7 +1871,7 @@ def test_mutation_planner_multi_trait_selection_filters_union_and_clear_button(q
 
     rows = []
     for i in range(view._trait_table.rowCount()):
-        name = view._trait_table.item(i, 0).text()
+        name = view._trait_table.item(i, 1).text()
         if name in {"Two-Toed Arm", "Paw Missile"}:
             rows.append(i)
     assert len(rows) == 2
@@ -1952,12 +1952,12 @@ def test_mutation_planner_trait_descriptions_hide_raw_keys(qt_app, planner_confi
         ),
     ])
 
-    assert view._trait_table.columnCount() == 4
+    assert view._trait_table.columnCount() == 5
     row = next(
         i for i in range(view._trait_table.rowCount())
-        if view._trait_table.item(i, 0).text() == "Gym Membership"
+        if view._trait_table.item(i, 1).text() == "Gym Membership"
     )
-    desc = view._trait_table.item(row, 3).text()
+    desc = view._trait_table.item(row, 4).text()
     assert "_DESC" not in desc
     assert desc != "ABILITY_GYMMEMBERSHIP_DESC"
     view._trait_table.selectRow(row)
@@ -2082,18 +2082,18 @@ def test_offspring_tracker_selection_is_exclusive_and_persistent(qt_app, planner
     tracker.set_rows(rows)
     tracker._on_cell_clicked(0, 3)
 
-    assert tracker._table.item(0, 3).text() == "☑"
-    assert tracker._table.item(1, 3).text() == "☐"
+    assert tracker._table.item(0, 3).text() == "Keep"
+    assert tracker._table.item(1, 3).text() == "Pick"
     assert mm._load_perfect_planner_selected_offspring() == {"uid-a|uid-b": "uid-c1"}
 
     restored = mm.PerfectPlannerOffspringTracker()
     restored.set_rows(rows)
-    assert restored._table.item(0, 3).text() == "☑"
-    assert restored._table.item(1, 3).text() == "☐"
+    assert restored._table.item(0, 3).text() == "Keep"
+    assert restored._table.item(1, 3).text() == "Pick"
 
     restored._on_cell_clicked(1, 3)
-    assert restored._table.item(0, 3).text() == "☐"
-    assert restored._table.item(1, 3).text() == "☑"
+    assert restored._table.item(0, 3).text() == "Pick"
+    assert restored._table.item(1, 3).text() == "Keep"
     assert mm._load_perfect_planner_selected_offspring() == {"uid-a|uid-b": "uid-c2"}
 
 
@@ -2112,7 +2112,7 @@ def test_offspring_tracker_keeps_clicked_row_selected_after_refresh(qt_app, plan
 
     assert tracker._table.currentRow() == 0
     assert tracker._table.currentColumn() == 3
-    assert tracker._table.item(0, 3).text() == "☑"
+    assert tracker._table.item(0, 3).text() == "Keep"
 
 
 def test_offspring_tracker_keeps_row_order_when_sorting_was_enabled(qt_app, planner_config):

@@ -18,11 +18,11 @@ from save_parser import (
     _inheritance_candidates,
 )
 from breeding import score_pair, PairFactors
-from mewgenics.constants import STAT_COLORS
+from mewgenics import theme
 from mewgenics.models.breeding_cache import BreedingCache
 from mewgenics.utils.localization import _tr, ROOM_DISPLAY
 from mewgenics.utils.abilities import _mutation_display_name, _ability_tip
-from mewgenics.utils.calibration import _trait_label_from_value, _trait_level_color
+from mewgenics.utils.calibration import _trait_label_from_value
 from mewgenics.utils.tags import _cat_tags, _make_tag_icon
 from mewgenics.utils.styling import _enforce_min_font_in_widget_tree, _blend_qcolor
 
@@ -48,6 +48,10 @@ class SafeBreedingView(QWidget):
     _QUALITY_MUTS_COL = _QUALITY_RECENT_SHARED_COL + 1
     _QUALITY_ABIL_COL = _QUALITY_MUTS_COL + 1
     _QUALITY_NOTES_COL = _QUALITY_ABIL_COL + 1
+    _PAIR_JUMP_WIDTH = 70
+    # Lover rows get a quiet ground; mutual love is a real bonus, so it reads good.
+    _MUTUAL_LOVE_BG = theme.GOOD_SOFT
+    _ONE_WAY_LOVE_BG = theme.INFO_SOFT
 
     class _ColumnPaddingDelegate(QStyledItemDelegate):
         def __init__(self, extra_width: int, left_padding: int = 0, parent=None):
@@ -86,41 +90,17 @@ class SafeBreedingView(QWidget):
             painter.drawText(text_rect, Qt.AlignVCenter | Qt.AlignLeft, text)
             painter.restore()
 
-    @staticmethod
-    def _mode_button_style(active: bool, background: str, border: str) -> str:
-        if active:
-            return (
-                "QPushButton { "
-                f"background:{background}; color:#f5fbff; border:1px solid {border};"
-                " border-radius:4px; padding:4px 10px; font-weight:bold; }"
-                f"QPushButton:hover {{ background:{background}; }}"
-            )
-        return (
-            "QPushButton { background:#141428; color:#8f95bd; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#1e1e38; color:#ddd; }"
-        )
-
-    @staticmethod
-    def _pair_jump_button_style() -> str:
-        return (
-            "QToolButton { background:#1a1a32; color:#aaddff; border:1px solid #2a2a4a;"
-            " border-radius:4px; font-size:12px; font-weight:bold; }"
-            "QToolButton:hover { background:#252545; }"
-            "QToolButton:pressed { background:#10101f; }"
-        )
-
     def _make_pair_jump_button(self, db_key_a: int, db_key_b: int) -> QToolButton:
         jump_btn = QToolButton()
-        jump_btn.setText("↗")
+        jump_btn.setText("Show")
         jump_btn.setCursor(Qt.PointingHandCursor)
         jump_btn.setToolTip(_tr(
             "room_optimizer.detail.button.jump_to_pair",
             default="Show these two cats in the Alive Cats view",
         ))
         jump_btn.setAutoRaise(True)
-        jump_btn.setFixedSize(24, 22)
-        jump_btn.setStyleSheet(self._pair_jump_button_style())
+        theme.set_role(jump_btn, "ghost")
+        jump_btn.setFixedSize(self._PAIR_JUMP_WIDTH - 8, 24)
         if self._navigate_to_pair_callback is not None:
             jump_btn.clicked.connect(
                 lambda checked=False, ak=db_key_a, bk=db_key_b: self._navigate_to_pair_callback(ak, bk)
@@ -129,14 +109,6 @@ class SafeBreedingView(QWidget):
             jump_btn.setEnabled(False)
         return jump_btn
 
-    @staticmethod
-    def _filter_toggle_style() -> str:
-        return (
-            "QPushButton { background:#1a1a32; color:#bbb; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:5px 10px; }"
-            "QPushButton:checked { background:#2a3a5a; color:#fff; border:1px solid #4a6a9a; }"
-        )
-
     def _build_filters_pane(self) -> QWidget:
         pane = QWidget()
         v = QVBoxLayout(pane)
@@ -144,12 +116,11 @@ class SafeBreedingView(QWidget):
         v.setSpacing(6)
 
         title = QLabel("Filters")
-        title.setStyleSheet("color:#666; font-size:10px; font-weight:bold;")
+        theme.set_role(title, "section")
         v.addWidget(title)
 
         self._filter_hide_left_paired_btn = QPushButton("Hide in-love cats on left")
         self._filter_hide_left_paired_btn.setCheckable(True)
-        self._filter_hide_left_paired_btn.setStyleSheet(self._filter_toggle_style())
         self._filter_hide_left_paired_btn.toggled.connect(self._on_filter_changed)
         v.addWidget(self._filter_hide_left_paired_btn)
 
@@ -180,7 +151,6 @@ class SafeBreedingView(QWidget):
         v.addWidget(self._filter_min_quality_row)
 
         muts_label = QLabel("Has any mutation:")
-        muts_label.setStyleSheet("QLabel { color:#bbb; }")
         v.addWidget(muts_label)
         self._filter_mutation_search = QLineEdit()
         self._filter_mutation_search.setPlaceholderText("Search mutations…")
@@ -203,15 +173,6 @@ class SafeBreedingView(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QListWidget { background:#0d0d1c; color:#ddd; border:1px solid #1e1e38; }"
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:4px 8px; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
-        )
         self._cats: list[Cat] = []
         self._alive: list[Cat] = []
         self._by_key: dict[int, Cat] = {}
@@ -254,7 +215,8 @@ class SafeBreedingView(QWidget):
         sv = QVBoxLayout(selector_pane)
         sv.setContentsMargins(0, 0, 0, 0)
         sv.setSpacing(8)
-        self._list_title = QLabel(styleSheet="color:#666; font-size:10px; font-weight:bold;")
+        self._list_title = QLabel()
+        theme.set_role(self._list_title, "section")
         sv.addWidget(self._list_title)
         self._search = QLineEdit()
         sv.addWidget(self._search)
@@ -276,19 +238,21 @@ class SafeBreedingView(QWidget):
         rv.setContentsMargins(0, 0, 0, 0)
         rv.setSpacing(8)
         self._title = QLabel()
-        self._title.setStyleSheet("color:#ddd; font-size:16px; font-weight:bold;")
+        theme.set_role(self._title, "title")
         self._summary = QLabel("")
-        self._summary.setStyleSheet("color:#666; font-size:11px;")
+        theme.set_role(self._summary, "hint")
         self._mode_bar = QWidget()
         mode_layout = QHBoxLayout(self._mode_bar)
         mode_layout.setContentsMargins(0, 0, 0, 0)
         mode_layout.setSpacing(6)
-        mode_layout.addWidget(QLabel("Mode:"))
-        self._quality_btn = QPushButton("Best Pair")
+        mode_label = QLabel("Mode:")
+        theme.set_role(mode_label, "hint")
+        mode_layout.addWidget(mode_label)
+        self._quality_btn = QPushButton("Best pair")
         self._quality_btn.setCheckable(True)
         self._quality_btn.clicked.connect(lambda: self.set_quality_mode(True))
         mode_layout.addWidget(self._quality_btn)
-        self._risk_btn = QPushButton("Safe Pair")
+        self._risk_btn = QPushButton("Safe pair")
         self._risk_btn.setCheckable(True)
         self._risk_btn.clicked.connect(lambda: self.set_quality_mode(False))
         mode_layout.addWidget(self._risk_btn)
@@ -296,7 +260,6 @@ class SafeBreedingView(QWidget):
 
         self._filter_hide_matches_btn = QPushButton("Hide in-love matches")
         self._filter_hide_matches_btn.setCheckable(True)
-        self._filter_hide_matches_btn.setStyleSheet(self._filter_toggle_style())
         self._filter_hide_matches_btn.toggled.connect(self._on_filter_changed)
 
         self._table = QTableWidget(0, self._QUALITY_COLUMN_COUNT)
@@ -314,7 +277,7 @@ class SafeBreedingView(QWidget):
             self._table.horizontalHeader().setSectionResizeMode(col, QHeaderView.Interactive)
         self._table.horizontalHeader().setSectionResizeMode(self._PAIR_JUMP_COL, QHeaderView.Fixed)
         self._table.setItemDelegateForColumn(self._QUALITY_CAT_COL, SafeBreedingView._ColumnPaddingDelegate(24, 8, self._table))
-        self._table.setColumnWidth(self._PAIR_JUMP_COL, 34)
+        self._table.setColumnWidth(self._PAIR_JUMP_COL, self._PAIR_JUMP_WIDTH)
         self._table.setColumnWidth(self._QUALITY_CAT_COL, 180)
         self._table.setColumnWidth(self._QUALITY_ROOM_COL, 78)
         self._table.setColumnWidth(self._QUALITY_QUALITY_COL, 72)
@@ -365,8 +328,6 @@ class SafeBreedingView(QWidget):
         finally:
             self._risk_btn.blockSignals(False)
             self._quality_btn.blockSignals(False)
-        self._risk_btn.setStyleSheet(self._mode_button_style(risk_active, "#1f5f4a", "#3f8f72"))
-        self._quality_btn.setStyleSheet(self._mode_button_style(quality_active, "#2a3a5a", "#4a6a9a"))
 
     def _apply_mode_headers(self):
         room_label = _tr("safe_breeding.table.room", default="Room")
@@ -400,7 +361,7 @@ class SafeBreedingView(QWidget):
         self._table.setHorizontalHeaderLabels(labels)
         if self._quality_mode:
             self._table.verticalHeader().setDefaultSectionSize(30)
-            self._table.setColumnWidth(self._PAIR_JUMP_COL, 34)
+            self._table.setColumnWidth(self._PAIR_JUMP_COL, self._PAIR_JUMP_WIDTH)
             self._table.setColumnWidth(self._QUALITY_CAT_COL, 168)
             self._table.setColumnWidth(self._QUALITY_ROOM_COL, 78)
             self._table.setColumnWidth(self._QUALITY_QUALITY_COL, 72)
@@ -409,7 +370,7 @@ class SafeBreedingView(QWidget):
                 self._table.setColumnHidden(col, False)
         else:
             self._table.verticalHeader().setDefaultSectionSize(22)
-            self._table.setColumnWidth(self._PAIR_JUMP_COL, 34)
+            self._table.setColumnWidth(self._PAIR_JUMP_COL, self._PAIR_JUMP_WIDTH)
             self._table.setColumnWidth(self._SAFE_CAT_COL, 180)
             self._table.setColumnWidth(self._SAFE_ROOM_COL, 90)
             self._table.setColumnWidth(self._SAFE_RISK_COL, 86)
@@ -430,23 +391,30 @@ class SafeBreedingView(QWidget):
         return item
 
     @staticmethod
-    def _metric_item(label: str, bg: QColor, tooltip: str, *, row_bg: QColor | None = None, align=Qt.AlignCenter) -> QTableWidgetItem:
+    def _metric_item(label: str, fg: QColor, tooltip: str, *, bg: QColor | None = None,
+                     row_bg: QColor | None = None, align=Qt.AlignCenter) -> QTableWidgetItem:
+        """Coloured text on the row's ground; ``bg`` is only for a 7+ highlight."""
         item = QTableWidgetItem(label)
         item.setTextAlignment(align)
-        if row_bg is not None:
+        if bg is not None and row_bg is not None:
             bg = _blend_qcolor(bg, row_bg, 0.35)
-        item.setBackground(QBrush(bg))
-        item.setForeground(QBrush(QColor(255, 255, 255)))
+        ground = bg if bg is not None else row_bg
+        if ground is not None:
+            item.setBackground(QBrush(ground))
+        item.setForeground(QBrush(fg))
         item.setToolTip(tooltip)
         return item
 
     @staticmethod
-    def _stat_tint(color: QColor, strength: float = 0.26, lift: int = 16) -> QColor:
-        return QColor(
-            min(255, int(color.red() * strength) + lift),
-            min(255, int(color.green() * strength) + lift),
-            min(255, int(color.blue() * strength) + lift),
-        )
+    def _trait_text_color(field: str, label: str) -> QColor:
+        """Only inbredness carries a real good/bad meaning."""
+        if field == "inbredness":
+            level = str(label or "").strip().lower()
+            if level in ("highly", "extremely"):
+                return QColor(theme.BAD)
+            if level == "moderately":
+                return QColor(theme.WARN)
+        return QColor(theme.T1)
 
     @staticmethod
     def _projected_stat_item(stat: str, projection: dict, *, row_bg: QColor | None = None) -> QTableWidgetItem:
@@ -455,10 +423,11 @@ class SafeBreedingView(QWidget):
         lo, hi = stat_ranges.get(stat, (0, 0))
         expected = float(expected_stats.get(stat, hi))
         label = f"{lo}" if lo == hi else f"{lo}-{hi}"
-        color_key = max(1, min(20, max(lo, hi)))
-        bg = SafeBreedingView._stat_tint(STAT_COLORS.get(color_key, QColor(100, 100, 115)), strength=0.22, lift=18)
+        # Gold text: a 7 is reachable. Gold ground: a 7 is certain.
+        fg = theme.stat_text_color(max(lo, hi))
+        bg = theme.stat_background(min(lo, hi))
         tip = f"Projected {stat}: {lo}-{hi} (expected {expected:.1f})"
-        return SafeBreedingView._metric_item(label, bg, tip, row_bg=row_bg)
+        return SafeBreedingView._metric_item(label, fg, tip, bg=bg, row_bg=row_bg)
 
     @staticmethod
     def _projected_sum_item(projection: dict, expected_sum: float, *, row_bg: QColor | None = None) -> QTableWidgetItem:
@@ -466,19 +435,18 @@ class SafeBreedingView(QWidget):
         label = f"{sum_lo}" if sum_lo == sum_hi else f"{sum_lo}-{sum_hi}"
         avg_expected = float(projection.get("avg_expected", 0.0))
         seven_plus = float(projection.get("seven_plus_total", 0.0))
-        color_key = max(1, min(20, int(round(avg_expected)) or 1))
-        bg = SafeBreedingView._stat_tint(STAT_COLORS.get(color_key, QColor(100, 100, 115)), strength=0.20, lift=18)
+        fg = theme.stat_text_color(min(6, int(round(avg_expected)) or 1))
         tip = f"Sum range: {sum_lo}-{sum_hi} | Avg {avg_expected:.1f} | 7+ {seven_plus:.1f}/7"
-        item = SafeBreedingView._metric_item(label, bg, tip, row_bg=row_bg)
+        item = SafeBreedingView._metric_item(label, fg, tip, row_bg=row_bg)
         item.setData(Qt.UserRole, float(expected_sum))
         return item
 
     @staticmethod
     def _projected_trait_item(field: str, value: float, *, row_bg: QColor | None = None) -> QTableWidgetItem:
         label = _trait_label_from_value(field, value) or "unknown"
-        bg = _trait_level_color(label)
+        fg = SafeBreedingView._trait_text_color(field, label)
         tip = f"{field.title()}: {value:.3f} ({label})"
-        return SafeBreedingView._metric_item(label, bg, tip, row_bg=row_bg)
+        return SafeBreedingView._metric_item(label, fg, tip, row_bg=row_bg)
 
     @staticmethod
     def _candidate_summary(
@@ -741,13 +709,11 @@ class SafeBreedingView(QWidget):
                 name = item.data(Qt.UserRole)
                 if isinstance(name, str) and name in cat_muts:
                     item.setFont(bold)
-                    item.setForeground(QBrush(QColor(178, 220, 255)))
-                    txt = item.text()
-                    if not txt.endswith(" ✓"):
-                        item.setText(f"{name} ✓")
+                    item.setForeground(QBrush(QColor(theme.INFO)))
+                    item.setText(f"{name} (has it)")
                 else:
                     item.setFont(normal)
-                    item.setForeground(QBrush(QColor(220, 220, 220)))
+                    item.setForeground(QBrush(QColor(theme.T1)))
                     if isinstance(name, str):
                         item.setText(name)
         finally:
@@ -768,10 +734,10 @@ class SafeBreedingView(QWidget):
             if self._filter_hide_left_paired and has_lover:
                 continue
             room_display = ROOM_DISPLAY.get(cat.room, cat.room or "—")
-            heart = " ♥" if has_lover else ""
+            love = "  · in love" if has_lover else ""
             cat_age = getattr(cat, "age", None)
             age_str = f" · age {cat_age}" if cat_age is not None else ""
-            text = f"{cat.name}{heart}  ({cat.gender_display}){age_str}  · {room_display}"
+            text = f"{cat.name}  ({cat.gender_display}){age_str}  · {room_display}{love}"
             if cat.is_blacklisted:
                 text += f"  [{_tr('safe_breeding.list.blocked')}]"
             if cat.must_breed:
@@ -782,9 +748,9 @@ class SafeBreedingView(QWidget):
             if not icon.isNull():
                 item.setIcon(icon)
             if cat.is_blacklisted:
-                item.setForeground(QBrush(QColor(170, 100, 100)))
+                item.setForeground(QBrush(QColor(theme.BAD)))
             if cat.must_breed:
-                item.setForeground(QBrush(QColor(98, 194, 135)))
+                item.setForeground(QBrush(QColor(theme.GOOD)))
             self._list.addItem(item)
         if self._list.count() == 0:
             self._render_for(None)
@@ -820,7 +786,7 @@ class SafeBreedingView(QWidget):
         self._table.setRowCount(0)
         self._table_row_cat_keys = []
         if cat is None:
-            self._title.setText("Mating Pair Search")
+            self._title.setText("Mating pair search")
             self._summary.setText(_tr("safe_breeding.summary_empty"))
             self._apply_mode_headers()
             return
@@ -898,11 +864,9 @@ class SafeBreedingView(QWidget):
             row_bg = None
             row_fg = None
             if is_mutual_love:
-                row_bg = QColor(132, 36, 88)
-                row_fg = QColor(246, 229, 239)
+                row_bg = QColor(self._MUTUAL_LOVE_BG)
             elif is_loved:
-                row_bg = QColor(224, 176, 201)
-                row_fg = QColor(52, 32, 44)
+                row_bg = QColor(self._ONE_WAY_LOVE_BG)
 
             notes: list[str] = []
             if shared:
@@ -992,20 +956,20 @@ class SafeBreedingView(QWidget):
             self._table_row_cat_keys.append(other.db_key)
             row_bg = item.get("row_bg")
             row_fg = item.get("row_fg")
-            other_heart = " ♥" if self._has_any_lover(other) else ""
+            other_love = " · in love" if self._has_any_lover(other) else ""
             other_age_val = getattr(other, "age", None)
             other_age = f" · age {other_age_val}" if other_age_val is not None else ""
-            name_text = f"{other.name}{other_heart} ({other.gender_display}){other_age}"
+            name_text = f"{other.name} ({other.gender_display}){other_age}{other_love}"
             if item.get("quality") is None:
                 risk_pct = int(round(float(item["risk"])))
                 if risk_pct >= 100:
-                    tag, risk_color = _tr("safe_breeding.tag.highly_inbred"), QColor(217, 119, 119)
+                    tag, risk_color = _tr("safe_breeding.tag.highly_inbred"), QColor(theme.BAD)
                 elif risk_pct >= 50:
-                    tag, risk_color = _tr("safe_breeding.tag.moderately_inbred"), QColor(216, 181, 106)
+                    tag, risk_color = _tr("safe_breeding.tag.moderately_inbred"), QColor(theme.WARN)
                 elif risk_pct >= 20:
-                    tag, risk_color = _tr("safe_breeding.tag.slightly_inbred"), QColor(143, 201, 230)
+                    tag, risk_color = _tr("safe_breeding.tag.slightly_inbred"), QColor(theme.T1)
                 else:
-                    tag, risk_color = _tr("safe_breeding.tag.not_inbred"), QColor(98, 194, 135)
+                    tag, risk_color = _tr("safe_breeding.tag.not_inbred"), QColor(theme.GOOD)
                 name_item = QTableWidgetItem(name_text)
                 icon = _make_tag_icon(_cat_tags(other), dot_size=14, spacing=4)
                 if not icon.isNull():
@@ -1051,7 +1015,7 @@ class SafeBreedingView(QWidget):
             font.setBold(True)
             quality_item.setFont(font)
             if row_fg is None:
-                quality_item.setForeground(QBrush(QColor(98, 194, 135)))
+                quality_item.setForeground(QBrush(QColor(theme.T0)))
             risk_item.setData(Qt.UserRole, risk_pct)
             stat_items = [
                 self._projected_stat_item(stat, projection, row_bg=row_bg)
@@ -1112,7 +1076,9 @@ class SafeBreedingView(QWidget):
             shared_item.setToolTip(_tr("safe_breeding.table.shared_ancestors", default="Shared ancestors") + f": {int(item.get('shared', 0))}")
             recent_shared_item.setToolTip(_tr("safe_breeding.table.recent_shared_ancestors", default="Recent shared") + f": {int(item.get('recent_shared', 0))}")
             if row_fg is None:
-                risk_item.setForeground(QBrush(QColor(216, 181, 106)))
+                risk_item.setForeground(QBrush(QColor(
+                    theme.BAD if risk_pct >= 50 else theme.WARN if risk_pct >= 20 else theme.T1
+                )))
             quality_item.setToolTip(
                 _tr(
                     "safe_breeding.quality_tooltip",

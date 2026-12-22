@@ -1,4 +1,5 @@
 """Tag definitions, icons, and pixmaps."""
+from error_logging import log_suppressed
 import hashlib
 import re
 import shutil
@@ -14,8 +15,8 @@ from mewgenics.utils.paths import APPDATA_CONFIG_DIR, _app_dir, _bundle_dir
 
 
 TAG_PRESET_COLORS = [
-    "#e74c3c", "#e67e22", "#f1c40f", "#2ecc71",
-    "#3498db", "#9b59b6", "#e91e8a", "#95a5a6",
+    "#c75050", "#3b82f6", "#e2b04a", "#73c991",
+    "#6cb6ff", "#8c7ab8", "#b0688a", "#9d9d9d",
 ]
 
 _TAG_DEFS: list[dict] = []  # [{id, name, color}, ...]
@@ -145,7 +146,7 @@ def _normalize_game_tag_definition(tag_def: dict | None) -> dict | None:
     normalized = dict(tag_def)
     normalized["id"] = tag_id or tag_name
     normalized["name"] = tag_name or normalized["id"]
-    normalized["color"] = _normalize_color_value(normalized.get("color", ""), "#32425f")
+    normalized["color"] = _normalize_color_value(normalized.get("color", ""), "#555555")
     normalized["image_path"] = image_path
     normalized["tooltip"] = str(normalized.get("tooltip", "") or "").strip()
     normalized["source"] = str(normalized.get("source", "") or "").strip()
@@ -235,10 +236,10 @@ def _game_tag_color(tag_value: str) -> str:
     """Look up hex color for a game tag value, defaulting to a stable hash color."""
     td = _game_tag_definition(tag_value)
     if td is not None:
-        return _normalize_color_value(td.get("color", "#32425f"), "#32425f")
+        return _normalize_color_value(td.get("color", "#555555"), "#555555")
     text = str(tag_value or "").strip()
     if not text:
-        return "#32425f"
+        return "#555555"
     digest = hashlib.sha1(text.encode("utf-8")).digest()
     r = 48 + digest[0] // 3
     g = 64 + digest[1] // 3
@@ -497,7 +498,7 @@ def _import_tag_image(source_path: str, tag_id: str | None = None) -> str:
         if target_dir == resolved or target_dir in resolved.parents:
             return str(resolved)
     except Exception:
-        pass
+        log_suppressed()
 
     try:
         payload = resolved.read_bytes()
@@ -855,13 +856,13 @@ def _make_pin_icon(active: bool = True, size: int = 16) -> QIcon:
     painter.setRenderHint(QPainter.Antialiasing)
 
     if active:
-        head = QColor(224, 86, 86)
-        stem = QColor(165, 52, 52)
-        outline = QColor(86, 24, 24)
+        head = QColor(240, 107, 107)
+        stem = QColor(138, 58, 58)
+        outline = QColor(61, 36, 36)
     else:
-        head = QColor(118, 123, 154)
-        stem = QColor(70, 74, 99)
-        outline = QColor(30, 32, 44)
+        head = QColor(78, 121, 167)
+        stem = QColor(109, 59, 35)
+        outline = QColor(45, 45, 48)
 
     # Leave a little breathing room so the glyph doesn't feel cramped in the button.
     painter.translate(size * 0.5, size * 0.5)

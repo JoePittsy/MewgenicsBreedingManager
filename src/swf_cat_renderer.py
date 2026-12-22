@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from error_logging import log_suppressed
 import hashlib
 import logging
 import xml.etree.ElementTree as ET
@@ -1149,6 +1150,6 @@ def render_cat_face_thumbnail(cat, size: int = 64) -> Optional[bytes]:
     try:
         disk_path.write_bytes(data)
     except Exception:
-        pass
+        log_suppressed()
     _FACE_BYTES_CACHE[cache_key] = data
     return data

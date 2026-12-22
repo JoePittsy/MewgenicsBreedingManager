@@ -9,11 +9,13 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QLabel, QProgressBar,
 )
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QPalette, QFont
+
+from mewgenics.theme import apply_theme, set_role
+_apply_theme = apply_theme
 
 from mewgenics.utils.paths import APP_VERSION
 from mewgenics.utils.config import _saved_default_save, _saved_last_save, find_save_files
-from mewgenics.utils.game_data import _GPAK_PATH
+from mewgenics.utils.game_data import get_gpak_path
 from mewgenics.utils.shape_extractor import ensure_defined_shapes
 from mewgenics.utils.logging_setup import setup_logging, install_excepthooks
 from mewgenics.dialogs import SaveSelectorDialog
@@ -23,48 +25,44 @@ logger = logging.getLogger("mewgenics")
 
 
 class _SplashScreen(QWidget):
-    """Dark-themed startup splash — shown while the app initialises."""
+    """Startup splash, shown while the app initialises: title, status, progress."""
 
     def __init__(self):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground, False)
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        set_role(self, "splash")
         self.setFixedSize(420, 200)
-        self.setStyleSheet("background:#0a0a18;")
 
         vb = QVBoxLayout(self)
         vb.setAlignment(Qt.AlignCenter)
-        vb.setSpacing(6)
+        vb.setContentsMargins(32, 28, 32, 28)
+        vb.setSpacing(4)
 
         title = QLabel("Mewgenics Breeding Manager")
         title.setAlignment(Qt.AlignCenter)
-        title_font = QFont()
-        title_font.setPointSize(16)
-        title_font.setBold(True)
-        title.setFont(title_font)
-        title.setStyleSheet("color:#d0d0e8;")
+        set_role(title, "title")
         vb.addWidget(title)
 
         ver = QLabel(f"v{APP_VERSION}")
         ver.setAlignment(Qt.AlignCenter)
-        ver.setStyleSheet("color:#556; font-size:11px;")
+        set_role(ver, "muted")
         vb.addWidget(ver)
 
-        vb.addSpacing(12)
+        vb.addSpacing(20)
 
         self._status = QLabel("Starting...")
         self._status.setAlignment(Qt.AlignCenter)
-        self._status.setStyleSheet("color:#889; font-size:11px;")
+        set_role(self._status, "hint")
         vb.addWidget(self._status)
+
+        vb.addSpacing(6)
 
         bar = QProgressBar()
         bar.setFixedWidth(300)
-        bar.setFixedHeight(6)
+        bar.setFixedHeight(4)
         bar.setRange(0, 0)  # indeterminate pulse
         bar.setTextVisible(False)
-        bar.setStyleSheet(
-            "QProgressBar { background:#1a1a32; border:1px solid #2a2a4a; border-radius:3px; }"
-            "QProgressBar::chunk { background:#3f8f72; border-radius:2px; }"
-        )
         vb.addWidget(bar, 0, Qt.AlignCenter)
 
         # Centre on screen
@@ -88,7 +86,7 @@ def main():
     setup_logging()
 
     app = QApplication(sys.argv)
-    app.setStyle("Fusion")
+    apply_theme(app)
 
     # Install crash hooks now that QApplication exists — the main-thread
     # hook needs it to show the crash dialog. The getter returns the
@@ -96,19 +94,6 @@ def main():
     _main_window_ref: dict[str, object] = {"win": None}
     install_excepthooks(dialog_parent_getter=lambda: _main_window_ref.get("win"))
 
-    pal = QPalette()
-    pal.setColor(QPalette.Window,          QColor(13,  13,  28))
-    pal.setColor(QPalette.WindowText,      QColor(220, 220, 230))
-    pal.setColor(QPalette.Base,            QColor(18,  18,  36))
-    pal.setColor(QPalette.AlternateBase,   QColor(20,  20,  40))
-    pal.setColor(QPalette.Text,            QColor(220, 220, 230))
-    pal.setColor(QPalette.Button,          QColor(22,  22,  46))
-    pal.setColor(QPalette.ButtonText,      QColor(200, 200, 210))
-    pal.setColor(QPalette.Highlight,       QColor(30,  48, 100))
-    pal.setColor(QPalette.HighlightedText, QColor(255, 255, 255))
-    pal.setColor(QPalette.ToolTipBase,     QColor(20,  20,  40))
-    pal.setColor(QPalette.ToolTipText,     QColor(220, 220, 230))
-    app.setPalette(pal)
 
     # Keep Qt initialized before showing dialogs on some Linux setups.
     from PySide6 import QtWidgets
@@ -119,7 +104,7 @@ def main():
     splash.show()
     QApplication.processEvents()
 
-    if not _GPAK_PATH:
+    if not get_gpak_path():
         splash.hide()
         QMessageBox.information(
             None,

@@ -6,13 +6,14 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QHeaderView,
     QAbstractItemView, QSplitter, QLineEdit, QSpinBox,
     QTableWidget, QTableWidgetItem, QComboBox, QCheckBox,
-    QPushButton, QToolButton, QScrollArea, QFrame, QListWidget,
+    QPushButton, QScrollArea, QFrame, QListWidget,
     QListWidgetItem, QSizePolicy,
 )
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QBrush
 
 from save_parser import Cat, ROOM_KEYS
+from mewgenics import theme
 from mewgenics.utils.localization import _tr, ROOM_DISPLAY
 from mewgenics.utils.config import _load_ui_state, _save_ui_state, _saved_manual_scoring_auto_calc
 from mewgenics.utils.cat_analysis import _cat_base_sum
@@ -174,13 +175,14 @@ class _MutationSelector(QWidget):
         vb.setContentsMargins(0, 0, 0, 0)
         vb.setSpacing(4)
 
-        # Toggle button
-        self._toggle = QToolButton()
-        self._toggle.setText(f"{title} (0 selected) \u25BC")
+        # Toggle button: a low-emphasis disclosure; checked = expanded.
+        self._toggle = QPushButton()
+        theme.set_role(self._toggle, "ghost")
         self._toggle.setCheckable(True)
         self._toggle.toggled.connect(self._on_toggled)
         self._title = title
-        vb.addWidget(self._toggle)
+        self._toggle.setText(self._toggle_text(0))
+        vb.addWidget(self._toggle, 0, Qt.AlignLeft)
 
         # Collapsible body
         self._body = QWidget()
@@ -243,9 +245,9 @@ class _MutationSelector(QWidget):
 
         # Bulk buttons
         btn_row = QHBoxLayout()
-        btn_all = QPushButton("Select All")
+        btn_all = QPushButton("Select all")
         btn_all.clicked.connect(lambda: self._set_all(True))
-        btn_none = QPushButton("Clear All")
+        btn_none = QPushButton("Clear all")
         btn_none.clicked.connect(lambda: self._set_all(False))
         btn_row.addWidget(btn_all)
         btn_row.addWidget(btn_none)
@@ -390,7 +392,6 @@ class _MutationSelector(QWidget):
             name = item.data(Qt.UserRole)
             short_text = _mutation_display_name(name) if name else full_text
             lbl = QLabel(short_text)
-            lbl.setStyleSheet("color:#ccc;")
             lbl.setToolTip(item.toolTip() or full_text)
             row.addWidget(lbl, 1)
             self._list.setItemWidget(item, w)
@@ -502,10 +503,12 @@ class _MutationSelector(QWidget):
             count += item.checkState() == Qt.Checked
         return count
 
+    def _toggle_text(self, n: int) -> str:
+        action = "hide" if self._toggle.isChecked() else "show"
+        return f"{self._title} ({n} selected), {action}"
+
     def _update_toggle_text(self):
-        n = self._count_checked()
-        arrow = "\u25B2" if self._toggle.isChecked() else "\u25BC"
-        self._toggle.setText(f"{self._title} ({n} selected) {arrow}")
+        self._toggle.setText(self._toggle_text(self._count_checked()))
 
 
 # ---------------------------------------------------------------------------
@@ -519,28 +522,6 @@ class ManualScoringView(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:4px 8px; }"
-            "QSpinBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:2px 6px; min-width:55px; }"
-            "QComboBox { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:4px 8px; }"
-            "QComboBox QAbstractItemView { background:#101023; color:#ddd; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none;"
-            " padding:4px; font-weight:bold; }"
-            "QCheckBox { color:#bbb; spacing:6px; }"
-            "QListWidget { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
-            " border-radius:4px; }"
-            "QPushButton { background:#1a1a32; color:#aaa; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:4px 10px; }"
-            "QPushButton:hover { background:#252545; color:#ddd; }"
-            "QScrollArea { background:transparent; border:none; }"
-            "QToolButton { color:#8899cc; border:none; text-align:left; padding:2px 0; }"
-        )
 
         self._cats: list[Cat] = []
         self._alive: list[Cat] = []
@@ -584,12 +565,12 @@ class ManualScoringView(QWidget):
         vb.setContentsMargins(12, 12, 12, 12)
         vb.setSpacing(10)
 
-        title = QLabel("Simple Scoring")
-        title.setStyleSheet("color:#f0f0ff; font-size:17px; font-weight:bold;")
+        title = QLabel("Simple scoring")
+        theme.set_role(title, "title")
         vb.addWidget(title)
 
         self._subtitle = QLabel("")
-        self._subtitle.setStyleSheet("color:#667; font-size:13px;")
+        theme.set_role(self._subtitle, "hint")
         vb.addWidget(self._subtitle)
 
         # --- Profile ---
@@ -613,18 +594,18 @@ class ManualScoringView(QWidget):
 
         # --- Desired mutations ---
         vb.addWidget(self._section_label("Mutations"))
-        self._desired_selector = _MutationSelector("Desired Mutations", 1, self)
+        self._desired_selector = _MutationSelector("Desired mutations", 1, self)
         vb.addWidget(self._desired_selector)
 
         # --- Undesired mutations ---
-        self._undesired_selector = _MutationSelector("Undesirable Mutations", -5, self)
+        self._undesired_selector = _MutationSelector("Undesirable mutations", -5, self)
         vb.addWidget(self._undesired_selector)
 
         # --- Disorders ---
         vb.addWidget(self._section_label("Disorders"))
-        self._desired_disorder_selector = _MutationSelector("Desired Disorders", 1, self)
+        self._desired_disorder_selector = _MutationSelector("Desired disorders", 1, self)
         vb.addWidget(self._desired_disorder_selector)
-        self._undesired_disorder_selector = _MutationSelector("Undesirable Disorders", -5, self)
+        self._undesired_disorder_selector = _MutationSelector("Undesirable disorders", -5, self)
         vb.addWidget(self._undesired_disorder_selector)
 
         # --- Inbredness ---
@@ -657,7 +638,7 @@ class ManualScoringView(QWidget):
         vb.addLayout(row)
 
         # --- Extra spells ---
-        vb.addWidget(self._section_label("Extra Spells"))
+        vb.addWidget(self._section_label("Extra spells"))
         row, self._spin_spell = self._weight_row("Per extra spell", 0)
         vb.addLayout(row)
 
@@ -671,7 +652,7 @@ class ManualScoringView(QWidget):
 
         # --- Reset ---
         vb.addSpacing(12)
-        reset_btn = QPushButton("Reset Defaults")
+        reset_btn = QPushButton("Reset defaults")
         reset_btn.clicked.connect(self._reset_defaults)
         vb.addWidget(reset_btn)
 
@@ -697,16 +678,17 @@ class ManualScoringView(QWidget):
         self._room_combo.currentIndexChanged.connect(self._on_filter_changed)
         toolbar.addWidget(self._room_combo)
 
-        self._chk_in_house = QCheckBox("In House only")
+        self._chk_in_house = QCheckBox("In house only")
         self._chk_in_house.setChecked(True)
         self._chk_in_house.toggled.connect(self._on_filter_changed)
         toolbar.addWidget(self._chk_in_house)
 
         self._calculate_btn = QPushButton("Calculate")
+        theme.set_role(self._calculate_btn, "primary")
         self._calculate_btn.setToolTip("Run scoring for all cats with current config.")
         self._calculate_btn.clicked.connect(self._recompute)
         toolbar.addWidget(self._calculate_btn)
-        self._auto_calc_chk = QCheckBox("Auto Calc")
+        self._auto_calc_chk = QCheckBox("Auto calculate")
         self._auto_calc_chk.setToolTip("Automatically recalculate scores when config changes.")
         self._auto_calc_chk.setChecked(self._auto_calc)
         self._auto_calc_chk.toggled.connect(self._on_auto_calc_toggled)
@@ -734,10 +716,6 @@ class ManualScoringView(QWidget):
         self._table.verticalHeader().setVisible(False)
         self._table.horizontalHeader().setStretchLastSection(True)
         self._table.setAlternatingRowColors(True)
-        self._table.setStyleSheet(
-            self._table.styleSheet()
-            + "QTableWidget { alternate-background-color:#0c0c20; }"
-        )
 
         hdr = self._table.horizontalHeader()
         hdr.setSectionResizeMode(_COL_NAME, QHeaderView.Interactive)
@@ -751,7 +729,7 @@ class ManualScoringView(QWidget):
         vb.addWidget(self._table, 1)
 
         self._status_label = QLabel("")
-        self._status_label.setStyleSheet("color:#667; font-size:13px;")
+        theme.set_role(self._status_label, "hint")
         vb.addWidget(self._status_label)
 
         return panel
@@ -761,7 +739,8 @@ class ManualScoringView(QWidget):
     @staticmethod
     def _section_label(text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet("color:#8899cc; font-size:14px; font-weight:bold; margin-top:6px;")
+        theme.set_role(lbl, "heading")
+        lbl.setContentsMargins(0, 6, 0, 0)
         return lbl
 
     def _weight_row(self, label: str, default: int) -> tuple[QHBoxLayout, QSpinBox]:
@@ -946,9 +925,9 @@ class ManualScoringView(QWidget):
                 item.setData(Qt.UserRole, val)
                 item.setTextAlignment(Qt.AlignCenter)
                 if val > 0:
-                    item.setForeground(QBrush(QColor(120, 200, 130)))
+                    item.setForeground(QBrush(QColor(theme.GOOD)))
                 elif val < 0:
-                    item.setForeground(QBrush(QColor(220, 100, 100)))
+                    item.setForeground(QBrush(QColor(theme.BAD)))
                 self._table.setItem(row, _COL_FIRST_BREAKDOWN + ci, item)
 
         self._table.setSortingEnabled(True)
@@ -957,7 +936,7 @@ class ManualScoringView(QWidget):
 
     def _apply_threshold_highlight(self, _=None):
         threshold = self._spin_threshold.value()
-        red_bg = QBrush(QColor(80, 20, 20))
+        red_bg = QBrush(QColor(theme.BAD_SOFT))
         clear_bg = QBrush()
         for row in range(self._table.rowCount()):
             total_item = self._table.item(row, _COL_TOTAL)

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from functools import lru_cache
 from typing import Iterable
 
@@ -10,7 +9,7 @@ from breeding import PairFactors, is_hater_conflict, is_mutual_lover_pair, score
 from save_parser import Cat, FurnitureRoomSummary, ROOM_DISPLAY, STAT_NAMES
 from mewgenics.utils.planner_state import _normalize_mutation_mode_profiles
 
-from .parallel import run_parallel_sa
+from .parallel import _throughput_density_bonus, run_parallel_sa
 from .types import (
     OptimizationParams,
     OptimizationResult,
@@ -333,14 +332,6 @@ def _best_breeding_room(room_configs: list[RoomConfig]) -> RoomConfig | None:
     if not breeding_rooms:
         return None
     return max(breeding_rooms, key=lambda r: r.base_stim)
-
-
-def _throughput_density_bonus(valid_pairs: int, total_possible_pairs: float, enabled: bool) -> float:
-    """Return an exponential bonus for denser, higher-throughput pairing layouts."""
-    if not enabled or valid_pairs <= 0 or total_possible_pairs <= 0:
-        return 0.0
-    density = max(0.0, min(1.0, valid_pairs / total_possible_pairs))
-    return math.expm1((density**1.5) * valid_pairs)
 
 
 def _matching_result_key(result: tuple[int, float, float, tuple[tuple[int, int], ...]]) -> tuple[int, float, float]:
