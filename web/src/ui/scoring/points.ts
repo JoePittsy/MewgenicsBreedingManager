@@ -1,4 +1,3 @@
-import type { Grader } from '../../core/cats/grading';
 import type { CatScore } from '../../core/scoring/catScore';
 import type { ScoreView } from '../../storage/scoreView';
 import { signed } from '../shared/format';
@@ -18,7 +17,6 @@ export interface ScoreContext {
   totals: readonly number[];
   /** Simple scores below this stand out. */
   lowScore: number;
-  grader: Grader;
 }
 
 export function findPeaks(scores: readonly CatScore[]): Record<string, number> {

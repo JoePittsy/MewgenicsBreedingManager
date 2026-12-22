@@ -1,27 +1,25 @@
 .field {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  min-height: 26px;
-  color: var(--t1);
+  min-width: 0;
+  color: var(--t2);
+}
+
+.field > span {
+  white-space: nowrap;
 }
 
 .select {
-  height: 24px;
+  height: var(--control);
   min-width: 0;
-  padding: 0 4px;
-  border: 1px solid var(--n5);
+  padding: 0 8px;
+  border: var(--line);
   border-radius: var(--radius);
   background: var(--n2);
   color: var(--t0);
 }
 
 .select:hover {
-  border-color: var(--n6);
-}
-
-.select:focus {
-  border-color: var(--accent);
-  outline: none;
+  background: var(--n3);
 }

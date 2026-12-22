@@ -3,20 +3,44 @@
 }
 
 .menu > summary {
-  height: 28px;
-  padding: 0 12px;
-  border: 1px solid var(--n5);
-  border-radius: var(--radius);
-  background: var(--n3);
-  line-height: 26px;
+  display: flex;
+  align-items: center;
+  height: var(--control);
+  padding: 0 16px;
+  border: var(--line);
+  border-radius: var(--radius-cut);
+  background: var(--n4);
+  color: var(--t0);
+  font-weight: 500;
   list-style: none;
   white-space: nowrap;
 }
 
 .menu > summary:hover,
 .menu[open] > summary {
-  border-color: var(--n6);
-  background: var(--n4);
+  background: var(--n5);
+}
+
+.menu[data-look='primary'] > summary {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.menu[data-look='primary'] > summary:hover {
+  background: var(--accent-hover);
+}
+
+/* Reads as part of the text around it until it is pointed at. */
+.menu[data-look='quiet'] > summary {
+  gap: 8px;
+  padding: 0 10px;
+  border-color: transparent;
+  color: var(--t1);
+}
+
+.menu[data-look='quiet'] > summary:not(:hover) {
+  background: none;
 }
 
 .panel {
@@ -24,22 +48,30 @@
   right: 0;
   z-index: 5;
   display: grid;
-  gap: 2px;
-  width: 260px;
+  gap: 4px;
+  width: 300px;
   max-height: 70vh;
-  margin-top: 4px;
-  padding: 8px;
+  margin-top: 6px;
+  padding: 12px;
   overflow-y: auto;
-  border: 1px solid var(--n5);
-  border-radius: var(--radius);
-  background: var(--n2);
+  border: var(--line);
+  border-radius: 12px 9px 13px 10px;
+  background: var(--n3);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
+}
+
+/* For buttons so far to the left that the panel would not fit. */
+:where(.menu[data-side='right']) > .panel {
+  right: auto;
+  left: 0;
 }
 
 .panel label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 6px;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 8px;
   border-radius: var(--radius);
   color: var(--t1);
   cursor: pointer;
@@ -51,7 +83,7 @@
 
 .panel hr {
   width: 100%;
-  margin: 4px 0;
+  margin: 6px 0;
   border: 0;
-  border-top: 1px solid var(--n4);
+  border-top: 1px solid var(--n5);
 }

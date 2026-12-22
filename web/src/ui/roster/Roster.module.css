@@ -1,0 +1,9 @@
+.filters {
+  padding-top: 0;
+}
+
+.count {
+  margin-left: 3px;
+  opacity: 0.75;
+  font-weight: 400;
+}

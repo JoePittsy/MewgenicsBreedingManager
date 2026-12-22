@@ -7,10 +7,12 @@ interface CatPictureProps {
   cat: Cat;
   /** Width and height. */
   size: number;
+  /** Puts it on a plain ground with an outline. */
+  isFramed?: boolean;
 }
 
 /** Draws a cat as it looks in the game. Stays empty if the artwork can't be loaded, as it is never the only clue. */
-export function CatPicture({ cat: { look }, size }: CatPictureProps) {
+export function CatPicture({ cat: { look }, size, isFramed = false }: CatPictureProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const stop = new AbortController();
@@ -25,5 +27,6 @@ export function CatPicture({ cat: { look }, size }: CatPictureProps) {
     pictureOf(look, pixels, stop.signal).then(show, () => undefined);
     return () => stop.abort();
   }, [look, size]);
-  return <canvas ref={ref} className={styles.picture} aria-hidden style={{ width: size, height: size }} />;
+  const className = isFramed ? `${styles.picture} ${styles.framed}` : styles.picture;
+  return <canvas ref={ref} className={className} aria-hidden style={{ width: size, height: size }} />;
 }

@@ -7,7 +7,6 @@ import { useSaveStore } from '../../state/saveStore';
 import { useFocusedCat } from '../../state/selectedCats';
 import { selectCats } from '../../state/viewStore';
 import { CatPicker } from '../catPicker/CatPicker';
-import { DetailsPanel } from '../details/DetailsPanel';
 import { CatPicture } from '../shared/CatPicture';
 import layout from '../shared/Page.module.css';
 import styles from './FamilyTree.module.css';
@@ -93,7 +92,6 @@ export function FamilyTree() {
         <div className={layout.scroller}>
           {cat ? <Tree cat={cat} /> : <p className={layout.empty}>Choose a cat to see its family.</p>}
         </div>
-        {cat && <DetailsPanel />}
       </div>
     </div>
   );

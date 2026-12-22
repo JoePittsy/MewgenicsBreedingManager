@@ -8,7 +8,7 @@ import styles from './ExportMenu.module.css';
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const CSV = 'text/csv;charset=utf-8';
 
-interface ExportMenuProps {
+interface ExportProps {
   /** What the list is called, for the file name. */
   name: string;
   /** Only made when it is needed. */
@@ -16,7 +16,7 @@ interface ExportMenuProps {
 }
 
 /** Saves a table as a file. The code for it is only loaded once it is used. */
-export function ExportMenu({ name, makeSheet }: ExportMenuProps) {
+export function ExportButtons({ name, makeSheet }: ExportProps) {
   const day = useSaveStore((state) => state.open?.save.day ?? 0);
   const fileName = `${name}, day ${day}`;
   const saveXlsx = async () => {
@@ -28,12 +28,24 @@ export function ExportMenu({ name, makeSheet }: ExportMenuProps) {
     download(`${fileName}.csv`, writeCsv(makeSheet()), CSV);
   };
   return (
-    <Menu label="Export">
-      <p className={styles.hint}>Saves the cats and columns shown, in this order.</p>
+    <>
+      <p className={styles.hint}>Save the cats and columns shown, in this order, as a file.</p>
       <div className={styles.buttons}>
-        <Button onClick={() => void saveXlsx()}>Excel</Button>
-        <Button onClick={() => void saveCsv()}>CSV</Button>
+        <Button isSmall onClick={() => void saveXlsx()}>
+          Excel
+        </Button>
+        <Button isSmall onClick={() => void saveCsv()}>
+          CSV
+        </Button>
       </div>
+    </>
+  );
+}
+
+export function ExportMenu(props: ExportProps) {
+  return (
+    <Menu label="Export">
+      <ExportButtons {...props} />
     </Menu>
   );
 }

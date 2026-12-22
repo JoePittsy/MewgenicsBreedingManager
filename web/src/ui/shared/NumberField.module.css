@@ -3,33 +3,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 26px;
+  min-height: 36px;
   color: var(--t1);
 }
 
 .field[data-indented] {
   padding-left: 14px;
   color: var(--t2);
-  font-size: var(--size-sm);
 }
 
 .field input {
   flex: none;
-  width: 64px;
-  height: 24px;
-  padding: 0 4px 0 6px;
-  border: 1px solid var(--n5);
+  width: 72px;
+  height: var(--control-small);
+  padding: 0 4px 0 8px;
+  border: var(--line);
   border-radius: var(--radius);
   background: var(--n2);
   color: var(--t0);
-  font-variant-numeric: tabular-nums;
 }
 
 .field input:hover {
-  border-color: var(--n6);
-}
-
-.field input:focus {
-  border-color: var(--accent);
-  outline: none;
+  background: var(--n3);
 }

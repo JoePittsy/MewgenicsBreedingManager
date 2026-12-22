@@ -1,7 +1,7 @@
 import { type RefObject, useLayoutEffect, useState } from 'react';
 
-/** Rows drawn beyond each edge, so that quick scrolling does not show gaps. */
-const SPARE_ROWS = 10;
+/** Share of a screen drawn beyond each edge, so that quick scrolling does not show gaps. */
+const SPARE_SHARE = 0.5;
 /** The drawn range moves in steps this big, so most scrolling needs no redraw at all. */
 const STEP = 5;
 
@@ -30,6 +30,7 @@ export function useVirtualRows(scroller: RefObject<HTMLElement | null>, count: n
   }, [scroller, rowHeight]);
 
   const visible = Math.ceil(height / rowHeight);
-  const first = Math.max(0, Math.min(top, count - visible) - SPARE_ROWS);
-  return { first, end: Math.min(count, first + visible + SPARE_ROWS * 2 + STEP) };
+  const spare = Math.ceil(visible * SPARE_SHARE);
+  const first = Math.max(0, Math.min(top, count - visible) - spare);
+  return { first, end: Math.min(count, first + visible + spare * 2 + STEP) };
 }

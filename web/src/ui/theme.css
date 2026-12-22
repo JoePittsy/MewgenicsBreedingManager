@@ -1,48 +1,62 @@
-/* The tokens and rules come from DESIGN.md in the root of the repository. */
+@import './fonts.css';
+@import './tones.css';
+
+/* The look is explained in DESIGN.md, in the root of the repository. */
 :root {
-  /* Grounds, from the shell up to strong borders. */
-  --n0: #181818;
-  --n1: #1f1f1f;
-  --n2: #252526;
-  --n3: #2d2d30;
-  --n4: #333337;
-  --n5: #3f3f46;
-  --n6: #555555;
+  /* Grounds, from the top bar up to strong borders. */
+  --n0: #1d1922;
+  --n1: #29242f;
+  --n2: #352f3d;
+  --n3: #3d3647;
+  --n4: #4b4356;
+  --n5: #5f566c;
+  --n6: #7b7089;
+  /* Outlines, as thick and dark as the ones around the game's cats. */
+  --ink: #0f0c12;
+  --line: 2px solid var(--ink);
   /* Behind pictures of cats, so that both their black outlines and pale coats stand out. */
-  --picture-ground: #7d7d84;
+  --picture-ground: #7d758c;
 
   /* Text, from primary to muted. */
-  --t0: #e6e6e6;
-  --t1: #cccccc;
-  --t2: #9d9d9d;
-  --t3: #6e6e6e;
+  --t0: #f5f1f7;
+  --t1: #dcd5e2;
+  --t2: #b3a9be;
+  --t3: #978ca3;
 
-  --accent: #3b82f6;
-  --accent-hover: #5b97f7;
-  --accent-soft: #1f3a5f;
-  --accent-line: #2b5797;
-  --good: #73c991;
-  --warn: #e2b04a;
-  --bad: #f06b6b;
-  --bad-soft: #3d2424;
-  --bad-line: #6b3434;
-  --info: #6cb6ff;
-  --seal: #f5cf5a;
-  --seal-soft: #3d3519;
+  --accent: #ff8fa8;
+  --accent-hover: #ffafc1;
+  --accent-soft: #4e3849;
+  --accent-line: #a85c71;
+  --on-accent: #17101a;
+  --good: #8fdc9b;
+  --warn: #ffb86b;
+  --bad: #ff9a7d;
+  --bad-soft: #4d2d2b;
+  --bad-line: #96503f;
+  --seven: #ffd257;
 
-  --size-xs: 11px;
-  --size-sm: 12px;
-  --size-md: 13px;
-  --size-lg: 15px;
-  --size-xl: 18px;
-  --radius: 3px;
+  --display: 'Londrina Solid', 'Arial Narrow', sans-serif;
+  --size-xs: 13px;
+  --size-sm: 14px;
+  --size-md: 15px;
+  --size-lg: 17px;
+  --size-h3: 21px;
+  --size-h2: 27px;
+  --size-h1: 36px;
+  /* Heights of buttons and boxes to type in. */
+  --control: 40px;
+  --control-small: 32px;
+  --radius: 8px;
+  /* A little uneven, like something cut out by hand. */
+  --radius-cut: 9px 6px 10px 7px;
 
   color-scheme: dark;
-  color: var(--t0);
+  color: var(--t1);
   background: var(--n1);
   accent-color: var(--accent);
   scrollbar-color: var(--n5) transparent;
-  font: var(--size-md) / 1.45 'Segoe UI', system-ui, sans-serif;
+  font: var(--size-md) / 1.45 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 *,
@@ -76,8 +90,8 @@ ul {
 button,
 input,
 select {
-  font: inherit;
   color: inherit;
+  font: inherit;
 }
 
 button,
@@ -85,78 +99,34 @@ summary {
   cursor: pointer;
 }
 
+b,
+strong {
+  color: var(--t0);
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--t0);
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.12;
+}
+
 h1 {
-  font-size: var(--size-xl);
-  font-weight: 600;
+  font-size: var(--size-h1);
 }
 
 h2 {
-  font-size: var(--size-lg);
-  font-weight: 600;
+  font-size: var(--size-h2);
 }
 
-/* Labels a small area, such as one group in the sidebar. */
 h3 {
-  color: var(--t2);
-  font-size: var(--size-sm);
-  font-weight: 600;
+  font-size: var(--size-h3);
 }
 
 :focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: 1px;
-}
-
-/* Colour means state. Only a stat of 7 or more, or an exceptional breeder, is yellow. */
-[data-tone='stat1'] {
-  color: #e06c75;
-}
-
-[data-tone='stat2'] {
-  color: #d19a66;
-}
-
-[data-tone='stat3'] {
-  color: #b0b0b0;
-}
-
-[data-tone='stat5'] {
-  color: #a8d08d;
-}
-
-[data-tone='stat6'] {
-  color: #7fcf95;
-}
-
-[data-tone='best'] {
-  background: var(--seal-soft);
-  color: var(--seal);
-}
-
-[data-tone='exceptional'] {
-  color: var(--seal);
-}
-
-[data-tone='good'] {
-  color: var(--good);
-}
-
-[data-tone='warn'] {
-  color: var(--warn);
-}
-
-[data-tone='bad'] {
-  color: var(--bad);
-}
-
-[data-tone='info'] {
-  color: var(--info);
-}
-
-[data-tone='quiet'] {
-  color: var(--t2);
-}
-
-[data-tone='muted'] {
-  color: var(--t3);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }

@@ -15,9 +15,8 @@ export function toSheet<Item, Context>(
   columns: readonly GridColumn<Item, Context>[],
   context: Context,
 ): Sheet {
-  const written = columns.filter((column) => !column.isPicture);
   return {
-    headings: written.map(({ name }) => name),
-    rows: items.map((item) => written.map((column) => readCell(column, item, context))),
+    headings: columns.map(({ name }) => name),
+    rows: items.map((item) => columns.map((column) => readCell(column, item, context))),
   };
 }

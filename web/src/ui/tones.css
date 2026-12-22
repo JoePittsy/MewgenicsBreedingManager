@@ -1,0 +1,29 @@
+/* Colour means state, and is set with a `data-tone` attribute. */
+
+/* A 7, the most a cat can be born with, sits on a scrap of yellow paper. Nothing else is yellow. */
+[data-tone='seven'] {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 26' preserveAspectRatio='none'%3E%3Cpath d='M2 0 28 2 26.5 26 0 24z' fill='%23ffd257'/%3E%3C/svg%3E")
+    center / min(100%, var(--scrap-width, 28px)) 26px no-repeat;
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+[data-tone='good'] {
+  color: var(--good);
+}
+
+[data-tone='warn'] {
+  color: var(--warn);
+}
+
+[data-tone='bad'] {
+  color: var(--bad);
+}
+
+[data-tone='quiet'] {
+  color: var(--t2);
+}
+
+[data-tone='muted'] {
+  color: var(--t3);
+}

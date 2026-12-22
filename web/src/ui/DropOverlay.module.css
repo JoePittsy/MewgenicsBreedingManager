@@ -1,13 +1,14 @@
 .overlay {
   position: fixed;
-  inset: 12px;
+  inset: 16px;
   z-index: 10;
   display: grid;
   place-items: center;
-  border: 2px dashed var(--accent);
-  border-radius: var(--radius);
-  background: rgb(24 24 24 / 90%);
-  font-size: var(--size-xl);
-  font-weight: 600;
+  border: 4px dashed var(--accent);
+  border-radius: 14px;
+  background: rgb(29 25 34 / 92%);
+  color: var(--t0);
+  font-family: var(--display);
+  font-size: var(--size-h1);
   pointer-events: none;
 }

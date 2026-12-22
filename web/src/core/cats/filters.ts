@@ -1,15 +1,13 @@
 import type { Cat } from '../model/cat';
 import type { Grader } from './grading';
 
-export type GroupId = 'everyone' | 'alive' | 'exceptional' | 'donation' | 'fightClub' | 'away' | 'gone';
-
-/** What the sidebar is set to: one of the built-in groups, or a room. */
-export type CatFilter = GroupId | `room:${string}`;
+/** The lists of cats that the player can look through. */
+export const GROUPS = ['alive', 'exceptional', 'donation', 'fightClub', 'away', 'gone', 'everyone'] as const;
+export type GroupId = (typeof GROUPS)[number];
 
 const isAlive = (cat: Cat) => cat.status !== 'gone';
 
-const GROUPS: Record<GroupId, (cat: Cat, grader: Grader) => boolean> = {
-  everyone: () => true,
+const TESTS: Record<GroupId, (cat: Cat, grader: Grader) => boolean> = {
   alive: isAlive,
   exceptional: (cat, grader) => isAlive(cat) && grader.isExceptional(cat),
   donation: (cat, grader) => isAlive(cat) && grader.donationReasons(cat).length > 0,
@@ -17,9 +15,9 @@ const GROUPS: Record<GroupId, (cat: Cat, grader: Grader) => boolean> = {
   fightClub: (cat) => cat.isAccessible && !cat.hasAdventured,
   away: (cat) => cat.status === 'adventure',
   gone: (cat) => !isAlive(cat),
+  everyone: () => true,
 };
 
-export function matchesFilter(cat: Cat, filter: CatFilter, grader: Grader): boolean {
-  const [group, room] = filter.split(':');
-  return room === undefined ? GROUPS[group as GroupId](cat, grader) : cat.room === room;
+export function isInGroup(cat: Cat, group: GroupId, grader: Grader): boolean {
+  return TESTS[group](cat, grader);
 }

@@ -1,18 +1,18 @@
 .toolbar {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--n4);
+  gap: 10px 14px;
+  padding: 16px 24px;
 }
 
 .count {
-  margin: 0 auto 0 4px;
+  margin-right: auto;
   color: var(--t2);
-  font-size: var(--size-sm);
 }
 
 .search {
-  width: 230px;
+  flex: 1 1 200px;
+  max-width: 320px;
 }

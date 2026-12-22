@@ -1,119 +1,64 @@
 import { ageOf } from '../../core/cats/age';
-import { GENDER_LETTERS, roomName, STATUS_NAMES } from '../../core/cats/labels';
-import { paletteRow } from '../../core/look/look';
-import type { CatStatus } from '../../core/model/cat';
-import { sumStats } from '../../core/model/stats';
-import { CatPicture } from '../shared/CatPicture';
-import type { Tone } from '../shared/tones';
-import { TagSwatches } from './cells';
-import { abilitiesText, classText, mutationsText, parentsText, relationsText } from './cellText';
+import { GENDER_NAMES, placeOf } from '../../core/cats/labels';
+import { STATS, sumStats } from '../../core/model/stats';
+import { StatIcon } from '../shared/StatIcon';
+import { STAT_NAMES } from '../shared/statNames';
+import { statTone } from '../shared/tones';
 import type { Column } from './column';
-import { LEVEL_COLUMNS, MARK_COLUMNS, STAT_COLUMNS } from './columnGroups';
+import { NameCell } from './NameCell';
 import { shownStats } from './row';
 
-const STATUS_TONES: Record<CatStatus, Tone> = { house: 'good', adventure: 'info', gone: 'muted' };
-
-export const NAME_COLUMN = 'name';
-
-/** Sorting by it puts cats with the same colours together. */
-export const PICTURE_COLUMN: Column = {
-  id: 'picture',
-  name: 'Picture',
-  width: 52,
-  isPicture: true,
-  isCentred: true,
-  sortValue: ({ cat }) => paletteRow(cat.look),
-  render: ({ cat }) => <CatPicture cat={cat} size={42} />,
+/** Always shown, and holds the sex, the age and the marks as well. */
+export const NAME_COLUMN: Column = {
+  id: 'name',
+  name: 'Name',
+  heading: 'Cat',
+  width: 282,
+  sortValue: ({ cat }) => cat.name,
+  render: (row, context) => <NameCell row={row} context={context} />,
 };
 
-const IDENTITY_COLUMNS: readonly Column[] = [
-  {
-    id: NAME_COLUMN,
-    name: 'Name',
-    width: 140,
-    sortValue: ({ cat }) => cat.name,
-    tone: ({ cat }, { grader }) => (grader.isExceptional(cat) ? 'exceptional' : undefined),
-  },
+export const STAT_COLUMNS = STATS.map((stat, i): Column => {
+  const valueOf: Column['sortValue'] = ({ cat }, context) => shownStats(cat, context)[i] ?? null;
+  return {
+    id: stat,
+    name: STAT_NAMES[stat],
+    heading: <StatIcon stat={stat} />,
+    width: 50,
+    isCentred: true,
+    startDescending: true,
+    sortValue: valueOf,
+    tone: (row, context) => statTone(Number(valueOf(row, context))),
+  };
+});
+
+export const TOTAL_COLUMN: Column = {
+  id: 'total',
+  name: 'Stat total',
+  heading: 'Total',
+  width: 66,
+  isCentred: true,
+  isStrong: true,
+  startDescending: true,
+  sortValue: ({ cat }, context) => sumStats(shownStats(cat, context)),
+};
+
+export const ROOM_COLUMN: Column = {
+  id: 'room',
+  name: 'Room',
+  width: 112,
+  sortValue: ({ cat }) => placeOf(cat),
+  tone: ({ cat }) => (cat.status === 'house' ? undefined : 'quiet'),
+};
+
+/** Shown as part of the name, but worth sorting by, and a column of their own in exports. */
+export const NAME_PARTS: readonly Column[] = [
+  { id: 'gender', name: 'Sex', width: 0, sortValue: ({ cat }) => GENDER_NAMES[cat.gender] },
+  { id: 'age', name: 'Age', width: 0, sortValue: ({ cat }, { today }) => ageOf(cat, today) },
   {
     id: 'tags',
     name: 'Tags',
-    width: 70,
+    width: 0,
     sortValue: ({ note }, { tags }) => note.tags.map((id) => tags.get(id)?.name ?? '').join(', '),
-    render: ({ note }, { tags }) => <TagSwatches ids={note.tags} tags={tags} />,
   },
-  { id: 'age', name: 'Age', width: 40, isCentred: true, sortValue: ({ cat }, { today }) => ageOf(cat, today) },
-  {
-    id: 'gender',
-    name: 'Sex',
-    width: 38,
-    use: 'breeding',
-    isCentred: true,
-    sortValue: ({ cat }) => GENDER_LETTERS[cat.gender],
-  },
-  { id: 'room', name: 'Room', width: 104, sortValue: ({ cat }) => roomName(cat.room) },
-  {
-    id: 'status',
-    name: 'Status',
-    width: 54,
-    isCentred: true,
-    sortValue: ({ cat }) => STATUS_NAMES[cat.status],
-    tone: ({ cat }) => STATUS_TONES[cat.status],
-  },
-];
-
-const TRAIT_COLUMNS: readonly Column[] = [
-  {
-    id: 'sexuality',
-    name: 'Sexuality',
-    width: 66,
-    use: 'breeding',
-    isCentred: true,
-    sortValue: ({ cat }) => cat.sexuality,
-  },
-  { id: 'relations', name: 'Relations', width: 190, sortValue: ({ cat }, context) => relationsText(cat, context) },
-  { id: 'abilities', name: 'Abilities', width: 240, sortValue: ({ cat }) => abilitiesText(cat) },
-  { id: 'mutations', name: 'Mutations', width: 200, sortValue: ({ cat }) => mutationsText(cat) },
-  {
-    id: 'className',
-    name: 'Class',
-    width: 90,
-    use: 'fightClub',
-    isCentred: true,
-    sortValue: ({ cat }, context) => classText(cat, context),
-    tone: ({ cat }) => (cat.className ? 'quiet' : undefined),
-  },
-  {
-    id: 'generation',
-    name: 'Generation',
-    heading: 'Gen',
-    width: 44,
-    use: 'breeding',
-    isCentred: true,
-    sortValue: ({ cat }) => cat.generation,
-  },
-  {
-    id: 'parents',
-    name: 'Parents',
-    width: 180,
-    use: 'breeding',
-    sortValue: ({ cat }, context) => parentsText(cat, context),
-  },
-];
-
-export const COLUMNS: readonly Column[] = [
-  ...IDENTITY_COLUMNS,
-  ...MARK_COLUMNS,
-  ...STAT_COLUMNS,
-  {
-    id: 'total',
-    name: 'Stat total',
-    heading: 'Sum',
-    width: 44,
-    isCentred: true,
-    startDescending: true,
-    sortValue: ({ cat }, context) => sumStats(shownStats(cat, context)),
-    tone: ({ cat }, { grader }) => (grader.isExceptional(cat) ? 'best' : undefined),
-  },
-  ...LEVEL_COLUMNS,
-  ...TRAIT_COLUMNS,
 ];

@@ -6,8 +6,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   look?: 'primary' | 'danger' | 'plain';
   /** For buttons that switch something on and off. */
   pressed?: boolean;
+  /** For rows and side panels. */
+  isSmall?: boolean;
 }
 
-export function Button({ look = 'plain', pressed, ...rest }: ButtonProps) {
-  return <button type="button" className={`${styles.button} ${styles[look]}`} aria-pressed={pressed} {...rest} />;
+export function Button({ look = 'plain', pressed, isSmall = false, ...rest }: ButtonProps) {
+  const className = [styles.button, styles[look], isSmall && styles.small].filter(Boolean).join(' ');
+  return <button type="button" className={className} aria-pressed={pressed} {...rest} />;
 }

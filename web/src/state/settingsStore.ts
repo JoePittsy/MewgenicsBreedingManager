@@ -17,7 +17,7 @@ export function changeSetting<K extends keyof Settings>(key: K, value: Settings[
 }
 
 export function toggleColumn(column: string): void {
-  changeSetting('hiddenColumns', toggled(getState().hiddenColumns, column));
+  changeSetting('columns', toggled(getState().columns, column));
 }
 
 /** Adds tags, or updates the ones that already exist. */

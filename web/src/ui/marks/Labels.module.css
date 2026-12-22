@@ -1,0 +1,21 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--n4);
+  color: var(--t0);
+  font-size: var(--size-xs);
+  white-space: nowrap;
+}
+
+.label[data-mark='mustBreed'] {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.label[data-mark='blocked'] {
+  background: var(--bad-soft);
+  color: var(--bad);
+}

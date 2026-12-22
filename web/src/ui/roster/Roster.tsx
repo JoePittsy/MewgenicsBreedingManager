@@ -1,22 +1,53 @@
-import { useSettingsStore } from '../../state/settingsStore';
-import { DetailsPanel } from '../details/DetailsPanel';
-import { CatTable } from '../table/CatTable';
-import { PICTURE_ROW_HEIGHT, ROW_HEIGHT } from '../table/sizes';
-import { useIsFightClub, useRowContext, useRows, useShownColumns } from '../table/useRows';
-import { Toolbar } from '../toolbar/Toolbar';
+import { useViewStore } from '../../state/viewStore';
+import { useGroupCounts } from '../../state/visibleCats';
+import { LimitsButton } from '../dialogs/LimitsDialog';
+import page from '../shared/Page.module.css';
+import { CatGrid } from '../table/CatGrid';
+import { ROW_HEIGHT, SMALL_ROW_HEIGHT } from '../table/sizes';
+import { useRowContext, useRows, useShownColumns } from '../table/useRows';
+import toolbar from '../toolbar/Toolbar.module.css';
+import { GroupPicker, MarkFilterSelect, RoomFilter, SearchBox, SortSelect } from './Filters';
+import { ListMenu } from './ListMenu';
+import styles from './Roster.module.css';
+import { SuggestParty } from './SuggestParty';
 
-/** The main page: a list of cats, with the details of the selected one below. */
+/** The list of cats. */
 export function Roster() {
   const context = useRowContext();
   const rows = useRows(context);
   const columns = useShownColumns();
-  const isFightClub = useIsFightClub();
-  const rowHeight = useSettingsStore((state) => state.showPictures) ? PICTURE_ROW_HEIGHT : ROW_HEIGHT;
+  const { group, sort } = useViewStore();
+  const groupSize = useGroupCounts()[group];
+  const isGraded = group === 'exceptional' || group === 'donation';
   return (
     <>
-      <Toolbar rows={rows} columns={columns} context={context} />
-      <CatTable rows={rows} columns={columns} context={context} showsPartners={!isFightClub} rowHeight={rowHeight} />
-      <DetailsPanel />
+      <div className={toolbar.toolbar}>
+        <GroupPicker />
+        {isGraded && <LimitsButton />}
+        {group === 'fightClub' && <SuggestParty rows={rows} classes={context.classes} />}
+      </div>
+      <div className={`${toolbar.toolbar} ${styles.filters}`}>
+        <SearchBox />
+        <RoomFilter />
+        <MarkFilterSelect />
+        <SortSelect />
+        <span className={toolbar.count} role="status">
+          {rows.length < groupSize && `${rows.length} of ${groupSize}`}
+        </span>
+        <ListMenu rows={rows} columns={columns} context={context} />
+      </div>
+      <div className={page.framed}>
+        <CatGrid
+          label="Cats"
+          items={rows}
+          columns={columns}
+          context={context}
+          sort={sort}
+          onSort={(rules) => useViewStore.setState({ sort: rules })}
+          rowHeight={context.smallRows ? SMALL_ROW_HEIGHT : ROW_HEIGHT}
+          emptyText="No cats match. Try another filter or clear the search."
+        />
+      </div>
     </>
   );
 }

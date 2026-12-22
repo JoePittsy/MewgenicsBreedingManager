@@ -1,7 +1,7 @@
 import type { Cat } from '../../core/model/cat';
 import { useSaveStore } from '../../state/saveStore';
-import { selectCats } from '../../state/viewStore';
-import styles from './DetailsPanel.module.css';
+import { CatLink } from '../shared/CatLink';
+import styles from './Family.module.css';
 
 interface RelativesProps {
   title: string;
@@ -13,44 +13,29 @@ function Relatives({ title, keys }: RelativesProps) {
   const cats = [...new Set(keys)].map((key) => catsByKey?.get(key ?? -1)).filter((cat) => cat !== undefined);
   if (cats.length === 0) return null;
   return (
-    <section>
-      <h3>{title}</h3>
-      <ul className={styles.relatives}>
-        {cats.map(({ key, name, status }) => (
-          <li key={key}>
-            <button type="button" onClick={() => selectCats([key])}>
-              {name}
-            </button>
-            {status === 'gone' && ' (gone)'}
+    <div className={styles.relatives}>
+      <h4>{title}</h4>
+      <ul>
+        {cats.map((cat) => (
+          <li key={cat.key}>
+            <CatLink cat={cat} />
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
 
-/** The cat's relatives and relationships. Each name shows that cat instead. */
+/** The cat's relatives and relationships. Each one opens that cat instead. */
 export function Family({ cat }: { cat: Cat }) {
-  const catsByKey = useSaveStore((state) => state.open?.catsByKey);
-  const grandparents = cat.parents.flatMap((key) => catsByKey?.get(key ?? -1)?.parents ?? []);
-  const isStray = cat.parents.every((parent) => parent === null);
   return (
-    <>
-      <div>
-        {isStray && (
-          <section>
-            <h3>Parents</h3>
-            <p>None known, this cat is a stray.</p>
-          </section>
-        )}
-        <Relatives title="Parents" keys={cat.parents} />
-        <Relatives title="Grandparents" keys={grandparents} />
-        <Relatives title="Children" keys={cat.children} />
-      </div>
-      <div>
-        <Relatives title="Loves" keys={[cat.loverKey]} />
-        <Relatives title="Hates" keys={[cat.haterKey]} />
-      </div>
-    </>
+    <section>
+      <h3>Family</h3>
+      <Relatives title="Loves" keys={[cat.loverKey]} />
+      <Relatives title="Hates" keys={[cat.haterKey]} />
+      <Relatives title="Parents" keys={cat.parents} />
+      <Relatives title="Children" keys={cat.children} />
+      {cat.generation === 0 && <p className={styles.stray}>Parents unknown, as this cat is a stray.</p>}
+    </section>
   );
 }

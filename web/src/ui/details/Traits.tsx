@@ -19,7 +19,9 @@ export function Traits({ title, traits, isBad }: TraitsProps) {
         {traits.map(({ name, effect, chance }) => (
           <li key={name}>
             {chance !== undefined && <span className={styles.chance}>{percent(chance)}</span>}
-            <b>{name}</b> {effect}
+            <span>
+              <b>{name}</b> {effect}
+            </span>
           </li>
         ))}
       </ul>

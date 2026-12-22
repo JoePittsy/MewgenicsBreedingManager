@@ -20,11 +20,12 @@ export interface Tag {
 /** Choices that apply to every playthrough. */
 export interface Settings {
   tags: readonly Tag[];
-  hiddenColumns: readonly string[];
+  /** Columns to show in the main list, besides the name and the stats. */
+  columns: readonly string[];
   /** Show stats as they are now instead of at birth. */
   showTotalStats: boolean;
-  /** Show what each cat looks like in the main list. */
-  showPictures: boolean;
+  /** Leave the cats' faces out of the main list, to fit more on screen. */
+  smallRows: boolean;
   /** Room to work out kittens for, or null for the one with the most stimulation. */
   breedingRoom: RoomId | null;
   /** Limits for exceptional cats and donation candidates. */
@@ -44,9 +45,9 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   tags: [],
-  hiddenColumns: ['generation', 'parents', 'className'],
+  columns: ['room', 'abilities'],
   showTotalStats: false,
-  showPictures: false,
+  smallRows: false,
   breedingRoom: null,
   thresholds: DEFAULT_THRESHOLDS,
   profiles: [DEFAULT_PROFILE],

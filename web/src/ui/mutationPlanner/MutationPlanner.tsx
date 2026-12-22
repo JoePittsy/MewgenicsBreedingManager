@@ -7,7 +7,6 @@ import { useBreedingConditions } from '../../state/breedingRoom';
 import { useGoals } from '../../state/goals';
 import { usePlannerStore } from '../../state/plannerStore';
 import { useCats } from '../../state/visibleCats';
-import { DetailsPanel } from '../details/DetailsPanel';
 import { RiskSelect } from '../pairs/RiskSelect';
 import { RoomSelect } from '../pairs/RoomSelect';
 import layout from '../shared/Page.module.css';
@@ -68,7 +67,6 @@ export function MutationPlanner() {
             </p>
           )}
         </div>
-        <DetailsPanel />
       </div>
     </div>
   );

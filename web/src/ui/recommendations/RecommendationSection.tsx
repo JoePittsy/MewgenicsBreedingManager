@@ -3,7 +3,7 @@ import { GENDER_LETTERS, roomName } from '../../core/cats/labels';
 import { STATS, sumStats } from '../../core/model/stats';
 import type { Action, Recommendation } from '../../core/recommendations/recommend';
 import { useSaveStore } from '../../state/saveStore';
-import { showInRoster } from '../../state/viewStore';
+import { selectCats, showInRoster } from '../../state/viewStore';
 import { Button } from '../shared/Button';
 import { statTone } from '../shared/tones';
 import page from '../shared/Page.module.css';
@@ -20,7 +20,7 @@ function CatLine({ item: { cat, why, fit }, showsClass }: { item: Recommendation
   return (
     <tr>
       <td>
-        <button type="button" onClick={() => showInRoster([cat.key])}>
+        <button type="button" onClick={() => selectCats([cat.key])}>
           {cat.name}
         </button>
       </td>

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import type { CatFilter } from '../core/cats/filters';
+import type { GroupId } from '../core/cats/filters';
 import type { SortRule } from '../core/cats/sorting';
+import type { Mark } from '../storage/notes';
 
 export type Page =
   | 'roster'
@@ -13,13 +14,16 @@ export type Page =
   | 'roomOptimizer'
   | 'perfectPlanner';
 
+/** Only shows cats with this mark or tag. */
+export type MarkFilter = Mark | `tag:${string}`;
+
 /** What the player is looking at right now. Starts afresh on each visit. */
 interface ViewState {
   page: Page;
-  filter: CatFilter;
-  /** Only show cats with this tag. */
-  tagId: string | null;
-  pinnedOnly: boolean;
+  group: GroupId;
+  /** Only show cats in this room. */
+  room: string | null;
+  marked: MarkFilter | null;
   search: string;
   sort: readonly SortRule[];
   /** The order of the cats on the scoring page. */
@@ -34,21 +38,20 @@ const NOTHING: ReadonlySet<number> = new Set();
 
 export const useViewStore = create<ViewState>(() => ({
   page: 'roster',
-  filter: 'alive',
-  tagId: null,
-  pinnedOnly: false,
+  group: 'alive',
+  room: null,
+  marked: null,
   search: '',
-  sort: [{ column: 'name', descending: false }],
+  sort: [
+    { column: 'total', descending: true },
+    { column: 'name', descending: false },
+  ],
   scoreSort: [{ column: 'score', descending: true }],
   selected: NOTHING,
   lastClicked: null,
 }));
 
 const { setState } = useViewStore;
-
-export function showFilter(filter: CatFilter): void {
-  setState({ page: 'roster', filter });
-}
 
 export function clearSelection(): void {
   setState({ selected: NOTHING, lastClicked: null });
@@ -69,6 +72,6 @@ export function showFamilyTree(key: number): void {
 
 /** Shows cats in the full list of living cats, whatever was being looked at before. */
 export function showInRoster(keys: readonly number[]): void {
-  setState({ page: 'roster', filter: 'alive', tagId: null, pinnedOnly: false, search: '' });
+  setState({ page: 'roster', group: 'alive', room: null, marked: null, search: '' });
   selectCats(keys);
 }

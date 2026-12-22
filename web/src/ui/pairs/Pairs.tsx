@@ -4,7 +4,6 @@ import type { Cat } from '../../core/model/cat';
 import { findPartners, usePairsStore } from '../../state/pairsStore';
 import { useSaveStore } from '../../state/saveStore';
 import { CatPicker } from '../catPicker/CatPicker';
-import { DetailsPanel } from '../details/DetailsPanel';
 import { Button } from '../shared/Button';
 import layout from '../shared/Page.module.css';
 import { CoupleTable } from './CoupleTable';
@@ -58,7 +57,6 @@ export function Pairs() {
       </CatPicker>
       <div className={layout.column}>
         {isCouples ? <CoupleList /> : <PairList />}
-        <DetailsPanel />
       </div>
     </div>
   );

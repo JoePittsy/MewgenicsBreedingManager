@@ -1,3 +1,4 @@
+import { inbreedingLevel } from '../../core/cats/traitLevels';
 import type { Tone } from './tones';
 
 /** A chance from 0 to 1 as a whole percentage. */
@@ -14,4 +15,9 @@ export function riskTone(risk: number): Tone | undefined {
 
 export function signed(value: number): string {
   return value > 0 ? `+${value}` : String(value);
+}
+
+export function describeInbreeding(inbreeding: number): string {
+  const level = inbreedingLevel(inbreeding);
+  return `${level === 'not' ? 'no' : level}, ${percent(inbreeding)}`;
 }

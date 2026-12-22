@@ -1,0 +1,50 @@
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  color: var(--t0);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+.facts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--t2);
+  font-size: var(--size-sm);
+  line-height: 1.4;
+}
+
+.facts > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facts > :not(:first-child) {
+  flex: none;
+}
+
+/* Everything on one line. */
+.cell[data-small] .text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cell[data-small] .name {
+  flex: none;
+  font-size: var(--size-md);
+}

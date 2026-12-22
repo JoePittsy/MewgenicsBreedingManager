@@ -1,0 +1,23 @@
+.relatives {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.relatives h4 {
+  margin: 0;
+  color: var(--t2);
+  font-weight: 400;
+}
+
+.relatives ul {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.stray {
+  margin-top: 6px;
+  color: var(--t2);
+}

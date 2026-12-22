@@ -1,23 +1,25 @@
 import { type Heirloom, inheritanceOf } from '../../core/breeding/inheritance';
 import { whyNotPair } from '../../core/breeding/match';
-import { assessPair, type Conditions, type Pair } from '../../core/breeding/pair';
+import { assessPair } from '../../core/breeding/pair';
+import { placeOf } from '../../core/cats/labels';
 import { type Family, familyOf } from '../../core/family/family';
 import { nightlyChance, twinChance } from '../../core/genetics/attraction';
 import { birthRisk } from '../../core/genetics/birthRisk';
-import { inbreedingLevel } from '../../core/cats/traitLevels';
+import { forecastStats } from '../../core/genetics/kittenStats';
 import type { Cat } from '../../core/model/cat';
 import { useBreedingConditions } from '../../state/breedingRoom';
 import { useCats } from '../../state/visibleCats';
+import { MarkMenu } from '../marks/MarkMenu';
 import { RoomSelect } from '../pairs/RoomSelect';
 import { CatPicture } from '../shared/CatPicture';
-import { Chips } from '../shared/Chips';
-import { percent, riskTone } from '../shared/format';
-import styles from './DetailsPanel.module.css';
-import { PairStats } from './PairStats';
+import { describeInbreeding, percent, riskTone } from '../shared/format';
+import styles from './Details.module.css';
+import { Facts } from './Facts';
+import { StatRows } from './StatRows';
 import { Traits } from './Traits';
 
 const MOST_ANCESTORS = 6;
-const PICTURE_SIZE = 56;
+const PICTURE_SIZE = 148;
 
 function describeAncestors(family: Family, a: Cat, b: Cat): string {
   const { cats } = family.sharedAncestors(a, b);
@@ -27,71 +29,74 @@ function describeAncestors(family: Family, a: Cat, b: Cat): string {
   return `They share ${names.join(', ')}${others > 0 ? ` and ${others} more` : ''}.`;
 }
 
-function listFacts({ a, b, inbreeding }: Pair, comfort: number): string[] {
-  const { disorder, defect } = birthRisk(inbreeding);
-  return [
-    `Kittens per night: ${percent(nightlyChance(a, b, comfort))}`,
-    `Twins: ${percent(twinChance(a, b))}`,
-    `Inbred: ${percent(inbreeding)} (${inbreedingLevel(inbreeding)})`,
-    `New disorder: ${percent(disorder)}`,
-    `New birth defect: ${percent(defect)}`,
-  ];
+/** Cats only breed when they sleep in the same room. */
+function describeRooms(a: Cat, b: Cat): string | null {
+  if (a.status !== 'house' || b.status !== 'house' || a.room === b.room) return null;
+  return `They live apart: ${a.name} is in ${placeOf(a)} and ${b.name} in ${placeOf(b)}.`;
 }
 
-interface PairSummaryProps {
-  pair: Pair;
-  family: Family;
-  conditions: Conditions;
-}
-
-function PairSummary({ pair, family, conditions }: PairSummaryProps) {
-  const { a, b, risk } = pair;
+function Couple({ a, b, nightly }: { a: Cat; b: Cat; nightly: number }) {
   const problem = whyNotPair(a, b);
   return (
-    <div>
-      <header className={styles.parents}>
-        <CatPicture cat={a} size={PICTURE_SIZE} />
-        <CatPicture cat={b} size={PICTURE_SIZE} />
-        <h2>
-          {a.name} and {b.name}
-        </h2>
-      </header>
-      <p className={styles.facts}>
-        <span data-tone={problem ? 'bad' : 'good'}>{problem ?? 'They can have kittens'}.</span>{' '}
-        <span data-tone={riskTone(risk)}>{percent(risk)} risk of a new disorder or birth defect.</span>{' '}
-        {describeAncestors(family, a, b)}
+    <header>
+      <div className={styles.pictures}>
+        <CatPicture cat={a} size={PICTURE_SIZE} isFramed />
+        <CatPicture cat={b} size={PICTURE_SIZE} isFramed />
+      </div>
+      <h2>
+        {a.name} and {b.name}
+      </h2>
+      <p className={styles.verdict} data-tone={problem ? 'bad' : 'good'}>
+        {problem ? `${problem}.` : `They can have kittens, with a ${percent(nightly)} chance each night.`}
       </p>
-      <PairStats a={a} b={b} stimulation={conditions.stimulation} />
-      <Chips title="Kittens" names={listFacts(pair, conditions.comfort)} />
-    </div>
+    </header>
   );
 }
 
 /** What kittens of two cats would be like. */
 export function PairDetails({ a, b }: { a: Cat; b: Cat }) {
-  const cats = useCats();
-  const conditions = useBreedingConditions();
-  const family = familyOf(cats);
-  const pair = assessPair(a, b, { family, stimulation: conditions.stimulation });
-  const traits = inheritanceOf(a, b, conditions.stimulation, pair.inbreeding);
+  const family = familyOf(useCats());
+  const { stimulation, comfort } = useBreedingConditions();
+  const { inbreeding, risk } = assessPair(a, b, { family, stimulation });
+  const { disorder, defect } = birthRisk(inbreeding);
+  const traits = inheritanceOf(a, b, stimulation, inbreeding);
+  const nightly = nightlyChance(a, b, comfort);
+  const kitten = forecastStats(a, b, stimulation).map(({ expected }) => expected);
   const list = (title: string, heirlooms: Heirloom[], isBad = false) => (
     <Traits title={title} traits={heirlooms} isBad={isBad} />
   );
   return (
     <>
-      <PairSummary pair={pair} family={family} conditions={conditions} />
-      <div className={styles.traits}>
-        <div className={styles.facts}>
-          <RoomSelect />
-        </div>
-        {list('Abilities a kitten may inherit', traits.abilities)}
-        {list('Passives', traits.passives)}
+      <Couple a={a} b={b} nightly={nightly} />
+      <div className={styles.actions}>
+        <MarkMenu cats={[a, b]} />
       </div>
-      <div className={styles.traits}>
-        {list('Mutations', traits.mutations)}
-        {list('Disorders', traits.disorders, true)}
-        {list('Birth defects', traits.defects, true)}
-      </div>
+      <StatRows
+        rows={[
+          { label: a.name, values: a.baseStats },
+          { label: b.name, values: b.baseStats },
+          { label: 'Kitten', values: kitten },
+        ]}
+      />
+      <Facts
+        facts={[
+          ['Each night', percent(nightly)],
+          ['Twins', percent(twinChance(a, b))],
+          ['New disorder', percent(disorder)],
+          ['New defect', percent(defect)],
+          ['Inbred', describeInbreeding(inbreeding)],
+        ]}
+      />
+      <p>
+        <span data-tone={riskTone(risk)}>{percent(risk)} risk of a new disorder or birth defect.</span>{' '}
+        {describeAncestors(family, a, b)} {describeRooms(a, b)}
+      </p>
+      <RoomSelect />
+      {list('Abilities a kitten may inherit', traits.abilities)}
+      {list('Passives', traits.passives)}
+      {list('Mutations', traits.mutations)}
+      {list('Disorders', traits.disorders, true)}
+      {list('Birth defects', traits.defects, true)}
     </>
   );
 }

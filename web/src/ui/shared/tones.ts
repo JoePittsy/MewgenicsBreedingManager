@@ -1,24 +1,14 @@
-/** Text colours, defined in `theme.css` and set with a `data-tone` attribute. */
-export type Tone =
-  | 'stat1'
-  | 'stat2'
-  | 'stat3'
-  | 'stat5'
-  | 'stat6'
-  | 'best'
-  | 'exceptional'
-  | 'good'
-  | 'warn'
-  | 'bad'
-  | 'info'
-  | 'quiet'
-  | 'muted';
+/** Text colours, defined in `tones.css` and set with a `data-tone` attribute. */
+export type Tone = 'seven' | 'good' | 'warn' | 'bad' | 'quiet' | 'muted';
 
-/** Middling stats have no tone, so they look like ordinary text. */
-const STAT_TONES: readonly (Tone | undefined)[] = ['stat1', 'stat1', 'stat2', 'stat3', undefined, 'stat5', 'stat6'];
+/** The most a cat can be born with. */
+const BEST_STAT = 7;
+const POOR_STAT = 3;
 
+/** Middling stats have no tone, so that the ones that matter stand out. */
 export function statTone(value: number): Tone | undefined {
-  return value >= STAT_TONES.length ? 'best' : STAT_TONES[Math.max(value, 0)];
+  if (value >= BEST_STAT) return 'seven';
+  return value <= POOR_STAT ? 'bad' : undefined;
 }
 
 /** Calm cats are easier to breed, and so are cats with little inbreeding. */

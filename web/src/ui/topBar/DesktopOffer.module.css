@@ -1,0 +1,14 @@
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  padding: 10px 24px;
+  background: var(--n3);
+}
+
+.offer p {
+  margin-right: auto;
+  color: var(--t0);
+}

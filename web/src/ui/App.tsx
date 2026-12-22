@@ -1,19 +1,19 @@
 import { useSaveStore } from '../state/saveStore';
 import { type Page, useViewStore } from '../state/viewStore';
 import styles from './App.module.css';
+import { DetailsDrawer } from './details/DetailsDrawer';
 import { DropOverlay } from './DropOverlay';
 import { FamilyTree } from './familyTree/FamilyTree';
 import { Furniture } from './furniture/Furniture';
 import { MutationPlanner } from './mutationPlanner/MutationPlanner';
-import { NoticeBar } from './notice/NoticeBar';
 import { Pairs } from './pairs/Pairs';
 import { PerfectPlanner } from './perfectPlanner/PerfectPlanner';
 import { Recommendations } from './recommendations/Recommendations';
 import { RoomOptimizer } from './roomOptimizer/RoomOptimizer';
 import { Roster } from './roster/Roster';
 import { Scoring } from './scoring/Scoring';
-import { Sidebar } from './sidebar/Sidebar';
-import { StatusBar } from './statusBar/StatusBar';
+import { DesktopOffer } from './topBar/DesktopOffer';
+import { SubTabs, TopBar } from './topBar/TopBar';
 import { useSaveDrop } from './useSaveDrop';
 import { Welcome } from './welcome/Welcome';
 
@@ -33,14 +33,15 @@ function Workspace() {
   const CurrentPage = PAGES[useViewStore((state) => state.page)];
   return (
     <div className={styles.app}>
-      <NoticeBar />
+      <TopBar />
+      <DesktopOffer />
       <div className={styles.workspace}>
-        <Sidebar />
         <main className={styles.page}>
+          <SubTabs />
           <CurrentPage />
         </main>
+        <DetailsDrawer />
       </div>
-      <StatusBar />
     </div>
   );
 }

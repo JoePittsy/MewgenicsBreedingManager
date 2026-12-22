@@ -1,24 +1,22 @@
 .party {
   border-spacing: 0;
-  background: var(--n2);
 }
 
 .party th,
 .party td {
-  padding: 5px 8px;
+  padding: 8px;
   border-bottom: 1px solid var(--n4);
   text-align: left;
 }
 
 .party th {
-  background: var(--n3);
   color: var(--t2);
-  font-size: var(--size-xs);
+  font-size: var(--size-sm);
+  font-weight: 500;
 }
 
 .hint {
   max-height: 120px;
   overflow-y: auto;
   color: var(--t2);
-  font-size: var(--size-sm);
 }

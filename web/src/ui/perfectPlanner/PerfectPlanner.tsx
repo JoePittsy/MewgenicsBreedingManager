@@ -2,7 +2,6 @@ import { STATS } from '../../core/model/stats';
 import type { SevensPlan } from '../../core/planning/sevens/planSevens';
 import { usePlannerStore } from '../../state/plannerStore';
 import { useSevensPlan } from '../../state/sevensPlan';
-import { DetailsPanel } from '../details/DetailsPanel';
 import { RiskSelect } from '../pairs/RiskSelect';
 import { RoomSelect } from '../pairs/RoomSelect';
 import { CatNames } from '../shared/CatNames';
@@ -61,7 +60,6 @@ export function PerfectPlanner() {
         {problem !== null && <p className={layout.empty}>The plan could not be worked out: {problem}</p>}
         {plan && <Plan plan={plan} />}
       </div>
-      <DetailsPanel />
     </div>
   );
 }

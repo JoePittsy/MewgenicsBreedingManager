@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { findAvailableClasses } from '../../core/adventure/classFit';
 import { sortBy } from '../../core/cats/sorting';
 import type { Cat } from '../../core/model/cat';
-import { useGrader } from '../../state/grader';
 import { useKnownTags } from '../../state/knownTags';
 import { useNotesStore } from '../../state/notesStore';
 import { useSaveStore } from '../../state/saveStore';
@@ -11,14 +10,25 @@ import { useViewStore } from '../../state/viewStore';
 import { useCats, useVisibleCats } from '../../state/visibleCats';
 import { EMPTY_NOTE } from '../../storage/notes';
 import type { Column } from './column';
-import { COLUMNS, PICTURE_COLUMN } from './columns';
+import { NAME_COLUMN, NAME_PARTS, ROOM_COLUMN, STAT_COLUMNS, TOTAL_COLUMN } from './columns';
 import type { Row, RowContext } from './row';
+import { TRAIT_COLUMNS } from './traitColumns';
 
 const NO_CATS: ReadonlyMap<number, Cat> = new Map();
-const COLUMNS_BY_ID = new Map([PICTURE_COLUMN, ...COLUMNS].map((column) => [column.id, column]));
+
+/** Everything the list can be sorted by. */
+export const SORT_COLUMNS: readonly Column[] = [
+  TOTAL_COLUMN,
+  NAME_COLUMN,
+  ...NAME_PARTS,
+  ...STAT_COLUMNS,
+  ROOM_COLUMN,
+  ...TRAIT_COLUMNS,
+];
+const COLUMNS_BY_ID = new Map(SORT_COLUMNS.map((column) => [column.id, column]));
 
 export function useIsFightClub(): boolean {
-  return useViewStore((state) => state.filter === 'fightClub');
+  return useViewStore((state) => state.group === 'fightClub');
 }
 
 export function useRowContext(): RowContext {
@@ -26,20 +36,20 @@ export function useRowContext(): RowContext {
   const catsByKey = useSaveStore((state) => state.open?.catsByKey ?? NO_CATS);
   const cats = useCats();
   const tags = useKnownTags();
-  const grader = useGrader();
   // Fights are fought with a cat's stats as they are now, whatever they were at birth.
   const isFightClub = useIsFightClub();
   const showTotalStats = useSettingsStore((state) => state.showTotalStats) || isFightClub;
+  const smallRows = useSettingsStore((state) => state.smallRows);
   return useMemo(
     () => ({
       today,
       catsByKey,
       showTotalStats,
-      grader,
+      smallRows,
       classes: findAvailableClasses(cats),
       tags: new Map(tags.map((tag) => [tag.id, tag])),
     }),
-    [today, catsByKey, showTotalStats, grader, cats, tags],
+    [today, catsByKey, showTotalStats, smallRows, cats, tags],
   );
 }
 
@@ -54,13 +64,12 @@ export function useRows(context: RowContext): readonly Row[] {
   }, [cats, notes, sort, context]);
 }
 
-/** Fight Club has its own set of columns. Everywhere else, the player chooses. */
+/** The columns the player chose. Fight Club always shows the class. */
 export function useShownColumns(): readonly Column[] {
   const isFightClub = useIsFightClub();
-  const hidden = useSettingsStore((state) => state.hiddenColumns);
-  const showPictures = useSettingsStore((state) => state.showPictures);
+  const chosen = useSettingsStore((state) => state.columns);
   return useMemo(() => {
-    const chosen = COLUMNS.filter(({ id, use }) => (isFightClub ? use !== 'breeding' : !hidden.includes(id)));
-    return showPictures ? chosen.toSpliced(1, 0, PICTURE_COLUMN) : chosen;
-  }, [isFightClub, hidden, showPictures]);
+    const isShown = ({ id }: Column) => chosen.includes(id) || (isFightClub && id === 'className');
+    return [NAME_COLUMN, ...STAT_COLUMNS, TOTAL_COLUMN, ...[ROOM_COLUMN, ...TRAIT_COLUMNS].filter(isShown)];
+  }, [isFightClub, chosen]);
 }

@@ -1,6 +1,5 @@
 import type { RoomPlan } from '../../core/planning/rooms/planRooms';
 import { useRoomPlan } from '../../state/roomPlan';
-import { DetailsPanel } from '../details/DetailsPanel';
 import layout from '../shared/Page.module.css';
 import toolbar from '../toolbar/Toolbar.module.css';
 import { MoveList } from './MoveList';
@@ -47,7 +46,6 @@ export function RoomOptimizer() {
           {problem !== null && <p className={layout.empty}>The rooms could not be worked out: {problem}</p>}
           {plan && <Plan plan={plan} />}
         </div>
-        <DetailsPanel />
       </div>
     </div>
   );

@@ -1,28 +1,25 @@
 .dialog {
-  width: min(560px, calc(100vw - 32px));
+  width: min(620px, calc(100vw - 32px));
   margin: auto;
-  padding: 16px;
-  border: 1px solid var(--n5);
-  border-radius: var(--radius);
-  background: var(--n1);
+  padding: 24px;
+  border: var(--line);
+  border-radius: 14px 11px 15px 12px;
+  background: var(--n2);
   color: var(--t1);
 }
 
 .dialog[open] {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
-}
-
-.dialog h2 {
-  color: var(--t0);
+  background: rgb(15 12 18 / 65%);
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
 }

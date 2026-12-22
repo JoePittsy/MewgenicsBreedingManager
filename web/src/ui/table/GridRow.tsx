@@ -9,40 +9,41 @@ interface GridRowProps<Item, Context> {
   columns: readonly GridColumn<Item, Context>[];
   context: Context;
   isSelected: boolean;
-  isDimmed: boolean;
 }
-
-/** Columns at least this wide hold long text that may be cut off, so they get a tooltip. */
-const TOOLTIP_WIDTH = 120;
 
 function heatProps(heat: number | undefined) {
   if (!heat) return {};
   return { 'data-heat': heat > 0 ? 'good' : 'bad', style: { '--heat': Math.abs(heat).toFixed(2) } as CSSProperties };
 }
 
-function Cell<Item, Context>({ column, item, context }: { column: GridColumn<Item, Context>; item: Item; context: Context }) {
-  const className = column.isCentred ? styles.centred : undefined;
+interface CellProps<Item, Context> {
+  column: GridColumn<Item, Context>;
+  item: Item;
+  context: Context;
+}
+
+function Cell<Item, Context>({ column, item, context }: CellProps<Item, Context>) {
+  const className = [column.isCentred && styles.centred, column.isStrong && styles.strong].filter(Boolean).join(' ');
   if (column.render) return <td className={className}>{column.render(item, context)}</td>;
   const text = column.text?.(item, context) ?? column.sortValue(item, context) ?? '';
-  const title = column.width >= TOOLTIP_WIDTH ? String(text) : undefined;
+  if (column.isLong) {
+    return (
+      <td title={String(text)}>
+        <span className={styles.long}>{text}</span>
+      </td>
+    );
+  }
   return (
-    <td className={className} data-tone={column.tone?.(item, context)} title={title} {...heatProps(column.heat?.(item, context))}>
+    <td className={className} data-tone={column.tone?.(item, context)} {...heatProps(column.heat?.(item, context))}>
       {text}
     </td>
   );
 }
 
 function GridRowView<Item extends { cat: Cat }, Context>(props: GridRowProps<Item, Context>) {
-  const { item, index, columns, context, isSelected, isDimmed } = props;
+  const { item, index, columns, context, isSelected } = props;
   return (
-    <tr
-      className={styles.row}
-      aria-rowindex={index + 2}
-      aria-selected={isSelected}
-      data-key={item.cat.key}
-      data-dimmed={isDimmed || undefined}
-      data-striped={index % 2 === 1 || undefined}
-    >
+    <tr className={styles.row} aria-rowindex={index + 2} aria-selected={isSelected} data-key={item.cat.key}>
       {columns.map((column) => (
         <Cell key={column.id} column={column} item={item} context={context} />
       ))}

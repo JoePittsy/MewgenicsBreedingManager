@@ -49,7 +49,6 @@ const NAME: ScoreColumn = {
   name: 'Name',
   width: 140,
   sortValue: ({ cat }) => cat.name,
-  tone: ({ cat }, { grader }) => (grader.isExceptional(cat) ? 'exceptional' : undefined),
 };
 const PLACE: readonly ScoreColumn[] = [
   { id: 'gender', name: 'Sex', width: 38, isCentred: true, sortValue: ({ cat }) => GENDER_LETTERS[cat.gender] },

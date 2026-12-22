@@ -1,0 +1,31 @@
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: var(--line);
+  border-radius: 10px;
+  background: var(--n2);
+}
+
+.segments button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--t1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.segments button:hover {
+  background: var(--n4);
+}
+
+.segments [aria-pressed='true'],
+.segments [aria-pressed='true']:hover {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-weight: 700;
+}

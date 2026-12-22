@@ -1,7 +1,7 @@
 .names {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
+  gap: 4px 14px;
 }
 
 .names button {
