@@ -9,9 +9,15 @@ on:
 permissions:
   contents: read
 
+env:
+  # While the web version is being built, its branch is published too.
+  IS_PUBLISHED: ${{ github.event_name == 'push' && contains(fromJSON('["main", "claude/happy-mayer-wa8ph6"]'), github.ref_name) }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      is_published: ${{ env.IS_PUBLISHED }}
     defaults:
       run:
         working-directory: web
@@ -24,15 +30,15 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run check
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - if: env.IS_PUBLISHED == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: web/dist
 
   # Publishes the site that `check` has just tested and built.
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: check
+    if: needs.check.outputs.is_published == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
