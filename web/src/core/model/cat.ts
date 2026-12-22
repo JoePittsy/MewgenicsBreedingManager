@@ -33,7 +33,7 @@ export interface CatRecord {
   /** Stats with levelling, injuries and mutations included. */
   totalStats: StatValues;
   hasAdventured: boolean;
-  /** Days the cat may have been born, latest first. `Cat.age` is worked out from these. */
+  /** Days the cat may have been born, latest first. See `ageOf`. */
   birthDays: readonly number[];
   deathDay: number | null;
   /** 0 to 1, or null when the save holds no usable value. */
@@ -56,12 +56,12 @@ export interface Cat extends CatRecord {
   status: CatStatus;
   /** Room id, or an empty string when not in the house. */
   room: string;
-  age: number | null;
   parents: readonly [number | null, number | null];
   children: readonly number[];
   /** 0 for a stray, otherwise one more than the later parent. */
   generation: number;
   /** Coefficient of inbreeding: 0.25 for a child of full siblings. */
   inbreeding: number;
-  canAdventure: boolean;
+  /** Whether the game lets this cat be picked for an adventure. */
+  isAccessible: boolean;
 }

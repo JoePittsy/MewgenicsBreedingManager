@@ -1,0 +1,33 @@
+.stat {
+  display: inline-block;
+  min-width: 24px;
+  border-radius: 5px;
+  background: #454050;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+.stat[data-level='1'],
+.stat[data-level='2'] {
+  background: #96302f;
+}
+
+.stat[data-level='3'] {
+  background: #85561a;
+}
+
+.stat[data-level='5'] {
+  background: #3c6b36;
+}
+
+.stat[data-level='6'] {
+  background: #4fae5c;
+  color: #0b1a0d;
+}
+
+.stat[data-level='7'] {
+  background: #62e08a;
+  color: #0b1a0d;
+}

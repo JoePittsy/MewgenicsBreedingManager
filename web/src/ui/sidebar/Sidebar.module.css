@@ -1,0 +1,58 @@
+.sidebar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 216px;
+  padding: 16px 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+
+.sidebar h2 {
+  padding: 0 10px 6px;
+  color: var(--text-quiet);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+}
+
+.filter:hover {
+  background: var(--surface);
+}
+
+.filter[aria-pressed='true'] {
+  background: var(--surface-raised);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--text-quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}

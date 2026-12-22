@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { ageOf } from '../../src/core/cats/age';
 import type { Cat } from '../../src/core/model/cat';
 import { labelMutations } from '../../src/core/mutations/labels';
 import { SaveReader } from '../../src/core/save/saveReader';
 import { type ExpectedSave, readExpected, readSample, SAMPLE_NAMES } from '../golden/samples';
 
 /** Rewrites a cat in the shape the desktop results are stored in. */
-function toExpectedShape(cat: Cat, keys: ReadonlySet<number>): ExpectedSave['cats'][number] {
-  const { loverKey, haterKey, mutations, defects, birthDays, ...rest } = cat;
+function toExpectedShape(cat: Cat, keys: ReadonlySet<number>, today: number): ExpectedSave['cats'][number] {
+  const { loverKey, haterKey, mutations, defects, birthDays, isAccessible, ...rest } = cat;
   const known = (key: number | null) => (key !== null && keys.has(key) ? [key] : []);
   return {
     ...rest,
+    age: ageOf(cat, today),
+    canAdventure: isAccessible && !cat.hasAdventured,
     mutations: labelMutations([...mutations, ...defects]).slice(0, mutations.length),
     defects: labelMutations([...mutations, ...defects]).slice(mutations.length),
     lovers: known(loverKey),
@@ -25,7 +28,7 @@ describe.each(SAMPLE_NAMES)('%s', (name) => {
   const save = new SaveReader().read(readSample(name));
   const expected = readExpected(name);
   const keys = new Set(save.cats.map((cat) => cat.key));
-  const cats = save.cats.map((cat) => toExpectedShape(cat, keys));
+  const cats = save.cats.map((cat) => toExpectedShape(cat, keys, save.day));
 
   it('reads every cat exactly as the desktop app does', () => {
     expect(save.unreadable.map((cat) => cat.key)).toEqual(expected.unreadable);

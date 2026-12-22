@@ -20,7 +20,7 @@ function readAllFurniture(database: SqliteDatabase): FurnitureItem[] {
   return furniture;
 }
 
-/** Reads save files. Keep one reader per playthrough, so that repeated reads stay fast. */
+/** Reads save files. Reuse one reader, so that repeated reads of a playthrough stay fast. */
 export class SaveReader {
   readonly #cats: CatCache;
 
@@ -31,7 +31,7 @@ export class SaveReader {
   read(bytes: Uint8Array): Save {
     const database = new SqliteDatabase(bytes);
     const files = database.readMap('files');
-    const today = Number(database.readMap('properties').get('current_day') ?? 0);
+    const day = Number(database.readMap('properties').get('current_day') ?? 0);
     const { records, unreadable } = this.#readCats(database);
     const [first] = records;
     if (!first) throw new Error('This save has no readable cats');
@@ -44,8 +44,8 @@ export class SaveReader {
     return {
       // Cats stay in the save forever, so the first one identifies the playthrough.
       campaignId: first.id,
-      day: today,
-      cats: placeCats(records, { today, house, adventurers, pedigree }),
+      day,
+      cats: placeCats(records, { house, adventurers, pedigree }),
       unreadable,
       furniture,
       unlockedRooms: findUnlockedRooms(asBlock(files.get('house_unlocks')), roomsInUse),
