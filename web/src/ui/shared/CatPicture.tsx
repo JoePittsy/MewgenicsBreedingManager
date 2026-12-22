@@ -4,7 +4,7 @@ import { pictureOf } from '../../worker/artClient';
 import styles from './CatPicture.module.css';
 
 interface CatPictureProps {
-  cat: Cat;
+  cat: Pick<Cat, 'look'>;
   /** Width and height. */
   size: number;
   /** Puts it on a plain ground with an outline. */

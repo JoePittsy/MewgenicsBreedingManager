@@ -6,7 +6,7 @@ A website that reads your Mewgenics save and helps you decide which cats to keep
 
 There is nothing to install and no account. Your save never leaves your computer, and the site only ever reads it.
 
-![The cat list, with pictures and the details of one cat](docs/screenshots/cats.png)
+![Last night's kittens, and what is worth doing today](docs/screenshots/today.png)
 
 ## Getting started
 
@@ -22,27 +22,39 @@ If you don't need live updates, **Choose save file** loads a save once.
 
 ## What it does
 
-- **Cats:** sort, search and filter every cat, with its picture, stats, abilities, mutations and family. Pin cats, tag them,
-  or keep them out of breeding.
-- **Recommended actions:** who to keep, send on an adventure or donate, and why. Fight Club suggests a party.
-- **Scoring:** rank your cats by what matters to you, with your own points, trait ratings and rules.
-- **Breeding pairs:** the best or safest pairs, with the kittens' likely stats and the chance of each trait and defect.
-- **Mutation planner:** the pairs most likely to pass on the traits you want.
-- **Room optimizer:** which cats to move where, with the kittens and fights to expect each night.
-- **Perfect 7 planner:** the fastest way to a cat with 7 in every stat, step by step.
-- **Family tree and furniture:** where a cat comes from, and what each room's furniture adds up to.
-- **Export:** save the cat list or the scores as an Excel or CSV file.
+**Today**
+- Last night's kittens, and what is worth doing next: who to move, donate, send on an adventure or pair up.
+- **Keep or donate** says what to do with every cat, and why.
+
+**Cats**
+- Sort, search and filter every cat, with its picture, stats, abilities, mutations and family. Pin cats, tag them, or keep
+  them out of breeding. **Fight Club** suggests a party.
+- **Scoring** ranks your cats by what matters to you, with your own points, trait ratings and rules.
+- **Family tree** opens from a cat's details.
+
+**Breeding**
+- **Best pairs** lists the best or safest pairs, with the kittens' likely stats and the chance of each trait and defect.
+- **For a trait** finds the pairs most likely to pass on what you want.
+- **Perfect 7** is the fastest way to a cat with 7 in every stat, step by step.
+
+**House**
+- **Rooms** shows who should sleep where, with the moves to make and the kittens and fights to expect.
+- **Furniture** adds up what each room has.
+
+You can save the cat list or the scores as an Excel or CSV file.
 
 It also opens without a connection after your first visit, and Chrome can install it as an app.
 
-![Two cats compared, with what their kittens could inherit](docs/screenshots/pairs.png)
+![The cat list, with one cat's details](docs/screenshots/cats.png)
 
-![A room plan: the kittens and fights to expect, and which cats to move](docs/screenshots/rooms.png)
+![The best pairs, with two cats compared](docs/screenshots/pairs.png)
+
+![The house after the plan, and which cats to move](docs/screenshots/rooms.png)
 
 ## Your data
 
 Pins, marks, tags and scoring are kept in your browser. Clearing the browser's data removes them, so download a backup now and
-then: click **Your data** at the bottom right. The same place brings in tag names and colours from the old desktop app.
+then: click **Your data** at the top right. The same place brings in tag names and colours from the old desktop app.
 
 ## Working on it
 
@@ -65,6 +77,7 @@ npm run check    # Lint, tests, types and build
 - **Detailed Scoring view** — concept and implementation by [Byron Altice](https://github.com/byronaltice) (ported from his fork)
 - PR contributors: [0demongamer0](https://github.com/0demongamer0), [An-on-im](https://github.com/An-on-im), [byronaltice](https://github.com/byronaltice), [heartskingu](https://github.com/heartskingu), [ICaxapl](https://github.com/ICaxapl), [luisMolina95](https://github.com/luisMolina95), [TheMegax](https://github.com/TheMegax)
 - Simulated annealing (SA) idea from [PurpleMyst](https://github.com/PurpleMyst/mewgenics_breeding_helper)
+- Fonts: [Londrina Solid](https://github.com/marcelommp/Londrina-Typeface) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), both under the SIL Open Font License 1.1
 - Original app, idea and reference from frankieg33, who you can support [here](https://ko-fi.com/frankieg33)
 
 ## The old desktop app

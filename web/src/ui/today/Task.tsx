@@ -5,7 +5,7 @@ import { Button } from '../shared/Button';
 import { CatFace } from '../shared/CatFace';
 import styles from './Task.module.css';
 
-const MOST_FACES = 5;
+const MOST_FACES = 4;
 
 interface TaskProps {
   title: string;

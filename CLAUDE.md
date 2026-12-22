@@ -38,6 +38,7 @@ npm run cat-art  # Rebuild src/art/data after the game's artwork changes
 - `web/src/offline/serviceWorker.ts` keeps a copy of the site in visitors' browsers. A mistake there can leave them stuck on an
   old version, so test any change to it against a running and a stopped server.
 - Styling follows `DESIGN.md`. Colours live in `web/src/ui/theme.css`, and cell colours are set with `data-tone`.
+- A new page needs an entry in `Page` (`state/viewStore.ts`), in `AREAS` (`ui/topBar/areas.ts`) and in `PAGES` (`ui/App.tsx`).
 - `.github/workflows/web.yml` publishes to GitHub Pages when the checks pass.
 
 ## Module Structure
@@ -85,7 +86,7 @@ src/
   mewgenics/
     __init__.py                     # Package init + module-level setup (locale, tags, thresholds)
     app.py                          # main() — QApplication, theme, save selector
-    theme.py                        # Design tokens, role-based app stylesheet, UI font (see DESIGN.md)
+    theme.py                        # Design tokens, role-based app stylesheet, UI font
     main_window.py                  # MainWindow class shell (signals, __init__) + re-exports
     main_window_parts/              # MainWindow mixins: menus, appearance, layout, roster, tags,
                                     #   fight_club, views (table-driven view switching), navigation,
@@ -245,7 +246,7 @@ Cat sprites are composited from DefinedShape PNGs in `src/CatAssets/DefinedShape
 - Utility modules use `_` prefix convention — functions are module-private but importable across the package
 - Mutable module-level state (dicts, lists) must use in-place mutation (`.clear()` + `.update()`, slice assignment) when shared across modules, not rebinding
 - Big classes are split into mixin modules; Qt `Signal`s stay on the concrete class. Tests that monkeypatch a module global must target the module whose code reads it (e.g. `main_window_parts.save_loading.QTimer`)
-- Styling: follow `DESIGN.md`. Use `theme.set_role(widget, "role")` and `theme` colour tokens; no per-widget `setStyleSheet` except for runtime-computed values, no hex literals outside `theme.py`, no emoji/glyph icons, sentence case
+- Styling (desktop only, `DESIGN.md` is about the website): use `theme.set_role(widget, "role")` and `theme` colour tokens; no per-widget `setStyleSheet` except for runtime-computed values, no hex literals outside `theme.py`, no emoji/glyph icons, sentence case
 - Wrap optional work in `try/except Exception: log_suppressed()` (from `error_logging`), never a bare `pass`
 
 ## Known Design Decisions

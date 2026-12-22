@@ -1,0 +1,27 @@
+.steps {
+  display: grid;
+  gap: 10px;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  justify-items: start;
+  gap: 12px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  width: 28px;
+  border: var(--line);
+  border-radius: var(--radius-cut);
+  background: var(--n4);
+  color: var(--t0);
+  font-family: var(--display);
+  font-size: var(--size-lg);
+  line-height: 24px;
+  text-align: center;
+  content: counter(step);
+}

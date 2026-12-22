@@ -1,8 +1,8 @@
 import { uploadSource } from '../../live/saveSource';
 import { connect } from '../../state/saveActions';
 import { useSaveStore } from '../../state/saveStore';
-import { CopyPathButton } from '../shared/CopyPathButton';
 import { FilePicker } from '../shared/FilePicker';
+import { LiveSteps } from '../shared/LiveSteps';
 import { Menu } from '../shared/Menu';
 import { SavePicker } from './SavePicker';
 import styles from './SaveStatus.module.css';
@@ -42,8 +42,8 @@ export function SaveStatus() {
           <SavePicker />
           <p>Saved {FORMAT.format(savedAt)}.</p>
           <h3>{isLive ? 'Follow another save' : 'Follow your game'}</h3>
-          <p>Drag your save folder onto this page. Your cats then update each time the game saves.</p>
-          <CopyPathButton look={isLive ? 'plain' : 'primary'} />
+          <LiveSteps look={isLive ? 'plain' : 'primary'} />
+          <p>Your cats then update each time the game saves.</p>
           <h3>Or look at a save once</h3>
           <FilePicker label="Choose save file" accept=".sav" onPick={(file) => connect(uploadSource(file))} />
         </div>

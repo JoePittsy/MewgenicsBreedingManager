@@ -23,3 +23,13 @@
   justify-content: flex-end;
   gap: 10px;
 }
+
+/* Settings below each other, with their names on the left. */
+.fields {
+  display: grid;
+  gap: 10px;
+}
+
+.fields label {
+  justify-content: space-between;
+}

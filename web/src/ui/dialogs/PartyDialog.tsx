@@ -3,6 +3,9 @@ import type { Cat } from '../../core/model/cat';
 import { STATS } from '../../core/model/stats';
 import { selectCats } from '../../state/viewStore';
 import { Button } from '../shared/Button';
+import { CatPicture } from '../shared/CatPicture';
+import { listNames } from '../shared/format';
+import { StatIcon } from '../shared/StatIcon';
 import { Dialog } from './Dialog';
 import styles from './PartyDialog.module.css';
 
@@ -13,32 +16,35 @@ interface PartyDialogProps {
   onClose(): void;
 }
 
-function describeStats({ cat, fit: { info } }: PartyMember): string {
-  return info.growth.map((i) => `${STATS[i]} ${(cat.totalStats[i] ?? 0) + (info.bonuses[i] ?? 0)}`).join(', ');
+/** A cat, the class to give it, and the stats that make it a good one. */
+function Member({ cat, fit: { info } }: PartyMember) {
+  return (
+    <li>
+      <CatPicture cat={cat} size={76} isFramed />
+      <div>
+        <h3>{cat.name}</h3>
+        <p>{info.name}</p>
+      </div>
+      <dl>
+        {info.growth.map((i) => (
+          <div key={i}>
+            <dt>{STATS[i] && <StatIcon stat={STATS[i]} />}</dt>
+            <dd>{(cat.totalStats[i] ?? 0) + (info.bonuses[i] ?? 0)}</dd>
+          </div>
+        ))}
+      </dl>
+    </li>
+  );
 }
 
-function PartyTable({ party }: { party: readonly PartyMember[] }) {
+function StayingHome({ keepers }: { keepers: readonly Cat[] }) {
   return (
-    <table className={styles.party}>
-      <thead>
-        <tr>
-          <th>Cat</th>
-          <th>Class</th>
-          <th>Fit</th>
-          <th>Key stats, with class bonuses</th>
-        </tr>
-      </thead>
-      <tbody>
-        {party.map((member) => (
-          <tr key={member.cat.key}>
-            <td>{member.cat.name}</td>
-            <td>{member.fit.info.name}</td>
-            <td>{member.fit.score}</td>
-            <td>{describeStats(member)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <details className={styles.home}>
+      <summary>
+        {keepers.length} {keepers.length === 1 ? 'cat stays' : 'cats stay'} home to breed
+      </summary>
+      <p>{listNames(keepers.map(({ name }) => name))}. To keep another cat home, mark it as must breed.</p>
+    </details>
   );
 }
 
@@ -60,15 +66,17 @@ export function PartyDialog({ party, keepers, onClose }: PartyDialogProps) {
       onClose={onClose}
       actions={
         <Button look="primary" onClick={select}>
-          Select in table
+          Select them in the list
         </Button>
       }
     >
-      <PartyTable party={party} />
-      <p className={styles.hint}>
-        Fit adds up the three stats a class raises when it levels up. To keep a cat at home, mark it as must breed.
-      </p>
-      {keepers.length > 0 && <p className={styles.hint}>Kept home: {keepers.map((cat) => cat.name).join(', ')}.</p>}
+      <ul className={styles.party}>
+        {party.map((member) => (
+          <Member key={member.cat.key} {...member} />
+        ))}
+      </ul>
+      <p className={styles.quiet}>The stats are the ones that matter most to the class, with its bonuses included.</p>
+      {keepers.length > 0 && <StayingHome keepers={keepers} />}
     </Dialog>
   );
 }

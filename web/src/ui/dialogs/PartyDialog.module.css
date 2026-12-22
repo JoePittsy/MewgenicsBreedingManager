@@ -1,22 +1,42 @@
 .party {
-  border-spacing: 0;
+  display: grid;
+  gap: 10px;
 }
 
-.party th,
-.party td {
-  padding: 8px;
-  border-bottom: 1px solid var(--n4);
-  text-align: left;
+.party li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
 }
 
-.party th {
+.party p,
+.quiet {
   color: var(--t2);
-  font-size: var(--size-sm);
-  font-weight: 500;
 }
 
-.hint {
+.party dl {
+  display: flex;
+  gap: 18px;
+  text-align: center;
+}
+
+.party dd {
+  color: var(--t0);
+  font-weight: 700;
+}
+
+.home summary {
+  width: fit-content;
+}
+
+.home summary:hover {
+  color: var(--t0);
+}
+
+.home p {
   max-height: 120px;
+  margin-top: 8px;
   overflow-y: auto;
   color: var(--t2);
 }

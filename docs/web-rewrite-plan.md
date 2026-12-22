@@ -3,7 +3,7 @@
 Status: everything is built except the last step, removing the desktop code. The site is published from the `claude/happy-mayer-wa8ph6` branch at
 <https://joepittsy.github.io/MewgenicsBreedingManager/>.
 
-The look, layout and features follow the redesigned desktop app (`DESIGN.md`).
+The features started from the redesigned desktop app. The look and layout are the site's own, and `DESIGN.md` explains them.
 
 ## Goal
 
@@ -154,6 +154,12 @@ Each phase ends with something usable on the site.
 - Excel and CSV export of the cat list and the scores
 - Offline use, and installing the site as an app
 - Still to do: remove the desktop code
+
+### 6. New look
+- Four areas in a top bar instead of a sidebar: Today, Cats, Breeding and House
+- Today, a start page with last night's kittens and what is worth doing
+- Faces in every list, one panel for details, and the house drawn as a house
+- Ranking the cat list by score, and the browser's back button
 
 ## How we know it is right
 

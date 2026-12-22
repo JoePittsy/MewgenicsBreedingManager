@@ -11,6 +11,9 @@ const MARKS = {
   isBlocked: ({ key }: { key: number }) => key % 7 === 0,
 };
 
+/** The desktop app says the same things with other words for a cat's stats. */
+const inOurWords = (why: string) => why.replace(/base sum/g, 'stat total').replace(/base stat/g, 'stat').replace(/^Base stat/, 'Stat');
+
 describe.each(SAMPLE_NAMES)('%s', (name) => {
   const { cats } = new SaveReader().read(readSample(name));
   const expected = readExpected(name);
@@ -20,6 +23,6 @@ describe.each(SAMPLE_NAMES)('%s', (name) => {
     const classes = findAvailableClasses(cats).map((info) => ({ ...info, name: info.id }));
     const groups = recommendActions(cats, classes, MARKS, makeGrader(DEFAULT_THRESHOLDS));
     const rows = ACTIONS.flatMap((action) => groups[action].map(({ cat, why }) => [cat.key, action, why]));
-    expect(rows).toEqual(expected.recommendations);
+    expect(rows).toEqual(expected.recommendations.map(([key, action, why]) => [key, action, inOurWords(why)]));
   });
 });

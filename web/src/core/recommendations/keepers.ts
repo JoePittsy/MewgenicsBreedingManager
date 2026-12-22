@@ -71,10 +71,10 @@ export function chooseKeepers(house: readonly Cat[], marks: BreedingMarks, grade
   for (const sex of ['male', 'female'] satisfies Gender[]) {
     const kept = breeders.filter((cat) => cat.gender === sex).length;
     const candidates = spare.filter((cat) => cat.gender === sex);
-    keepBest(candidates, FEWEST_OF_EACH_SEX - kept, (total) => `One of your best ${sex} breeders (base sum ${total})`);
+    keepBest(candidates, FEWEST_OF_EACH_SEX - kept, (total) => `One of your best ${sex} breeders (stat total ${total})`);
   }
   const target = Math.max(FEWEST_TO_KEEP, Math.ceil(house.length * SHARE_TO_KEEP));
   const remaining = spare.filter((cat) => !keepers.has(cat));
-  keepBest(remaining, target - breeders.length, (total) => `Breeding stock: among your best (base sum ${total})`);
+  keepBest(remaining, target - breeders.length, (total) => `Breeding stock: among your best (stat total ${total})`);
   return keepers;
 }

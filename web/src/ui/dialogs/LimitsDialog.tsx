@@ -8,6 +8,7 @@ import { Button } from '../shared/Button';
 import { NumberField } from '../shared/NumberField';
 import { Select } from '../shared/Select';
 import { Dialog } from './Dialog';
+import styles from './Dialog.module.css';
 
 type LimitKey = Exclude<keyof Thresholds, 'source'>;
 
@@ -48,7 +49,7 @@ function LimitsDialog({ onClose }: { onClose(): void }) {
       onClose={onClose}
       actions={<Button onClick={() => changeSetting('thresholds', DEFAULT_THRESHOLDS)}>Use the usual limits</Button>}
     >
-      <div>
+      <div className={styles.fields}>
         <Select label="Judge cats by" options={SOURCES} value={limits.source} onChange={(source) => change({ source })} />
         {FIELDS[limits.source].map(([key, label]) => (
           <NumberField key={key} label={label} step={1} value={limits[key]} onChange={(value) => change({ [key]: value })} />
