@@ -18,7 +18,8 @@ Tests: `pytest tests/ --basetemp=tmp/pytest` (use basetemp on WSL/Windows to avo
 
 ## Web version (`web/`)
 
-A browser-only rewrite that will replace the desktop app. See `docs/web-rewrite-plan.md`. TypeScript, React, Vite.
+A browser-only rewrite that replaces the desktop app, which gets no more work. See `docs/web-rewrite-plan.md`. TypeScript,
+React, Vite.
 
 ```bash
 cd web && npm ci
@@ -26,13 +27,16 @@ npm run dev      # Local site
 npm run check    # Lint, tests, types and build. Run before every push
 npm run bench    # Time how long saves take to read
 npm run game-data -- path/to/zip   # Rebuild src/core/gameData after a game update
+npm run cat-art  # Rebuild src/art/data after the game's artwork changes
 ```
 
 - Keep files small and single-purpose. ESLint enforces the size limits and the layers (`core` has no browser, storage or UI code).
 - The Python code is the reference. `web/tests/golden/generate.py` records its results for the sample saves, and the
   TypeScript must match them. Regenerate only after a deliberate change to the Python rules or an update to the game data.
-- `web/src/core/gameData/*.json` is generated from the game's files by `web/scripts/`, so don't edit it by hand. The steps
-  are under "Game data" in `docs/web-rewrite-plan.md`.
+- `web/src/core/gameData/*.json` and `web/src/art/data/` are generated from the game's files by `web/scripts/`, so don't edit
+  them by hand. The steps are under "Game data" and "Cat pictures" in `docs/web-rewrite-plan.md`.
+- `web/src/offline/serviceWorker.ts` keeps a copy of the site in visitors' browsers. A mistake there can leave them stuck on an
+  old version, so test any change to it against a running and a stopped server.
 - Styling follows `DESIGN.md`. Colours live in `web/src/ui/theme.css`, and cell colours are set with `data-tone`.
 - `.github/workflows/web.yml` publishes to GitHub Pages when the checks pass.
 

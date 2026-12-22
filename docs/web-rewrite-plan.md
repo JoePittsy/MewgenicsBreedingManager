@@ -1,6 +1,6 @@
 # Web rewrite plan
 
-Status: phases 1 to 3 are built. The site is published from the `claude/happy-mayer-wa8ph6` branch at
+Status: everything is built except the last step, removing the desktop code. The site is published from the `claude/happy-mayer-wa8ph6` branch at
 <https://joepittsy.github.io/MewgenicsBreedingManager/>.
 
 The look, layout and features follow the redesigned desktop app (`DESIGN.md`).
@@ -27,7 +27,9 @@ New code goes in `web/`:
 ```
 web/
   src/core/       save parsing, genetics, pairs, room stats, recommendations (no browser or UI code)
-  src/worker/     runs core in the background
+  src/art/        draws cats from the game's artwork
+  src/worker/     runs core and art in the background
+  src/offline/    keeps a copy of the site for use without a connection
   src/live/       folder drop, file drop, upload, change detection
   src/storage/    settings, tags, marks, backup, import from the desktop app
   src/state/      what the screens show, and the actions that change it
@@ -61,7 +63,15 @@ web/
 - **Planners.** Room plans take 0.1 to 1 s in most sample saves and 1.9 s in the largest. Perfect 7 lines take up to
   0.3 s. Both run in the background, so the page stays smooth.
 
-**Not tested yet:** Edge and Safari.
+- **Cat pictures.** Compared by eye with the wiki's pictures of cats from the game. A screen of 42 pictures is drawn in about a
+  second, and scrolling stays smooth meanwhile. One cat downloads about 0.5 MB, and a list of 200 at most 2.7 MB.
+- **Export.** The files open in LibreOffice and openpyxl with the same cats, columns and numbers as on screen.
+- **Offline.** With the server switched off, the last cats, planners, export and opening another save all work. A new version
+  shows on the first reload.
+- **Browsers.** Everything above in Chrome. In Firefox, live updates, pictures, export, offline use, and opening the pairs,
+  scoring and planner pages.
+
+**Not tested:** Edge and Safari. The files have not been opened in Excel itself.
 
 ## How live updates work
 
@@ -91,6 +101,22 @@ After a game update:
 3. Run `python web/tests/golden/generate.py path/to/mewgenics-game-text.zip` from the repository root, then
    `npm run check` in `web/`.
 
+## Cat pictures
+
+The save lists 14 body parts for each cat. Every part has its own shape, fur pattern and scars, and the cat has one row of colours
+for all of them. The artwork uses set shades of grey to say which of those colours goes where. The desktop app misread the
+number for the fur pattern, so many of its pictures had the wrong fur.
+
+The artwork in `web/src/art/data/` comes from the game's files by way of `npm run cat-art`, which takes about 20 seconds. Run it
+again only if the game's artwork changes. It is split into small packs, and a cat only loads the ones it needs.
+
+Not drawn: grey hair, wrinkles, claws and worn items.
+
+## Offline use
+
+A service worker keeps the whole site except the artwork, about 1 MB. Artwork is kept once a cat needed it. Pages always come from
+the site when it can be reached within 4 seconds, so a new version is never held back by an old copy.
+
 ## Phases
 
 Each phase ends with something usable on the site.
@@ -109,7 +135,7 @@ Each phase ends with something usable on the site.
 - Risk, inbreeding, expected kitten stats, inheritance odds
 - Pair comparison
 - Breeding pairs: the desktop app's Mating Pair Search and Breeding Partners in one page, which also ranks the whole house
-- Family tree (without cat art) and furniture
+- Family tree and furniture
 
 ### 3. Scoring
 - Detailed scoring: points, trait ratings, scope, filter, heatmap, custom rules
@@ -125,14 +151,9 @@ Each phase ends with something usable on the site.
 
 ### 5. Finish
 - Cat artwork, loaded only when needed
-- Polish, Russian and Chinese translations
-- CSV and Excel export
-- Offline use
-- Remove the desktop code and update the README
-
-### 6. Ask Claude
-The desktop version uses each player's own Claude login on their computer, which a website cannot do. The likely
-alternative is that each player pastes in their own API key, which costs them money to use. Needs a decision first.
+- Excel and CSV export of the cat list and the scores
+- Offline use, and installing the site as an app
+- Still to do: remove the desktop code
 
 ## How we know it is right
 
@@ -185,6 +206,8 @@ Found by reading the code, to be confirmed as we reach them:
 
 ## Left out on purpose
 
+- Polish, Russian and Chinese translations.
+- Ask Claude. The desktop version uses each player's own Claude login on their computer, which a website cannot do.
 - The Calibration screen. Correcting a cat's gender or sexuality moves into cat details, because it affects who can breed.
 - Marking a cat by hand as "not adventured".
 - Zoom and font settings, which the browser already has.
