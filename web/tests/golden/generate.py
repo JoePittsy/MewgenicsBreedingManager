@@ -6,6 +6,7 @@ comes from the site's game-files.html page:
 """
 import gzip
 import json
+import multiprocessing
 import os
 import struct
 import sys
@@ -18,15 +19,21 @@ OUTPUT = Path(__file__).resolve().parent / "expected"
 sys.path.insert(0, str(ROOT / "src"))
 
 from save_parser import (  # noqa: E402
-    GameData, can_breed, get_parents, kinship_coi, parse_save, set_class_levelup_stats, set_class_stat_mods,
-    set_visual_mut_data,
+    GameData, build_furniture_room_summaries, get_parents, kinship_coi, parse_save, set_class_levelup_stats,
+    set_class_stat_mods, set_visual_mut_data, shared_ancestor_counts,
 )
+
+import breeding  # noqa: E402
 
 # The app's own settings are read and written under the home folder, so point it at an empty one.
 os.environ["HOME"] = os.environ["LOCALAPPDATA"] = os.environ["APPDATA"] = tempfile.mkdtemp()
 from mewgenics.utils.cat_analysis import _donation_candidate_reason, _is_exceptional_breeder  # noqa: E402
 from mewgenics.utils.class_suggest import available_classes  # noqa: E402
 from mewgenics.utils.recommendations import recommend_actions  # noqa: E402
+
+# The web version uses the game's exact rules for how attracted two cats are, so leave that out of the scores.
+# From 0.4 up, attraction has no effect on them.
+breeding.game_compatibility = lambda a, b, comfort=0.0: 0.4
 
 STATUS = {"In House": "house", "Adventure": "adventure", "Gone": "gone"}
 
@@ -45,6 +52,7 @@ def load_game_data(zip_path, folder):
     set_visual_mut_data(game_data.visual_mutation_data)
     set_class_stat_mods(game_data.class_stat_mods)
     set_class_levelup_stats(game_data.class_levelup_stats)
+    return game_data.furniture_data
 
 
 def describe_mutations(cat, is_defect):
@@ -106,22 +114,31 @@ def describe_recommendations(save):
     return [[r.cat.db_key, r.action, r.reason_text] for r in recommendations]
 
 
-def is_possible_pair(a, b):
-    enemies = b in a.haters or a in b.haters
-    return can_breed(a, b)[0] and not enemies and a not in get_parents(b) and b not in get_parents(a)
-
-
 def describe_pairs(save):
-    """For some of the cats, how many partners they have and the sum of those partners' keys."""
+    """For a few of the cats, each partner with the pair's score, risk, and shared ancestors in all and recently."""
     living = [cat for cat in save.cats if cat.status != "Gone"]
-    rows = []
-    for cat in living[::5]:
-        partners = [other.db_key for other in living if other is not cat and is_possible_pair(cat, other)]
-        rows.append([cat.db_key, len(partners), sum(partners)])
+    haters = {cat.db_key: {other.db_key for other in cat.haters} for cat in living}
+    parents = {cat.db_key: {parent.db_key for parent in get_parents(cat)} for cat in living}
+    rows = {}
+    for cat in living[::max(1, len(living) // 6)]:
+        rows[cat.db_key] = [
+            [other.db_key, round(pair.quality, 6), round(pair.risk, 6), *shared_ancestor_counts(cat, other)]
+            for other in living if other is not cat
+            and (pair := breeding.score_pair(cat, other, hater_key_map=haters, parent_key_map=parents)).compatible
+        ]
     return rows
 
 
-def describe_save(path):
+def describe_rooms(save, definitions):
+    """The total of each room's furniture, after crowding."""
+    by_room = {}
+    for item in save.furniture:
+        by_room.setdefault(item.room, []).append(item)
+    summaries = build_furniture_room_summaries(by_room, definitions, save.cats)
+    return {summary.room: summary.effective_effects for summary in summaries}
+
+
+def describe_save(path, furniture):
     save = parse_save(str(path))
     memo = {}
     return {
@@ -129,21 +146,28 @@ def describe_save(path):
         "unreadable": [key for key, _reason in save.errors],
         "furniture": [{"key": f.key, "name": f.item_name, "room": f.room} for f in save.furniture],
         "unlockedRooms": save.unlocked_house_rooms,
+        "rooms": describe_rooms(save, furniture),
         "pairs": describe_pairs(save),
         "recommendations": describe_recommendations(save),
     }
 
 
+def record(path, furniture):
+    text = json.dumps(describe_save(path, furniture), ensure_ascii=False, separators=(",", ":"))
+    # A fixed timestamp keeps the file identical when nothing has changed.
+    (OUTPUT / f"{path.name}.json.gz").write_bytes(gzip.compress(text.encode(), mtime=0))
+    print(path.name)
+
+
 def main():
     OUTPUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
-        load_game_data(sys.argv[1], folder)
+        furniture = load_game_data(sys.argv[1], folder)
         zipfile.ZipFile(ROOT / "tools/saves/saves.zip").extractall(folder)
-        for path in sorted(Path(folder).glob("*.sav")):
-            text = json.dumps(describe_save(path), ensure_ascii=False, separators=(",", ":"))
-            # A fixed timestamp keeps the file identical when nothing has changed.
-            (OUTPUT / f"{path.name}.json.gz").write_bytes(gzip.compress(text.encode(), mtime=0))
-            print(path.name)
+        saves = sorted(Path(folder).glob("*.sav"), key=lambda path: -path.stat().st_size)
+        # Forked processes keep the game data that was just loaded.
+        with multiprocessing.get_context("fork").Pool() as pool:
+            pool.starmap(record, [(path, furniture) for path in saves], chunksize=1)
 
 
 if __name__ == "__main__":

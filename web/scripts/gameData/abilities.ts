@@ -31,7 +31,8 @@ export function readAbilities(files: readonly GonBlock[], findText: FindText): R
     const second = block.fields.get('2');
     const effect = describe(isBlock(first) ? first : block, findText(findField(abilities, id, 'desc')));
     const upgraded = isBlock(second) ? describe(second, findText(textOf(second, 'desc'))) : '';
-    infos[id] = { name, effect, ...(upgraded && { upgraded }) };
+    const isCollarless = findField(abilities, id, 'class') === 'Colorless';
+    infos[id] = { name, effect, ...(upgraded && { upgraded }), ...(isCollarless && { isCollarless }) };
   }
   return infos;
 }

@@ -6,7 +6,8 @@ import { useSaveStore } from '../../state/saveStore';
 import { showInRoster } from '../../state/viewStore';
 import { Button } from '../shared/Button';
 import { statTone } from '../shared/tones';
-import styles from './Recommendations.module.css';
+import page from '../shared/Page.module.css';
+import tables from '../shared/Table.module.css';
 import { SECTION_TEXT } from './sectionText';
 
 interface SectionProps {
@@ -44,7 +45,7 @@ export function RecommendationSection({ action, items }: SectionProps) {
   const headings = ['Name', 'Sex', 'Age', 'Room', ...STATS, 'Sum', ...(isAdventure ? ['Class'] : []), 'Why'];
   return (
     <section>
-      <header className={styles.head}>
+      <header className={page.head}>
         <h2>
           {title} ({items.length})
         </h2>
@@ -52,10 +53,10 @@ export function RecommendationSection({ action, items }: SectionProps) {
           Show in list
         </Button>
       </header>
-      <p className={styles.hint}>{hint}</p>
+      <p className={page.hint}>{hint}</p>
       {items.length === 0 && <p>{empty}</p>}
       {items.length > 0 && (
-        <table className={styles.table}>
+        <table className={tables.table}>
           <thead>
             <tr>
               {headings.map((heading) => (

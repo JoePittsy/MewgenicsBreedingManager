@@ -1,0 +1,50 @@
+.page {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.page section {
+  margin-top: 16px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hint {
+  max-width: 100ch;
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+/* A page with a list of cats beside it, whose parts scroll separately. */
+.columns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--n2);
+}
+
+.empty {
+  padding: 40px 16px;
+  color: var(--t2);
+  text-align: center;
+}

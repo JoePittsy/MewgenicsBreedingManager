@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
 import { readAbilities } from './gameData/abilities';
 import { readClasses } from './gameData/classes';
+import { readFurniture } from './gameData/furniture';
 import { readGameText } from './gameData/gameText';
 import { parseGon } from './gameData/gon';
 import { readMutations } from './gameData/mutations';
@@ -50,6 +51,7 @@ const isForCats = (path: string) => SHARED_ABILITIES.concat(classFiles).some((na
 write('classes.json', classes);
 write('abilities.json', readAbilities(readFolder('data/abilities/', isForCats), findText));
 write('passives.json', readAbilities(readFolder('data/passives/'), findText));
+write('furniture.json', readFurniture(parseGon(read('data/furniture_effects.gon')), findText));
 for (const part of BODY_PARTS) {
   write(`mutations/${part}.json`, readMutations(parseGon(read(`data/mutations/${part}.gon`)), findText));
 }

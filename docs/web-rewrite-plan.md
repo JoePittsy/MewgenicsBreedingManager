@@ -1,6 +1,6 @@
 # Web rewrite plan
 
-Status: phase 1 is built. It is published from the `claude/happy-mayer-wa8ph6` branch at
+Status: phases 1 and 2 are built. The site is published from the `claude/happy-mayer-wa8ph6` branch at
 <https://joepittsy.github.io/MewgenicsBreedingManager/>.
 
 The look, layout and features follow the redesigned desktop app (`DESIGN.md`).
@@ -26,7 +26,7 @@ New code goes in `web/`:
 
 ```
 web/
-  src/core/       save parsing, genetics, recommendations (no browser or UI code)
+  src/core/       save parsing, genetics, pairs, room stats, recommendations (no browser or UI code)
   src/worker/     runs core in the background
   src/live/       folder drop, file drop, upload, change detection
   src/storage/    settings, tags, marks, backup, import from the desktop app
@@ -49,11 +49,14 @@ web/
   inbreeding, furniture and unlocked rooms. This includes total stats with the real mutation bonuses.
 - **Game data.** Every ability, passive and disorder in the sample saves has its in-game name. Mutations that the game
   itself leaves unnamed show their body part and number, such as "Leg 401".
-- **Rules.** Recommended actions, their reasons, and which cats can pair all match the Python code on the same saves.
+- **Rules.** Recommended actions and their reasons, pair scores, risk, shared ancestors and room stats all match the
+  Python code on the same saves, apart from the differences listed below.
+- **Kitten odds.** Checked against the numbers on the wiki's [Breeding](https://mewgenics.wiki.gg/wiki/Breeding) page, which
+  come from the game's code. The desktop app only has rough versions of these.
 - **Live updates.** Work in Chrome and Firefox on Linux from a dropped folder, including when the file is replaced.
   Also confirmed on Windows with the game running.
-- **Speed.** With 4,188 cats, a live update appears in about 0.1 s, sorting takes about 0.07 s and scrolling stays at
-  60 frames a second.
+- **Speed.** With 4,188 cats, a live update appears in about 0.1 s, sorting takes about 0.1 s and scrolling is
+  smooth. Ranking all 8,517 possible pairs of a house of 175 cats takes about 0.03 s, and opening the page about 0.1 s.
 
 **Not tested yet:** Edge and Safari.
 
@@ -102,7 +105,7 @@ Each phase ends with something usable on the site.
 ### 2. Pairs and family
 - Risk, inbreeding, expected kitten stats, inheritance odds
 - Pair comparison
-- Mating Pair Search, with Breeding Partners merged in as a filter
+- Breeding pairs: the desktop app's Mating Pair Search and Breeding Partners in one page, which also ranks the whole house
 - Family tree (without cat art) and furniture
 
 ### 3. Scoring
@@ -137,6 +140,18 @@ Phases 3 and 4 can swap. Detailed Scoring can feed the donation flags, but neith
 - The existing Python tests give 294 passes and 10 failures before any change. Two fail only because the sample
   saves are zipped. The other eight are in interface and dialog tests, not the calculations.
 
+## Where the web version differs on purpose
+
+- **Attraction** follows the game's exact rules, including how strongly a cat loves its partner. The game always decides
+  as if the father chose the mother. The desktop app takes the better of both directions, so it lists some pairs that the
+  game turns down.
+- **What kittens inherit** uses the game's real chances for each ability, passive, mutation, disorder and birth defect.
+- **Stimulation and comfort** come from a real room, chosen by the player, instead of a number typed in.
+- **Couples in love** are no longer always listed first. Love already counts towards the score through attraction.
+- **Aggression, libido and sexuality** are not shown as inherited, because kittens do not inherit them.
+- **Cats that never age** add to their room's stats, as in the game, and are not offered as parents.
+- **Appeal** is the only stat added up for the whole house, because the others only matter within a room.
+
 ## Desktop bugs we will not copy
 
 Confirmed:
@@ -158,13 +173,14 @@ Found by reading the code, to be confirmed as we reach them:
 - The Calibration screen. Correcting a cat's gender or sexuality moves into cat details, because it affects who can breed.
 - Marking a cat by hand as "not adventured".
 - Zoom and font settings, which the browser already has.
+- Pinning furniture. Sorting and searching cover the same need.
 - Save and game folder discovery, the splash screen, window layout, on-disk risk cache, and unused code.
 
 ## Risks
 
 | Risk | Plan |
 |---|---|
-| Reading the save disturbs the game (desktop issue #94) | Read briefly, only after a change has settled. Watch for crashes or failed saves while playing. |
+| Reading the save disturbs the game (desktop issue #94) | Read briefly, only after a change has settled. The game ran normally on Windows while the site followed it. |
 | A game patch changes the save format | Show which cats could not be read instead of failing. Keep all format details in one file. |
 | Planner logic is tangled with its screens, especially Perfect 7 (about 825 lines in one function) | Separate it in Python first, confirm results are unchanged, then port it. |
 | Browser data gets cleared | Backup file, with a reminder in the app. |

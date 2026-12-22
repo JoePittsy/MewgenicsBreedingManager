@@ -10,7 +10,9 @@ function describeMutations(mutations: readonly Mutation[]): string[] {
 
 /** Rewrites a cat in the shape the desktop results are stored in. */
 function toExpectedShape(cat: Cat, keys: ReadonlySet<number>, today: number): ExpectedSave['cats'][number] {
-  const { loverKey, haterKey, mutations, defects, birthDays, isAccessible, ...rest } = cat;
+  const { loverKey, haterKey, mutations, defects, birthDays, isAccessible, ...shared } = cat;
+  // The desktop app does not use these.
+  const { sameSexAttraction, loverAffinity, fertility, ...rest } = shared;
   const known = (key: number | null) => (key !== null && keys.has(key) ? [key] : []);
   return {
     ...rest,
@@ -32,6 +34,14 @@ describe.each(SAMPLE_NAMES)('%s', (name) => {
   const expected = readExpected(name);
   const keys = new Set(save.cats.map((cat) => cat.key));
   const cats = save.cats.map((cat) => toExpectedShape(cat, keys, save.day));
+
+  it('finds sensible values for what the desktop app does not read', () => {
+    for (const { fertility, loverKey, loverAffinity } of save.cats) {
+      expect(fertility).toBeGreaterThanOrEqual(1);
+      expect(fertility).toBeLessThanOrEqual(1.25);
+      if (loverKey === null) expect(loverAffinity).toBe(0);
+    }
+  });
 
   it('reads every cat exactly as the desktop app does', () => {
     expect(save.unreadable.map((cat) => cat.key)).toEqual(expected.unreadable);

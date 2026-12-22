@@ -28,6 +28,10 @@ export interface CatRecord {
   name: string;
   gender: Gender;
   sexuality: Sexuality;
+  /** The exact value behind `sexuality`, from 0 for straight to 1 for gay. */
+  sameSexAttraction: number;
+  /** 1 to 1.25. Two parents' values multiplied, less 1, is their chance of twins. */
+  fertility: number;
   /** Stats at birth. These are what kittens inherit. */
   baseStats: StatValues;
   /** Stats with levelling, injuries and mutations included. */
@@ -48,6 +52,8 @@ export interface CatRecord {
   mutations: readonly Mutation[];
   defects: readonly Mutation[];
   loverKey: number | null;
+  /** 0 to 1. How much more the cat likes its lover, and how much less anyone else. */
+  loverAffinity: number;
   haterKey: number | null;
 }
 

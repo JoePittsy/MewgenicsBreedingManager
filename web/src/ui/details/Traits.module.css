@@ -15,3 +15,11 @@
 .bad b {
   color: #f4a3a3;
 }
+
+.chance {
+  display: inline-block;
+  min-width: 32px;
+  margin-right: 4px;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}

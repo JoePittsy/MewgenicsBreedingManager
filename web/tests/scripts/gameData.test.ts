@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readAbilities } from '../../scripts/gameData/abilities';
 import { readClasses } from '../../scripts/gameData/classes';
+import { readFurniture } from '../../scripts/gameData/furniture';
 import { readGameText } from '../../scripts/gameData/gameText';
 import { parseGon } from '../../scripts/gameData/gon';
 import { readMutations } from '../../scripts/gameData/mutations';
@@ -15,6 +16,10 @@ const findText = readGameText(
     'MOVE_DESC,{he} jump,',
     'BLAST_DESC,Deals {v0} damage.,',
     'LUCKY2_DESC,Even luckier.,',
+    'IDOL_NAME,Idol of Chastity,',
+    'IDOL_DESC,Cats will not breed.,',
+    'CHAIR_NAME,Chair,',
+    'CHAIR_DESC,,',
   ].join('\r\n'),
 );
 
@@ -81,4 +86,16 @@ it('reads class bonuses and the stats each class raises', () => {
   expect(readClasses([file], findText)).toEqual([
     { id: 'Medic', name: 'Block', bonuses: [0, -1, 2, 0, 0, 0, 0], growth: [5, 3] },
   ]);
+});
+
+describe('readFurniture', () => {
+  it('keeps the stats a piece changes, and its description if it has one', () => {
+    const file = parseGon(`
+      idol { name IDOL_NAME desc IDOL_DESC special true Comfort 5 BreedSuppression 1 }
+      chair { name CHAIR_NAME desc CHAIR_DESC set old Appeal 2 Evolution -1 }`);
+    expect(readFurniture(file, findText)).toEqual({
+      idol: { name: 'Idol of Chastity', effect: 'Cats will not breed.', stats: { comfort: 5 } },
+      chair: { name: 'Chair', stats: { appeal: 2, mutation: -1 } },
+    });
+  });
 });

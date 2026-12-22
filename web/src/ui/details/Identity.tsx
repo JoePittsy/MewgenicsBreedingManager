@@ -5,7 +5,10 @@ import { inbreedingLevel, personalityLevel } from '../../core/cats/traitLevels';
 import { className } from '../../core/gameData/classes';
 import type { Cat } from '../../core/model/cat';
 import { STATS, sumStats } from '../../core/model/stats';
+import { findPartners } from '../../state/pairsStore';
 import { useSaveStore } from '../../state/saveStore';
+import { showFamilyTree } from '../../state/viewStore';
+import { Button } from '../shared/Button';
 import { Chips } from '../shared/Chips';
 import { statTone } from '../shared/tones';
 import styles from './DetailsPanel.module.css';
@@ -69,10 +72,14 @@ export function Identity({ cat }: { cat: Cat }) {
   const facts = [age === null ? '' : `Age ${age}`, place, className(cat.className)];
   return (
     <div>
-      <h2>
-        <span data-tone={isExceptional(cat) ? 'exceptional' : undefined}>{cat.name}</span>{' '}
-        <span className={styles.sex}>{GENDER_LETTERS[cat.gender]}</span>
-      </h2>
+      <header className={styles.head}>
+        <h2>
+          <span data-tone={isExceptional(cat) ? 'exceptional' : undefined}>{cat.name}</span>{' '}
+          <span className={styles.sex}>{GENDER_LETTERS[cat.gender]}</span>
+        </h2>
+        {cat.status !== 'gone' && <Button onClick={() => findPartners(cat.key)}>Find partners</Button>}
+        <Button onClick={() => showFamilyTree(cat.key)}>Family tree</Button>
+      </header>
       <p className={styles.facts}>{facts.filter(Boolean).join(', ')}</p>
       <StatTable cat={cat} />
       <Chips title="Attributes" names={listAttributes(cat)} />

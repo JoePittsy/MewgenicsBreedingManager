@@ -59,6 +59,7 @@
   padding-right: 6px;
   font-weight: 400;
   text-align: left;
+  white-space: nowrap;
 }
 
 .stats td {
@@ -84,4 +85,14 @@
 
 .relatives button:hover {
   text-decoration: underline;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.head h2 {
+  margin-right: auto;
 }

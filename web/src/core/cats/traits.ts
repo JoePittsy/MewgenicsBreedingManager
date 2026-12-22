@@ -17,18 +17,19 @@ export interface Trait {
 }
 
 /** An upgraded ability is a separate one, with a 2 after its id. */
-function describeAbility(id: string): Trait {
+export function describeAbility(id: string): Trait {
   const { name, effect } = ABILITIES[id] ?? { name: displayName(id), effect: '' };
   const isUpgraded = id.endsWith('2') && ABILITIES[id.slice(0, -1)] !== undefined;
   return { name: isUpgraded ? `${name}+` : name, effect };
 }
 
-function describePassive(id: string, level = 1): Trait {
+/** Also describes disorders. */
+export function describePassive(id: string, level = 1): Trait {
   const { name, effect, upgraded = effect } = PASSIVES[id] ?? { name: displayName(id), effect: '' };
   return level > 1 ? { name: `${name}+`, effect: upgraded } : { name, effect };
 }
 
-function describeMutations(mutations: readonly Mutation[]): Trait[] {
+export function describeMutations(mutations: readonly Mutation[]): Trait[] {
   const labels = labelMutations(mutations);
   return mutations.map(({ effect }, i) => ({ name: labels[i] ?? '', effect }));
 }

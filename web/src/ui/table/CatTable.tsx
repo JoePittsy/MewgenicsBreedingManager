@@ -1,5 +1,5 @@
 import { type MouseEvent, useRef } from 'react';
-import { isPossiblePair } from '../../core/genetics/compatibility';
+import { isGoodMatch } from '../../core/breeding/match';
 import { useFocusedCat } from '../../state/selectedCats';
 import { clickCat } from '../../state/selectionActions';
 import { useViewStore } from '../../state/viewStore';
@@ -16,7 +16,7 @@ interface CatTableProps {
   rows: readonly Row[];
   columns: readonly Column[];
   context: RowContext;
-  /** Whether to grey out cats that cannot breed with the selected one. */
+  /** Whether to grey out cats that are no match for the selected one. */
   showsPartners: boolean;
 }
 
@@ -36,7 +36,7 @@ export function CatTable({ rows, columns, context, showsPartners }: CatTableProp
     if (key) clickCat(Number(key), rows.map((row) => row.cat.key), event);
   };
   const isDimmed = ({ cat }: Row) =>
-    showsPartners && focused !== null && cat !== focused && !isPossiblePair(focused, cat);
+    showsPartners && focused !== null && cat !== focused && !isGoodMatch(focused, cat);
   return (
     <div ref={scroller} className={styles.scroller} role="region" aria-label="Cats" tabIndex={0} onKeyDown={onKeyDown}>
       <table

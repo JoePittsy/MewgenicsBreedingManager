@@ -1,3 +1,4 @@
+import type { RoomId } from '../core/model/rooms';
 import { readAll, writeEntry } from './database';
 
 export interface Tag {
@@ -13,6 +14,8 @@ export interface Settings {
   hiddenColumns: readonly string[];
   /** Show stats as they are now instead of at birth. */
   showTotalStats: boolean;
+  /** Room to work out kittens for, or null for the one with the most stimulation. */
+  breedingRoom: RoomId | null;
   /** Playthroughs whose desktop app notes were already offered. */
   desktopNotesSeen: readonly string[];
 }
@@ -21,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tags: [],
   hiddenColumns: ['generation', 'parents', 'className'],
   showTotalStats: false,
+  breedingRoom: null,
   desktopNotesSeen: [],
 };
 

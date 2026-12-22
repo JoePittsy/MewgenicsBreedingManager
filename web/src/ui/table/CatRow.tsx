@@ -9,7 +9,7 @@ interface CatRowProps {
   columns: readonly Column[];
   context: RowContext;
   isSelected: boolean;
-  /** Greyed out, because this cat cannot breed with the selected one. */
+  /** Greyed out, because this cat is no match for the selected one. */
   isDimmed: boolean;
 }
 

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { CatFilter, GroupId } from '../../core/cats/filters';
-import { showFilter, useViewStore } from '../../state/viewStore';
+import { type Page, showFilter, showPage, useViewStore } from '../../state/viewStore';
 import { useFilterCounts, useRooms } from '../../state/visibleCats';
 import { filterName } from '../filterNames';
 import { NavButton } from './NavButton';
@@ -9,6 +9,13 @@ import { TagFilters } from './TagFilters';
 
 const MAIN_GROUPS: readonly GroupId[] = ['everyone', 'alive', 'exceptional', 'donation', 'fightClub'];
 const OTHER_GROUPS: readonly GroupId[] = ['away', 'gone'];
+
+const PAGES: readonly [Page, string][] = [
+  ['recommendations', 'Recommended actions'],
+  ['pairs', 'Breeding pairs'],
+  ['familyTree', 'Family tree'],
+  ['furniture', 'Furniture'],
+];
 
 export function Sidebar() {
   const page = useViewStore((state) => state.page);
@@ -32,11 +39,12 @@ export function Sidebar() {
       <section>
         <h3>Filters</h3>
         {showButtons(MAIN_GROUPS)}
-        <NavButton
-          name="Recommended actions"
-          isCurrent={page === 'recommendations'}
-          onClick={() => useViewStore.setState({ page: 'recommendations' })}
-        />
+      </section>
+      <section>
+        <h3>Planning</h3>
+        {PAGES.map(([id, name]) => (
+          <NavButton key={id} name={name} isCurrent={page === id} onClick={() => showPage(id)} />
+        ))}
       </section>
       <section>
         <h3>Rooms</h3>

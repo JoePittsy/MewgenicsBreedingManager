@@ -4,6 +4,7 @@ import { useSelectedCats } from '../../state/selectedCats';
 import styles from './DetailsPanel.module.css';
 import { Family } from './Family';
 import { Identity } from './Identity';
+import { PairDetails } from './PairDetails';
 import { Traits } from './Traits';
 
 function CatDetails({ cat }: { cat: Cat }) {
@@ -25,14 +26,16 @@ function CatDetails({ cat }: { cat: Cat }) {
   );
 }
 
-/** Everything known about the selected cat, along the bottom of the page. */
+/** Everything known about the selected cat, or how two selected cats would do as parents. */
 export function DetailsPanel() {
   const cats = useSelectedCats();
-  const [first] = cats;
+  const [first, second] = cats;
   if (!first) return null;
   return (
     <aside className={styles.panel} aria-label="Details">
-      {cats.length === 1 ? <CatDetails cat={first} /> : <p>{cats.length} cats selected.</p>}
+      {!second && <CatDetails cat={first} />}
+      {second && cats.length === 2 && <PairDetails a={first} b={second} />}
+      {cats.length > 2 && <p>{cats.length} cats selected. Select two to see what their kittens would be like.</p>}
     </aside>
   );
 }

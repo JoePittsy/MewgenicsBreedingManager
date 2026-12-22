@@ -1,9 +1,11 @@
 import type { Trait } from '../../core/cats/traits';
+import { percent } from '../shared/format';
 import styles from './Traits.module.css';
 
 interface TraitsProps {
   title: string;
-  traits: readonly Trait[];
+  /** `chance` is how likely a kitten is to inherit it. */
+  traits: readonly (Trait & { chance?: number })[];
   isBad?: boolean;
 }
 
@@ -14,8 +16,9 @@ export function Traits({ title, traits, isBad }: TraitsProps) {
     <section>
       <h3>{title}</h3>
       <ul className={isBad ? `${styles.traits} ${styles.bad}` : styles.traits}>
-        {traits.map(({ name, effect }) => (
+        {traits.map(({ name, effect, chance }) => (
           <li key={name}>
+            {chance !== undefined && <span className={styles.chance}>{percent(chance)}</span>}
             <b>{name}</b> {effect}
           </li>
         ))}
