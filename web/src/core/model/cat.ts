@@ -32,6 +32,8 @@ export interface CatRecord {
   sameSexAttraction: number;
   /** 1 to 1.25. Two parents' values multiplied, less 1, is their chance of twins. */
   fertility: number;
+  /** What the cat looks like. See `readLook`. */
+  look: readonly number[];
   /** Stats at birth. These are what kittens inherit. */
   baseStats: StatValues;
   /** Stats with levelling, injuries and mutations included. */

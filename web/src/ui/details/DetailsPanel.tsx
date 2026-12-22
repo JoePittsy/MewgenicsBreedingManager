@@ -2,11 +2,14 @@ import type { ReactNode } from 'react';
 import type { Cat } from '../../core/model/cat';
 import { traitsOf } from '../../core/cats/traits';
 import { useSelectedCats } from '../../state/selectedCats';
+import { CatPicture } from '../shared/CatPicture';
 import styles from './DetailsPanel.module.css';
 import { Family } from './Family';
 import { Identity } from './Identity';
 import { PairDetails } from './PairDetails';
 import { Traits } from './Traits';
+
+const PICTURE_SIZE = 150;
 
 interface CatDetailsProps {
   cat: Cat;
@@ -17,6 +20,7 @@ function CatDetails({ cat, children }: CatDetailsProps) {
   const { abilities, passives, disorders, mutations, defects } = traitsOf(cat);
   return (
     <>
+      <CatPicture cat={cat} size={PICTURE_SIZE} />
       <Identity cat={cat} />
       {children}
       <div className={styles.traits}>

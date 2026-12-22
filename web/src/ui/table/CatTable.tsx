@@ -12,10 +12,11 @@ interface CatTableProps {
   context: RowContext;
   /** Whether to grey out cats that are no match for the selected one. */
   showsPartners: boolean;
+  rowHeight: number;
 }
 
 /** The main list of cats. */
-export function CatTable({ rows, columns, context, showsPartners }: CatTableProps) {
+export function CatTable({ rows, columns, context, showsPartners, rowHeight }: CatTableProps) {
   const sort = useViewStore((state) => state.sort);
   const focused = useFocusedCat();
   const isDimmed = (cat: Cat) => showsPartners && focused !== null && cat !== focused && !isGoodMatch(focused, cat);
@@ -28,6 +29,7 @@ export function CatTable({ rows, columns, context, showsPartners }: CatTableProp
       sort={sort}
       onSort={(rules) => useViewStore.setState({ sort: rules })}
       isDimmed={isDimmed}
+      rowHeight={rowHeight}
       emptyText="No cats match. Try another filter or clear the search."
     />
   );

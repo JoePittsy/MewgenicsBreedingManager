@@ -1,4 +1,4 @@
-import { type MouseEvent, useRef } from 'react';
+import { type CSSProperties, type MouseEvent, useRef } from 'react';
 import type { SortRule } from '../../core/cats/sorting';
 import type { Cat } from '../../core/model/cat';
 import { clickCat } from '../../state/selectionActions';
@@ -22,22 +22,23 @@ interface CatGridProps<Item, Context> {
   onSort(sort: SortRule[]): void;
   /** Whether to grey a cat out. */
   isDimmed?(cat: Cat): boolean;
+  rowHeight?: number;
   /** Shown when there are no cats. */
   emptyText: string;
 }
 
 /** Stands in for rows that are scrolled out of view, so the scrollbar stays the right size. */
-function Spacer({ rows }: { rows: number }) {
-  return rows > 0 && <tr aria-hidden style={{ height: rows * ROW_HEIGHT }} />;
+function Spacer({ height }: { height: number }) {
+  return height > 0 && <tr aria-hidden style={{ height }} />;
 }
 
 /** A long table with a cat on each row, which can be sorted, selected and moved through with the keyboard. */
 export function CatGrid<Item extends { cat: Cat }, Context>(props: CatGridProps<Item, Context>) {
-  const { label, items, columns, context, sort, onSort, isDimmed, emptyText } = props;
+  const { label, items, columns, context, sort, onSort, isDimmed, rowHeight = ROW_HEIGHT, emptyText } = props;
   const scroller = useRef<HTMLDivElement>(null);
   const selected = useViewStore((state) => state.selected);
-  const { first, end } = useVirtualRows(scroller, items.length, ROW_HEIGHT);
-  const onKeyDown = useGridKeys(scroller, items);
+  const { first, end } = useVirtualRows(scroller, items.length, rowHeight);
+  const onKeyDown = useGridKeys(scroller, items, rowHeight);
   const onClick = (event: MouseEvent<HTMLElement>) => {
     const key = (event.target as HTMLElement).closest('tr')?.dataset.key;
     if (key) clickCat(Number(key), items.map(({ cat }) => cat.key), event);
@@ -46,7 +47,7 @@ export function CatGrid<Item extends { cat: Cat }, Context>(props: CatGridProps<
     <div ref={scroller} className={styles.scroller} role="region" aria-label={label} tabIndex={0} onKeyDown={onKeyDown}>
       <table
         className={styles.table}
-        style={{ width: columns.reduce((sum, column) => sum + column.width, 0) }}
+        style={{ width: columns.reduce((sum, column) => sum + column.width, 0), '--row-height': `${rowHeight}px` } as CSSProperties}
         aria-rowcount={items.length + 1}
       >
         <colgroup>
@@ -56,7 +57,7 @@ export function CatGrid<Item extends { cat: Cat }, Context>(props: CatGridProps<
         </colgroup>
         <GridHeader columns={columns} sort={sort} onSort={onSort} />
         <tbody onClick={onClick}>
-          <Spacer rows={first} />
+          <Spacer height={first * rowHeight} />
           {items.slice(first, end).map((item, i) => (
             <GridRow
               key={item.cat.key}
@@ -68,7 +69,7 @@ export function CatGrid<Item extends { cat: Cat }, Context>(props: CatGridProps<
               isDimmed={isDimmed?.(item.cat) ?? false}
             />
           ))}
-          <Spacer rows={items.length - end} />
+          <Spacer height={(items.length - end) * rowHeight} />
         </tbody>
       </table>
       {items.length === 0 && <p className={styles.empty}>{emptyText}</p>}

@@ -1,5 +1,6 @@
 import { ByteReader } from '../binary/byteReader';
 import { decompressLz4Block } from '../binary/lz4';
+import { readLook } from '../look/look';
 import type { CatRecord } from '../model/cat';
 import { readMutations } from '../mutations/readMutations';
 import { readAbilities } from './abilities';
@@ -40,6 +41,7 @@ export function decodeCat(key: number, block: Uint8Array): CatRecord {
   reader.string(); // Collar.
   reader.skip(BYTES_BEFORE_APPEARANCE);
   const mutations = readMutations(reader);
+  const look = readLook(reader);
   reader.skip(APPEARANCE_BYTES + BYTES_AFTER_APPEARANCE);
   reader.string(); // Voice, which repeats the gender.
   reader.skip(8);
@@ -51,6 +53,7 @@ export function decodeCat(key: number, block: Uint8Array): CatRecord {
     id,
     name,
     ...personality,
+    look,
     baseStats: stats.base,
     totalStats: stats.total,
     hasAdventured: stats.hasGains && abilities.abilities.length >= ABILITIES_WHEN_ADVENTURED,

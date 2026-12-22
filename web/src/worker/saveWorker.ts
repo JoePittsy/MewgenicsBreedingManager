@@ -4,7 +4,8 @@ import type { PlanWishes } from '../core/planning/rooms/setup';
 import { planSevens } from '../core/planning/sevens/planSevens';
 import { SaveReader } from '../core/save/saveReader';
 import { byKey, findChanges, type SaveChanges } from './changes';
-import type { JobName, Jobs, Reply, Request } from './protocol';
+import { answerWith } from './link';
+import type { SaveJobs } from './protocol';
 
 /* Reads saves and works out plans away from the page, so that it never stutters. */
 
@@ -34,7 +35,7 @@ function plan(wishes: PlanWishes): RoomPlan {
   return plan;
 }
 
-function work(request: Request): Jobs[JobName]['result'] {
+answerWith<SaveJobs>((request) => {
   switch (request.job) {
     case 'read':
       return read(request.input);
@@ -43,15 +44,4 @@ function work(request: Request): Jobs[JobName]['result'] {
     case 'planSevens':
       return planSevens(latestSave(), request.input);
   }
-}
-
-function reply(request: Request): Reply {
-  const { id } = request;
-  try {
-    return { id, result: work(request) };
-  } catch (error) {
-    return { id, error: error instanceof Error ? error.message : String(error) };
-  }
-}
-
-self.onmessage = ({ data }: MessageEvent<Request>) => self.postMessage(reply(data));
+});

@@ -9,6 +9,7 @@ const ORDINARY: Cat = {
   sexuality: 'straight',
   sameSexAttraction: 0,
   fertility: 1,
+  look: [],
   baseStats: [5, 5, 5, 5, 5, 5, 5],
   totalStats: [5, 5, 5, 5, 5, 5, 5],
   hasAdventured: false,

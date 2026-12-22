@@ -9,6 +9,7 @@ import type { Cat } from '../../core/model/cat';
 import { useBreedingConditions } from '../../state/breedingRoom';
 import { useCats } from '../../state/visibleCats';
 import { RoomSelect } from '../pairs/RoomSelect';
+import { CatPicture } from '../shared/CatPicture';
 import { Chips } from '../shared/Chips';
 import { percent, riskTone } from '../shared/format';
 import styles from './DetailsPanel.module.css';
@@ -16,6 +17,7 @@ import { PairStats } from './PairStats';
 import { Traits } from './Traits';
 
 const MOST_ANCESTORS = 6;
+const PICTURE_SIZE = 56;
 
 function describeAncestors(family: Family, a: Cat, b: Cat): string {
   const { cats } = family.sharedAncestors(a, b);
@@ -47,9 +49,13 @@ function PairSummary({ pair, family, conditions }: PairSummaryProps) {
   const problem = whyNotPair(a, b);
   return (
     <div>
-      <h2>
-        {a.name} and {b.name}
-      </h2>
+      <header className={styles.parents}>
+        <CatPicture cat={a} size={PICTURE_SIZE} />
+        <CatPicture cat={b} size={PICTURE_SIZE} />
+        <h2>
+          {a.name} and {b.name}
+        </h2>
+      </header>
       <p className={styles.facts}>
         <span data-tone={problem ? 'bad' : 'good'}>{problem ?? 'They can have kittens'}.</span>{' '}
         <span data-tone={riskTone(risk)}>{percent(risk)} risk of a new disorder or birth defect.</span>{' '}

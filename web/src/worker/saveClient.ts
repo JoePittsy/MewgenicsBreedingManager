@@ -3,44 +3,12 @@ import type { RoomPlan } from '../core/planning/rooms/planRooms';
 import type { PlanWishes } from '../core/planning/rooms/setup';
 import type { SevensPlan, SevensWishes } from '../core/planning/sevens/planSevens';
 import { applyChanges, byKey } from './changes';
-import type { JobName, Jobs, Reply } from './protocol';
+import { linkWorker } from './link';
+import type { SaveJobs } from './protocol';
 
-interface Waiting {
-  resolve(result: unknown): void;
-  reject(error: Error): void;
-}
-
-const waiting = new Map<number, Waiting>();
-let worker: Worker | undefined;
+const ask = linkWorker<SaveJobs>(() => new Worker(new URL('./saveWorker.ts', import.meta.url), { type: 'module' }));
 /** The cats the worker sent last. Its next reply builds on these. */
 let received = byKey([]);
-let nextId = 0;
-
-function startWorker(): Worker {
-  const started = new Worker(new URL('./saveWorker.ts', import.meta.url), { type: 'module' });
-  started.onmessage = ({ data }: MessageEvent<Reply>) => {
-    const request = waiting.get(data.id);
-    waiting.delete(data.id);
-    if ('error' in data) request?.reject(new Error(data.error));
-    else request?.resolve(data.result);
-  };
-  started.onerror = () => {
-    for (const { reject } of waiting.values()) reject(new Error('The save reader stopped unexpectedly'));
-    waiting.clear();
-    worker = undefined; // The next request starts a new one.
-  };
-  return started;
-}
-
-function ask<K extends JobName>(job: K, input: Jobs[K]['input'], transfer: Transferable[] = []) {
-  worker ??= startWorker();
-  const id = nextId++;
-  const reply = new Promise<Jobs[K]['result']>((resolve, reject) => {
-    waiting.set(id, { resolve: resolve as Waiting['resolve'], reject });
-  });
-  worker.postMessage({ id, job, input }, transfer);
-  return reply;
-}
 
 /** Reads a save in the background. Hands the bytes over, so the caller can no longer use them. */
 export async function readSave(bytes: Uint8Array<ArrayBuffer>): Promise<Save> {

@@ -29,6 +29,14 @@
   color: var(--t2);
 }
 
+.cat canvas {
+  margin: 2px auto 5px;
+}
+
+.cat[data-gone] canvas {
+  opacity: 0.55;
+}
+
 .cat:hover {
   border-color: var(--n6);
   background: var(--n4);

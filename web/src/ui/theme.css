@@ -8,6 +8,8 @@
   --n4: #333337;
   --n5: #3f3f46;
   --n6: #555555;
+  /* Behind pictures of cats, so that both their black outlines and pale coats stand out. */
+  --picture-ground: #7d7d84;
 
   /* Text, from primary to muted. */
   --t0: #e6e6e6;

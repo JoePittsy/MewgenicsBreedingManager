@@ -8,6 +8,7 @@ import { useFocusedCat } from '../../state/selectedCats';
 import { selectCats } from '../../state/viewStore';
 import { CatPicker } from '../catPicker/CatPicker';
 import { DetailsPanel } from '../details/DetailsPanel';
+import { CatPicture } from '../shared/CatPicture';
 import layout from '../shared/Page.module.css';
 import styles from './FamilyTree.module.css';
 
@@ -28,6 +29,7 @@ function CatBox({ cat, isCurrent = false }: { cat: Cat; isCurrent?: boolean }) {
       data-gone={cat.status === 'gone' || undefined}
       onClick={() => selectCats([cat.key])}
     >
+      <CatPicture cat={cat} size={isCurrent ? 110 : 72} />
       <span className={styles.name} data-tone={grader.isExceptional(cat) ? 'exceptional' : undefined}>
         {cat.name}
       </span>{' '}

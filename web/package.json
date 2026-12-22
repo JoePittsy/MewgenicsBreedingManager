@@ -11,7 +11,8 @@
     "bench": "tsx bench/readSave.ts",
     "lint": "eslint . --max-warnings 0",
     "check": "npm run lint && npm run test && npm run build",
-    "game-data": "tsx scripts/buildGameData.ts"
+    "game-data": "tsx scripts/buildGameData.ts",
+    "cat-art": "tsx scripts/buildCatArt.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",
@@ -27,6 +28,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",

@@ -36,9 +36,10 @@ export default tseslint.config(
       'no-console': 'error',
     },
   },
-  forbid('src/core/**', ['ui', 'worker', 'live', 'storage', 'state']),
+  forbid('src/core/**', ['art', 'ui', 'worker', 'live', 'storage', 'state']),
   forbid('src/live/**', ['ui', 'state', 'storage']),
   forbid('src/storage/**', ['ui', 'state', 'live']),
+  forbid('src/art/**', ['ui', 'worker', 'live', 'storage', 'state']),
   forbid('src/worker/**', ['ui', 'state', 'live', 'storage']),
   forbid('src/state/**', ['ui']),
 );

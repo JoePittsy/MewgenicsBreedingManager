@@ -18,7 +18,12 @@
   min-width: 130px;
 }
 
-.panel > div:first-child {
+.panel > canvas {
+  flex: none;
+  align-self: center;
+}
+
+.panel > div:first-of-type {
   flex: 0 0 auto;
   gap: 5px;
   max-width: 400px;
@@ -96,4 +101,10 @@
 
 .head h2 {
   margin-right: auto;
+}
+
+.parents {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }

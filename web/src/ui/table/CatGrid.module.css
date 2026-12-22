@@ -75,7 +75,7 @@
 .row {
   --ground: var(--n2);
 
-  height: 25px;
+  height: var(--row-height);
   cursor: default;
 }
 

@@ -7,8 +7,17 @@ const OPTIONAL_COLUMNS = COLUMNS.filter((column) => column.id !== NAME_COLUMN);
 export function ColumnMenu() {
   const hidden = useSettingsStore((state) => state.hiddenColumns);
   const showTotalStats = useSettingsStore((state) => state.showTotalStats);
+  const showPictures = useSettingsStore((state) => state.showPictures);
   return (
     <Menu label="Columns">
+      <label>
+        <input
+          type="checkbox"
+          checked={showPictures}
+          onChange={({ target }) => changeSetting('showPictures', target.checked)}
+        />
+        Show pictures
+      </label>
       <label title="Includes levelling, injuries and mutations.">
         <input
           type="checkbox"

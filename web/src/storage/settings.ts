@@ -23,6 +23,8 @@ export interface Settings {
   hiddenColumns: readonly string[];
   /** Show stats as they are now instead of at birth. */
   showTotalStats: boolean;
+  /** Show what each cat looks like in the main list. */
+  showPictures: boolean;
   /** Room to work out kittens for, or null for the one with the most stimulation. */
   breedingRoom: RoomId | null;
   /** Limits for exceptional cats and donation candidates. */
@@ -44,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tags: [],
   hiddenColumns: ['generation', 'parents', 'className'],
   showTotalStats: false,
+  showPictures: false,
   breedingRoom: null,
   thresholds: DEFAULT_THRESHOLDS,
   profiles: [DEFAULT_PROFILE],

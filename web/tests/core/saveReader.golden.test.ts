@@ -11,8 +11,8 @@ function describeMutations(mutations: readonly Mutation[]): string[] {
 /** Rewrites a cat in the shape the desktop results are stored in. */
 function toExpectedShape(cat: Cat, keys: ReadonlySet<number>, today: number): ExpectedSave['cats'][number] {
   const { loverKey, haterKey, mutations, defects, birthDays, isAccessible, ...shared } = cat;
-  // The desktop app does not use these.
-  const { sameSexAttraction, loverAffinity, fertility, ...rest } = shared;
+  // The desktop app does not use these, or not in the same way.
+  const { sameSexAttraction, loverAffinity, fertility, look, ...rest } = shared;
   const known = (key: number | null) => (key !== null && keys.has(key) ? [key] : []);
   return {
     ...rest,

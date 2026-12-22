@@ -1,7 +1,9 @@
 import { ageOf } from '../../core/cats/age';
 import { GENDER_LETTERS, roomName, STATUS_NAMES } from '../../core/cats/labels';
+import { paletteRow } from '../../core/look/look';
 import type { CatStatus } from '../../core/model/cat';
 import { sumStats } from '../../core/model/stats';
+import { CatPicture } from '../shared/CatPicture';
 import type { Tone } from '../shared/tones';
 import { TagSwatches } from './cells';
 import { abilitiesText, classText, mutationsText, parentsText, relationsText } from './cellText';
@@ -12,6 +14,16 @@ import { shownStats } from './row';
 const STATUS_TONES: Record<CatStatus, Tone> = { house: 'good', adventure: 'info', gone: 'muted' };
 
 export const NAME_COLUMN = 'name';
+
+/** Sorting by it puts cats with the same colours together. */
+export const PICTURE_COLUMN: Column = {
+  id: 'picture',
+  name: 'Picture',
+  width: 52,
+  isCentred: true,
+  sortValue: ({ cat }) => paletteRow(cat.look),
+  render: ({ cat }) => <CatPicture cat={cat} size={42} />,
+};
 
 const IDENTITY_COLUMNS: readonly Column[] = [
   {

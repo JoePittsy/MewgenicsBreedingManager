@@ -11,11 +11,11 @@ import { useViewStore } from '../../state/viewStore';
 import { useCats, useVisibleCats } from '../../state/visibleCats';
 import { EMPTY_NOTE } from '../../storage/notes';
 import type { Column } from './column';
-import { COLUMNS } from './columns';
+import { COLUMNS, PICTURE_COLUMN } from './columns';
 import type { Row, RowContext } from './row';
 
 const NO_CATS: ReadonlyMap<number, Cat> = new Map();
-const COLUMNS_BY_ID = new Map(COLUMNS.map((column) => [column.id, column]));
+const COLUMNS_BY_ID = new Map([PICTURE_COLUMN, ...COLUMNS].map((column) => [column.id, column]));
 
 export function useIsFightClub(): boolean {
   return useViewStore((state) => state.filter === 'fightClub');
@@ -58,8 +58,9 @@ export function useRows(context: RowContext): readonly Row[] {
 export function useShownColumns(): readonly Column[] {
   const isFightClub = useIsFightClub();
   const hidden = useSettingsStore((state) => state.hiddenColumns);
-  return useMemo(
-    () => COLUMNS.filter(({ id, use }) => (isFightClub ? use !== 'breeding' : !hidden.includes(id))),
-    [isFightClub, hidden],
-  );
+  const showPictures = useSettingsStore((state) => state.showPictures);
+  return useMemo(() => {
+    const chosen = COLUMNS.filter(({ id, use }) => (isFightClub ? use !== 'breeding' : !hidden.includes(id)));
+    return showPictures ? chosen.toSpliced(1, 0, PICTURE_COLUMN) : chosen;
+  }, [isFightClub, hidden, showPictures]);
 }
