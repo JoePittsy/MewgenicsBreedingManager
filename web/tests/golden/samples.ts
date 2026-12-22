@@ -1,0 +1,28 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { unzipSync } from 'fflate';
+
+const ARCHIVE = new URL('../../../tools/saves/saves.zip', import.meta.url);
+const EXPECTED = new URL('./expected/', import.meta.url);
+
+const archive = unzipSync(readFileSync(ARCHIVE), { filter: (file) => file.name.endsWith('.sav') });
+
+export const SAMPLE_NAMES = readdirSync(EXPECTED).map((file) => file.replace('.json.gz', ''));
+
+export function readSample(name: string): Uint8Array {
+  const bytes = archive[name];
+  if (!bytes) throw new Error(`No sample save called ${name}`);
+  return bytes;
+}
+
+/** What the desktop app reads from the same save. See `generate.py`. */
+export function readExpected(name: string): ExpectedSave {
+  return JSON.parse(gunzipSync(readFileSync(new URL(`${name}.json.gz`, EXPECTED))).toString('utf8')) as ExpectedSave;
+}
+
+export interface ExpectedSave {
+  cats: (Record<string, unknown> & { inbreeding: number; lovers: number[]; haters: number[] })[];
+  unreadable: number[];
+  furniture: { key: number; name: string; room: string }[];
+  unlockedRooms: string[];
+}

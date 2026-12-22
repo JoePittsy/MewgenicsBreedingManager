@@ -1,0 +1,67 @@
+import type { StatValues } from './stats';
+
+export type CatStatus = 'house' | 'adventure' | 'gone';
+export type Gender = 'male' | 'female' | 'unknown';
+export type Sexuality = 'straight' | 'bi' | 'gay';
+
+/** One visual mutation or birth defect, ready to show. Paired limbs are merged into one. */
+export interface Mutation {
+  /** Body part group, such as `legs`. */
+  group: string;
+  id: number;
+  name: string;
+  /** What it does, when the game data is available. */
+  effect: string;
+  /** Change to each stat, when the game data is available. */
+  stats: StatValues | null;
+  /** Body parts affected, such as `Left Leg`. */
+  slots: readonly string[];
+  isDefect: boolean;
+}
+
+/** What one cat's own row says, before the rest of the save is considered. */
+export interface CatRecord {
+  /** Row number in the save. Other cats refer to this cat by it. */
+  key: number;
+  /** Permanent id, used to attach the player's own notes and tags. */
+  id: string;
+  name: string;
+  gender: Gender;
+  sexuality: Sexuality;
+  /** Stats at birth. These are what kittens inherit. */
+  baseStats: StatValues;
+  /** Stats with levelling, injuries and mutations included. */
+  totalStats: StatValues;
+  hasAdventured: boolean;
+  /** Days the cat may have been born, latest first. `Cat.age` is worked out from these. */
+  birthDays: readonly number[];
+  deathDay: number | null;
+  /** 0 to 1, or null when the save holds no usable value. */
+  aggression: number | null;
+  libido: number | null;
+  className: string;
+  abilities: readonly string[];
+  passives: readonly string[];
+  /** Upgrade level for each entry in `passives`. */
+  passiveTiers: readonly number[];
+  disorders: readonly string[];
+  mutations: readonly Mutation[];
+  defects: readonly Mutation[];
+  loverKey: number | null;
+  haterKey: number | null;
+}
+
+/** A cat placed in its house and family. Relatives are given by `key`. */
+export interface Cat extends CatRecord {
+  status: CatStatus;
+  /** Room id, or an empty string when not in the house. */
+  room: string;
+  age: number | null;
+  parents: readonly [number | null, number | null];
+  children: readonly number[];
+  /** 0 for a stray, otherwise one more than the later parent. */
+  generation: number;
+  /** Coefficient of inbreeding: 0.25 for a child of full siblings. */
+  inbreeding: number;
+  canAdventure: boolean;
+}

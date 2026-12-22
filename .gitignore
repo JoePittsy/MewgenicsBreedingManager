@@ -70,3 +70,6 @@ src/CatAssets/DefinedShapes/*.png
 # SQLite WAL/SHM sidecars from swf_database at runtime
 *.db-shm
 *.db-wal
+
+# Web app
+web/node_modules/
