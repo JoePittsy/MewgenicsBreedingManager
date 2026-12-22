@@ -3,7 +3,7 @@ import type { SortValue } from '../../core/cats/sorting';
 import type { Tone } from '../shared/tones';
 import type { Row, RowContext } from './row';
 
-/** A column of any table with a cat on each row. */
+/** A column of a `Grid`. */
 export interface GridColumn<Item, Context> {
   id: string;
   /** Full name, used in menus, in exports and as the heading's tooltip. */

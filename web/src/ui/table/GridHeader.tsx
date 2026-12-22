@@ -1,5 +1,5 @@
 import { type SortRule, withClickedColumn } from '../../core/cats/sorting';
-import styles from './CatGrid.module.css';
+import styles from './Grid.module.css';
 import type { GridColumn } from './column';
 
 type HeadingColumn = Pick<GridColumn<never, never>, 'id' | 'name' | 'heading' | 'isCentred' | 'startDescending'>;

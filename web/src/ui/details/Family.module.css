@@ -12,11 +12,6 @@
   font-weight: 400;
 }
 
-.relatives ul {
-  display: flex;
-  flex-wrap: wrap;
-}
-
 .stray {
   margin-top: 6px;
   color: var(--t2);

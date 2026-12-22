@@ -3,24 +3,22 @@ import type { GoalId } from '../../core/planning/goals';
 import type { Cat } from '../../core/model/cat';
 import { describeTraitKey, ratedTraitsOf } from '../../core/scoring/catTraits';
 import { setWish, useGoals } from '../../state/goals';
-import { selectCats } from '../../state/viewStore';
 import { useCats } from '../../state/visibleCats';
 import { Button } from '../shared/Button';
+import { CatLink } from '../shared/CatLink';
 import styles from './WishTable.module.css';
 import { WishSelect } from './WishSelect';
 
 /** More names would push the pairs off the page. */
-const MOST_NAMES = 6;
+const MOST_NAMES = 4;
 
 function Carriers({ cats }: { cats: readonly Cat[] }) {
   if (cats.length === 0) return <span data-tone="warn">No cat has it</span>;
   const others = cats.length - MOST_NAMES;
   return (
     <>
-      {cats.slice(0, MOST_NAMES).map(({ key, name }) => (
-        <button key={key} type="button" onClick={() => selectCats([key])}>
-          {name}
-        </button>
+      {cats.slice(0, MOST_NAMES).map((cat) => (
+        <CatLink key={cat.key} cat={cat} size={30} />
       ))}
       {others > 0 && <span>and {others} more</span>}
     </>
@@ -42,7 +40,7 @@ function WishRow({ goalId, traitKey, carriers }: WishRowProps) {
       <span className={styles.carriers}>
         <Carriers cats={carriers} />
       </span>
-      <Button aria-label={`Remove ${name}`} onClick={() => setWish(goalId, traitKey, 0)}>
+      <Button isSmall aria-label={`Remove ${name}`} onClick={() => setWish(goalId, traitKey, 0)}>
         Remove
       </Button>
     </li>

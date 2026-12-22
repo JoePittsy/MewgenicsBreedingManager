@@ -129,7 +129,7 @@
   white-space: normal;
 }
 
-.scroller[data-small] .long {
+.grid[data-small] .long {
   -webkit-line-clamp: 1;
 }
 
@@ -176,6 +176,8 @@
 }
 
 .empty {
+  max-width: 60ch;
+  margin: auto;
   padding: 48px 24px;
   color: var(--t2);
   text-align: center;

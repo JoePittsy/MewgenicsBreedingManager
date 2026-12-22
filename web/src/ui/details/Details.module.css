@@ -179,6 +179,18 @@
   text-transform: uppercase;
 }
 
+.note {
+  padding: 12px 14px;
+  border: 2px solid var(--warn);
+  border-radius: var(--radius-cut);
+  background: var(--n1);
+}
+
+.room {
+  display: grid;
+  gap: 6px;
+}
+
 @media (width < 1000px) {
   .drawer {
     position: absolute;

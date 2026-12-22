@@ -1,27 +1,14 @@
 import type { Cat } from '../../core/model/cat';
-import { useSaveStore } from '../../state/saveStore';
-import { CatLink } from '../shared/CatLink';
+import { CatLinks, useCatsByKey } from '../shared/CatLinks';
 import styles from './Family.module.css';
 
-interface RelativesProps {
-  title: string;
-  keys: readonly (number | null | undefined)[];
-}
-
-function Relatives({ title, keys }: RelativesProps) {
-  const catsByKey = useSaveStore((state) => state.open?.catsByKey);
-  const cats = [...new Set(keys)].map((key) => catsByKey?.get(key ?? -1)).filter((cat) => cat !== undefined);
-  if (cats.length === 0) return null;
+function Relatives({ title, keys }: { title: string; keys: readonly (number | null | undefined)[] }) {
+  const known = [...new Set(keys)].filter((key) => typeof key === 'number');
+  if (useCatsByKey(known).length === 0) return null;
   return (
     <div className={styles.relatives}>
       <h4>{title}</h4>
-      <ul>
-        {cats.map((cat) => (
-          <li key={cat.key}>
-            <CatLink cat={cat} />
-          </li>
-        ))}
-      </ul>
+      <CatLinks keys={known} />
     </div>
   );
 }

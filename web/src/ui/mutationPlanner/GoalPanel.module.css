@@ -1,27 +1,30 @@
 .stats {
-  display: flex;
-  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .stats button {
-  flex: 1;
-  height: 24px;
-  margin-left: -1px;
+  height: 40px;
   padding: 0;
-  border: 1px solid var(--n5);
-  background: var(--n3);
-  color: var(--t2);
-  font-size: var(--size-sm);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--n1);
 }
 
 .stats button:hover {
   background: var(--n4);
-  color: var(--t0);
 }
 
-.stats [aria-pressed='true'] {
-  position: relative;
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--t0);
+.stats img {
+  opacity: 0.55;
+}
+
+.stats button[aria-pressed='true'] {
+  background: var(--accent);
+}
+
+.stats [aria-pressed='true'] img {
+  opacity: 1;
 }

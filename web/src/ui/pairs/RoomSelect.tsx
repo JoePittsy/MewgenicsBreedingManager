@@ -2,31 +2,32 @@ import { roomName } from '../../core/cats/labels';
 import { isRoomId } from '../../core/model/rooms';
 import { useBreedingConditions, useRoomSummaries } from '../../state/breedingRoom';
 import { changeSetting, useSettingsStore } from '../../state/settingsStore';
-import inputs from '../shared/Input.module.css';
+import { Select } from '../shared/Select';
+
+const BEST = 'best';
 
 /** Chooses the room whose stimulation and comfort are used to work out kittens. */
 export function RoomSelect() {
-  const rooms = useRoomSummaries();
+  const rooms = useRoomSummaries().map(({ room }) => room);
   const chosen = useSettingsStore((state) => state.breedingRoom);
+  const options = { [BEST]: 'Most stimulating', ...Object.fromEntries(rooms.map((room) => [room, roomName(room)])) };
+  return (
+    <Select<string>
+      label="Room"
+      options={options}
+      value={chosen && rooms.includes(chosen) ? chosen : BEST}
+      onChange={(room) => changeSetting('breedingRoom', isRoomId(room) ? room : null)}
+    />
+  );
+}
+
+/** What the chosen room does for a pair. */
+export function RoomEffect() {
   const { stimulation, comfort } = useBreedingConditions();
   return (
-    <label title="Stimulation decides what kittens inherit, and comfort how often cats breed. Comfort is for an uncrowded room">
-      Room{' '}
-      <select
-        className={inputs.input}
-        value={rooms.some(({ room }) => room === chosen) ? (chosen ?? '') : ''}
-        onChange={({ target }) => changeSetting('breedingRoom', isRoomId(target.value) ? target.value : null)}
-      >
-        <option value="">Most stimulating</option>
-        {rooms.map(({ room }) => (
-          <option key={room} value={room}>
-            {roomName(room)}
-          </option>
-        ))}
-      </select>{' '}
-      <span data-tone="quiet">
-        Stimulation {stimulation}, comfort {comfort}
-      </span>
-    </label>
+    <p data-tone="quiet">
+      Stimulation of {stimulation} decides what kittens inherit, and comfort of {comfort} how often cats breed. The comfort
+      is for an uncrowded room.
+    </p>
   );
 }

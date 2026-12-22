@@ -1,6 +1,5 @@
 import { type CSSProperties, memo } from 'react';
-import type { Cat } from '../../core/model/cat';
-import styles from './CatGrid.module.css';
+import styles from './Grid.module.css';
 import type { GridColumn } from './column';
 
 interface GridRowProps<Item, Context> {
@@ -28,7 +27,7 @@ function Cell<Item, Context>({ column, item, context }: CellProps<Item, Context>
   const text = column.text?.(item, context) ?? column.sortValue(item, context) ?? '';
   if (column.isLong) {
     return (
-      <td title={String(text)}>
+      <td title={String(text)} data-tone={column.tone?.(item, context)}>
         <span className={styles.long}>{text}</span>
       </td>
     );
@@ -40,10 +39,10 @@ function Cell<Item, Context>({ column, item, context }: CellProps<Item, Context>
   );
 }
 
-function GridRowView<Item extends { cat: Cat }, Context>(props: GridRowProps<Item, Context>) {
+function GridRowView<Item extends object, Context>(props: GridRowProps<Item, Context>) {
   const { item, index, columns, context, isSelected } = props;
   return (
-    <tr className={styles.row} aria-rowindex={index + 2} aria-selected={isSelected} data-key={item.cat.key}>
+    <tr className={styles.row} aria-rowindex={index + 2} aria-selected={isSelected} data-row={index}>
       {columns.map((column) => (
         <Cell key={column.id} column={column} item={item} context={context} />
       ))}

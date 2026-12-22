@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { PairOrder } from '../core/breeding/findPairs';
+import type { SortRule } from '../core/cats/sorting';
 import { selectCats, useViewStore } from './viewStore';
 
 /** `couples` lists the cats that are in love. */
@@ -15,6 +16,8 @@ interface PairsState {
   maxRisk: number;
   /** Leave out cats that love a cat other than their partner. */
   hidesTaken: boolean;
+  /** Columns to sort by instead, if the player clicked their headings. */
+  sort: readonly SortRule[];
 }
 
 export const usePairsStore = create<PairsState>(() => ({
@@ -23,11 +26,12 @@ export const usePairsStore = create<PairsState>(() => ({
   search: '',
   maxRisk: 1,
   hidesTaken: false,
+  sort: [],
 }));
 
 /** Opens the Breeding pairs page with every partner for one cat. */
 export function findPartners(key: number): void {
-  usePairsStore.setState(({ view }) => ({ focusKey: key, search: '', view: view === 'couples' ? 'best' : view }));
+  usePairsStore.setState(({ view }) => ({ focusKey: key, search: '', sort: [], view: view === 'couples' ? 'best' : view }));
   useViewStore.setState({ page: 'pairs' });
   selectCats([key]);
 }

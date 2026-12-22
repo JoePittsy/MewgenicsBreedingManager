@@ -1,13 +1,15 @@
+import type { ReactNode } from 'react';
 import { STATS } from '../../core/model/stats';
-import type { SevensPlan } from '../../core/planning/sevens/planSevens';
+import type { BreedingLine, SevensPlan } from '../../core/planning/sevens/planSevens';
 import { usePlannerStore } from '../../state/plannerStore';
 import { useSevensPlan } from '../../state/sevensPlan';
 import { RiskSelect } from '../pairs/RiskSelect';
 import { RoomSelect } from '../pairs/RoomSelect';
-import { CatNames } from '../shared/CatNames';
+import { CatLinks } from '../shared/CatLinks';
 import layout from '../shared/Page.module.css';
-import toolbar from '../toolbar/Toolbar.module.css';
-import { LineSection } from './LineSection';
+import styles from './PerfectPlanner.module.css';
+import { StepCard } from './StepCard';
+import cards from './StepCard.module.css';
 
 /** Why the lines fall short of a 7 in every stat, or null when they don't. */
 function describeShortfall({ missing, lines }: SevensPlan): string | null {
@@ -19,47 +21,88 @@ function describeShortfall({ missing, lines }: SevensPlan): string | null {
   return reason || null;
 }
 
-function Plan({ plan }: { plan: SevensPlan }) {
+const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
+
+function describeSteps(count: number): string {
+  if (count === 1) return 'One pairing is all it takes.';
+  return `${NUMBERS[count] ?? count} pairings, one after another. The plan changes by itself as kittens are born.`;
+}
+
+function describeResult({ reaches, nights }: BreedingLine): string {
+  const result = reaches.length === STATS.length ? 'A perfect cat' : `A cat with ${reaches.length} stats at 7`;
+  return `${result} in about ${Math.round(nights)} nights`;
+}
+
+/** One way to breed a perfect cat, with its steps in order. */
+function Line({ line, isFirst, children }: { line: BreedingLine; isFirst: boolean; children?: ReactNode }) {
+  const title = describeResult(line);
+  return (
+    <section aria-label={title}>
+      <header className={styles.head}>
+        <div>
+          {isFirst ? <h1>{title}</h1> : <h2>{title}, with other cats</h2>}
+          <p data-tone="quiet">{describeSteps(line.steps.length)}</p>
+        </div>
+        {children}
+      </header>
+      <ol className={cards.steps}>
+        {line.steps.map((step, i) => (
+          <StepCard key={i} step={step} number={i + 1} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function PlanSettings({ isWorking }: { isWorking: boolean }) {
+  const maxRisk = usePlannerStore((state) => state.maxRisk);
+  return (
+    <div className={styles.settings}>
+      <span role="status" data-tone="quiet">
+        {isWorking && 'Updating the plan'}
+      </span>
+      <RoomSelect />
+      <RiskSelect value={maxRisk} onChange={(limit) => usePlannerStore.setState({ maxRisk: limit })} />
+    </div>
+  );
+}
+
+function Plan({ plan, isWorking }: { plan: SevensPlan; isWorking: boolean }) {
   const { perfect, lines } = plan;
   const shortfall = describeShortfall(plan);
+  const settings = <PlanSettings isWorking={isWorking} />;
   return (
-    <div className={layout.page}>
-      <p className={layout.hint}>
-        The fastest ways to breed a cat with 7 in every stat. No cat is in two lines, which keeps their kittens less
-        related. The plan updates as kittens are born.
-      </p>
+    <>
+      {lines.length === 0 && (
+        <header className={styles.head}>
+          <h1>No way to a perfect cat yet</h1>
+          {settings}
+        </header>
+      )}
       {shortfall !== null && <p data-tone="warn">{shortfall}</p>}
+      {lines.map((line, i) => (
+        <Line key={i} line={line} isFirst={i === 0}>
+          {i === 0 && settings}
+        </Line>
+      ))}
       {perfect.length > 0 && (
         <section aria-label="Perfect cats">
           <h2>Already perfect</h2>
-          <CatNames cats={perfect} />
+          <CatLinks keys={perfect} />
         </section>
       )}
-      {lines.map((line, i) => (
-        <LineSection key={i} line={line} number={i + 1} />
-      ))}
-    </div>
+    </>
   );
 }
 
 /** Works out who to breed, and in what order, to get cats with 7 in every stat. */
 export function PerfectPlanner() {
   const { plan, isWorking, problem } = useSevensPlan();
-  const maxRisk = usePlannerStore((state) => state.maxRisk);
   return (
-    <div className={layout.column}>
-      <header className={toolbar.toolbar}>
-        <h2>Perfect 7 planner</h2>
-        <span className={toolbar.count} role="status">
-          {isWorking ? 'Working out who to breed' : plan && `${plan.perfect.length} perfect cats`}
-        </span>
-        <RoomSelect />
-        <RiskSelect value={maxRisk} onChange={(limit) => usePlannerStore.setState({ maxRisk: limit })} />
-      </header>
-      <div className={layout.scroller}>
-        {problem !== null && <p className={layout.empty}>The plan could not be worked out: {problem}</p>}
-        {plan && <Plan plan={plan} />}
-      </div>
+    <div className={`${layout.page} ${styles.page}`} aria-busy={isWorking}>
+      {problem !== null && <p className={layout.empty}>The plan could not be worked out: {problem}</p>}
+      {plan && <Plan plan={plan} isWorking={isWorking} />}
+      {!plan && isWorking && <p className={layout.empty}>Working out who to breed</p>}
     </div>
   );
 }

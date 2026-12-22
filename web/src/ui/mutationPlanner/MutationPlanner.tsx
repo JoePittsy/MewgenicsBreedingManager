@@ -1,17 +1,21 @@
-import { useDeferredValue, useMemo } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
+import type { SortRule } from '../../core/cats/sorting';
 import { familyOf } from '../../core/family/family';
 import { findGoalPairs, type GoalPair } from '../../core/planning/goalPairs';
-import type { Goal } from '../../core/planning/goals';
+import type { Goal, GoalId } from '../../core/planning/goals';
 import { useBreedingMarks } from '../../state/breedingMarks';
 import { useBreedingConditions } from '../../state/breedingRoom';
 import { useGoals } from '../../state/goals';
 import { usePlannerStore } from '../../state/plannerStore';
 import { useCats } from '../../state/visibleCats';
+import { makePairContext } from '../pairs/pairColumns';
+import { catsOfPair, PairGrid } from '../pairs/PairGrid';
 import { RiskSelect } from '../pairs/RiskSelect';
 import { RoomSelect } from '../pairs/RoomSelect';
 import layout from '../shared/Page.module.css';
+import { Segments } from '../shared/Segments';
 import toolbar from '../toolbar/Toolbar.module.css';
-import { GoalPairTable } from './GoalPairTable';
+import { goalPairColumns } from './goalPairColumns';
 import { GoalPanel } from './GoalPanel';
 import { GOAL_NAMES } from './wishNames';
 import { WishTable } from './WishTable';
@@ -40,32 +44,68 @@ function describeCount(pairs: readonly GoalPair[], { wishes }: Goal): string {
   return wanted.length > 1 ? `${count}, ${complete.toLocaleString()} can pass on all you want` : count;
 }
 
+const GOAL_OPTIONS = (Object.entries(GOAL_NAMES) as [GoalId, string][]).map(([id, name]) => ({ id, name }));
+
+function GoalToolbar({ count }: { count: string }) {
+  const { goalId, maxRisk } = usePlannerStore();
+  return (
+    <div className={toolbar.toolbar}>
+      <Segments
+        label="Kind of kitten"
+        options={GOAL_OPTIONS}
+        value={goalId}
+        onChange={(id) => usePlannerStore.setState({ goalId: id })}
+      />
+      <RiskSelect value={maxRisk} onChange={(limit) => usePlannerStore.setState({ maxRisk: limit })} />
+      <RoomSelect />
+      <span className={toolbar.count} role="status">
+        {count}
+      </span>
+    </div>
+  );
+}
+
+function GoalPairs({ goal, pairs }: { goal: Goal; pairs: readonly GoalPair[] }) {
+  const conditions = useBreedingConditions();
+  const marks = useBreedingMarks();
+  const [sort, setSort] = useState<readonly SortRule[]>([]);
+  const context = useMemo(
+    () => ({ ...makePairContext(conditions, marks), wishes: goal.wishes }),
+    [conditions, marks, goal.wishes],
+  );
+  const columns = useMemo(() => goalPairColumns(goal.wishes), [goal.wishes]);
+  return (
+    <PairGrid
+      label="Pairs"
+      items={pairs}
+      columns={columns}
+      context={context}
+      catsOf={catsOfPair}
+      sort={sort}
+      onSort={setSort}
+      emptyText={
+        isEmpty(goal)
+          ? 'Pick the traits or stats you want on the left to see which pairs can pass them on.'
+          : 'No pair can pass on what you want. Try allowing more risk.'
+      }
+    />
+  );
+}
+
 /** Finds the pairs most likely to pass on the traits the player wants. */
 export function MutationPlanner() {
-  const { goalId, maxRisk } = usePlannerStore();
+  const goalId = usePlannerStore((state) => state.goalId);
   // The settings answer at once, and the pairs follow as soon as they are worked out.
   const goal = useDeferredValue(useGoals()[goalId]);
   const pairs = useGoalPairs(goal);
   return (
     <div className={layout.columns}>
-      <GoalPanel />
+      <GoalPanel goalId={goalId} />
       <div className={layout.column}>
-        <header className={toolbar.toolbar}>
-          <h2>{GOAL_NAMES[goalId]} pairs</h2>
-          <span className={toolbar.count}>{describeCount(pairs, goal)}</span>
-          <RoomSelect />
-          <RiskSelect value={maxRisk} onChange={(limit) => usePlannerStore.setState({ maxRisk: limit })} />
-        </header>
+        <GoalToolbar count={describeCount(pairs, goal)} />
         <WishTable goalId={goalId} />
-        <div className={layout.scroller}>
-          {pairs.length > 0 && <GoalPairTable pairs={pairs} wishes={goal.wishes} />}
-          {pairs.length === 0 && (
-            <p className={layout.empty}>
-              {isEmpty(goal)
-                ? 'Pick the traits or stats you want on the left to see which pairs can pass them on.'
-                : 'No pair can pass on what you want. Try allowing more risk.'}
-            </p>
-          )}
+        <div className={layout.framed}>
+          <GoalPairs goal={goal} pairs={pairs} />
         </div>
       </div>
     </div>

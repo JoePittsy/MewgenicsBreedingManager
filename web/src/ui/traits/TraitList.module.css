@@ -1,8 +1,9 @@
 .tools {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px;
   align-items: center;
+  gap: 8px;
+  margin: 8px 0;
 }
 
 .tools input {
@@ -15,28 +16,29 @@
   align-items: center;
   justify-content: space-between;
   gap: 2px 8px;
-  padding: 6px 0;
-  border-top: 1px solid var(--n3);
+  padding: 10px 0;
+  border-top: 1px solid var(--n4);
   color: var(--t2);
-  font-size: var(--size-sm);
 
   /* Rows out of view are not laid out, as there can be well over a hundred. */
-  contain-intrinsic-height: auto 56px;
+  contain-intrinsic-height: auto 74px;
   content-visibility: auto;
 }
 
 .traits b {
   margin-right: 4px;
-  color: var(--t0);
-  font-size: var(--size-md);
-  font-weight: 400;
 }
 
 .traits p {
   width: 100%;
+  font-size: var(--size-sm);
+}
+
+.traits select {
+  height: var(--control-small);
+  font-size: var(--size-sm);
 }
 
 .hint {
   color: var(--t2);
-  font-size: var(--size-sm);
 }

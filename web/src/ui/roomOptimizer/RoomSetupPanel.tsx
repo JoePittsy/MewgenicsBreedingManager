@@ -6,7 +6,6 @@ import { Button } from '../shared/Button';
 import { Checkbox } from '../shared/Checkbox';
 import { NumberField } from '../shared/NumberField';
 import { Select } from '../shared/Select';
-import fields from '../shared/Select.module.css';
 import panel from '../shared/TabbedPanel.module.css';
 import { RoomChoices } from './RoomChoices';
 import { AIM_NAMES } from './roomUseNames';
@@ -21,10 +20,7 @@ export function RoomSetupPanel() {
         <Button onClick={() => showPage('mutationPlanner')}>Edit breeding goals</Button>
         <h3>Kittens</h3>
         <Select label="Go for" options={AIM_NAMES} value={aim} onChange={(next) => changeRoomSetup({ aim: next })} />
-        <label className={fields.field}>
-          <span>Risk to allow</span>
-          <RiskSelect value={maxRisk} onChange={(limit) => changeRoomSetup({ maxRisk: limit })} />
-        </label>
+        <RiskSelect value={maxRisk} onChange={(limit) => changeRoomSetup({ maxRisk: limit })} />
         <NumberField
           label="Lowest stat total to breed"
           hint="Cats with a lower total at birth are kept from breeding"

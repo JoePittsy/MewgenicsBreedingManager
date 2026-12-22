@@ -1,12 +1,11 @@
-import type { GoalId } from '../../core/planning/goals';
 import { STATS } from '../../core/model/stats';
+import type { GoalId } from '../../core/planning/goals';
 import { toggled } from '../../core/toggled';
 import { changeGoal, useGoals } from '../../state/goals';
-import { usePlannerStore } from '../../state/plannerStore';
-import { TabbedPanel } from '../shared/TabbedPanel';
+import { StatIcon } from '../shared/StatIcon';
+import panel from '../shared/TabbedPanel.module.css';
 import { TraitList } from '../traits/TraitList';
 import styles from './GoalPanel.module.css';
-import { GOAL_NAMES } from './wishNames';
 import { WishSelect } from './WishSelect';
 
 function StatToggles({ goalId }: { goalId: GoalId }) {
@@ -22,7 +21,7 @@ function StatToggles({ goalId }: { goalId: GoalId }) {
             aria-pressed={stats.includes(stat)}
             onClick={() => changeGoal(goalId, { stats: toggled(stats, stat) })}
           >
-            {stat}
+            <StatIcon stat={stat} />
           </button>
         ))}
       </div>
@@ -30,24 +29,20 @@ function StatToggles({ goalId }: { goalId: GoalId }) {
   );
 }
 
-/** What the player wants from each kind of kitten. The Room optimizer uses the same goals. */
-export function GoalPanel() {
-  const goalId = usePlannerStore((state) => state.goalId);
+/** What the player wants from a kind of kitten. The rooms are planned by the same goals. */
+export function GoalPanel({ goalId }: { goalId: GoalId }) {
   const { wishes } = useGoals()[goalId];
   return (
-    <TabbedPanel
-      label="Breeding goals"
-      tabs={GOAL_NAMES}
-      current={goalId}
-      onChange={(id) => usePlannerStore.setState({ goalId: id })}
-    >
-      <StatToggles goalId={goalId} />
-      <section>
-        <h3>Traits</h3>
-        <TraitList isDone={({ key }) => key in wishes}>
-          {(trait) => <WishSelect goalId={goalId} trait={trait} />}
-        </TraitList>
-      </section>
-    </TabbedPanel>
+    <aside className={panel.panel} aria-label="Breeding goals">
+      <div className={panel.content}>
+        <StatToggles goalId={goalId} />
+        <section>
+          <h3>Traits</h3>
+          <TraitList isDone={({ key }) => key in wishes}>
+            {(trait) => <WishSelect goalId={goalId} trait={trait} />}
+          </TraitList>
+        </section>
+      </div>
+    </aside>
   );
 }

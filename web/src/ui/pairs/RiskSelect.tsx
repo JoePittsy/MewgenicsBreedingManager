@@ -1,6 +1,9 @@
-import inputs from '../shared/Input.module.css';
+import { Select } from '../shared/Select';
 
 const LIMITS = [1, 0.5, 0.2, 0.1, 0.05];
+const nameOf = (limit: number) => (limit === 1 ? 'Any' : `Up to ${limit * 100}%`);
+/** Named after what they say, as plain numbers would not keep their order. */
+const OPTIONS = Object.fromEntries(LIMITS.map((limit) => [nameOf(limit), nameOf(limit)]));
 
 interface RiskSelectProps {
   /** Highest risk to allow, from 0 to 1. */
@@ -10,18 +13,6 @@ interface RiskSelectProps {
 
 /** Chooses how likely a kitten may be to have a new disorder or birth defect. */
 export function RiskSelect({ value, onChange }: RiskSelectProps) {
-  return (
-    <select
-      className={inputs.input}
-      aria-label="Highest risk"
-      value={value}
-      onChange={({ target }) => onChange(Number(target.value))}
-    >
-      {LIMITS.map((limit) => (
-        <option key={limit} value={limit}>
-          {limit === 1 ? 'Any risk' : `Risk up to ${limit * 100}%`}
-        </option>
-      ))}
-    </select>
-  );
+  const choose = (name: string) => onChange(LIMITS.find((limit) => nameOf(limit) === name) ?? 1);
+  return <Select<string> label="Risk to allow" options={OPTIONS} value={nameOf(value)} onChange={choose} />;
 }

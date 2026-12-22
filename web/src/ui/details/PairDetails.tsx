@@ -10,7 +10,7 @@ import type { Cat } from '../../core/model/cat';
 import { useBreedingConditions } from '../../state/breedingRoom';
 import { useCats } from '../../state/visibleCats';
 import { MarkMenu } from '../marks/MarkMenu';
-import { RoomSelect } from '../pairs/RoomSelect';
+import { RoomEffect, RoomSelect } from '../pairs/RoomSelect';
 import { CatPicture } from '../shared/CatPicture';
 import { describeInbreeding, percent, riskTone } from '../shared/format';
 import styles from './Details.module.css';
@@ -26,13 +26,12 @@ function describeAncestors(family: Family, a: Cat, b: Cat): string {
   if (cats.length === 0) return 'They share no known ancestors.';
   const names = cats.slice(0, MOST_ANCESTORS).map(({ name }) => name);
   const others = cats.length - names.length;
-  return `They share ${names.join(', ')}${others > 0 ? ` and ${others} more` : ''}.`;
+  return `Shared ancestors: ${names.join(', ')}${others > 0 ? ` and ${others} more` : ''}.`;
 }
 
-/** Cats only breed when they sleep in the same room. */
 function describeRooms(a: Cat, b: Cat): string | null {
   if (a.status !== 'house' || b.status !== 'house' || a.room === b.room) return null;
-  return `They live apart: ${a.name} is in ${placeOf(a)} and ${b.name} in ${placeOf(b)}.`;
+  return `They live apart, and cats only breed in the same room. ${a.name} is in ${placeOf(a)} and ${b.name} in ${placeOf(b)}.`;
 }
 
 function Couple({ a, b, nightly }: { a: Cat; b: Cat; nightly: number }) {
@@ -47,7 +46,7 @@ function Couple({ a, b, nightly }: { a: Cat; b: Cat; nightly: number }) {
         {a.name} and {b.name}
       </h2>
       <p className={styles.verdict} data-tone={problem ? 'bad' : 'good'}>
-        {problem ? `${problem}.` : `They can have kittens, with a ${percent(nightly)} chance each night.`}
+        {problem ? `${problem}.` : `They can have kittens: ${percent(nightly)} chance a night`}
       </p>
     </header>
   );
@@ -60,6 +59,7 @@ export function PairDetails({ a, b }: { a: Cat; b: Cat }) {
   const { inbreeding, risk } = assessPair(a, b, { family, stimulation });
   const { disorder, defect } = birthRisk(inbreeding);
   const traits = inheritanceOf(a, b, stimulation, inbreeding);
+  const apart = describeRooms(a, b);
   const nightly = nightlyChance(a, b, comfort);
   const kitten = forecastStats(a, b, stimulation).map(({ expected }) => expected);
   const list = (title: string, heirlooms: Heirloom[], isBad = false) => (
@@ -87,16 +87,20 @@ export function PairDetails({ a, b }: { a: Cat; b: Cat }) {
           ['Inbred', describeInbreeding(inbreeding)],
         ]}
       />
+      {apart !== null && <p className={styles.note}>{apart}</p>}
       <p>
         <span data-tone={riskTone(risk)}>{percent(risk)} risk of a new disorder or birth defect.</span>{' '}
-        {describeAncestors(family, a, b)} {describeRooms(a, b)}
+        {describeAncestors(family, a, b)}
       </p>
-      <RoomSelect />
       {list('Abilities a kitten may inherit', traits.abilities)}
       {list('Passives', traits.passives)}
       {list('Mutations', traits.mutations)}
       {list('Disorders', traits.disorders, true)}
       {list('Birth defects', traits.defects, true)}
+      <div className={styles.room}>
+        <RoomSelect />
+        <RoomEffect />
+      </div>
     </>
   );
 }

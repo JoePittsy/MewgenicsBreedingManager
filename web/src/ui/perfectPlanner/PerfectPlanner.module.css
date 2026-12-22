@@ -1,0 +1,25 @@
+.page {
+  flex: 1;
+}
+
+.page section {
+  margin-top: 0;
+}
+
+.page section + section {
+  margin-top: 28px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}

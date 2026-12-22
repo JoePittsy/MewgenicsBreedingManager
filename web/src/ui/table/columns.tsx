@@ -1,11 +1,12 @@
 import { ageOf } from '../../core/cats/age';
 import { GENDER_NAMES, placeOf } from '../../core/cats/labels';
 import { STATS, sumStats } from '../../core/model/stats';
+import { Labels } from '../marks/Labels';
 import { StatIcon } from '../shared/StatIcon';
 import { STAT_NAMES } from '../shared/statNames';
 import { statTone } from '../shared/tones';
+import { CatCell } from './CatCell';
 import type { Column } from './column';
-import { NameCell } from './NameCell';
 import { shownStats } from './row';
 
 /** Always shown, and holds the sex, the age and the marks as well. */
@@ -15,7 +16,14 @@ export const NAME_COLUMN: Column = {
   heading: 'Cat',
   width: 282,
   sortValue: ({ cat }) => cat.name,
-  render: (row, context) => <NameCell row={row} context={context} />,
+  render: ({ cat, note }, { today, tags, smallRows }) => {
+    const age = ageOf(cat, today);
+    return (
+      <CatCell cat={cat} facts={[GENDER_NAMES[cat.gender], age === null ? '' : `age ${age}`]} isSmall={smallRows}>
+        <Labels note={note} tags={tags} />
+      </CatCell>
+    );
+  },
 };
 
 export const STAT_COLUMNS = STATS.map((stat, i): Column => {
