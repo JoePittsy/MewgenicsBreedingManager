@@ -26,3 +26,9 @@
 .field input:hover {
   background: var(--n3);
 }
+
+@media (width < 700px) {
+  .field {
+    min-height: 46px;
+  }
+}

@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: 22px;
   width: 400px;
-  padding: 24px 24px 32px;
+  padding: 24px var(--gutter) 32px;
   overflow-y: auto;
   border-left: var(--line);
   background: var(--n2);
@@ -198,5 +198,43 @@
     z-index: 6;
     width: min(400px, 100%);
     box-shadow: -10px 0 24px rgb(0 0 0 / 40%);
+  }
+}
+
+@media (width < 700px) {
+  .drawer {
+    position: fixed;
+    inset: 0;
+    gap: 18px;
+    width: auto;
+    padding: calc(14px + env(safe-area-inset-top)) var(--gutter) calc(28px + env(safe-area-inset-bottom));
+    border: 0;
+    box-shadow: none;
+    overscroll-behavior: contain;
+  }
+
+  /* Stays within reach however far down the details are scrolled, without taking up a line of its own. */
+  .close {
+    position: sticky;
+    top: 0;
+    right: auto;
+    z-index: 3;
+    flex: none;
+    align-self: end;
+    width: 44px;
+    height: 44px;
+    margin: 0 -6px -62px 0;
+    padding: 13px;
+    border: var(--line);
+    background: var(--n4);
+    color: var(--t0);
+  }
+
+  .who {
+    padding-right: 44px;
+  }
+
+  .actions > :first-child:not(details) {
+    flex: 1;
   }
 }

@@ -9,7 +9,14 @@ type CoupleColumn = GridColumn<Couple, null>;
 
 function catColumn(id: 'lover' | 'loved', name: string): CoupleColumn {
   const render = (cat: Cat) => <CatCell cat={cat} facts={[GENDER_NAMES[cat.gender], placeOf(cat)]} />;
-  return { id, name, width: 250, sortValue: (couple) => couple[id].name, render: (couple) => render(couple[id]) };
+  return {
+    id,
+    name,
+    width: 250,
+    phonePlace: id === 'lover' ? 'cat' : 'partner',
+    sortValue: (couple) => couple[id].name,
+    render: (couple) => render(couple[id]),
+  };
 }
 
 function describeHome({ lover, loved, livesTogether }: Couple): string {
@@ -24,6 +31,7 @@ export const COUPLE_COLUMNS: readonly CoupleColumn[] = [
     id: 'love',
     name: 'Love',
     width: 100,
+    phonePlace: 'under',
     sortValue: ({ isMutual }) => (isMutual ? 'Mutual' : 'One way'),
     tone: ({ isMutual }) => (isMutual ? 'good' : 'quiet'),
   },
@@ -31,6 +39,7 @@ export const COUPLE_COLUMNS: readonly CoupleColumn[] = [
     id: 'home',
     name: 'Home',
     width: 180,
+    phonePlace: 'note',
     sortValue: describeHome,
     tone: ({ loved, livesTogether }) => (loved.status === 'gone' || livesTogether ? 'quiet' : 'warn'),
   },

@@ -46,51 +46,53 @@ export function RoomTable({ save, chosen, onChoose }: RoomTableProps) {
   const storage = useMemo(() => summariseRoom('', save), [save]);
   const total = (field: (room: RoomSummary) => number) => rooms.reduce((sum, room) => sum + field(room), 0);
   return (
-    <table className={`${tables.table} ${tables.selectable}`}>
-      <thead>
-        <tr>
-          {['Room', 'Cats', 'Items', ...HOUSE_STATS.map((stat) => STAT_NAMES[stat]), 'Notes'].map((heading) => (
-            <th key={heading}>{heading}</th>
+    <div className={tables.wide}>
+      <table className={`${tables.table} ${tables.selectable}`}>
+        <thead>
+          <tr>
+            {['Room', 'Cats', 'Items', ...HOUSE_STATS.map((stat) => STAT_NAMES[stat]), 'Notes'].map((heading) => (
+              <th key={heading}>{heading}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr aria-selected={chosen === null} onClick={() => onChoose(null)}>
+            <td>
+              <button type="button" onClick={() => onChoose(null)}>
+                Whole house
+              </button>
+            </td>
+            <td>{total(({ cats }) => cats)}</td>
+            <td>{save.furniture.length}</td>
+            {HOUSE_STATS.map((stat) => (
+              <td key={stat}>{stat === 'appeal' && total(({ stats }) => stats.appeal)}</td>
+            ))}
+            <td />
+          </tr>
+          {rooms.map((summary) => (
+            <RoomRow
+              key={summary.room}
+              name={roomName(summary.room)}
+              summary={summary}
+              isChosen={chosen === summary.room}
+              onChoose={() => onChoose(summary.room)}
+            />
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        <tr aria-selected={chosen === null} onClick={() => onChoose(null)}>
-          <td>
-            <button type="button" onClick={() => onChoose(null)}>
-              Whole house
-            </button>
-          </td>
-          <td>{total(({ cats }) => cats)}</td>
-          <td>{save.furniture.length}</td>
-          {HOUSE_STATS.map((stat) => (
-            <td key={stat}>{stat === 'appeal' && total(({ stats }) => stats.appeal)}</td>
-          ))}
-          <td />
-        </tr>
-        {rooms.map((summary) => (
-          <RoomRow
-            key={summary.room}
-            name={roomName(summary.room)}
-            summary={summary}
-            isChosen={chosen === summary.room}
-            onChoose={() => onChoose(summary.room)}
-          />
-        ))}
-        <tr aria-selected={chosen === ''} onClick={() => onChoose('')}>
-          <td>
-            <button type="button" onClick={() => onChoose('')}>
-              Storage
-            </button>
-          </td>
-          <td />
-          <td>{storage.furniture}</td>
-          {HOUSE_STATS.map((stat) => (
-            <td key={stat} />
-          ))}
-          <td />
-        </tr>
-      </tbody>
-    </table>
+          <tr aria-selected={chosen === ''} onClick={() => onChoose('')}>
+            <td>
+              <button type="button" onClick={() => onChoose('')}>
+                Storage
+              </button>
+            </td>
+            <td />
+            <td>{storage.furniture}</td>
+            {HOUSE_STATS.map((stat) => (
+              <td key={stat} />
+            ))}
+            <td />
+          </tr>
+        </tbody>
+      </table>
+    </div>
   );
 }

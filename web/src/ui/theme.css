@@ -43,6 +43,8 @@
   --size-h3: 21px;
   --size-h2: 27px;
   --size-h1: 36px;
+  /* Space at the sides of the page. */
+  --gutter: 24px;
   /* Heights of buttons and boxes to type in. */
   --control: 40px;
   --control-small: 32px;
@@ -57,6 +59,21 @@
   scrollbar-color: var(--n5) transparent;
   font: var(--size-md) / 1.45 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+@media (width < 700px) {
+  :root {
+    --size-h2: 25px;
+    --size-h1: 31px;
+    --gutter: 16px;
+    --control: 44px;
+    --control-small: 38px;
+  }
+
+  /* The browser draws its own bar over the bottom of the page, below the tabs. */
+  :root:has(#root > div) {
+    background: var(--n0);
+  }
 }
 
 *,
@@ -83,6 +100,14 @@ ul {
   list-style: none;
 }
 
+html {
+  /* The page stays put when a list in it is pulled past its end. */
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 #root {
   height: 100dvh;
 }
@@ -97,6 +122,20 @@ select {
 button,
 summary {
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  /* iPhones zoom in on boxes with smaller text than this. */
+  input,
+  select {
+    font-size: 16px !important;
+  }
+
+  button:active,
+  summary:active {
+    opacity: 0.75;
+  }
 }
 
 b,

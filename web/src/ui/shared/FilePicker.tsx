@@ -5,14 +5,15 @@ interface FilePickerProps {
   label: string;
   /** File endings to offer, such as `.sav`. */
   accept: string;
+  look?: 'primary' | 'plain' | undefined;
   onPick(file: File): void;
 }
 
-export function FilePicker({ label, accept, onPick }: FilePickerProps) {
+export function FilePicker({ label, accept, look, onPick }: FilePickerProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <Button onClick={() => input.current?.click()}>
+      <Button look={look} onClick={() => input.current?.click()}>
         {label}
       </Button>
       <input

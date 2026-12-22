@@ -40,3 +40,10 @@
   overflow-y: auto;
   color: var(--t2);
 }
+
+@media (width < 700px) {
+  .party li,
+  .party dl {
+    gap: 12px;
+  }
+}

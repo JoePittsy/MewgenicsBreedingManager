@@ -23,3 +23,14 @@
   flex-wrap: wrap;
   gap: 8px 16px;
 }
+
+@media (width < 700px) {
+  .settings {
+    width: 100%;
+  }
+
+  .settings label {
+    justify-content: space-between;
+    width: 100%;
+  }
+}

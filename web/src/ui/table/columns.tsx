@@ -15,6 +15,7 @@ export const NAME_COLUMN: Column = {
   name: 'Name',
   heading: 'Cat',
   width: 282,
+  phonePlace: 'cat',
   sortValue: ({ cat }) => cat.name,
   render: ({ cat, note }, { today, tags, smallRows }) => {
     const age = ageOf(cat, today);
@@ -33,6 +34,7 @@ export const STAT_COLUMNS = STATS.map((stat, i): Column => {
     name: STAT_NAMES[stat],
     heading: <StatIcon stat={stat} />,
     width: 50,
+    phonePlace: 'stat',
     isCentred: true,
     startDescending: true,
     sortValue: valueOf,
@@ -45,6 +47,7 @@ export const TOTAL_COLUMN: Column = {
   name: 'Stat total',
   heading: 'Total',
   width: 66,
+  phonePlace: 'end',
   isCentred: true,
   isStrong: true,
   startDescending: true,
@@ -56,6 +59,7 @@ export const SCORE_COLUMN: Column = {
   id: 'score',
   name: 'Score',
   width: 70,
+  phonePlace: 'end',
   isCentred: true,
   isStrong: true,
   startDescending: true,

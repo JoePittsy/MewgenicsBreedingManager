@@ -1,4 +1,6 @@
 import type { Sheet } from '../../core/export/sheet';
+import { changeScoreView } from '../../state/scoreView';
+import { useIsPhone } from '../../state/screen';
 import { changeSetting, useSettingsStore } from '../../state/settingsStore';
 import type { ScoreView } from '../../storage/scoreView';
 import { Button } from '../shared/Button';
@@ -16,21 +18,17 @@ const MODES: readonly { id: ScoreView['mode']; name: string; hint: string }[] = 
 const CELLS: Record<ScoreView['cells'], string> = { points: 'Points', values: 'What they are for', both: 'Both' };
 const HEAT: Record<ScoreView['heat'], string> = { none: 'No colour', column: 'By column', row: 'By cat' };
 
-function changeView(change: Partial<ScoreView>): void {
-  changeSetting('scoreView', { ...useSettingsStore.getState().scoreView, ...change });
-}
-
 function ViewMenu({ view }: { view: ScoreView }) {
   const smallRows = useSettingsStore((state) => state.smallRows);
   return (
     <Menu label="View">
-      <Select label="Show" options={CELLS} value={view.cells} onChange={(cells) => changeView({ cells })} />
-      <Select label="Colour" options={HEAT} value={view.heat} onChange={(heat) => changeView({ heat })} />
+      <Select label="Show" options={CELLS} value={view.cells} onChange={(cells) => changeScoreView({ cells })} />
+      <Select label="Colour" options={HEAT} value={view.heat} onChange={(heat) => changeScoreView({ heat })} />
       <label>
         <input
           type="checkbox"
           checked={view.showsStats}
-          onChange={({ target }) => changeView({ showsStats: target.checked })}
+          onChange={({ target }) => changeScoreView({ showsStats: target.checked })}
         />
         Show stats
       </label>
@@ -44,22 +42,25 @@ function ViewMenu({ view }: { view: ScoreView }) {
 
 interface ScoringToolbarProps {
   count: number;
+  showsSetup: boolean;
+  onToggleSetup(): void;
   makeSheet(): Sheet;
 }
 
-export function ScoringToolbar({ count, makeSheet }: ScoringToolbarProps) {
+export function ScoringToolbar({ count, showsSetup, onToggleSetup, makeSheet }: ScoringToolbarProps) {
   const view = useSettingsStore((state) => state.scoreView);
+  const isPhone = useIsPhone(); // Its rows have no room for what the view menu is about.
   return (
     <div className={toolbar.toolbar}>
-      <Segments label="Kind of scoring" options={MODES} value={view.mode} onChange={(mode) => changeView({ mode })} />
+      <Segments label="Kind of scoring" options={MODES} value={view.mode} onChange={(mode) => changeScoreView({ mode })} />
       <ProfileMenu />
-      <Button pressed={view.showsSetup} onClick={() => changeView({ showsSetup: !view.showsSetup })}>
+      <Button pressed={showsSetup} onClick={onToggleSetup}>
         Setup
       </Button>
       <span className={toolbar.count} role="status">
         {count} cats
       </span>
-      <ViewMenu view={view} />
+      {!isPhone && <ViewMenu view={view} />}
       <ExportMenu name="Scores" makeSheet={makeSheet} />
     </div>
   );

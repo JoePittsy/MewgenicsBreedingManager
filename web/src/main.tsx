@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { keepForOffline } from './offline/register';
 import { followAddress } from './state/history';
 import { restoreLastSave } from './state/saveActions';
+import { isInstalled } from './state/screen';
 import { openSettings } from './state/settingsStore';
 import { App } from './ui/App';
 import './ui/theme.css';
@@ -18,3 +19,5 @@ createRoot(document.getElementById('root') as HTMLElement).render(
   </StrictMode>,
 );
 keepForOffline();
+// Browsers may otherwise clear pins, marks and tags to save space. Some would ask first, so this is only for the app.
+if (isInstalled()) void navigator.storage.persist();

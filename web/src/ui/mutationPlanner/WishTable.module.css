@@ -2,7 +2,7 @@
   display: grid;
   flex: none;
   max-height: 210px;
-  margin: 0 24px 16px;
+  margin: 0 var(--gutter) 16px;
   padding: 4px 14px;
   overflow-y: auto;
   border: var(--line);
@@ -34,4 +34,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 8px;
+}
+
+@media (width < 700px) {
+  .wishes {
+    max-height: 30dvh;
+    margin-bottom: 12px;
+  }
+
+  .wishes li {
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+  }
+
+  .carriers {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }

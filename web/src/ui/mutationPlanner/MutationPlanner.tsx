@@ -12,8 +12,12 @@ import { makePairContext } from '../pairs/pairColumns';
 import { catsOfPair, PairGrid } from '../pairs/PairGrid';
 import { RiskSelect } from '../pairs/RiskSelect';
 import { RoomSelect } from '../pairs/RoomSelect';
+import { useIsPhone } from '../../state/screen';
+import { Button } from '../shared/Button';
+import { Menu } from '../shared/Menu';
 import layout from '../shared/Page.module.css';
 import { Segments } from '../shared/Segments';
+import { SidePanel } from '../shared/SidePanel';
 import toolbar from '../toolbar/Toolbar.module.css';
 import { goalPairColumns } from './goalPairColumns';
 import { GoalPanel } from './GoalPanel';
@@ -46,8 +50,19 @@ function describeCount(pairs: readonly GoalPair[], { wishes }: Goal): string {
 
 const GOAL_OPTIONS = (Object.entries(GOAL_NAMES) as [GoalId, string][]).map(([id, name]) => ({ id, name }));
 
-function GoalToolbar({ count }: { count: string }) {
-  const { goalId, maxRisk } = usePlannerStore();
+function Limits() {
+  const maxRisk = usePlannerStore((state) => state.maxRisk);
+  return (
+    <>
+      <RiskSelect value={maxRisk} onChange={(limit) => usePlannerStore.setState({ maxRisk: limit })} />
+      <RoomSelect />
+    </>
+  );
+}
+
+function GoalToolbar({ count, onChooseTraits }: { count: string; onChooseTraits(): void }) {
+  const goalId = usePlannerStore((state) => state.goalId);
+  const isPhone = useIsPhone();
   return (
     <div className={toolbar.toolbar}>
       <Segments
@@ -56,8 +71,18 @@ function GoalToolbar({ count }: { count: string }) {
         value={goalId}
         onChange={(id) => usePlannerStore.setState({ goalId: id })}
       />
-      <RiskSelect value={maxRisk} onChange={(limit) => usePlannerStore.setState({ maxRisk: limit })} />
-      <RoomSelect />
+      {isPhone ? (
+        <>
+          <Button look="primary" onClick={onChooseTraits}>
+            Choose traits
+          </Button>
+          <Menu label="Options">
+            <Limits />
+          </Menu>
+        </>
+      ) : (
+        <Limits />
+      )}
       <span className={toolbar.count} role="status">
         {count}
       </span>
@@ -85,7 +110,7 @@ function GoalPairs({ goal, pairs }: { goal: Goal; pairs: readonly GoalPair[] }) 
       onSort={setSort}
       emptyText={
         isEmpty(goal)
-          ? 'Pick the traits or stats you want on the left to see which pairs can pass them on.'
+          ? 'Choose the traits or stats you want, to see which pairs can pass them on.'
           : 'No pair can pass on what you want. Try allowing more risk.'
       }
     />
@@ -98,11 +123,14 @@ export function MutationPlanner() {
   // The settings answer at once, and the pairs follow as soon as they are worked out.
   const goal = useDeferredValue(useGoals()[goalId]);
   const pairs = useGoalPairs(goal);
+  const [isChoosing, setIsChoosing] = useState(false);
   return (
     <div className={layout.columns}>
-      <GoalPanel goalId={goalId} />
+      <SidePanel isOpen={isChoosing} closeLabel="Show the pairs" onClose={() => setIsChoosing(false)}>
+        <GoalPanel goalId={goalId} />
+      </SidePanel>
       <div className={layout.column}>
-        <GoalToolbar count={describeCount(pairs, goal)} />
+        <GoalToolbar count={describeCount(pairs, goal)} onChooseTraits={() => setIsChoosing(true)} />
         <WishTable goalId={goalId} />
         <div className={layout.framed}>
           <GoalPairs goal={goal} pairs={pairs} />

@@ -75,19 +75,13 @@ export function useRows(context: RowContext): readonly Row[] {
   }, [cats, notes, sort, context]);
 }
 
-/** The columns the player chose. Fight Club always shows the class. */
+/** The columns the player chose, and the one the list is sorted by. Fight Club always shows the class. */
 export function useShownColumns(): readonly Column[] {
   const isFightClub = useIsFightClub();
   const chosen = useSettingsStore((state) => state.columns);
-  const showsScores = useShowsScores();
+  const sortedBy = useViewStore((state) => state.sort[0]?.column);
   return useMemo(() => {
-    const isShown = ({ id }: Column) => chosen.includes(id) || (isFightClub && id === 'className');
-    return [
-      NAME_COLUMN,
-      ...STAT_COLUMNS,
-      TOTAL_COLUMN,
-      ...(showsScores ? [SCORE_COLUMN] : []),
-      ...[ROOM_COLUMN, ...TRAIT_COLUMNS].filter(isShown),
-    ];
-  }, [isFightClub, chosen, showsScores]);
+    const isShown = ({ id }: Column) => id === sortedBy || chosen.includes(id) || (isFightClub && id === 'className');
+    return [NAME_COLUMN, ...STAT_COLUMNS, TOTAL_COLUMN, ...[SCORE_COLUMN, ROOM_COLUMN, ...TRAIT_COLUMNS].filter(isShown)];
+  }, [isFightClub, chosen, sortedBy]);
 }

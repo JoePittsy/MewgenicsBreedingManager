@@ -89,6 +89,11 @@
   color: var(--t0);
 }
 
+/* Around a table that may be wider than the page. Its first column stays in view. */
+.wide {
+  overflow-x: auto;
+}
+
 /* Fills a scrolling area, with the headings always in view. */
 .list {
   margin: 0;
@@ -105,4 +110,34 @@
 
 .list td:last-child {
   white-space: nowrap;
+}
+
+@media (width < 700px) {
+  .wide {
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .wide tbody tr {
+    background: var(--n2);
+  }
+
+  .wide th:first-child,
+  .wide td:first-child {
+    position: sticky;
+    left: calc(-1 * var(--gutter));
+    max-width: 44vw;
+    overflow: hidden;
+    background: inherit;
+    text-overflow: ellipsis;
+  }
+
+  .wide th:first-child {
+    background: var(--n2);
+  }
+
+  .wide td:last-child:not(:empty) {
+    min-width: 220px;
+  }
 }

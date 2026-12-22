@@ -52,6 +52,7 @@ const NAME: ScoreColumn = {
   name: 'Name',
   heading: 'Cat',
   width: 250,
+  phonePlace: 'cat',
   sortValue: ({ cat }) => cat.name,
   render: ({ cat }, { smallRows }) => (
     <CatCell cat={cat} facts={[GENDER_NAMES[cat.gender], placeOf(cat)]} isSmall={smallRows} />
@@ -68,6 +69,7 @@ const TOTAL: ScoreColumn = {
   id: 'score',
   name: 'Score',
   width: 70,
+  phonePlace: 'end',
   isCentred: true,
   isStrong: true,
   startDescending: true,
@@ -83,6 +85,7 @@ function statColumns(basis: StatBasis): ScoreColumn[] {
     name: STAT_NAMES[stat],
     heading: <StatIcon stat={stat} />,
     width: 50,
+    phonePlace: 'stat',
     isCentred: true,
     startDescending: true,
     sortValue: (score) => read(score, i),
@@ -117,7 +120,7 @@ function findingColumn([id, name, valueWidth, unit = '']: FindingSpec, cells: Sc
 export const SCORE_COLUMN = TOTAL.id;
 
 /** The columns for the kind of scoring in use. Those that make no difference to anyone are left out. */
-export function listColumns(profile: ScoringProfile, { view, peaks }: ScoreContext): ScoreColumn[] {
+export function listColumns(profile: ScoringProfile, { view, peaks }: ScoreContext, needsStats = false): ScoreColumn[] {
   const { basis, rules } = profile.detailed;
   const isDetailed = view.mode === 'detailed';
   const ruleSpecs = activeRules(rules).map((rule): FindingSpec => [ruleColumn(rule), rule.name || 'Custom rule', 90]);
@@ -126,7 +129,7 @@ export function listColumns(profile: ScoringProfile, { view, peaks }: ScoreConte
   return [
     NAME,
     TOTAL,
-    ...(view.showsStats ? statColumns(isDetailed ? basis : 'birth') : []),
+    ...(view.showsStats || needsStats ? statColumns(isDetailed ? basis : 'birth') : []),
     ...shown.map((spec) => findingColumn(spec, view.cells)),
   ];
 }

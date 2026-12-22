@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { PairOrder } from '../core/breeding/findPairs';
 import type { SortRule } from '../core/cats/sorting';
+import { isPhone } from './screen';
 import { selectCats, useViewStore } from './viewStore';
 
 /** `couples` lists the cats that are in love. */
@@ -33,5 +34,5 @@ export const usePairsStore = create<PairsState>(() => ({
 export function findPartners(key: number): void {
   usePairsStore.setState(({ view }) => ({ focusKey: key, search: '', sort: [], view: view === 'couples' ? 'best' : view }));
   useViewStore.setState({ page: 'pairs' });
-  selectCats([key]);
+  selectCats(isPhone() ? [] : [key]); // Details would cover the pairs on a phone.
 }

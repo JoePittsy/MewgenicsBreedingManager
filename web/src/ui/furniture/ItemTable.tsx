@@ -75,24 +75,26 @@ export function ItemTable({ items, room }: { items: readonly FurnitureItem[]; ro
           onChange={({ target }) => setSearch(target.value)}
         />
       </header>
-      <table className={tables.table}>
-        <thead>
-          <tr>
-            {COLUMNS.map(({ name, isNumber }) => (
-              <th key={name} aria-sort={first?.column === name ? direction : undefined}>
-                <button type="button" onClick={() => setSort(withClickedColumn(sort, name, isNumber))}>
-                  {name}
-                </button>
-              </th>
+      <div className={tables.wide}>
+        <table className={tables.table}>
+          <thead>
+            <tr>
+              {COLUMNS.map(({ name, isNumber }) => (
+                <th key={name} aria-sort={first?.column === name ? direction : undefined}>
+                  <button type="button" onClick={() => setSort(withClickedColumn(sort, name, isNumber))}>
+                    {name}
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((group) => (
+              <ItemRow key={group.id} group={group} />
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {groups.map((group) => (
-            <ItemRow key={group.id} group={group} />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
       {groups.length === 0 && <p className={page.empty}>No furniture to show.</p>}
     </section>
   );

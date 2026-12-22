@@ -25,3 +25,8 @@
   text-align: center;
   content: counter(step);
 }
+
+.note {
+  margin-top: 10px;
+  color: var(--t2);
+}

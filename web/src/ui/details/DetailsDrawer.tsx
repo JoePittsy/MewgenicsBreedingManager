@@ -1,3 +1,4 @@
+import { useIsPhone } from '../../state/screen';
 import { useSelectedCats } from '../../state/selectedCats';
 import { clearSelection, useViewStore } from '../../state/viewStore';
 import { FocusedScore } from '../scoring/ScoreReasons';
@@ -9,9 +10,10 @@ import { PairDetails } from './PairDetails';
 /** Everything about the selected cat, or how two selected cats would do as parents. */
 export function DetailsDrawer() {
   const cats = useSelectedCats();
-  const isScoring = useViewStore((state) => state.page === 'scoring');
+  const page = useViewStore((state) => state.page);
+  const isPhone = useIsPhone();
   const [first, second] = cats;
-  if (!first) return null;
+  if (!first || (isPhone && page === 'familyTree')) return null; // They would cover the tree.
   return (
     <aside key={cats.map(({ key }) => key).join()} className={styles.drawer} aria-label="Details">
       <button type="button" className={styles.close} aria-label="Close" onClick={clearSelection}>
@@ -19,7 +21,7 @@ export function DetailsDrawer() {
           <path d="M3 3l10 10M13 3L3 13" />
         </svg>
       </button>
-      {!second && <CatDetails cat={first}>{isScoring && <FocusedScore cat={first} />}</CatDetails>}
+      {!second && <CatDetails cat={first}>{page === 'scoring' && <FocusedScore cat={first} />}</CatDetails>}
       {second && cats.length === 2 && <PairDetails a={first} b={second} />}
       {cats.length > 2 && <GroupDetails cats={cats} />}
     </aside>

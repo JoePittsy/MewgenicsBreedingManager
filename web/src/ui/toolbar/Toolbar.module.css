@@ -4,7 +4,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-  padding: 16px 24px;
+  padding: 16px var(--gutter);
 }
 
 .count {
@@ -15,4 +15,29 @@
 .search {
   flex: 1 1 200px;
   max-width: 320px;
+}
+
+@media (width < 700px) {
+  .toolbar {
+    gap: 8px;
+    padding: 10px var(--gutter) 8px;
+  }
+
+  .toolbar + .toolbar {
+    padding-top: 0;
+  }
+
+  .count {
+    margin: 0;
+  }
+
+  .count:empty {
+    display: none;
+  }
+
+  .search {
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: none;
+  }
 }

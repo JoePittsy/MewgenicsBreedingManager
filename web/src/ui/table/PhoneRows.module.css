@@ -1,0 +1,152 @@
+/* A table's rows on a phone, a few lines high each. The places are explained in `phoneRows.ts`. */
+@media (width < 700px) {
+  .table,
+  .table thead,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+
+  /* The first column is for the cat's face, and the last for the number that sums up the row. */
+  .table thead tr,
+  .table tr[data-row] {
+    display: grid;
+    grid-template-columns: 58px repeat(14, minmax(0, 1fr)) 54px;
+    padding: 0 var(--gutter);
+  }
+
+  .table[data-cats='two'] thead tr,
+  .table[data-cats='two'] tr[data-row] {
+    grid-template-columns: 0 repeat(14, minmax(0, 1fr)) 60px;
+  }
+
+  .table tr[data-row] {
+    grid-template-rows: var(--lines);
+    overflow: hidden;
+    border-bottom: 1px solid var(--n4);
+    background: var(--ground);
+  }
+
+  .table tr > [data-place] {
+    position: static;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+  }
+
+  .table td[data-place='cat'] {
+    grid-row: 1;
+    grid-column: 1 / 16;
+    overflow: visible;
+  }
+
+  .table[data-cats='two'] td[data-place='cat'],
+  .table td[data-place='partner'] {
+    grid-row: 1;
+    grid-column: 2 / 9;
+    padding-right: 6px;
+    overflow: hidden;
+  }
+
+  .table td[data-place='partner'] {
+    grid-column: 9 / 16;
+  }
+
+  .table [data-place='stat'] {
+    grid-column: auto / span 2;
+    text-align: center;
+  }
+
+  .table td[data-place='stat'] {
+    grid-row: 2;
+    line-height: 26px;
+  }
+
+  .table [data-place='cat'] + [data-place='stat'],
+  .table [data-place='partner'] + [data-place='stat'] {
+    grid-column-start: 2;
+  }
+
+  .table td[data-place='end'] {
+    grid-row: 1 / 3;
+    grid-column: 16;
+    align-self: center;
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 400;
+    text-align: right;
+  }
+
+  .table[data-cats='two'] td[data-place='end'] {
+    grid-row: 1;
+  }
+
+  .table td[data-place='under'] {
+    grid-row: 2;
+    grid-column: 16;
+    font-size: var(--size-xs);
+    text-align: right;
+  }
+
+  .table td[data-place='note'] {
+    grid-row: -2;
+    grid-column: 2 / 16;
+    color: var(--t2);
+    font-size: var(--size-sm);
+    text-align: left;
+  }
+
+  .table td[data-label]::before {
+    color: var(--t2);
+    content: attr(data-label) ' ';
+  }
+
+  .table [data-place='note'] > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Only what can be told apart by its icon or place has a heading. */
+  .table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: var(--line);
+    background: var(--n2);
+  }
+
+  .table thead:not(:has([data-place='stat'], [data-place='end'])) {
+    display: none;
+  }
+
+  .table thead th {
+    height: 42px;
+  }
+
+  .table thead [data-place='cat'],
+  .table thead [data-place='partner'],
+  .table thead [data-place='under'],
+  .table thead [data-place='note'] {
+    visibility: hidden;
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .table thead [data-place='end'] {
+    grid-column: 16;
+  }
+
+  .table thead button {
+    height: 42px;
+    padding: 0;
+    text-align: center;
+  }
+
+  .table thead [data-place='end'] button {
+    line-height: 1.15;
+    text-align: right;
+    white-space: normal;
+  }
+}

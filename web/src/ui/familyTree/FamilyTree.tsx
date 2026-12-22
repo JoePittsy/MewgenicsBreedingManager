@@ -3,8 +3,9 @@ import { GENDER_NAMES, placeOf } from '../../core/cats/labels';
 import { findAncestors, findDescendants } from '../../core/family/relatives';
 import type { Cat } from '../../core/model/cat';
 import { useSaveStore } from '../../state/saveStore';
+import { useIsPhone } from '../../state/screen';
 import { useFocusedCat } from '../../state/selectedCats';
-import { selectCats, showPage } from '../../state/viewStore';
+import { selectCats, showInRoster, showPage } from '../../state/viewStore';
 import { Button } from '../shared/Button';
 import { CatPicture } from '../shared/CatPicture';
 import styles from './FamilyTree.module.css';
@@ -15,6 +16,8 @@ const DESCENDANT_NAMES = ['Children', 'Grandchildren'];
 const NO_CATS: ReadonlyMap<number, Cat> = new Map();
 
 function CatBox({ cat, isCurrent = false }: { cat: Cat; isCurrent?: boolean }) {
+  // There is no room for the cat's details beside the tree on a phone.
+  const leadsToDetails = useIsPhone() && isCurrent;
   const origin = cat.generation === 0 ? 'stray' : `generation ${cat.generation}`;
   return (
     <button
@@ -22,7 +25,7 @@ function CatBox({ cat, isCurrent = false }: { cat: Cat; isCurrent?: boolean }) {
       className={styles.cat}
       aria-current={isCurrent}
       data-gone={cat.status === 'gone' || undefined}
-      onClick={() => selectCats([cat.key])}
+      onClick={() => (leadsToDetails ? showInRoster : selectCats)([cat.key])}
     >
       <CatPicture cat={cat} size={isCurrent ? 120 : 80} isFramed />
       <b>{cat.name}</b>
@@ -30,6 +33,7 @@ function CatBox({ cat, isCurrent = false }: { cat: Cat; isCurrent?: boolean }) {
         {GENDER_NAMES[cat.gender]}, {origin}
       </span>
       <span>{placeOf(cat)}</span>
+      {leadsToDetails && <span className={styles.more}>Show details</span>}
     </button>
   );
 }
@@ -76,13 +80,13 @@ function Tree({ cat }: { cat: Cat }) {
   );
 }
 
-/** Shows where a cat came from. Clicking a relative moves on to that cat's own tree. */
+/** Shows where a cat came from. Choosing a relative moves on to that cat's own tree. */
 export function FamilyTree() {
   const cat = useFocusedCat();
   if (cat) return <Tree cat={cat} />;
   return (
     <div className={styles.empty}>
-      <p>Click a cat in the list, then Family tree, to see its family.</p>
+      <p>Pick a cat in the list, then Family tree, to see its family.</p>
       <Button look="primary" onClick={() => showPage('roster')}>
         Go to the list
       </Button>

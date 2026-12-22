@@ -21,6 +21,8 @@ export const TRAIT_COLUMNS: readonly Column[] = [
     id: 'className',
     name: 'Class',
     width: 100,
+    phonePlace: 'note',
+    phoneLabel: 'Class',
     sortValue: ({ cat }, context) => classText(cat, context),
     tone: ({ cat }) => (cat.className ? 'quiet' : undefined),
   },

@@ -8,3 +8,9 @@
 .head > :last-child {
   margin-left: auto;
 }
+
+@media (width < 700px) {
+  .head > :last-child {
+    margin-left: 0;
+  }
+}

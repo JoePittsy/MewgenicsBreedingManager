@@ -29,6 +29,7 @@ function oddsColumn(id: string, name: string, sign: 1 | -1): GoalPairColumn {
     id,
     name,
     width: 148,
+    phonePlace: 'note',
     isLong: true,
     startDescending: true,
     sortValue: (pair, context) => sumOdds(pair, context, sign),

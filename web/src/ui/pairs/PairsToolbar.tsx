@@ -1,4 +1,5 @@
 import { type PairView, usePairsStore } from '../../state/pairsStore';
+import { useIsPhone } from '../../state/screen';
 import { Button } from '../shared/Button';
 import { CatFace } from '../shared/CatFace';
 import inputs from '../shared/Input.module.css';
@@ -17,37 +18,41 @@ const { setState } = usePairsStore;
 /** Says whose partners are listed, and leads back to the whole house. */
 function Focus() {
   const cat = usePairFocus();
+  const isPhone = useIsPhone();
   if (!cat) return null;
   return (
     <div className={styles.focus}>
       <CatFace cat={cat} size={40} />
       <h2>Partners for {cat.name}</h2>
-      <Button onClick={() => setState({ focusKey: null })}>Show the whole house</Button>
+      <Button onClick={() => setState({ focusKey: null })}>{isPhone ? 'Show all' : 'Show the whole house'}</Button>
     </div>
   );
 }
 
-function PairFilters() {
-  const { search, maxRisk } = usePairsStore();
+function PairSearch() {
+  const search = usePairsStore((state) => state.search);
   return (
-    <>
-      <input
-        type="search"
-        className={`${inputs.input} ${toolbar.search}`}
-        placeholder="Search cats and traits"
-        aria-label="Search cats and traits"
-        value={search}
-        onChange={({ target }) => setState({ search: target.value })}
-      />
-      <RiskSelect value={maxRisk} onChange={(limit) => setState({ maxRisk: limit })} />
-    </>
+    <input
+      type="search"
+      className={`${inputs.input} ${toolbar.search}`}
+      placeholder="Search cats and traits"
+      aria-label="Search cats and traits"
+      value={search}
+      onChange={({ target }) => setState({ search: target.value })}
+    />
   );
 }
 
-function PairOptions() {
+function RiskLimit() {
+  const maxRisk = usePairsStore((state) => state.maxRisk);
+  return <RiskSelect value={maxRisk} onChange={(limit) => setState({ maxRisk: limit })} />;
+}
+
+function PairOptions({ hasRisk }: { hasRisk: boolean }) {
   const hidesTaken = usePairsStore((state) => state.hidesTaken);
   return (
     <Menu label="Options">
+      {hasRisk && <RiskLimit />}
       <label>
         <input type="checkbox" checked={hidesTaken} onChange={() => setState({ hidesTaken: !hidesTaken })} />
         Hide cats that love another
@@ -62,16 +67,20 @@ function PairOptions() {
 export function PairsToolbar({ count }: { count: string }) {
   const view = usePairsStore((state) => state.view);
   const isCouples = view === 'couples';
+  const isPhone = useIsPhone();
+  const options = !isCouples && <PairOptions hasRisk={isPhone} />;
   return (
     <>
       {!isCouples && <Focus />}
       <div className={toolbar.toolbar}>
         <Select label="Show" options={VIEWS} value={view} onChange={(id) => setState({ view: id, sort: [] })} />
-        {!isCouples && <PairFilters />}
+        {isPhone && options}
+        {!isCouples && <PairSearch />}
+        {!isCouples && !isPhone && <RiskLimit />}
         <span className={toolbar.count} role="status">
           {count}
         </span>
-        {!isCouples && <PairOptions />}
+        {!isPhone && options}
       </div>
     </>
   );

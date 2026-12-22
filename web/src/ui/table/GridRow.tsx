@@ -23,17 +23,29 @@ interface CellProps<Item, Context> {
 
 function Cell<Item, Context>({ column, item, context }: CellProps<Item, Context>) {
   const className = [column.isCentred && styles.centred, column.isStrong && styles.strong].filter(Boolean).join(' ');
-  if (column.render) return <td className={className}>{column.render(item, context)}</td>;
+  const onPhone = { 'data-place': column.phonePlace, 'data-label': column.phoneLabel };
+  if (column.render) {
+    return (
+      <td className={className} {...onPhone}>
+        {column.render(item, context)}
+      </td>
+    );
+  }
   const text = column.text?.(item, context) ?? column.sortValue(item, context) ?? '';
   if (column.isLong) {
     return (
-      <td title={String(text)} data-tone={column.tone?.(item, context)}>
+      <td title={String(text)} data-tone={column.tone?.(item, context)} {...onPhone}>
         <span className={styles.long}>{text}</span>
       </td>
     );
   }
   return (
-    <td className={className} data-tone={column.tone?.(item, context)} {...heatProps(column.heat?.(item, context))}>
+    <td
+      className={className}
+      data-tone={column.tone?.(item, context)}
+      {...onPhone}
+      {...heatProps(column.heat?.(item, context))}
+    >
       {text}
     </td>
   );

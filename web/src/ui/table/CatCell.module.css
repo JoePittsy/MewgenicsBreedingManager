@@ -48,3 +48,50 @@
   flex: none;
   font-size: var(--size-md);
 }
+
+@media (width < 700px) {
+  .cell {
+    padding-top: 8px;
+  }
+
+  /* With only one cat on a row, its name and facts share a line, and its face reaches down into the next. */
+  [data-cats='one'] .cell {
+    align-items: start;
+  }
+
+  [data-cats='one'] .text {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 3px;
+  }
+
+  [data-cats='one'] .facts {
+    flex: 1 1 0;
+    font-size: var(--size-xs);
+  }
+
+  [data-cats='two'] .cell {
+    gap: 8px;
+    height: 100%;
+    padding-top: 6px;
+  }
+
+  [data-cats='two'] .name {
+    line-height: 1.2;
+  }
+
+  /* Labels matter more than the sex and the room, and take a line each if they have to. */
+  [data-cats='two'] .facts {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+  }
+
+  [data-cats='two'] .facts > :first-child {
+    white-space: nowrap;
+  }
+
+  [data-cats='two'] .facts:has(> :nth-child(2)) > :first-child {
+    display: none;
+  }
+}

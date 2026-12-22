@@ -29,3 +29,18 @@
   color: var(--accent-hover);
   font-weight: 700;
 }
+
+/* One line that can be swiped sideways. */
+@media (width < 700px) {
+  .segments {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .segments button {
+    flex: none;
+    min-height: 38px;
+  }
+}

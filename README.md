@@ -4,7 +4,7 @@ A website that reads your Mewgenics save and helps you decide which cats to keep
 
 **Open it here: <https://joepittsy.github.io/MewgenicsBreedingManager/>**
 
-There is nothing to install and no account. Your save never leaves your computer, and the site only ever reads it.
+There is nothing to install and no account. Your save never leaves your device, and the site only ever reads it.
 
 ![Last night's kittens, and what is worth doing today](docs/screenshots/today.png)
 
@@ -19,6 +19,17 @@ computer. Browsers forget the folder when you close the page, so drag it in agai
 until you do.
 
 If you don't need live updates, **Choose save file** loads a save once.
+
+### On a phone
+
+A phone has no save of its own to follow, but Steam keeps a copy that you can load:
+
+1. Tap **Open your Steam saves**, sign in, and find Mewgenics.
+2. Download the save you play, such as `steamcampaign01.sav`.
+3. Come back and tap **Choose save file**.
+
+Steam usually gets your latest save when you close the game. To open the site like an app, choose **Add to Home Screen** in the
+browser's Share menu, or in its main menu on Android.
 
 ## What it does
 
@@ -54,7 +65,7 @@ It also opens without a connection after your first visit, and Chrome can instal
 ## Your data
 
 Pins, marks, tags and scoring are kept in your browser. Clearing the browser's data removes them, so download a backup now and
-then: click **Your data** at the top right. The same place brings in tag names and colours from the old desktop app.
+then: click **Your data** at the top right, or find it under **Load save** on a phone. The same place brings in tag names and colours from the old desktop app.
 
 ## Working on it
 

@@ -1,6 +1,6 @@
 import { findSaveFolder } from '../../live/saveFolderPath';
 import { CopyButton } from './CopyButton';
-import styles from './LiveSteps.module.css';
+import styles from './Steps.module.css';
 
 /** How to let the site follow the game. Browsers will not open a folder for a web page, so the next best thing is one paste away. */
 export function LiveSteps({ look = 'primary' }: { look?: 'primary' | 'plain' }) {

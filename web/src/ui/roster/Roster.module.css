@@ -2,8 +2,25 @@
   padding-top: 0;
 }
 
+.choices {
+  display: grid;
+  gap: 8px;
+}
+
+.choices select {
+  width: 100%;
+}
+
 .count {
   margin-left: 3px;
   opacity: 0.75;
   font-weight: 400;
+}
+
+@media (width < 700px) {
+  /* Below the search, as there is no room beside it. Only shown when something is filtered out. */
+  .filters [role='status'] {
+    order: 1;
+    width: 100%;
+  }
 }

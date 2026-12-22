@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-  padding: 16px 24px 32px;
+  padding: 16px var(--gutter) 32px;
   overflow-y: auto;
 }
 
@@ -22,7 +22,7 @@
   align-items: stretch;
   gap: 12px;
   width: 400px;
-  padding: 20px 24px 32px;
+  padding: 20px var(--gutter) 32px;
   overflow-y: auto;
   border-left: var(--line);
   background: var(--n2);
@@ -53,7 +53,10 @@
     overflow: visible;
   }
 
-  .side {
+  /* Details open over the page here, so there is no need to make room for them. */
+  .side,
+  .side[hidden] {
+    display: flex;
     border-top: var(--line);
     border-left: 0;
   }

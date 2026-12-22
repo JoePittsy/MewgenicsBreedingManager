@@ -18,6 +18,12 @@
   color: var(--accent-hover);
 }
 
+.link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .small {
   height: var(--control-small);
   padding: 0 11px;

@@ -44,7 +44,7 @@ export function Today() {
         <h1>{titleOf(newest.cats.length, newest.isNew)}</h1>
         <p data-tone="quiet">
           You have {housed} {housed === 1 ? 'cat' : 'cats'}. {!newest.isNew && 'These are the youngest. '}
-          Click a cat to see everything about it.
+          Pick a cat to see everything about it.
         </p>
       </header>
       <ul className={styles.kittens}>

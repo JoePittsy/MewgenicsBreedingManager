@@ -1,4 +1,5 @@
 import { useSaveStore } from '../state/saveStore';
+import { useIsPhone } from '../state/screen';
 import { type Page, useViewStore } from '../state/viewStore';
 import styles from './App.module.css';
 import { DetailsDrawer } from './details/DetailsDrawer';
@@ -12,6 +13,7 @@ import { Recommendations } from './recommendations/Recommendations';
 import { Rooms } from './rooms/Rooms';
 import { Roster } from './roster/Roster';
 import { Scoring } from './scoring/Scoring';
+import { AreaTabs } from './topBar/AreaTabs';
 import { DesktopOffer } from './topBar/DesktopOffer';
 import { SubTabs, TopBar } from './topBar/TopBar';
 import { Today } from './today/Today';
@@ -33,6 +35,7 @@ const PAGES: Record<Page, () => React.ReactNode> = {
 
 function Workspace() {
   const CurrentPage = PAGES[useViewStore((state) => state.page)];
+  const isPhone = useIsPhone();
   return (
     <div className={styles.app}>
       <TopBar />
@@ -44,6 +47,7 @@ function Workspace() {
         </main>
         <DetailsDrawer />
       </div>
+      {isPhone && <AreaTabs />}
     </div>
   );
 }

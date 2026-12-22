@@ -1,7 +1,9 @@
 import type { Page } from '../../state/viewStore';
+import type { AreaIconName } from './AreaIcon';
 
 interface Area {
   name: string;
+  icon: AreaIconName;
   /** The page that opens first. */
   start: Page;
   /** Those without a name have no tab, as they are opened from somewhere else. */
@@ -12,6 +14,7 @@ interface Area {
 export const AREAS: readonly Area[] = [
   {
     name: 'Today',
+    icon: 'sun',
     start: 'today',
     pages: [
       ['today', 'At a glance'],
@@ -20,6 +23,7 @@ export const AREAS: readonly Area[] = [
   },
   {
     name: 'Cats',
+    icon: 'cat',
     start: 'roster',
     pages: [
       ['roster', 'All cats'],
@@ -29,6 +33,7 @@ export const AREAS: readonly Area[] = [
   },
   {
     name: 'Breeding',
+    icon: 'heart',
     start: 'pairs',
     pages: [
       ['pairs', 'Best pairs'],
@@ -38,6 +43,7 @@ export const AREAS: readonly Area[] = [
   },
   {
     name: 'House',
+    icon: 'house',
     start: 'rooms',
     pages: [
       ['rooms', 'Rooms'],

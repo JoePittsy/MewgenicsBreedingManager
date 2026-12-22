@@ -1,6 +1,6 @@
 .hint {
   max-width: 90ch;
-  padding: 0 24px 14px;
+  padding: 0 var(--gutter) 14px;
   color: var(--t2);
 }
 
@@ -8,4 +8,11 @@
   margin-left: 3px;
   opacity: 0.75;
   font-weight: 400;
+}
+
+@media (width < 700px) {
+  /* The note on each row says enough. */
+  .hint {
+    display: none;
+  }
 }

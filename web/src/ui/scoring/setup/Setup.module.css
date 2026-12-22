@@ -107,3 +107,13 @@
   align-items: center;
   justify-content: space-between;
 }
+
+@media (width < 700px) {
+  .ratings button,
+  .condition > button,
+  .picked button {
+    height: 38px;
+    padding: 0 10px;
+    font-size: var(--size-sm);
+  }
+}

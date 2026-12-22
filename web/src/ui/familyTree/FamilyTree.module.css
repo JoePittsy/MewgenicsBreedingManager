@@ -3,7 +3,7 @@
   flex: 1;
   gap: 18px;
   align-content: start;
-  padding: 16px 24px 32px;
+  padding: 16px var(--gutter) 32px;
   overflow-y: auto;
   color: var(--t2);
   text-align: center;
@@ -46,6 +46,12 @@
   font-size: var(--size-md);
 }
 
+.more {
+  margin-top: 4px;
+  color: var(--accent-hover);
+  font-weight: 700;
+}
+
 .cat:hover {
   background: var(--n3);
 }
@@ -71,6 +77,12 @@
   display: grid;
   justify-items: center;
   gap: 14px;
-  padding: 64px 24px;
+  padding: 64px var(--gutter);
   color: var(--t2);
+}
+
+@media (width < 700px) {
+  .cat {
+    width: calc(50% - 5px);
+  }
 }

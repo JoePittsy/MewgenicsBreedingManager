@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { SortValue } from '../../core/cats/sorting';
 import type { Tone } from '../shared/tones';
+import type { PhonePlace } from './phoneRows';
 import type { Row, RowContext } from './row';
 
 /** A column of a `Grid`. */
@@ -11,6 +12,10 @@ export interface GridColumn<Item, Context> {
   /** Shorter heading, or a picture, where the full name does not fit. */
   heading?: ReactNode;
   width: number;
+  /** Left out on a phone if it has none, unless the table is sorted by it. */
+  phonePlace?: PhonePlace | undefined;
+  /** What to call the value on a phone, where it has no heading. */
+  phoneLabel?: string | undefined;
   isCentred?: boolean;
   /** For lists that may take two lines, where rows are tall enough. */
   isLong?: boolean;

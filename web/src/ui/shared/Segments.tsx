@@ -14,7 +14,16 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
   return (
     <div className={styles.segments} role="group" aria-label={label}>
       {options.map(({ id, name, hint }) => (
-        <button key={id} type="button" title={hint} aria-pressed={id === value} onClick={() => onChange(id)}>
+        <button
+          key={id}
+          type="button"
+          title={hint}
+          aria-pressed={id === value}
+          onClick={({ currentTarget }) => {
+            currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            onChange(id);
+          }}
+        >
           {name}
         </button>
       ))}

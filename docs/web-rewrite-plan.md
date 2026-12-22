@@ -72,8 +72,9 @@ web/
   shows on the first reload.
 - **Browsers.** Everything above in Chrome. In Firefox, pictures, export, offline use, the back button, and opening every
   page. Live updates in Firefox were last tested before the new look.
+- **Phones.** Every page in Chrome at the size of a phone, and the main ones in WebKit, the engine that Safari uses.
 
-**Not tested:** Edge and Safari. The files have not been opened in Excel itself.
+**Not tested:** Edge, and Safari itself. The files have not been opened in Excel itself.
 
 ## How live updates work
 
@@ -162,6 +163,11 @@ Each phase ends with something usable on the site.
 - Today, a start page with last night's kittens and what is worth doing
 - Faces in every list, one panel for details, and the house drawn as a house
 - Ranking the cat list by score, and the browser's back button
+
+### 7. Phones
+- A layout made for phones: tabs along the bottom, rows with every stat, and menus as sheets
+- Steps for loading a save from Steam, as only the game's own makers could connect the site to Steam directly
+- Opening from the home screen without the browser around it
 
 ## How we know it is right
 

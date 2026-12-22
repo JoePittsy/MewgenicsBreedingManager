@@ -8,3 +8,28 @@
   color: var(--t2);
   content: 'Nothing needs doing right now.';
 }
+
+@media (width < 700px) {
+  /* Swiped sideways, so that what to do next is on screen as well. */
+  .kittens {
+    display: flex;
+    flex: none;
+    gap: 12px;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 var(--gutter);
+    overflow-x: auto;
+    scroll-padding: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .kittens li {
+    flex: none;
+    width: min(100%, 300px);
+    scroll-snap-align: start;
+  }
+
+  .kittens li:only-child {
+    width: 100%;
+  }
+}

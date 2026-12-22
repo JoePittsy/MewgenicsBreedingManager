@@ -1,51 +1,92 @@
-import { uploadSource } from '../../live/saveSource';
-import { connect } from '../../state/saveActions';
+import { useIsPhone, useIsTouch } from '../../state/screen';
 import { useSaveStore } from '../../state/saveStore';
-import { FilePicker } from '../shared/FilePicker';
+import { InstallTip } from '../shared/InstallTip';
 import { LiveSteps } from '../shared/LiveSteps';
 import { Menu } from '../shared/Menu';
+import { SaveFilePicker } from '../shared/SaveFilePicker';
+import { SteamSteps } from '../shared/SteamSteps';
+import { DataButton } from './DataButton';
 import { SavePicker } from './SavePicker';
 import styles from './SaveStatus.module.css';
 
 const FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
+const useSavedAt = () => FORMAT.format(useSaveStore((state) => state.open?.savedAt ?? 0));
+const useIsLive = () => useSaveStore((state) => state.connection === 'live');
+
+/** The day in the game, and either whether the site is following along or when the save is from. */
+function Day() {
+  const day = useSaveStore((state) => state.open?.save.day);
+  const savedAt = useSavedAt();
+  const isLive = useIsLive();
+  const isTouch = useIsTouch();
+  if (isTouch) {
+    return (
+      <span className={styles.saved}>
+        <b>Day {day}</b>
+        <span>{savedAt}</span>
+      </span>
+    );
+  }
+  return (
+    <>
+      <span className={styles.dot} data-live={isLive || undefined} />
+      {isLive ? 'Following your game' : 'Not live'}, day {day}
+    </>
+  );
+}
+
 /** Says how current the cats on screen are. */
 function Freshness() {
-  const day = useSaveStore((state) => state.open?.save.day);
   const unreadable = useSaveStore((state) => state.open?.save.unreadable.length ?? 0);
-  const isLive = useSaveStore((state) => state.connection === 'live');
   const problem = useSaveStore((state) => state.problem);
   return (
     <span className={styles.status} role="status">
-      {problem ? (
-        <span data-tone="bad">{problem}</span>
-      ) : (
-        <>
-          <span className={styles.dot} data-live={isLive || undefined} />
-          {isLive ? 'Following your game' : 'Not live'}, day {day}
-        </>
-      )}
+      {problem ? <span data-tone="bad">{problem}</span> : <Day />}
       {unreadable > 0 && <span data-tone="warn">{unreadable} cats could not be read</span>}
     </span>
   );
 }
 
+function FollowOptions({ isLive }: { isLive: boolean }) {
+  return (
+    <>
+      <h3>{isLive ? 'Follow another save' : 'Follow your game'}</h3>
+      <LiveSteps look={isLive ? 'plain' : 'primary'} />
+      <p>Your cats then update each time the game saves.</p>
+      <h3>Or look at a save once</h3>
+      <SaveFilePicker />
+    </>
+  );
+}
+
+function LoadOptions() {
+  return (
+    <>
+      <h3>Load a newer save</h3>
+      <SteamSteps />
+      <InstallTip />
+    </>
+  );
+}
+
 /** Whether the site is following the game, and how to make it. */
 export function SaveStatus() {
-  const savedAt = useSaveStore((state) => state.open?.savedAt ?? 0);
-  const isLive = useSaveStore((state) => state.connection === 'live');
+  const save = useSaveStore((state) => state.open);
+  const savedAt = useSavedAt();
+  const isLive = useIsLive();
+  const isTouch = useIsTouch();
+  const isPhone = useIsPhone();
+  const label = isTouch ? 'Load save' : 'Go live';
   return (
     <>
       <Freshness />
-      <Menu label={isLive ? 'Save' : 'Go live'} look={isLive ? 'plain' : 'primary'}>
+      <Menu label={isLive ? 'Save' : label} look={isLive ? 'plain' : 'primary'} closesOn={isTouch && save}>
         <div className={styles.panel}>
           <SavePicker />
-          <p>Saved {FORMAT.format(savedAt)}.</p>
-          <h3>{isLive ? 'Follow another save' : 'Follow your game'}</h3>
-          <LiveSteps look={isLive ? 'plain' : 'primary'} />
-          <p>Your cats then update each time the game saves.</p>
-          <h3>Or look at a save once</h3>
-          <FilePicker label="Choose save file" accept=".sav" onPick={(file) => connect(uploadSource(file))} />
+          <p>Saved {savedAt}.</p>
+          {isTouch ? <LoadOptions /> : <FollowOptions isLive={isLive} />}
+          {isPhone && <DataButton />}
         </div>
       </Menu>
     </>

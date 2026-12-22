@@ -18,6 +18,20 @@ the fonts in `web/src/ui/fonts.css`. Components use those names and never a colo
   Settings come after it, or behind a button.
 - **Faces before names.** Show a cat's face wherever it is named in a list, with `CatCell`, `CatLinks` or `CatFace`.
 
+## On a phone
+
+Screens narrower than 700px have a layout of their own. Style sheets use `@media (width < 700px)`, and components
+`useIsPhone` from `state/screen.ts`. `useIsTouch` is for devices without a mouse, whatever their size.
+
+- The four areas are along the bottom, where a thumb can reach them. The bar at the top only says how old the save is.
+- Lists run from edge to edge. Each row is a few lines high and shows every stat. A column says where it goes with
+  `phonePlace`, and those without a place are left out, unless the list is sorted by them.
+- Details, scoring setup and trait choices cover the page. Going back closes the details.
+- Menus and dialogs are sheets that come up from the bottom, with a button to close them.
+- Keep one line of controls above a list where possible, and put the rest in a menu.
+- Buttons are at least 38px high, and text in boxes is 16px, as iPhones zoom in on anything smaller.
+- Nothing may be wider than the screen, apart from rows that are meant to be swiped.
+
 ## Colour
 
 | Name | Use |
@@ -54,7 +68,7 @@ Both fonts come with the site, so it needs no other servers and works offline.
 - Corners are uneven, as if cut by hand: `--radius-cut` for buttons, `12px 9px 13px 10px` for cards and pictures.
 - The current area and every 7 sit on a slightly crooked scrap of paper. Keep that for those two.
 - No gradients or glows. Only what floats over the page has a shadow.
-- Buttons and boxes to type in are 40px high, or 32px inside a panel.
+- Buttons and boxes to type in are 40px high, or 32px inside a panel. Both are taller on a phone.
 
 ## Words
 

@@ -1,28 +1,24 @@
-import { showArea, showPage, useViewStore } from '../../state/viewStore';
-import { AREAS, findArea } from './areas';
+import { useIsPhone } from '../../state/screen';
+import { showPage, useViewStore } from '../../state/viewStore';
+import { findArea } from './areas';
+import { AreaTabs } from './AreaTabs';
 import { DataButton } from './DataButton';
 import { SaveStatus } from './SaveStatus';
 import styles from './TopBar.module.css';
 
 /** The way to every part of the site, and how current the save on screen is. */
 export function TopBar() {
-  const current = findArea(useViewStore((state) => state.page));
+  const isPhone = useIsPhone();
   return (
     <header className={styles.bar}>
       <span className={styles.brand}>
         <img src="./icon-192.png" alt="" />
-        Mewgenics manager
+        {!isPhone && 'Mewgenics manager'}
       </span>
-      <nav className={styles.areas} aria-label="Main">
-        {AREAS.map((area) => (
-          <button key={area.name} type="button" aria-current={area === current} onClick={() => showArea(area.start)}>
-            {area.name}
-          </button>
-        ))}
-      </nav>
+      {!isPhone && <AreaTabs />}
       <div className={styles.save}>
         <SaveStatus />
-        <DataButton />
+        {!isPhone && <DataButton />}
       </div>
     </header>
   );

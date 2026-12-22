@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px 12px;
-  padding: 10px 24px;
+  padding: 10px var(--gutter);
   background: var(--n3);
 }
 

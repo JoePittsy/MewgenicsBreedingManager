@@ -4,7 +4,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 24px;
-  padding: 8px 24px;
+  padding: calc(8px + env(safe-area-inset-top)) var(--gutter) 8px;
   background: var(--n0);
 }
 
@@ -22,34 +22,6 @@
   height: 40px;
 }
 
-.areas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.areas button {
-  height: 44px;
-  padding: 0 18px;
-  border: 0;
-  background: none;
-  color: var(--t0);
-  font-family: var(--display);
-  font-size: 22px;
-}
-
-.areas button:hover {
-  color: var(--accent-hover);
-}
-
-/* A scrap of paper, cut a little unevenly. */
-.areas [aria-current='true'],
-.areas [aria-current='true']:hover {
-  background: var(--accent);
-  clip-path: polygon(3% 4%, 100% 0, 97% 100%, 0 94%);
-  color: var(--on-accent);
-}
-
 .save {
   display: flex;
   align-items: center;
@@ -62,7 +34,7 @@
   flex: none;
   flex-wrap: wrap;
   gap: 0 28px;
-  padding: 10px 24px 0;
+  padding: 10px var(--gutter) 0;
 }
 
 .pages button {
@@ -83,4 +55,36 @@
 .pages [aria-current='true'] {
   border-bottom-color: var(--accent);
   color: var(--t0);
+}
+
+@media (width < 700px) {
+  .bar {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding-bottom: 6px;
+  }
+
+  .brand img {
+    width: 38px;
+    height: 38px;
+    border: var(--line);
+    border-radius: var(--radius-cut);
+  }
+
+  .save {
+    flex: 1;
+    justify-content: space-between;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .pages {
+    gap: 0 22px;
+    padding-top: 2px;
+  }
+
+  .pages button {
+    height: 42px;
+    font-size: 20px;
+  }
 }

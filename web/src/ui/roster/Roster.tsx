@@ -1,3 +1,4 @@
+import { useIsPhone } from '../../state/screen';
 import { useViewStore } from '../../state/viewStore';
 import { useGroupCounts } from '../../state/visibleCats';
 import { LimitsButton } from '../dialogs/LimitsDialog';
@@ -17,6 +18,7 @@ export function Roster() {
   const rows = useRows(context);
   const columns = useShownColumns();
   const { group, sort } = useViewStore();
+  const isPhone = useIsPhone();
   const groupSize = useGroupCounts()[group];
   const isGraded = group === 'exceptional' || group === 'donation';
   return (
@@ -28,9 +30,13 @@ export function Roster() {
       </div>
       <div className={`${toolbar.toolbar} ${styles.filters}`}>
         <SearchBox />
-        <RoomFilter />
-        <MarkFilterSelect />
-        <SortSelect />
+        {!isPhone && (
+          <>
+            <RoomFilter />
+            <MarkFilterSelect />
+            <SortSelect />
+          </>
+        )}
         <span className={toolbar.count} role="status">
           {rows.length < groupSize && `${rows.length} of ${groupSize}`}
         </span>

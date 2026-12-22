@@ -32,3 +32,17 @@
   stroke-linecap: round;
   stroke-width: 2;
 }
+
+@media (width < 700px) {
+  .outlook {
+    display: grid;
+  }
+
+  .outlook div {
+    justify-content: space-between;
+  }
+
+  .outlook dt {
+    margin-right: auto;
+  }
+}
