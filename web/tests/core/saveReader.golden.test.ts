@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ageOf } from '../../src/core/cats/age';
-import type { Cat } from '../../src/core/model/cat';
-import { labelMutations } from '../../src/core/mutations/labels';
+import type { Cat, Mutation } from '../../src/core/model/cat';
 import { SaveReader } from '../../src/core/save/saveReader';
 import { type ExpectedSave, readExpected, readSample, SAMPLE_NAMES } from '../golden/samples';
+
+function describeMutations(mutations: readonly Mutation[]): string[] {
+  return mutations.map(({ slots, id }) => `${slots.join(' / ')} ${id}`);
+}
 
 /** Rewrites a cat in the shape the desktop results are stored in. */
 function toExpectedShape(cat: Cat, keys: ReadonlySet<number>, today: number): ExpectedSave['cats'][number] {
@@ -13,8 +16,8 @@ function toExpectedShape(cat: Cat, keys: ReadonlySet<number>, today: number): Ex
     ...rest,
     age: ageOf(cat, today),
     canAdventure: isAccessible && !cat.hasAdventured,
-    mutations: labelMutations([...mutations, ...defects]).slice(0, mutations.length),
-    defects: labelMutations([...mutations, ...defects]).slice(mutations.length),
+    mutations: describeMutations(mutations),
+    defects: describeMutations(defects),
     lovers: known(loverKey),
     haters: known(haterKey),
   };

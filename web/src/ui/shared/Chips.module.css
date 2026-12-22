@@ -13,9 +13,3 @@
   color: var(--t1);
   font-size: var(--size-sm);
 }
-
-.bad li {
-  border-color: var(--bad-line);
-  background: var(--bad-soft);
-  color: #f4a3a3;
-}

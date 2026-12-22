@@ -1,14 +1,14 @@
+import { MUTATIONS } from '../gameData/mutations';
 import type { Mutation } from '../model/cat';
-import names from './names.json';
 
 /** Names used by more than one body part, which always need the part spelled out. */
-const SHARED_NAMES = findSharedNames(Object.values(names));
+const SHARED_NAMES = findSharedNames(Object.values(MUTATIONS));
 
-function findSharedNames(sections: Record<string, string>[]): Set<string> {
+function findSharedNames(lists: Record<number, { name: string }>[]): Set<string> {
   const seen = new Set<string>();
   const shared = new Set<string>();
-  for (const section of sections) {
-    for (const name of new Set(Object.values(section))) {
+  for (const list of lists) {
+    for (const name of new Set(Object.values(list).map((mutation) => mutation.name))) {
       if (seen.has(name)) shared.add(name);
       seen.add(name);
     }

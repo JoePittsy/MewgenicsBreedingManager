@@ -7,12 +7,11 @@ import { showInRoster } from '../../state/viewStore';
 import { Button } from '../shared/Button';
 import { statTone } from '../shared/tones';
 import styles from './Recommendations.module.css';
-import { NO_CLASSES, SECTION_TEXT } from './sectionText';
+import { SECTION_TEXT } from './sectionText';
 
 interface SectionProps {
   action: Action;
   items: readonly Recommendation[];
-  hasClasses: boolean;
 }
 
 function CatLine({ item: { cat, why, fit }, showsClass }: { item: Recommendation; showsClass: boolean }) {
@@ -39,7 +38,7 @@ function CatLine({ item: { cat, why, fit }, showsClass }: { item: Recommendation
   );
 }
 
-export function RecommendationSection({ action, items, hasClasses }: SectionProps) {
+export function RecommendationSection({ action, items }: SectionProps) {
   const { title, hint, empty } = SECTION_TEXT[action];
   const isAdventure = action === 'adventure';
   const headings = ['Name', 'Sex', 'Age', 'Room', ...STATS, 'Sum', ...(isAdventure ? ['Class'] : []), 'Why'];
@@ -54,7 +53,7 @@ export function RecommendationSection({ action, items, hasClasses }: SectionProp
         </Button>
       </header>
       <p className={styles.hint}>{hint}</p>
-      {items.length === 0 && <p>{isAdventure && !hasClasses ? NO_CLASSES : empty}</p>}
+      {items.length === 0 && <p>{empty}</p>}
       {items.length > 0 && (
         <table className={styles.table}>
           <thead>

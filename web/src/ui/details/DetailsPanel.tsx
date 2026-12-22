@@ -1,24 +1,24 @@
 import type { Cat } from '../../core/model/cat';
-import { displayName, abilityName, passiveName } from '../../core/cats/displayNames';
-import { labelMutations } from '../../core/mutations/labels';
+import { traitsOf } from '../../core/cats/traits';
 import { useSelectedCats } from '../../state/selectedCats';
-import { Chips } from '../shared/Chips';
 import styles from './DetailsPanel.module.css';
 import { Family } from './Family';
 import { Identity } from './Identity';
+import { Traits } from './Traits';
 
 function CatDetails({ cat }: { cat: Cat }) {
+  const { abilities, passives, disorders, mutations, defects } = traitsOf(cat);
   return (
     <>
       <Identity cat={cat} />
-      <div>
-        <Chips title="Abilities" names={cat.abilities.map(abilityName)} />
-        <Chips title="Passives" names={cat.passives.map((id, i) => passiveName(id, cat.passiveTiers[i] ?? 1))} />
-        <Chips title="Disorders" names={cat.disorders.map(displayName)} isBad />
+      <div className={styles.traits}>
+        <Traits title="Abilities" traits={abilities} />
+        <Traits title="Passives" traits={passives} />
+        <Traits title="Disorders" traits={disorders} isBad />
       </div>
-      <div>
-        <Chips title="Mutations" names={labelMutations(cat.mutations)} />
-        <Chips title="Birth defects" names={labelMutations(cat.defects)} isBad />
+      <div className={styles.traits}>
+        <Traits title="Mutations" traits={mutations} />
+        <Traits title="Birth defects" traits={defects} isBad />
       </div>
       <Family cat={cat} />
     </>

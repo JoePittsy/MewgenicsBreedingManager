@@ -1,4 +1,5 @@
 import type { Cat } from '../model/cat';
+import { CLASSES } from '../gameData/classes';
 import type { ClassInfo } from '../model/gameData';
 import type { StatValues } from '../model/stats';
 
@@ -16,11 +17,11 @@ export interface ClassFit {
  * Classes the player can use: the base ones, plus any that a cat in the save already has.
  * The save does not say which classes are unlocked, but a cat having one proves it.
  */
-export function findAvailableClasses(cats: readonly Cat[], classes: readonly ClassInfo[]): ClassInfo[] {
-  const byName = new Map(classes.map((info) => [info.name, info]));
+export function findAvailableClasses(cats: readonly Cat[]): ClassInfo[] {
+  const byId = new Map(CLASSES.map((info) => [info.id, info]));
   const used = new Set(cats.map((cat) => cat.className));
-  const advanced = [...used].filter((name) => !BASE_CLASSES.includes(name) && !NEVER_SUGGESTED.has(name)).sort();
-  return [...BASE_CLASSES, ...advanced].map((name) => byName.get(name)).filter((info) => info !== undefined);
+  const advanced = [...used].filter((id) => !BASE_CLASSES.includes(id) && !NEVER_SUGGESTED.has(id)).sort();
+  return [...BASE_CLASSES, ...advanced].map((id) => byId.get(id)).filter((info) => info !== undefined);
 }
 
 export function fitOf(stats: StatValues, info: ClassInfo): ClassFit {

@@ -29,5 +29,3 @@ export const SECTION_TEXT: Record<Action, SectionText> = {
     empty: 'Every cat has a recommendation.',
   },
 };
-
-export const NO_CLASSES = "Party suggestions need class details from the game's files, which the web version can't read yet.";

@@ -1,6 +1,5 @@
 import { CatCache } from '../cat/catCache';
 import type { CatRecord } from '../model/cat';
-import { type GameData, NO_GAME_DATA } from '../model/gameData';
 import type { FurnitureItem, Save, UnreadableCat } from '../model/save';
 import { SqliteDatabase } from '../sqlite/database';
 import type { SqlValue } from '../sqlite/record';
@@ -22,11 +21,7 @@ function readAllFurniture(database: SqliteDatabase): FurnitureItem[] {
 
 /** Reads save files. Reuse one reader, so that repeated reads of a playthrough stay fast. */
 export class SaveReader {
-  readonly #cats: CatCache;
-
-  constructor(gameData: GameData = NO_GAME_DATA) {
-    this.#cats = new CatCache(gameData);
-  }
+  readonly #cats = new CatCache();
 
   read(bytes: Uint8Array): Save {
     const database = new SqliteDatabase(bytes);

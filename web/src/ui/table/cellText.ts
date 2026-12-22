@@ -1,16 +1,21 @@
 import { bestClass } from '../../core/adventure/classFit';
-import { abilityName, displayName, passiveName } from '../../core/cats/displayNames';
+import { type Trait, traitsOf } from '../../core/cats/traits';
+import { className } from '../../core/gameData/classes';
 import type { Cat } from '../../core/model/cat';
-import { labelMutations } from '../../core/mutations/labels';
 import { nameOf, type RowContext } from './row';
 
+function listNames(...groups: (readonly Trait[])[]): string {
+  return groups.flat().map((trait) => trait.name).join(', ');
+}
+
 export function abilitiesText(cat: Cat): string {
-  const passives = cat.passives.map((id, i) => passiveName(id, cat.passiveTiers[i] ?? 1));
-  return [...cat.abilities.map(abilityName), ...passives, ...cat.disorders.map(displayName)].join(', ');
+  const { abilities, passives, disorders } = traitsOf(cat);
+  return listNames(abilities, passives, disorders);
 }
 
 export function mutationsText(cat: Cat): string {
-  return labelMutations([...cat.mutations, ...cat.defects]).join(', ');
+  const { mutations, defects } = traitsOf(cat);
+  return listNames(mutations, defects);
 }
 
 export function relationsText(cat: Cat, context: RowContext): string {
@@ -25,5 +30,5 @@ export function parentsText(cat: Cat, context: RowContext): string {
 
 /** The cat's class, or for one that has none yet, the class that would suit it best. */
 export function classText(cat: Cat, { classes }: RowContext): string {
-  return cat.className || (bestClass(cat.totalStats, classes)?.info.name ?? '');
+  return className(cat.className) || (bestClass(cat.totalStats, classes)?.info.name ?? '');
 }

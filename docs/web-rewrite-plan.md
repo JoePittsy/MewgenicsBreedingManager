@@ -1,6 +1,6 @@
 # Web rewrite plan
 
-Status: phase 1 is built except for game data. It is published from the `claude/happy-mayer-wa8ph6` branch at
+Status: phase 1 is built. It is published from the `claude/happy-mayer-wa8ph6` branch at
 <https://joepittsy.github.io/MewgenicsBreedingManager/>.
 
 The look, layout and features follow the redesigned desktop app (`DESIGN.md`).
@@ -46,13 +46,16 @@ web/
 ## What has been tested
 
 - **Parsing.** Every field of all 12,474 cats in the 12 sample saves matches the Python parser, along with
-  inbreeding, furniture and unlocked rooms.
+  inbreeding, furniture and unlocked rooms. This includes total stats with the real mutation bonuses.
+- **Game data.** Every ability, passive and disorder in the sample saves has its in-game name. Mutations that the game
+  itself leaves unnamed show their body part and number, such as "Leg 401".
 - **Rules.** Recommended actions, their reasons, and which cats can pair all match the Python code on the same saves.
 - **Live updates.** Work in Chrome and Firefox on Linux from a dropped folder, including when the file is replaced.
+  Also confirmed on Windows with the game running.
 - **Speed.** With 4,188 cats, a live update appears in about 0.1 s, sorting takes about 0.07 s and scrolling stays at
   60 frames a second.
 
-**Not tested yet:** live updates on Windows with the game running, and anything in Edge or Safari.
+**Not tested yet:** Edge and Safari.
 
 ## How live updates work
 
@@ -70,14 +73,17 @@ loaded cats still show in the meantime. A plain "Choose save file" button covers
 
 ## Game data
 
-The save holds internal IDs only. Ability descriptions, some mutation names, furniture effects, class bonuses and
-mutation stat bonuses come from the game's `resources.gpak`. Without it, only 5 of the 847 abilities in the
-sample saves have a description, and total stats leave out mutation bonuses.
+The save holds internal ids only. Names, descriptions, class bonuses and mutation stats come from the game's
+`resources.gpak`, and ship with the site as small JSON files in `web/src/core/gameData/`. Visitors load nothing extra.
 
-- **Recommended:** extract that text and those numbers once, ship them with the site, and refresh them when the game
-  updates. `tools/extract_gpak_data.py` already does the extraction, and has to run on a computer with the game.
-- **Also:** an "Import game files" button. It reads only the parts it needs from your own `resources.gpak`, for when the
-  site is behind a game patch. The same code produces the shipped copy.
+After a game update:
+
+1. Open [game-files.html](https://joepittsy.github.io/MewgenicsBreedingManager/game-files.html) and choose the game's
+   `resources.gpak`. It saves a zip of only the text files. Keep the zip out of the repo.
+2. In `web/`, run `npm run game-data -- path/to/mewgenics-game-text.zip`. Each entry is on its own line, so the diff
+   shows what the game changed.
+3. Run `python web/tests/golden/generate.py path/to/mewgenics-game-text.zip` from the repository root, then
+   `npm run check` in `web/`.
 
 ## Phases
 
@@ -91,8 +97,7 @@ Each phase ends with something usable on the site.
 - Fight Club with party suggestions, and recommended actions
 - Backup and restore, and import from the desktop app. Its tag, pin and planner files sit beside the save, so dropping
   the folder can pick them up. Tag names and colours are in a separate settings file, which needs its own drop.
-- Game data extraction (waiting on a decision). Until then, party suggestions, best classes and ability descriptions
-  are missing, and total stats leave out mutation bonuses.
+- Ability and mutation descriptions, class bonuses and mutation stats from the game's files
 
 ### 2. Pairs and family
 - Risk, inbreeding, expected kitten stats, inheritance odds
@@ -136,6 +141,8 @@ Phases 3 and 4 can swap. Detailed Scoring can feed the donation flags, but neith
 
 Confirmed:
 - **Dead cats come back.** Quick refresh ignores death dates. The 202-cat sample has 27 cats it would mark "In House".
+- **Ordinary body parts shown as birth defects.** The game's id for a missing part is -2, which the desktop app also
+  reads as 2. Cats with ordinary part 2, such as one kind of eyebrow, get a false defect and lose up to 2 from a stat.
 - **Row menu affects every cat shown.** Outside the Alive view, "block" from one cat's menu applies to all visible cats.
 
 Found by reading the code, to be confirmed as we reach them:
@@ -157,8 +164,7 @@ Found by reading the code, to be confirmed as we reach them:
 
 | Risk | Plan |
 |---|---|
-| Live updates misbehave on Windows with the game running | Test before building on them. If they fail, upload still works and phase 1 is otherwise unchanged. |
-| Reading the save disturbs the game (desktop issue #94) | Read briefly, only after a change has settled. Watch for this in the Windows test. |
+| Reading the save disturbs the game (desktop issue #94) | Read briefly, only after a change has settled. Watch for crashes or failed saves while playing. |
 | A game patch changes the save format | Show which cats could not be read instead of failing. Keep all format details in one file. |
 | Planner logic is tangled with its screens, especially Perfect 7 (about 825 lines in one function) | Separate it in Python first, confirm results are unchanged, then port it. |
 | Browser data gets cleared | Backup file, with a reminder in the app. |

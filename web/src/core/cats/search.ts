@@ -1,13 +1,13 @@
+import { className } from '../gameData/classes';
 import type { Cat } from '../model/cat';
-import { displayName } from './displayNames';
+import { type Trait, traitsOf } from './traits';
 
 /** Building the text is the slow part of a search, so it is kept for as long as the cat is. */
 const searchText = new WeakMap<Cat, string>();
 
 function buildSearchText(cat: Cat): string {
-  const traits = [...cat.abilities, ...cat.passives, ...cat.disorders];
-  const mutations = [...cat.mutations, ...cat.defects].map((mutation) => mutation.name);
-  return [cat.name, cat.className, ...traits, ...traits.map(displayName), ...mutations].join('\n').toLowerCase();
+  const traits = Object.values(traitsOf(cat)).flat() as Trait[];
+  return [cat.name, className(cat.className), ...traits.map((trait) => trait.name)].join('\n').toLowerCase();
 }
 
 /** True when every word of the search appears somewhere in the cat's name, class or traits. */

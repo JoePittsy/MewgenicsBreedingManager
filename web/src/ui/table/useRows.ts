@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { findAvailableClasses } from '../../core/adventure/classFit';
 import { sortBy } from '../../core/cats/sorting';
 import type { Cat } from '../../core/model/cat';
-import { useGameData } from '../../state/gameData';
 import { useKnownTags } from '../../state/knownTags';
 import { useNotesStore } from '../../state/notesStore';
 import { useSaveStore } from '../../state/saveStore';
@@ -24,7 +23,6 @@ export function useIsFightClub(): boolean {
 export function useRowContext(): RowContext {
   const today = useSaveStore((state) => state.open?.save.day ?? 0);
   const catsByKey = useSaveStore((state) => state.open?.catsByKey ?? NO_CATS);
-  const allClasses = useGameData((state) => state.classes);
   const cats = useCats();
   const tags = useKnownTags();
   // Fights are fought with a cat's stats as they are now, whatever they were at birth.
@@ -35,10 +33,10 @@ export function useRowContext(): RowContext {
       today,
       catsByKey,
       showTotalStats,
-      classes: findAvailableClasses(cats, allClasses),
+      classes: findAvailableClasses(cats),
       tags: new Map(tags.map((tag) => [tag.id, tag])),
     }),
-    [today, catsByKey, showTotalStats, cats, allClasses, tags],
+    [today, catsByKey, showTotalStats, cats, tags],
   );
 }
 

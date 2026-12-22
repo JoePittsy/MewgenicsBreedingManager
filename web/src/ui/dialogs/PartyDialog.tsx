@@ -10,7 +10,6 @@ interface PartyDialogProps {
   party: readonly PartyMember[];
   /** Cats left out because they are worth breeding. */
   keepers: readonly Cat[];
-  hasClasses: boolean;
   onClose(): void;
 }
 
@@ -43,14 +42,11 @@ function PartyTable({ party }: { party: readonly PartyMember[] }) {
   );
 }
 
-export function PartyDialog({ party, keepers, hasClasses, onClose }: PartyDialogProps) {
+export function PartyDialog({ party, keepers, onClose }: PartyDialogProps) {
   if (party.length === 0) {
-    const reason = hasClasses
-      ? 'None of the cats on show can go on an adventure without leaving the breeding pool.'
-      : "Suggestions need class details from the game's files, which the web version can't read yet.";
     return (
       <Dialog title="Suggested party" onClose={onClose}>
-        <p>{reason}</p>
+        <p>None of the cats on show can go on an adventure without leaving the breeding pool.</p>
       </Dialog>
     );
   }

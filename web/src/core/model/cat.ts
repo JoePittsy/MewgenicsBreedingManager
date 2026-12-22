@@ -10,9 +10,9 @@ export interface Mutation {
   group: string;
   id: number;
   name: string;
-  /** What it does, when the game data is available. */
+  /** What it does. */
   effect: string;
-  /** Change to each stat, when the game data is available. */
+  /** Change to each stat, or null when there is none. */
   stats: StatValues | null;
   /** Body parts affected, such as `Left Leg`. */
   slots: readonly string[];

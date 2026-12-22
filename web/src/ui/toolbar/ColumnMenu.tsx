@@ -9,7 +9,7 @@ export function ColumnMenu() {
   const showTotalStats = useSettingsStore((state) => state.showTotalStats);
   return (
     <Menu label="Columns">
-      <label title="Counts levelling and injuries too. Mutation bonuses are not included yet.">
+      <label title="Includes levelling, injuries and mutations.">
         <input
           type="checkbox"
           checked={showTotalStats}

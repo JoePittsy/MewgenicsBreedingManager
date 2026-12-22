@@ -21,6 +21,16 @@
 .panel > div:first-child {
   flex: 0 0 auto;
   gap: 5px;
+  max-width: 400px;
+}
+
+/* Nothing to list, so leave the room to the others. */
+.panel > div:empty {
+  display: none;
+}
+
+.panel > .traits {
+  flex: 3 1 240px;
 }
 
 .panel h2 {

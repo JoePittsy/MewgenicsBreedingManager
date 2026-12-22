@@ -1,7 +1,6 @@
 import { ByteReader } from '../binary/byteReader';
 import { decompressLz4Block } from '../binary/lz4';
 import type { CatRecord } from '../model/cat';
-import type { GameData } from '../model/gameData';
 import { readMutations } from '../mutations/readMutations';
 import { readAbilities } from './abilities';
 import { readBirthDays, readClassName, readDeathDay } from './lifecycle';
@@ -29,7 +28,7 @@ function decompress(block: Uint8Array): ByteReader {
  * Decodes one row of the save's `cats` table.
  * The result depends only on the row itself, so an unchanged row never needs decoding twice.
  */
-export function decodeCat(key: number, block: Uint8Array, gameData: GameData): CatRecord {
+export function decodeCat(key: number, block: Uint8Array): CatRecord {
   const reader = decompress(block);
   reader.skip(4); // Breed.
   const id = reader.id();
@@ -40,7 +39,7 @@ export function decodeCat(key: number, block: Uint8Array, gameData: GameData): C
   reader.skip(PARENT_ID_BYTES);
   reader.string(); // Collar.
   reader.skip(BYTES_BEFORE_APPEARANCE);
-  const mutations = readMutations(reader, gameData);
+  const mutations = readMutations(reader);
   reader.skip(APPEARANCE_BYTES + BYTES_AFTER_APPEARANCE);
   reader.string(); // Voice, which repeats the gender.
   reader.skip(8);

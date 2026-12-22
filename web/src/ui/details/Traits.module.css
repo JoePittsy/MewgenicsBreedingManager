@@ -1,0 +1,17 @@
+.traits {
+  display: grid;
+  gap: 3px;
+  margin-top: 3px;
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+.traits b {
+  margin-right: 3px;
+  color: var(--t0);
+  font-weight: 600;
+}
+
+.bad b {
+  color: #f4a3a3;
+}

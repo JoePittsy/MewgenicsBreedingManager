@@ -25,11 +25,14 @@ cd web && npm ci
 npm run dev      # Local site
 npm run check    # Lint, tests, types and build. Run before every push
 npm run bench    # Time how long saves take to read
+npm run game-data -- path/to/zip   # Rebuild src/core/gameData after a game update
 ```
 
 - Keep files small and single-purpose. ESLint enforces the size limits and the layers (`core` has no browser, storage or UI code).
 - The Python code is the reference. `web/tests/golden/generate.py` records its results for the sample saves, and the
-  TypeScript must match them. Regenerate only after a deliberate change to the Python rules.
+  TypeScript must match them. Regenerate only after a deliberate change to the Python rules or an update to the game data.
+- `web/src/core/gameData/*.json` is generated from the game's files by `web/scripts/`, so don't edit it by hand. The steps
+  are under "Game data" in `docs/web-rewrite-plan.md`.
 - Styling follows `DESIGN.md`. Colours live in `web/src/ui/theme.css`, and cell colours are set with `data-tone`.
 - `.github/workflows/web.yml` publishes to GitHub Pages when the checks pass.
 

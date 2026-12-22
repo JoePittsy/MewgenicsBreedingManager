@@ -1,7 +1,8 @@
 import { ageOf } from '../../core/cats/age';
 import { isExceptional } from '../../core/cats/grading';
-import { capitalised, GENDER_LETTERS, roomName, STATUS_NAMES } from '../../core/cats/labels';
+import { GENDER_LETTERS, roomName, STATUS_NAMES } from '../../core/cats/labels';
 import { inbreedingLevel, personalityLevel } from '../../core/cats/traitLevels';
+import { className } from '../../core/gameData/classes';
 import type { Cat } from '../../core/model/cat';
 import { STATS, sumStats } from '../../core/model/stats';
 import { useSaveStore } from '../../state/saveStore';
@@ -65,7 +66,7 @@ export function Identity({ cat }: { cat: Cat }) {
   const today = useSaveStore((state) => state.open?.save.day ?? 0);
   const age = ageOf(cat, today);
   const place = cat.status === 'house' ? roomName(cat.room) : STATUS_NAMES[cat.status];
-  const facts = [age === null ? '' : `Age ${age}`, place, capitalised(cat.className)];
+  const facts = [age === null ? '' : `Age ${age}`, place, className(cat.className)];
   return (
     <div>
       <h2>

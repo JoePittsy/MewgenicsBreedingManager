@@ -1,0 +1,16 @@
+[
+{"id":"Monk","name":"Monk","bonuses":[-1,-1,0,2,0,2,0],"growth":[3,0,6]},
+{"id":"Butcher","name":"Butcher","bonuses":[2,0,3,0,-2,0,0],"growth":[2,0,6]},
+{"id":"Druid","name":"Druid","bonuses":[0,0,-2,0,0,3,1],"growth":[5,3,0]},
+{"id":"Tinkerer","name":"Tinkerer","bonuses":[0,0,0,4,0,-1,-1],"growth":[1,5,3]},
+{"id":"Necromancer","name":"Necromancer","bonuses":[-2,0,2,0,0,1,0],"growth":[1,5,2]},
+{"id":"Psychic","name":"Psychic","bonuses":[0,0,-1,1,1,1,0],"growth":[3,5,4]},
+{"id":"Jester","name":"Jester","bonuses":[0,0,0,0,0,0,0],"growth":[0,1,2,3,4,5,6]},
+{"id":"Fighter","name":"Fighter","bonuses":[2,0,0,-1,1,0,0],"growth":[0,2,4]},
+{"id":"Hunter","name":"Hunter","bonuses":[0,3,-1,0,-2,0,2],"growth":[1,4,3]},
+{"id":"Mage","name":"Mage","bonuses":[-1,0,-1,2,0,2,0],"growth":[3,5,1]},
+{"id":"Medic","name":"Cleric","bonuses":[0,-1,2,0,-1,2,0],"growth":[5,3,2]},
+{"id":"Tank","name":"Tank","bonuses":[0,-1,4,-1,0,0,0],"growth":[2,0,4]},
+{"id":"Thief","name":"Thief","bonuses":[-1,0,-1,0,4,0,1],"growth":[4,1,6]},
+{"id":"Colorless","name":"Collarless","bonuses":[0,0,0,0,0,0,0],"growth":[0,1,2,3,4,5,6]}
+]

@@ -2,7 +2,6 @@
 import { buildFamilyTree } from '../src/core/family/familyTree';
 import { decodeCat } from '../src/core/cat/decodeCat';
 import { Kinship } from '../src/core/genetics/kinship';
-import { NO_GAME_DATA } from '../src/core/model/gameData';
 import { readPedigree } from '../src/core/save/pedigree';
 import { SaveReader } from '../src/core/save/saveReader';
 import { SqliteDatabase } from '../src/core/sqlite/database';
@@ -44,7 +43,7 @@ const blocks = time('read tables', () => {
   new SqliteDatabase(bytes).forEachRow('cats', (key, [, data]) => rows.push([key, data as Uint8Array]));
   return rows;
 });
-time('decode cats', () => blocks.map(([key, block]) => decodeCat(key, block, NO_GAME_DATA)));
+time('decode cats', () => blocks.map(([key, block]) => decodeCat(key, block)));
 
 const pedigreeBlock = new SqliteDatabase(bytes).readMap('files').get('pedigree') as Uint8Array;
 const pedigree = time('read pedigree', () => readPedigree(pedigreeBlock));

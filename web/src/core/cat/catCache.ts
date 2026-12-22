@@ -1,5 +1,4 @@
 import type { CatRecord } from '../model/cat';
-import type { GameData } from '../model/gameData';
 import { decodeCat } from './decodeCat';
 
 function isSameBlock(a: Uint8Array, b: Uint8Array): boolean {
@@ -13,12 +12,7 @@ function isSameBlock(a: Uint8Array, b: Uint8Array): boolean {
  * and never change, so a live update only has to decode the handful that did.
  */
 export class CatCache {
-  readonly #gameData: GameData;
   readonly #entries = new Map<number, { block: Uint8Array; record: CatRecord }>();
-
-  constructor(gameData: GameData) {
-    this.#gameData = gameData;
-  }
 
   decode(key: number, block: Uint8Array): CatRecord {
     const entry = this.#entries.get(key);
@@ -26,7 +20,7 @@ export class CatCache {
       entry.block = block; // Lets go of the previous file's memory.
       return entry.record;
     }
-    const record = decodeCat(key, block, this.#gameData);
+    const record = decodeCat(key, block);
     this.#entries.set(key, { block, record });
     return record;
   }

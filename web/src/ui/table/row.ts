@@ -8,7 +8,7 @@ export interface RowContext {
   today: number;
   tags: ReadonlyMap<string, Tag>;
   catsByKey: ReadonlyMap<number, Cat>;
-  /** Classes the player can use. Empty without the game's data. */
+  /** Classes the player can use. */
   classes: readonly ClassInfo[];
   showTotalStats: boolean;
 }

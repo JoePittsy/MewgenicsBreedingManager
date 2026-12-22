@@ -3,7 +3,6 @@ import { findAvailableClasses } from '../../src/core/adventure/classFit';
 import { isPossiblePair } from '../../src/core/genetics/compatibility';
 import { ACTIONS, recommendActions } from '../../src/core/recommendations/recommend';
 import { SaveReader } from '../../src/core/save/saveReader';
-import classes from '../golden/classes.json';
 import { readExpected, readSample, SAMPLE_NAMES } from '../golden/samples';
 
 /** The same made-up marks as in `generate.py`. */
@@ -17,7 +16,9 @@ describe.each(SAMPLE_NAMES)('%s', (name) => {
   const expected = readExpected(name);
 
   it('recommends the same actions, for the same reasons, as the desktop app', () => {
-    const groups = recommendActions(cats, findAvailableClasses(cats, classes), MARKS);
+    // The desktop app calls classes by the names used in saves.
+    const classes = findAvailableClasses(cats).map((info) => ({ ...info, name: info.id }));
+    const groups = recommendActions(cats, classes, MARKS);
     const rows = ACTIONS.flatMap((action) => groups[action].map(({ cat, why }) => [cat.key, action, why]));
     expect(rows).toEqual(expected.recommendations);
   });

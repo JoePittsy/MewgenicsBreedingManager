@@ -1,11 +1,13 @@
 """Records what the desktop app reads from each sample save, for the web tests to match.
 
-Run from the repository root after changing the Python parser:
-    python web/tests/golden/generate.py
+Run from the repository root after changing the Python parser or updating the game data. The zip
+comes from the site's game-files.html page:
+    python web/tests/golden/generate.py path/to/mewgenics-game-text.zip
 """
 import gzip
 import json
 import os
+import struct
 import sys
 import tempfile
 import zipfile
@@ -16,7 +18,8 @@ OUTPUT = Path(__file__).resolve().parent / "expected"
 sys.path.insert(0, str(ROOT / "src"))
 
 from save_parser import (  # noqa: E402
-    STAT_NAMES, can_breed, get_parents, kinship_coi, parse_save, set_class_levelup_stats, set_class_stat_mods,
+    GameData, can_breed, get_parents, kinship_coi, parse_save, set_class_levelup_stats, set_class_stat_mods,
+    set_visual_mut_data,
 )
 
 # The app's own settings are read and written under the home folder, so point it at an empty one.
@@ -25,12 +28,32 @@ from mewgenics.utils.cat_analysis import _donation_candidate_reason, _is_excepti
 from mewgenics.utils.class_suggest import available_classes  # noqa: E402
 from mewgenics.utils.recommendations import recommend_actions  # noqa: E402
 
-# Made-up classes, since the real ones are in the game's files.
-CLASSES = json.loads((Path(__file__).resolve().parent / "classes.json").read_text())
-set_class_stat_mods({c["name"]: dict(zip(STAT_NAMES, c["bonuses"])) for c in CLASSES})
-set_class_levelup_stats({c["name"]: [STAT_NAMES[i] for i in c["growth"]] for c in CLASSES})
-
 STATUS = {"In House": "house", "Adventure": "adventure", "Gone": "gone"}
+
+
+def load_game_data(zip_path, folder):
+    """The desktop app only reads the game's own archive, so pack the zip back into that format."""
+    with zipfile.ZipFile(zip_path) as archive:
+        files = [(name.encode(), archive.read(name)) for name in archive.namelist() if name.startswith("data/")]
+    names = b"".join(struct.pack("<H", len(name)) + name + struct.pack("<I", len(data)) for name, data in files)
+    path = Path(folder) / "resources.gpak"
+    path.write_bytes(struct.pack("<I", len(files)) + names + b"".join(data for _, data in files))
+    game_data = GameData.from_gpak(str(path))
+    for mutations in game_data.visual_mutation_data.values():
+        # The desktop app reads the id -2, a missing part, as 2 as well. That one is an ordinary part.
+        mutations.pop(2, None)
+    set_visual_mut_data(game_data.visual_mutation_data)
+    set_class_stat_mods(game_data.class_stat_mods)
+    set_class_levelup_stats(game_data.class_levelup_stats)
+
+
+def describe_mutations(cat, is_defect):
+    """The body parts and id of each one. The web version tidies up the names, so they are left out."""
+    parts = {}
+    for entry in cat.visual_mutation_entries:
+        if entry["is_defect"] == is_defect:
+            parts.setdefault((entry["group_key"], entry["mutation_id"]), []).append(entry["slot_label"])
+    return [f"{' / '.join(labels)} {mutation_id}" for (_, mutation_id), labels in parts.items()]
 
 
 def key_of(cat):
@@ -57,8 +80,8 @@ def describe_cat(cat, accessible, memo):
         "passives": cat.passive_abilities,
         "passiveTiers": [cat.passive_tiers.get(name, 1) for name in cat.passive_abilities],
         "disorders": cat.disorders,
-        "mutations": cat.mutations,
-        "defects": cat.defects,
+        "mutations": describe_mutations(cat, is_defect=False),
+        "defects": describe_mutations(cat, is_defect=True),
         "status": status,
         "room": cat.room if status == "house" else "",
         "parents": [key_of(cat.parent_a), key_of(cat.parent_b)],
@@ -114,6 +137,7 @@ def describe_save(path):
 def main():
     OUTPUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
+        load_game_data(sys.argv[1], folder)
         zipfile.ZipFile(ROOT / "tools/saves/saves.zip").extractall(folder)
         for path in sorted(Path(folder).glob("*.sav")):
             text = json.dumps(describe_save(path), ensure_ascii=False, separators=(",", ":"))
