@@ -2,14 +2,14 @@ import { changeSetting, toggleColumn, useSettingsStore } from '../../state/setti
 import { useViewStore } from '../../state/viewStore';
 import { Menu } from '../shared/Menu';
 import type { Column } from '../table/column';
-import { NAME_COLUMN, NAME_PARTS, ROOM_COLUMN } from '../table/columns';
+import { NAME_COLUMN, NAME_PARTS, ROOM_COLUMN, SCORE_COLUMN } from '../table/columns';
 import { ExportButtons } from '../table/ExportMenu';
 import type { Row, RowContext } from '../table/row';
 import { toSheet } from '../table/toSheet';
 import { TRAIT_COLUMNS } from '../table/traitColumns';
 import { GROUP_NAMES } from './groupNames';
 
-const OPTIONAL_COLUMNS = [ROOM_COLUMN, ...TRAIT_COLUMNS];
+const OPTIONAL_COLUMNS = [SCORE_COLUMN, ROOM_COLUMN, ...TRAIT_COLUMNS];
 
 interface ListMenuProps {
   rows: readonly Row[];

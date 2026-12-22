@@ -4,19 +4,27 @@ interface Area {
   name: string;
   /** The page that opens first. */
   start: Page;
-  pages: readonly (readonly [Page, string])[];
+  /** Those without a name have no tab, as they are opened from somewhere else. */
+  pages: readonly (readonly [page: Page, name: string | null])[];
 }
 
 /** How the site is divided up. */
 export const AREAS: readonly Area[] = [
   {
+    name: 'Today',
+    start: 'today',
+    pages: [
+      ['today', 'At a glance'],
+      ['recommendations', 'Keep or donate'],
+    ],
+  },
+  {
     name: 'Cats',
     start: 'roster',
     pages: [
       ['roster', 'All cats'],
-      ['recommendations', 'What to do'],
       ['scoring', 'Scoring'],
-      ['familyTree', 'Family tree'],
+      ['familyTree', null],
     ],
   },
   {

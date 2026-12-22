@@ -21,3 +21,17 @@ export function describeInbreeding(inbreeding: number): string {
   const level = inbreedingLevel(inbreeding);
   return `${level === 'not' ? 'no' : level}, ${percent(inbreeding)}`;
 }
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+/** Small numbers as words, for sentences. */
+export function inWords(count: number): string {
+  return WORDS[count] ?? String(count);
+}
+
+const LIST = new Intl.ListFormat('en-GB');
+
+/** Joins names as in a sentence: "Kari, Ford and Walton". */
+export function listNames(names: readonly string[]): string {
+  return LIST.format(names);
+}

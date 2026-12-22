@@ -1,11 +1,14 @@
-import { GENDER_LETTERS, roomName } from '../../core/cats/labels';
+import { GENDER_NAMES, placeOf } from '../../core/cats/labels';
 import { STATS } from '../../core/model/stats';
 import type { CatScore } from '../../core/scoring/catScore';
 import { activeRules, type CriterionId, ruleColumn } from '../../core/scoring/detailed';
 import type { ScoringProfile } from '../../core/scoring/setup';
 import { type StatBasis, statsFor } from '../../core/scoring/statBasis';
 import type { ScoreView } from '../../storage/scoreView';
+import { StatIcon } from '../shared/StatIcon';
+import { STAT_NAMES } from '../shared/statNames';
 import { statTone } from '../shared/tones';
+import { CatCell } from '../table/CatCell';
 import type { GridColumn } from '../table/column';
 import { formatPoints, heatOf, type ScoreContext, totalTone } from './points';
 
@@ -47,18 +50,26 @@ const POINTS_WIDTH = 40;
 const NAME: ScoreColumn = {
   id: 'name',
   name: 'Name',
-  width: 140,
+  heading: 'Cat',
+  width: 250,
   sortValue: ({ cat }) => cat.name,
+  render: ({ cat }, { smallRows }) => (
+    <CatCell cat={cat} facts={[GENDER_NAMES[cat.gender], placeOf(cat)]} isSmall={smallRows} />
+  ),
 };
-const PLACE: readonly ScoreColumn[] = [
-  { id: 'gender', name: 'Sex', width: 38, isCentred: true, sortValue: ({ cat }) => GENDER_LETTERS[cat.gender] },
-  { id: 'room', name: 'Room', width: 104, sortValue: ({ cat }) => roomName(cat.room) },
+
+/** Shown as part of the name, but a column of their own in exports. */
+const NAME_PARTS: readonly ScoreColumn[] = [
+  { id: 'gender', name: 'Sex', width: 0, sortValue: ({ cat }) => GENDER_NAMES[cat.gender] },
+  { id: 'room', name: 'Room', width: 0, sortValue: ({ cat }) => placeOf(cat) },
 ];
+
 const TOTAL: ScoreColumn = {
   id: 'score',
   name: 'Score',
-  width: 60,
+  width: 70,
   isCentred: true,
+  isStrong: true,
   startDescending: true,
   sortValue: ({ total }) => total,
   text: ({ total }) => total.toFixed(1),
@@ -67,10 +78,11 @@ const TOTAL: ScoreColumn = {
 
 function statColumns(basis: StatBasis): ScoreColumn[] {
   const read = (score: CatScore, i: number) => statsFor(score.cat, basis)[i] ?? 0;
-  return STATS.map((name, i) => ({
-    id: `stat:${name}`,
-    name,
-    width: 38,
+  return STATS.map((stat, i) => ({
+    id: `stat:${stat}`,
+    name: STAT_NAMES[stat],
+    heading: <StatIcon stat={stat} />,
+    width: 50,
     isCentred: true,
     startDescending: true,
     sortValue: (score) => read(score, i),
@@ -114,8 +126,12 @@ export function listColumns(profile: ScoringProfile, { view, peaks }: ScoreConte
   return [
     NAME,
     TOTAL,
-    ...PLACE,
     ...(view.showsStats ? statColumns(isDetailed ? basis : 'birth') : []),
     ...shown.map((spec) => findingColumn(spec, view.cells)),
   ];
+}
+
+/** The columns on show, with everything that is part of the name spelled out. */
+export function forExport([name, ...others]: readonly ScoreColumn[]): ScoreColumn[] {
+  return [...(name ? [name] : []), ...NAME_PARTS, ...others];
 }

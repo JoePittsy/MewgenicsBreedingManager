@@ -35,11 +35,14 @@ export function SubTabs() {
   if (!area) return null;
   return (
     <nav className={styles.pages} aria-label={area.name}>
-      {area.pages.map(([id, name]) => (
-        <button key={id} type="button" aria-current={id === page} onClick={() => showPage(id)}>
-          {name}
-        </button>
-      ))}
+      {area.pages.map(
+        ([id, name]) =>
+          name !== null && (
+            <button key={id} type="button" aria-current={id === page} onClick={() => showPage(id)}>
+              {name}
+            </button>
+          ),
+      )}
     </nav>
   );
 }

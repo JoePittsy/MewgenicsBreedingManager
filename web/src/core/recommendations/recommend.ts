@@ -4,6 +4,7 @@ import type { Grader } from '../cats/grading';
 import type { Cat } from '../model/cat';
 import type { ClassInfo } from '../model/gameData';
 import { sumStats } from '../model/stats';
+import { capitalised } from '../text';
 import { type BreedingMarks, chooseKeepers } from './keepers';
 
 export const ACTIONS = ['keep', 'adventure', 'donate', 'none'] as const;
@@ -20,10 +21,6 @@ export type Recommendations = Record<Action, Recommendation[]>;
 
 function canGo(cat: Cat): boolean {
   return cat.isAccessible && !cat.hasAdventured;
-}
-
-function capitalise(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function explainNoAction(cat: Cat, isBlocked: boolean): string {
@@ -59,7 +56,7 @@ export function recommendActions(
     else if (fit) {
       const extra = reasons.length > 0 ? '; would otherwise be a donation candidate' : '';
       result.adventure.push({ cat, fit, why: `Best fit as ${fit.info.name} (fit ${fit.score})${extra}` });
-    } else if (reasons.length > 0) result.donate.push({ cat, why: capitalise(reasons.join('; ')) });
+    } else if (reasons.length > 0) result.donate.push({ cat, why: capitalised(reasons.join('; ')) });
     else result.none.push({ cat, why: explainNoAction(cat, marks.isBlocked(cat)) });
   }
   for (const action of ACTIONS) result[action].sort(byStatsThenName);

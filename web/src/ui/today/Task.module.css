@@ -1,0 +1,41 @@
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 2px solid var(--n4);
+}
+
+.task > div {
+  min-width: 0;
+}
+
+.task h3 {
+  margin-bottom: 2px;
+}
+
+.task p {
+  color: var(--t2);
+}
+
+.task > button {
+  flex: none;
+}
+
+.faces {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.faces button {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+}
+
+.faces button:hover {
+  outline: 2px solid var(--t1);
+}

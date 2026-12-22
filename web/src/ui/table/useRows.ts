@@ -5,12 +5,13 @@ import type { Cat } from '../../core/model/cat';
 import { useKnownTags } from '../../state/knownTags';
 import { useNotesStore } from '../../state/notesStore';
 import { useSaveStore } from '../../state/saveStore';
+import { useScoreTotals } from '../../state/scores';
 import { useSettingsStore } from '../../state/settingsStore';
 import { useViewStore } from '../../state/viewStore';
 import { useCats, useVisibleCats } from '../../state/visibleCats';
 import { EMPTY_NOTE } from '../../storage/notes';
 import type { Column } from './column';
-import { NAME_COLUMN, NAME_PARTS, ROOM_COLUMN, STAT_COLUMNS, TOTAL_COLUMN } from './columns';
+import { NAME_COLUMN, NAME_PARTS, ROOM_COLUMN, SCORE_COLUMN, STAT_COLUMNS, TOTAL_COLUMN } from './columns';
 import type { Row, RowContext } from './row';
 import { TRAIT_COLUMNS } from './traitColumns';
 
@@ -19,6 +20,7 @@ const NO_CATS: ReadonlyMap<number, Cat> = new Map();
 /** Everything the list can be sorted by. */
 export const SORT_COLUMNS: readonly Column[] = [
   TOTAL_COLUMN,
+  SCORE_COLUMN,
   NAME_COLUMN,
   ...NAME_PARTS,
   ...STAT_COLUMNS,
@@ -31,6 +33,13 @@ export function useIsFightClub(): boolean {
   return useViewStore((state) => state.group === 'fightClub');
 }
 
+/** Whether the list is ranked by score, or shows the scores anyway. */
+export function useShowsScores(): boolean {
+  const isSorted = useViewStore(({ sort }) => sort[0]?.column === SCORE_COLUMN.id);
+  const isChosen = useSettingsStore(({ columns }) => columns.includes(SCORE_COLUMN.id));
+  return isSorted || isChosen;
+}
+
 export function useRowContext(): RowContext {
   const today = useSaveStore((state) => state.open?.save.day ?? 0);
   const catsByKey = useSaveStore((state) => state.open?.catsByKey ?? NO_CATS);
@@ -40,16 +49,18 @@ export function useRowContext(): RowContext {
   const isFightClub = useIsFightClub();
   const showTotalStats = useSettingsStore((state) => state.showTotalStats) || isFightClub;
   const smallRows = useSettingsStore((state) => state.smallRows);
+  const scores = useScoreTotals(useShowsScores());
   return useMemo(
     () => ({
       today,
       catsByKey,
+      scores,
       showTotalStats,
       smallRows,
       classes: findAvailableClasses(cats),
       tags: new Map(tags.map((tag) => [tag.id, tag])),
     }),
-    [today, catsByKey, showTotalStats, smallRows, cats, tags],
+    [today, catsByKey, scores, showTotalStats, smallRows, cats, tags],
   );
 }
 
@@ -68,8 +79,15 @@ export function useRows(context: RowContext): readonly Row[] {
 export function useShownColumns(): readonly Column[] {
   const isFightClub = useIsFightClub();
   const chosen = useSettingsStore((state) => state.columns);
+  const showsScores = useShowsScores();
   return useMemo(() => {
     const isShown = ({ id }: Column) => chosen.includes(id) || (isFightClub && id === 'className');
-    return [NAME_COLUMN, ...STAT_COLUMNS, TOTAL_COLUMN, ...[ROOM_COLUMN, ...TRAIT_COLUMNS].filter(isShown)];
-  }, [isFightClub, chosen]);
+    return [
+      NAME_COLUMN,
+      ...STAT_COLUMNS,
+      TOTAL_COLUMN,
+      ...(showsScores ? [SCORE_COLUMN] : []),
+      ...[ROOM_COLUMN, ...TRAIT_COLUMNS].filter(isShown),
+    ];
+  }, [isFightClub, chosen, showsScores]);
 }

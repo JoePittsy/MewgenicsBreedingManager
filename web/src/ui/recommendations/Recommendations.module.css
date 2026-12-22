@@ -1,0 +1,11 @@
+.hint {
+  max-width: 90ch;
+  padding: 0 24px 14px;
+  color: var(--t2);
+}
+
+.count {
+  margin-left: 3px;
+  opacity: 0.75;
+  font-weight: 400;
+}

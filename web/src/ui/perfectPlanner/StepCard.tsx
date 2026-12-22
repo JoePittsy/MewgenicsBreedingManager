@@ -6,7 +6,7 @@ import { useSaveStore } from '../../state/saveStore';
 import { selectCats } from '../../state/viewStore';
 import { CatPicture } from '../shared/CatPicture';
 import { percent } from '../shared/format';
-import { StatIcon } from '../shared/StatIcon';
+import { StatLine } from '../shared/StatLine';
 import styles from './StepCard.module.css';
 
 const PICTURE_SIZE = 104;
@@ -39,22 +39,11 @@ function describeKitten({ needs, sex }: PlannedStep): string {
 }
 
 /** The stats that a kitten must have at 7, and those that may be anything for now. */
-function Needs({ step }: { step: PlannedStep }) {
-  return (
-    <dl className={styles.needs}>
-      {STATS.map((stat) => {
-        const isNeeded = step.needs.includes(stat);
-        return (
-          <div key={stat} data-needed={isNeeded || undefined}>
-            <dt>
-              <StatIcon stat={stat} />
-            </dt>
-            <dd data-tone={isNeeded ? 'seven' : 'quiet'}>{isNeeded ? 7 : 'any'}</dd>
-          </div>
-        );
-      })}
-    </dl>
+function Needs({ needs }: PlannedStep) {
+  const cells = STATS.map((stat) =>
+    needs.includes(stat) ? { text: '7', tone: 'seven' as const } : { text: 'any', tone: 'quiet' as const, isFaded: true },
   );
+  return <StatLine cells={cells} />;
 }
 
 /** One pairing of the plan: who to put together, and which kitten to wait for. */
@@ -78,7 +67,7 @@ export function StepCard({ step, number }: { step: PlannedStep; number: number }
       </p>
       <hr />
       <p data-tone="quiet">{describeKitten(step)}</p>
-      <Needs step={step} />
+      <Needs {...step} />
       <p data-tone="quiet">
         Usually takes {kittens} {kittens === 1 ? 'kitten' : 'kittens'}, with a {percent(nightly)} chance of one a night and{' '}
         {percent(risk)} risk of a defect.

@@ -10,6 +10,8 @@ export interface RowContext {
   catsByKey: ReadonlyMap<number, Cat>;
   /** Classes the player can use. */
   classes: readonly ClassInfo[];
+  /** Scores by the cat's key. Empty unless the list shows them. */
+  scores: ReadonlyMap<number, number>;
   showTotalStats: boolean;
   smallRows: boolean;
 }

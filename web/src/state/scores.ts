@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { memoizeLast } from '../core/memoizeLast';
 import type { Save } from '../core/model/save';
 import { countTraits, type TraitCount } from '../core/scoring/catTraits';
@@ -16,12 +17,18 @@ const listScores = memoizeLast((save: Save, profile: ScoringProfile, mode: Score
   mode === 'detailed' ? listDetailed(save, profile) : listSimple(save, profile),
 );
 
-/** The scores to list, by the profile and the kind of scoring in use. */
-export function useScores(): readonly CatScore[] {
+/** The scores to list, by the profile and the kind of scoring in use. Empty if they are not needed. */
+export function useScores(isNeeded = true): readonly CatScore[] {
   const save = useSaveStore((state) => state.open?.save);
   const profile = useProfile();
   const mode = useSettingsStore((state) => state.scoreView.mode);
-  return save ? listScores(save, profile, mode) : NO_SCORES;
+  return save && isNeeded ? listScores(save, profile, mode) : NO_SCORES;
+}
+
+/** Every cat's score by its key. */
+export function useScoreTotals(isNeeded: boolean): ReadonlyMap<number, number> {
+  const scores = useScores(isNeeded);
+  return useMemo(() => new Map(scores.map(({ cat, total }) => [cat.key, total])), [scores]);
 }
 
 const findTraits = memoizeLast(({ cats }: Save) => countTraits(cats.filter((cat) => cat.status === 'house')));

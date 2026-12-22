@@ -2,13 +2,15 @@ import { GROUPS } from '../../core/cats/filters';
 import { roomName } from '../../core/cats/labels';
 import { withClickedColumn } from '../../core/cats/sorting';
 import { useKnownTags } from '../../state/knownTags';
-import { type MarkFilter, useViewStore } from '../../state/viewStore';
+import { type MarkFilter, showPage, useViewStore } from '../../state/viewStore';
 import { useGroupCounts, useRooms } from '../../state/visibleCats';
 import { MARKS } from '../../storage/notes';
 import { MARK_NAMES } from '../marks/markNames';
+import { Button } from '../shared/Button';
 import inputs from '../shared/Input.module.css';
 import { Segments } from '../shared/Segments';
 import { Select } from '../shared/Select';
+import { SCORE_COLUMN } from '../table/columns';
 import { SORT_COLUMNS } from '../table/useRows';
 import toolbar from '../toolbar/Toolbar.module.css';
 import styles from './Roster.module.css';
@@ -81,5 +83,11 @@ export function SortSelect() {
     const column = SORT_COLUMNS.find((option) => option.id === id);
     setState({ sort: withClickedColumn(sort, id, column?.startDescending ?? false) });
   };
-  return <Select label="Sort by" options={SORT_NAMES} value={sort[0]?.column ?? 'total'} onChange={choose} />;
+  const current = sort[0]?.column ?? 'total';
+  return (
+    <>
+      <Select label="Sort by" options={SORT_NAMES} value={current} onChange={choose} />
+      {current === SCORE_COLUMN.id && <Button onClick={() => showPage('scoring')}>Set up scoring</Button>}
+    </>
+  );
 }

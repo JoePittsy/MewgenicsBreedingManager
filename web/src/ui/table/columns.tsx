@@ -51,6 +51,18 @@ export const TOTAL_COLUMN: Column = {
   sortValue: ({ cat }, context) => sumStats(shownStats(cat, context)),
 };
 
+/** Set up on the scoring page. Only cats in the house have one. */
+export const SCORE_COLUMN: Column = {
+  id: 'score',
+  name: 'Score',
+  width: 70,
+  isCentred: true,
+  isStrong: true,
+  startDescending: true,
+  sortValue: ({ cat }, { scores }) => scores.get(cat.key) ?? null,
+  text: ({ cat }, { scores }) => scores.get(cat.key)?.toFixed(1) ?? '',
+};
+
 export const ROOM_COLUMN: Column = {
   id: 'room',
   name: 'Room',

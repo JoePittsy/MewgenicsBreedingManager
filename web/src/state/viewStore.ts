@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import type { GroupId } from '../core/cats/filters';
 import type { SortRule } from '../core/cats/sorting';
+import type { Action } from '../core/recommendations/recommend';
 import type { Mark } from '../storage/notes';
 
 export type Page =
+  | 'today'
   | 'roster'
   | 'recommendations'
   | 'pairs'
@@ -20,6 +22,8 @@ export type MarkFilter = Mark | `tag:${string}`;
 /** What the player is looking at right now. Starts afresh on each visit. */
 interface ViewState {
   page: Page;
+  /** Which recommendations to list. */
+  action: Action;
   group: GroupId;
   /** Only show cats in this room. */
   room: string | null;
@@ -37,7 +41,8 @@ interface ViewState {
 const NOTHING: ReadonlySet<number> = new Set();
 
 export const useViewStore = create<ViewState>(() => ({
-  page: 'roster',
+  page: 'today',
+  action: 'keep',
   group: 'alive',
   room: null,
   marked: null,
@@ -69,6 +74,12 @@ export function showPage(page: Page): void {
 export function showArea(start: Page): void {
   setState({ page: start });
   clearSelection();
+}
+
+/** Lists the cats that something is recommended for. */
+export function showRecommendations(action: Action): void {
+  showArea('recommendations');
+  setState({ action });
 }
 
 export function showFamilyTree(key: number): void {

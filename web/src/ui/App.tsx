@@ -14,10 +14,12 @@ import { Roster } from './roster/Roster';
 import { Scoring } from './scoring/Scoring';
 import { DesktopOffer } from './topBar/DesktopOffer';
 import { SubTabs, TopBar } from './topBar/TopBar';
+import { Today } from './today/Today';
 import { useSaveDrop } from './useSaveDrop';
 import { Welcome } from './welcome/Welcome';
 
 const PAGES: Record<Page, () => React.ReactNode> = {
+  today: Today,
   roster: Roster,
   recommendations: Recommendations,
   scoring: Scoring,

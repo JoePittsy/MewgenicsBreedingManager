@@ -66,18 +66,3 @@
   font-family: var(--display);
   font-size: var(--size-h2);
 }
-
-.needs {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-}
-
-.needs dd {
-  height: 30px;
-  line-height: 30px;
-}
-
-.needs div:not([data-needed]) img {
-  opacity: 0.4;
-}

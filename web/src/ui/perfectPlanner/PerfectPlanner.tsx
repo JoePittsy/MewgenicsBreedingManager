@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { STATS } from '../../core/model/stats';
 import type { BreedingLine, SevensPlan } from '../../core/planning/sevens/planSevens';
+import { capitalised } from '../../core/text';
 import { usePlannerStore } from '../../state/plannerStore';
 import { useSevensPlan } from '../../state/sevensPlan';
 import { RiskSelect } from '../pairs/RiskSelect';
 import { RoomSelect } from '../pairs/RoomSelect';
 import { CatLinks } from '../shared/CatLinks';
 import layout from '../shared/Page.module.css';
+import { inWords } from '../shared/format';
 import styles from './PerfectPlanner.module.css';
 import { StepCard } from './StepCard';
 import cards from './StepCard.module.css';
@@ -21,11 +23,9 @@ function describeShortfall({ missing, lines }: SevensPlan): string | null {
   return reason || null;
 }
 
-const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
-
 function describeSteps(count: number): string {
   if (count === 1) return 'One pairing is all it takes.';
-  return `${NUMBERS[count] ?? count} pairings, one after another. The plan changes by itself as kittens are born.`;
+  return `${capitalised(inWords(count))} pairings, one after another. The plan changes by itself as kittens are born.`;
 }
 
 function describeResult({ reaches, nights }: BreedingLine): string {

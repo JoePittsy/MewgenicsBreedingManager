@@ -9,12 +9,12 @@ interface SectionText {
 
 export const SECTION_TEXT: Record<Action, SectionText> = {
   keep: {
-    title: 'Keep for breeding',
+    title: 'Keep',
     hint: 'Must-breed cats, exceptional breeders, cats with a 7 that few others have, and enough of your best cats of both sexes to keep about a third of the house breeding.',
     empty: 'No cats stand out for breeding.',
   },
   adventure: {
-    title: 'Send on an adventure',
+    title: 'Adventure',
     hint: 'The best party, with a different class each, from cats that can still go. Keepers stay home.',
     empty: 'No cats can go on an adventure right now.',
   },

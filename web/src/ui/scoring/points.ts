@@ -17,6 +17,7 @@ export interface ScoreContext {
   totals: readonly number[];
   /** Simple scores below this stand out. */
   lowScore: number;
+  smallRows: boolean;
 }
 
 export function findPeaks(scores: readonly CatScore[]): Record<string, number> {
