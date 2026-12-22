@@ -20,6 +20,8 @@ export interface GridColumn<Item, Context> {
   tone?(item: Item, context: Context): Tone | undefined;
   /** How strongly to colour the cell: green up to 1, and red down to -1. */
   heat?(item: Item, context: Context): number;
+  /** Shows nothing that can be written down, so exports leave it out. */
+  isPicture?: boolean;
   /** For cells that hold more than text. */
   render?(item: Item, context: Context): ReactNode;
 }

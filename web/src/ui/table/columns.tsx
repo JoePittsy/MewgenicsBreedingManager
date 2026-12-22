@@ -20,6 +20,7 @@ export const PICTURE_COLUMN: Column = {
   id: 'picture',
   name: 'Picture',
   width: 52,
+  isPicture: true,
   isCentred: true,
   sortValue: ({ cat }) => paletteRow(cat.look),
   render: ({ cat }) => <CatPicture cat={cat} size={42} />,

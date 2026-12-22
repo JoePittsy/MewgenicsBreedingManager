@@ -1,0 +1,11 @@
+.hint {
+  padding: 3px 6px 6px;
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}

@@ -1,7 +1,9 @@
+import type { Sheet } from '../../core/export/sheet';
 import { changeSetting, useSettingsStore } from '../../state/settingsStore';
 import type { ScoreView } from '../../storage/scoreView';
 import { Button } from '../shared/Button';
 import { Menu } from '../shared/Menu';
+import { ExportMenu } from '../table/ExportMenu';
 import toolbar from '../toolbar/Toolbar.module.css';
 import { ProfileMenu } from './ProfileMenu';
 import { Select } from '../shared/Select';
@@ -34,7 +36,12 @@ function ViewMenu({ view }: { view: ScoreView }) {
   );
 }
 
-export function ScoringToolbar({ count }: { count: number }) {
+interface ScoringToolbarProps {
+  count: number;
+  makeSheet(): Sheet;
+}
+
+export function ScoringToolbar({ count, makeSheet }: ScoringToolbarProps) {
   const view = useSettingsStore((state) => state.scoreView);
   return (
     <header className={toolbar.toolbar}>
@@ -47,6 +54,7 @@ export function ScoringToolbar({ count }: { count: number }) {
       ))}
       <ProfileMenu />
       <ViewMenu view={view} />
+      <ExportMenu name="Scores" makeSheet={makeSheet} />
       <Button pressed={view.showsSetup} onClick={() => changeView({ showsSetup: !view.showsSetup })}>
         Setup
       </Button>

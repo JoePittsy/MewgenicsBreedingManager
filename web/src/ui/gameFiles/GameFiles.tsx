@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { download } from '../../state/download';
 import { CopyButton } from '../shared/CopyButton';
 import { FilePicker } from '../shared/FilePicker';
 import styles from './GameFiles.module.css';
@@ -6,14 +7,6 @@ import { type GameTextZip, zipGameText } from './zipGameText';
 
 const USUAL_PATH = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Mewgenics\\resources.gpak';
 const ZIP_NAME = 'mewgenics-game-text.zip';
-
-function download(blob: Blob): void {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = ZIP_NAME;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-}
 
 function describe({ blob, fileCount }: GameTextZip): string {
   return `Done. ${ZIP_NAME} is in your downloads: ${fileCount} text files, ${(blob.size / 1e6).toFixed(1)} MB.`;
@@ -26,7 +19,7 @@ export function GameFiles() {
     setMessage('Reading the text files…');
     try {
       const zip = await zipGameText(gpak);
-      download(zip.blob);
+      download(ZIP_NAME, zip.blob, 'application/zip');
       setMessage(describe(zip));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));

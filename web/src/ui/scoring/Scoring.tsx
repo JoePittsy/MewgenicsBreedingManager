@@ -9,6 +9,7 @@ import { useViewStore } from '../../state/viewStore';
 import { DetailsPanel } from '../details/DetailsPanel';
 import page from '../shared/Page.module.css';
 import { CatGrid } from '../table/CatGrid';
+import { toSheet } from '../table/toSheet';
 import { findPeaks, type ScoreContext } from './points';
 import { listColumns, SCORE_COLUMN } from './scoreColumns';
 import { ScoreReasons } from './ScoreReasons';
@@ -44,7 +45,7 @@ export function Scoring() {
   const { mode, showsSetup } = context.view;
   return (
     <>
-      <ScoringToolbar count={items.length} />
+      <ScoringToolbar count={items.length} makeSheet={() => toSheet(items, columns, context)} />
       <div className={page.columns}>
         {showsSetup && <SetupPanel key={mode} mode={mode} />}
         <CatGrid

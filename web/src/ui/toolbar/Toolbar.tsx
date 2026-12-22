@@ -1,11 +1,13 @@
-import type { ClassInfo } from '../../core/model/gameData';
 import { useViewStore } from '../../state/viewStore';
 import { useCats } from '../../state/visibleCats';
 import { LimitsButton } from '../dialogs/LimitsDialog';
 import { filterName } from '../filterNames';
 import { Button } from '../shared/Button';
 import inputs from '../shared/Input.module.css';
-import type { Row } from '../table/row';
+import type { Column } from '../table/column';
+import { ExportMenu } from '../table/ExportMenu';
+import type { Row, RowContext } from '../table/row';
+import { toSheet } from '../table/toSheet';
 import { ColumnMenu } from './ColumnMenu';
 import { MarkButtons } from './MarkButtons';
 import { SuggestParty } from './SuggestParty';
@@ -14,10 +16,11 @@ import styles from './Toolbar.module.css';
 
 interface ToolbarProps {
   rows: readonly Row[];
-  classes: readonly ClassInfo[];
+  columns: readonly Column[];
+  context: RowContext;
 }
 
-export function Toolbar({ rows, classes }: ToolbarProps) {
+export function Toolbar({ rows, columns, context }: ToolbarProps) {
   const total = useCats().length;
   const { filter, search, pinnedOnly } = useViewStore();
   const isFightClub = filter === 'fightClub';
@@ -46,7 +49,8 @@ export function Toolbar({ rows, classes }: ToolbarProps) {
         value={search}
         onChange={({ target }) => useViewStore.setState({ search: target.value })}
       />
-      {isFightClub ? <SuggestParty rows={rows} classes={classes} /> : <ColumnMenu />}
+      {isFightClub ? <SuggestParty rows={rows} classes={context.classes} /> : <ColumnMenu />}
+      <ExportMenu name={filterName(filter)} makeSheet={() => toSheet(rows, columns, context)} />
     </header>
   );
 }

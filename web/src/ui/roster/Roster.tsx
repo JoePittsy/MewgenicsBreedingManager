@@ -14,7 +14,7 @@ export function Roster() {
   const rowHeight = useSettingsStore((state) => state.showPictures) ? PICTURE_ROW_HEIGHT : ROW_HEIGHT;
   return (
     <>
-      <Toolbar rows={rows} classes={context.classes} />
+      <Toolbar rows={rows} columns={columns} context={context} />
       <CatTable rows={rows} columns={columns} context={context} showsPartners={!isFightClub} rowHeight={rowHeight} />
       <DetailsPanel />
     </>

@@ -29,6 +29,7 @@ function markColumn(mark: Mark, name: string, heading: string): Column {
     isCentred: true,
     startDescending: true,
     sortValue: ({ note }) => Number(note.marks.includes(mark)),
+    text: ({ note }) => (note.marks.includes(mark) ? 'Yes' : ''),
     render: ({ cat, note }) => <MarkBox catId={cat.id} mark={mark} name={name} isOn={note.marks.includes(mark)} />,
   };
 }
