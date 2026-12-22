@@ -24,7 +24,7 @@ If you don't need live updates, **Choose save file** loads a save once.
 
 A phone has no save of its own to follow, but Steam keeps a copy that you can load:
 
-1. Tap **Open your Steam saves**, sign in, and find Mewgenics.
+1. Tap **Open your Steam saves**, and sign in if it asks. It goes straight to your Mewgenics files.
 2. Download the save you play, such as `steamcampaign01.sav`.
 3. Come back and tap **Choose save file**.
 

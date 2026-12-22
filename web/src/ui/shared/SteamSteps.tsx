@@ -2,7 +2,8 @@ import { LinkButton } from './Button';
 import { SaveFilePicker } from './SaveFilePicker';
 import styles from './Steps.module.css';
 
-const STEAM_SAVES = 'https://store.steampowered.com/account/remotestorage';
+/** The player's own Mewgenics files on Steam. It asks them to sign in first if they need to. */
+const STEAM_SAVES = 'https://store.steampowered.com/account/remotestorageapp/?appid=686060';
 
 /** How to get a save onto a device that the game isn't played on. Steam only lets a game's own makers do this for the player. */
 export function SteamSteps() {
@@ -12,8 +13,7 @@ export function SteamSteps() {
         <li>
           <LinkButton href={STEAM_SAVES}>Open your Steam saves</LinkButton>
         </li>
-        <li>Sign in, find Mewgenics and show its files</li>
-        <li>Download the save you play, such as steamcampaign01.sav</li>
+        <li>Sign in if it asks, then download the save you play, such as steamcampaign01.sav</li>
         <li>
           <SaveFilePicker look="primary" />
         </li>
