@@ -20,7 +20,8 @@ export function SteamSteps() {
         </li>
       </ol>
       <p className={styles.note}>
-        Steam may ask you to sign in first. It usually gets your latest save when you close the game.
+        Steam&apos;s links soon run out, so paste yours straight away. Steam usually gets your latest save when you close the
+        game.
       </p>
       <div className={styles.other}>
         <span>Already have the file?</span>

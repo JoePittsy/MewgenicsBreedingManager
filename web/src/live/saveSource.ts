@@ -19,5 +19,7 @@ export function byLastPlayed(a: SaveFile, b: SaveFile): number {
 
 /** A single upload. The browser only lets us see the file as it was when chosen. */
 export function uploadSource(file: File): SaveSource {
-  return { isLive: false, list: () => Promise.resolve([{ path: file.name, file }]) };
+  // Steam puts the folders of a save in the name of its download, such as `Glaiel Games_Mewgenics_123_saves_steamcampaign01.sav`.
+  const path = file.name.replace(/^.*_saves_/, '');
+  return { isLive: false, list: () => Promise.resolve([{ path, file }]) };
 }

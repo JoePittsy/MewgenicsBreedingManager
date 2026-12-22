@@ -167,7 +167,7 @@ Each phase ends with something usable on the site.
 ### 7. Phones
 - A layout made for phones: tabs along the bottom, rows with every stat, and menus as sheets
 - Steps for loading a save from Steam, as only the game's own makers could connect the site to Steam directly
-- Loading a save from its link, as Steam's file server lets any website read a link that the player has. It can be pasted, or
+- Loading a save from its link. Steam's file server lets any website read it, but the link soon runs out. It can be pasted, or
   added to the site's address as `#save=<link>`, which an iPhone Shortcut can do
 - Opening from the home screen without the browser around it
 

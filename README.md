@@ -26,7 +26,7 @@ A phone has no save of its own to follow, but Steam keeps a copy that you can lo
 
 1. Tap **Open your Steam saves**, and sign in if it asks. It goes straight to your Mewgenics files.
 2. Hold your finger on **Download** beside the save with the latest date, and copy the link.
-3. Come back and tap **Paste link**.
+3. Come back and tap **Paste link** straight away, as Steam's links soon run out.
 
 If you add the site to an Android home screen, it is also in the **Share** menu, so you can share the link with it instead.
 Downloading the file and tapping **Choose save file** works too.

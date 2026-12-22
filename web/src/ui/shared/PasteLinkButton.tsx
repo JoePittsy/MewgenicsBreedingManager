@@ -1,15 +1,8 @@
 import { useState } from 'react';
+import { readClipboard } from '../../state/clipboard';
 import { openLink } from '../../state/saveActions';
 import { Button } from './Button';
 import styles from './Steps.module.css';
-
-async function readClipboard(): Promise<string> {
-  try {
-    return await navigator.clipboard.readText();
-  } catch {
-    throw new Error('Your browser did not let us paste. Try again, or choose a save file instead.');
-  }
-}
 
 /** Opens the save whose link the player has copied. */
 export function PasteLinkButton() {
