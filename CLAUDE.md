@@ -16,6 +16,23 @@ build.bat
 
 Tests: `pytest tests/ --basetemp=tmp/pytest` (use basetemp on WSL/Windows to avoid permission issues).
 
+## Web version (`web/`)
+
+A browser-only rewrite that will replace the desktop app. See `docs/web-rewrite-plan.md`. TypeScript, React, Vite.
+
+```bash
+cd web && npm ci
+npm run dev      # Local site
+npm run check    # Lint, tests, types and build. Run before every push
+npm run bench    # Time how long saves take to read
+```
+
+- Keep files small and single-purpose. ESLint enforces the size limits and the layers (`core` has no browser, storage or UI code).
+- The Python code is the reference. `web/tests/golden/generate.py` records its results for the sample saves, and the
+  TypeScript must match them. Regenerate only after a deliberate change to the Python rules.
+- Styling follows `DESIGN.md`. Colours live in `web/src/ui/theme.css`, and cell colours are set with `data-tone`.
+- `.github/workflows/web.yml` publishes to GitHub Pages when the checks pass.
+
 ## Module Structure
 
 Entry point is `src/mewgenics_manager.py` (thin wrapper that calls `mewgenics.app.main()`). All application code lives in the `src/mewgenics/` package.

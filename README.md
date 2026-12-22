@@ -14,6 +14,11 @@ Current release: `v5.8.4`
 
 If you'd like to support the project, you can [here](https://ko-fi.com/frankieg33).
 
+## Web version (in progress)
+
+A version that runs in the browser, with nothing to install: <https://joepittsy.github.io/MewgenicsBreedingManager/>.
+Drag your save folder onto the page and it keeps up with your game. Your save never leaves your computer.
+
 ## Screenshots
 
 ### Main Page
