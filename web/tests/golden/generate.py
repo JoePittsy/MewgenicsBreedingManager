@@ -27,6 +27,7 @@ import breeding  # noqa: E402
 
 # The app's own settings are read and written under the home folder, so point it at an empty one.
 os.environ["HOME"] = os.environ["LOCALAPPDATA"] = os.environ["APPDATA"] = tempfile.mkdtemp()
+import desktop_rooms  # noqa: E402
 import desktop_scores  # noqa: E402
 from mewgenics.utils.cat_analysis import _donation_candidate_reason, _is_exceptional_breeder  # noqa: E402
 from mewgenics.utils.class_suggest import available_classes  # noqa: E402
@@ -34,6 +35,7 @@ from mewgenics.utils.recommendations import recommend_actions  # noqa: E402
 
 # The web version uses the game's exact rules for how attracted two cats are, so leave that out of the scores.
 # From 0.4 up, attraction has no effect on them.
+attraction = breeding.game_compatibility
 breeding.game_compatibility = lambda a, b, comfort=0.0: 0.4
 
 STATUS = {"In House": "house", "Adventure": "adventure", "Gone": "gone"}
@@ -130,24 +132,32 @@ def describe_pairs(save):
     return rows
 
 
-def describe_rooms(save, definitions):
-    """The total of each room's furniture, after crowding."""
+def summarise_rooms(save, definitions):
     by_room = {}
     for item in save.furniture:
         by_room.setdefault(item.room, []).append(item)
-    summaries = build_furniture_room_summaries(by_room, definitions, save.cats)
-    return {summary.room: summary.effective_effects for summary in summaries}
+    return {summary.room: summary for summary in build_furniture_room_summaries(by_room, definitions, save.cats)}
+
+
+def describe_layout(save, summaries):
+    guess, breeding.game_compatibility = breeding.game_compatibility, attraction
+    try:
+        return desktop_rooms.describe_layout(save, summaries)
+    finally:
+        breeding.game_compatibility = guess
 
 
 def describe_save(path, furniture):
     save = parse_save(str(path))
     memo = {}
+    summaries = summarise_rooms(save, furniture)
     return {
         "cats": [describe_cat(cat, save.accessible_cats, memo) for cat in save.cats],
         "unreadable": [key for key, _reason in save.errors],
         "furniture": [{"key": f.key, "name": f.item_name, "room": f.room} for f in save.furniture],
         "unlockedRooms": save.unlocked_house_rooms,
-        "rooms": describe_rooms(save, furniture),
+        "rooms": {room: summary.effective_effects for room, summary in summaries.items()},
+        "layout": describe_layout(save, summaries),
         "pairs": describe_pairs(save),
         "recommendations": describe_recommendations(save),
         "scores": desktop_scores.describe_scores(save),

@@ -1,6 +1,9 @@
 import { baseAbility, describeAbility, describePassive, type Trait } from '../cats/traits';
+import { MUTATIONS } from '../gameData/mutations';
 import type { Cat } from '../model/cat';
 import { nameMutation } from '../mutations/labels';
+import { describeMutation } from '../mutations/readMutations';
+import { MUTATION_SLOTS } from '../mutations/slots';
 
 export const TRAIT_KINDS = ['ability', 'passive', 'disorder', 'mutation', 'defect'] as const;
 export type TraitKind = (typeof TRAIT_KINDS)[number];
@@ -55,4 +58,17 @@ export function countTraits(cats: readonly Cat[]): TraitCount[] {
     else counts.set(trait.key, { ...trait, count: 1 });
   }
   return [...counts.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Describes a trait by its key alone, for when no cat may have it any more. */
+export function describeTraitKey(key: string): Trait {
+  const [kind, id = '', number] = key.split(':');
+  if (kind === 'ability') return describeAbility(id);
+  if (kind === 'passive' || kind === 'disorder') return describePassive(id);
+  const slot = MUTATION_SLOTS.find(({ group }) => group === id);
+  if (!slot) return { name: id, effect: '' };
+  if (kind === 'defect') return { name: `${slot.groupLabel} Birth Defect`, effect: '' };
+  const info = MUTATIONS[slot.list][Number(number)] ?? { name: '', effect: '', stats: null, isDefect: false };
+  const mutation = describeMutation({ slot, id: Number(number), info, slots: [] });
+  return { name: nameMutation(mutation), effect: mutation.effect };
 }

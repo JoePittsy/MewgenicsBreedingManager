@@ -4,7 +4,7 @@ import { Button } from '../../shared/Button';
 import { ConfirmButton } from '../../shared/ConfirmButton';
 import inputs from '../../shared/Input.module.css';
 import { NumberField } from '../../shared/NumberField';
-import { Checkbox } from './Checkbox';
+import { Checkbox } from '../../shared/Checkbox';
 import { startCondition } from './conditionFields';
 import { ConditionGroupEditor } from './ConditionGroupEditor';
 import styles from './Setup.module.css';

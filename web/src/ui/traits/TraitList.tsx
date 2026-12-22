@@ -1,10 +1,10 @@
 import { type ReactNode, useState } from 'react';
-import { TRAIT_KINDS, type TraitCount, type TraitKind } from '../../../core/scoring/catTraits';
-import { useHouseTraits } from '../../../state/scores';
-import { Button } from '../../shared/Button';
-import inputs from '../../shared/Input.module.css';
-import { Select } from '../../shared/Select';
-import styles from './Setup.module.css';
+import { TRAIT_KINDS, type TraitCount, type TraitKind } from '../../core/scoring/catTraits';
+import { useHouseTraits } from '../../state/scores';
+import { Button } from '../shared/Button';
+import inputs from '../shared/Input.module.css';
+import { Select } from '../shared/Select';
+import styles from './TraitList.module.css';
 import { KIND_NAMES } from './traitNames';
 
 interface TraitListProps {
@@ -32,7 +32,7 @@ export function TraitList({ isDone, children }: TraitListProps) {
   );
   return (
     <>
-      <div className={styles.traitTools}>
+      <div className={styles.tools}>
         <Select<TraitKind>
           label="Kind of trait"
           hidesLabel

@@ -1,0 +1,42 @@
+.tools {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.tools input {
+  grid-column: 1 / -1;
+}
+
+.traits li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--n3);
+  color: var(--t2);
+  font-size: var(--size-sm);
+
+  /* Rows out of view are not laid out, as there can be well over a hundred. */
+  contain-intrinsic-height: auto 56px;
+  content-visibility: auto;
+}
+
+.traits b {
+  margin-right: 4px;
+  color: var(--t0);
+  font-size: var(--size-md);
+  font-weight: 400;
+}
+
+.traits p {
+  width: 100%;
+}
+
+.hint {
+  color: var(--t2);
+  font-size: var(--size-sm);
+}

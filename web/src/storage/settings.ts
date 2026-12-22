@@ -1,8 +1,10 @@
 import { DEFAULT_THRESHOLDS, type Thresholds } from '../core/cats/grading';
 import type { RoomId } from '../core/model/rooms';
+import { DEFAULT_GOALS, type Goals } from '../core/planning/goals';
 import { DEFAULT_PROFILE, type ScoringProfile } from '../core/scoring/setup';
 import { readAll, writeEntry } from './database';
 import { asList } from './json';
+import { readGoals } from './readGoals';
 import { readProfile } from './readProfile';
 import { DEFAULT_SCORE_VIEW, type ScoreView } from './scoreView';
 
@@ -28,6 +30,8 @@ export interface Settings {
   /** The profile in use. */
   profileId: string;
   scoreView: ScoreView;
+  /** What the player breeds for. The planners share these. */
+  goals: Goals;
   /** Playthroughs whose desktop app notes were already offered. */
   desktopNotesSeen: readonly string[];
 }
@@ -41,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   profiles: [DEFAULT_PROFILE],
   profileId: DEFAULT_PROFILE.id,
   scoreView: DEFAULT_SCORE_VIEW,
+  goals: DEFAULT_GOALS,
   desktopNotesSeen: [],
 };
 
@@ -53,6 +58,7 @@ export async function loadSettings(): Promise<Settings> {
     // These have many parts, and some may have been added since they were stored.
     thresholds: { ...DEFAULT_THRESHOLDS, ...stored.thresholds },
     scoreView: { ...DEFAULT_SCORE_VIEW, ...stored.scoreView },
+    goals: readGoals(stored.goals),
     profiles: profiles.length > 0 ? profiles : DEFAULT_SETTINGS.profiles,
   };
 }

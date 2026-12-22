@@ -16,7 +16,7 @@ interface Finding {
   slots: string[];
 }
 
-function describe({ slot, id, info, slots }: Finding): Mutation {
+export function describeMutation({ slot, id, info, slots }: Finding): Mutation {
   const { effect, stats, isDefect } = info;
   // The game only ever calls a defect by its body part.
   const name = isDefect ? `${slot.groupLabel} Birth Defect` : info.name || `${slot.groupLabel} ${id}`;
@@ -42,5 +42,5 @@ export function readMutations({ view, position }: ByteReader): Mutation[] {
     const info = MUTATIONS[slot.list][id] ?? (id === MISSING_PART ? UNDESCRIBED_DEFECT : undefined);
     if (info) findings.push({ slot, id, info, slots: [slot.label] });
   }
-  return findings.map(describe);
+  return findings.map(describeMutation);
 }

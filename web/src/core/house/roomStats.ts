@@ -22,6 +22,11 @@ export interface RoomSummary {
   crowding: number;
 }
 
+/** Comfort lost with this many cats in a room. */
+export function crowdingOf(cats: number): number {
+  return Math.max(cats - UNCROWDED_CATS, 0);
+}
+
 function addUp(parts: readonly Partial<HouseStatValues>[]): HouseStatValues {
   const total = (stat: keyof HouseStatValues) => parts.reduce((sum, part) => sum + (part[stat] ?? 0), 0);
   return Object.fromEntries(HOUSE_STATS.map((stat) => [stat, total(stat)])) as HouseStatValues;
@@ -33,7 +38,7 @@ export function summariseRoom(room: RoomId | '', { cats, furniture }: House): Ro
   const items = furniture.filter((item) => item.room === room);
   const tenants = room === '' ? [] : cats.filter((cat: Cat) => cat.status === 'house' && cat.room === room);
   const bonuses = tenants.filter(isAgeless).map(() => AGELESS_BONUS);
-  const crowding = Math.max(tenants.length - UNCROWDED_CATS, 0);
+  const crowding = crowdingOf(tenants.length);
   const stats = addUp([...items.map(({ name }) => furnitureInfo(name).stats), ...bonuses, { comfort: -crowding }]);
   return { room, cats: tenants.length, furniture: items.length, stats, crowding };
 }

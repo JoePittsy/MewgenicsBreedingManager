@@ -2,10 +2,10 @@ import { type PairView, usePairsStore } from '../../state/pairsStore';
 import { Button } from '../shared/Button';
 import inputs from '../shared/Input.module.css';
 import styles from '../toolbar/Toolbar.module.css';
+import { RiskSelect } from './RiskSelect';
 import { RoomSelect } from './RoomSelect';
 
 const VIEWS: Record<PairView, string> = { best: 'Best', safest: 'Safest', couples: 'In love' };
-const RISK_LIMITS = [1, 0.5, 0.2, 0.1, 0.05];
 
 const { setState } = usePairsStore;
 
@@ -14,18 +14,7 @@ function PairFilters() {
   return (
     <>
       <RoomSelect />
-      <select
-        className={inputs.input}
-        aria-label="Highest risk"
-        value={maxRisk}
-        onChange={({ target }) => setState({ maxRisk: Number(target.value) })}
-      >
-        {RISK_LIMITS.map((limit) => (
-          <option key={limit} value={limit}>
-            {limit === 1 ? 'Any risk' : `Risk up to ${limit * 100}%`}
-          </option>
-        ))}
-      </select>
+      <RiskSelect value={maxRisk} onChange={(limit) => setState({ maxRisk: limit })} />
       <Button
         pressed={hidesTaken}
         title="Leave out cats that love a cat other than their partner"

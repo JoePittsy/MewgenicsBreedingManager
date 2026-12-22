@@ -5,7 +5,7 @@ import { changeDetailed, changeProfile, useProfile } from '../../../state/scorin
 import { useSettingsStore } from '../../../state/settingsStore';
 import { useCats, useRooms } from '../../../state/visibleCats';
 import { Select } from '../../shared/Select';
-import { Checkbox } from './Checkbox';
+import { Checkbox } from '../../shared/Checkbox';
 import styles from './Setup.module.css';
 
 const BASES: Record<StatBasis, string> = {

@@ -1,0 +1,27 @@
+.stats {
+  display: flex;
+  margin-top: 6px;
+}
+
+.stats button {
+  flex: 1;
+  height: 24px;
+  margin-left: -1px;
+  padding: 0;
+  border: 1px solid var(--n5);
+  background: var(--n3);
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+.stats button:hover {
+  background: var(--n4);
+  color: var(--t0);
+}
+
+.stats [aria-pressed='true'] {
+  position: relative;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--t0);
+}

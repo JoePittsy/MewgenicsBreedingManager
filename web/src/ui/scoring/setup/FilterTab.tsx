@@ -1,5 +1,5 @@
 import { changeDetailed, useProfile } from '../../../state/scoringProfiles';
-import { Checkbox } from './Checkbox';
+import { Checkbox } from '../../shared/Checkbox';
 import { ConditionGroupEditor } from './ConditionGroupEditor';
 import styles from './Setup.module.css';
 

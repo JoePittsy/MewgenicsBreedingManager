@@ -66,7 +66,7 @@ export function PairDetails({ a, b }: { a: Cat; b: Cat }) {
   const cats = useCats();
   const conditions = useBreedingConditions();
   const family = familyOf(cats);
-  const pair = assessPair(a, b, family, conditions.stimulation);
+  const pair = assessPair(a, b, { family, stimulation: conditions.stimulation });
   const traits = inheritanceOf(a, b, conditions.stimulation, pair.inbreeding);
   const list = (title: string, heirlooms: Heirloom[], isBad = false) => (
     <Traits title={title} traits={heirlooms} isBad={isBad} />

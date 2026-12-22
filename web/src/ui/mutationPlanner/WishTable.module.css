@@ -1,0 +1,50 @@
+.wishes {
+  display: grid;
+  flex: none;
+  max-height: 170px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--n4);
+}
+
+.wishes li {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 14px;
+  border-top: 1px solid var(--n3);
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+.wishes b {
+  overflow: hidden;
+  color: var(--t0);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wishes li > button {
+  height: 22px;
+  padding: 0 8px;
+  font-size: var(--size-xs);
+}
+
+.carriers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.carriers button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t1);
+}
+
+.carriers button:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}

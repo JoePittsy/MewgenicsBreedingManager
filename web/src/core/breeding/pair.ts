@@ -47,10 +47,19 @@ export function rateKittens(a: Cat, b: Cat, stimulation: number, risk: number): 
   return (expected / a.baseStats.length + beyondTop) * (1 - risk / 2) - unevenness + manners * 2.5;
 }
 
-export function assessPair(a: Cat, b: Cat, family: Family, stimulation: number): Pair {
+/** A pair that rarely gets round to it is worth up to half as much. */
+export function eagerness(a: Cat, b: Cat): number {
+  return 0.5 + 0.5 * Math.min(mutualAttraction(a, b) / FULL_ATTRACTION, 1);
+}
+
+/** What pairs are judged by. */
+export interface Circumstances {
+  family: Family;
+  stimulation: number;
+}
+
+export function assessPair(a: Cat, b: Cat, { family, stimulation }: Circumstances): Pair {
   const inbreeding = family.inbreedingOfKittens(a, b);
   const risk = birthRisk(inbreeding).any;
-  // A pair that rarely gets round to it is worth up to half as much.
-  const eagerness = Math.min(mutualAttraction(a, b) / FULL_ATTRACTION, 1);
-  return { a, b, inbreeding, risk, score: rateKittens(a, b, stimulation, risk) * (0.5 + 0.5 * eagerness) };
+  return { a, b, inbreeding, risk, score: rateKittens(a, b, stimulation, risk) * eagerness(a, b) };
 }

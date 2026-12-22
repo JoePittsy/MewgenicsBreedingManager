@@ -27,6 +27,8 @@ export interface ExpectedSave {
   unlockedRooms: string[];
   /** Stats of each room, by the names used in the game's files. */
   rooms: Record<string, Record<string, number>>;
+  /** By cat: the room the desktop app's optimizer would put it in. */
+  layout: Record<number, string>;
   /** By cat: each possible partner's key, score, risk in percent, and shared ancestors in all and recently. */
   pairs: Record<number, [number, number, number, number, number][]>;
   /** Key, action and reason. */

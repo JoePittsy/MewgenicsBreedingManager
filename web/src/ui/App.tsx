@@ -4,6 +4,7 @@ import styles from './App.module.css';
 import { DropOverlay } from './DropOverlay';
 import { FamilyTree } from './familyTree/FamilyTree';
 import { Furniture } from './furniture/Furniture';
+import { MutationPlanner } from './mutationPlanner/MutationPlanner';
 import { NoticeBar } from './notice/NoticeBar';
 import { Pairs } from './pairs/Pairs';
 import { Recommendations } from './recommendations/Recommendations';
@@ -19,6 +20,7 @@ const PAGES: Record<Page, () => React.ReactNode> = {
   recommendations: Recommendations,
   scoring: Scoring,
   pairs: Pairs,
+  mutationPlanner: MutationPlanner,
   familyTree: FamilyTree,
   furniture: Furniture,
 };

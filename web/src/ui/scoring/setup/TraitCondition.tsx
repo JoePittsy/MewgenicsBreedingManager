@@ -1,11 +1,11 @@
-import { TRAIT_KINDS } from '../../../core/scoring/catTraits';
+import { describeTraitKey, TRAIT_KINDS } from '../../../core/scoring/catTraits';
 import type { Condition } from '../../../core/scoring/conditions';
 import { useHouseTraits } from '../../../state/scores';
 import { Select } from '../../shared/Select';
 import select from '../../shared/Select.module.css';
 import { TRAIT_TEST_NAMES } from './conditionFields';
 import styles from './Setup.module.css';
-import { KIND_NAMES } from './traitNames';
+import { KIND_NAMES } from '../../traits/traitNames';
 
 type TraitsCondition = Extract<Condition, { kind: 'traits' }>;
 
@@ -18,8 +18,6 @@ interface TraitConditionProps {
 export function TraitCondition({ condition, onChange }: TraitConditionProps) {
   const traits = useHouseTraits();
   const { has, keys } = condition;
-  // A trait may have left the house since it was picked, so its key stands in for its name.
-  const nameOf = (key: string) => traits.find((trait) => trait.key === key)?.name ?? key.split(':').slice(1).join(' ');
   return (
     <>
       <Select
@@ -37,7 +35,7 @@ export function TraitCondition({ condition, onChange }: TraitConditionProps) {
             title="Click to remove"
             onClick={() => onChange({ ...condition, keys: keys.filter((other) => other !== key) })}
           >
-            {nameOf(key)}
+            {describeTraitKey(key).name}
           </button>
         ))}
         <select

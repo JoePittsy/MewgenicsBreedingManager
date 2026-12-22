@@ -1,5 +1,5 @@
-import type { TraitKind } from '../../../core/scoring/catTraits';
-import type { Rating } from '../../../core/scoring/ratings';
+import type { TraitKind } from '../../core/scoring/catTraits';
+import type { Rating } from '../../core/scoring/ratings';
 
 export const KIND_NAMES: Record<TraitKind, string> = {
   ability: 'Abilities',

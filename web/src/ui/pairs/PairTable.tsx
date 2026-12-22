@@ -1,9 +1,7 @@
 import { memo } from 'react';
 import type { Conditions, Pair } from '../../core/breeding/pair';
-import { GENDER_LETTERS } from '../../core/cats/labels';
 import { nightlyChance } from '../../core/genetics/attraction';
 import { forecastStats, type StatForecast } from '../../core/genetics/kittenStats';
-import type { Cat } from '../../core/model/cat';
 import { STATS } from '../../core/model/stats';
 import type { BreedingMarks } from '../../core/recommendations/keepers';
 import { useBreedingMarks } from '../../state/breedingMarks';
@@ -12,6 +10,7 @@ import { selectCats, useViewStore } from '../../state/viewStore';
 import { percent, riskTone } from '../shared/format';
 import tables from '../shared/Table.module.css';
 import { statTone } from '../shared/tones';
+import { CatCell } from './CatCell';
 import { pairNotes, pairRooms } from './pairNotes';
 
 /** More would take longer to draw than anyone would spend reading them. */
@@ -25,17 +24,6 @@ interface PairTableProps {
 
 function StatRange({ stat: { low, high, expected } }: { stat: StatForecast }) {
   return <td data-tone={statTone(Math.floor(expected))}>{low === high ? low : `${low}–${high}`}</td>;
-}
-
-function CatCell({ cat, onClick }: { cat: Cat; onClick(): void }) {
-  return (
-    <td>
-      <button type="button" onClick={onClick}>
-        {cat.name}
-      </button>{' '}
-      <span data-tone="quiet">{GENDER_LETTERS[cat.gender]}</span>
-    </td>
-  );
 }
 
 interface PairRowProps {

@@ -2,8 +2,8 @@ import type { TraitCount } from '../../../core/scoring/catTraits';
 import { type Rating, ratingOf, RATINGS, type Ratings } from '../../../core/scoring/ratings';
 import { changeDetailed, useProfile } from '../../../state/scoringProfiles';
 import styles from './Setup.module.css';
-import { TraitList } from './TraitList';
-import { RATING_NAMES } from './traitNames';
+import { TraitList } from '../../traits/TraitList';
+import { RATING_NAMES } from '../../traits/traitNames';
 
 function rate(ratings: Ratings, key: string, rating: Rating): void {
   const { [key]: previous, ...others } = ratings;

@@ -1,7 +1,9 @@
+import type { Goals } from '../core/planning/goals';
 import type { ScoringProfile } from '../core/scoring/setup';
 import { readAll } from './database';
 import { asList, asObject } from './json';
 import { MARKS, type Mark, type Notes } from './notes';
+import { readGoals } from './readGoals';
 import { readProfile } from './readProfile';
 import type { Tag } from './settings';
 
@@ -13,9 +15,11 @@ export interface Backup {
   notes: Record<string, Notes>;
   tags: readonly Tag[];
   profiles: readonly ScoringProfile[];
+  /** Backups from before there were goals have none. */
+  goals?: Goals;
 }
 
-export async function writeBackup(settings: Pick<Backup, 'tags' | 'profiles'>): Promise<string> {
+export async function writeBackup(settings: Pick<Backup, 'tags' | 'profiles' | 'goals'>): Promise<string> {
   return JSON.stringify({ app: APP, version: 1, notes: await readAll<Notes>('notes'), ...settings }, null, 1);
 }
 
@@ -45,6 +49,7 @@ export function readBackup(text: string): Backup {
       notes: Object.fromEntries(notes),
       tags: asList(file.tags).flatMap(readTag),
       profiles: asList(file.profiles).map(readProfile),
+      ...(file.goals !== undefined && { goals: readGoals(file.goals) }),
     };
   }
   if (Array.isArray(file.tag_definitions)) return { notes: {}, tags: file.tag_definitions.flatMap(readTag), profiles: [] };

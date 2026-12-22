@@ -1,7 +1,7 @@
 import { changeSimple, useProfile } from '../../../state/scoringProfiles';
 import { NumberField } from '../../shared/NumberField';
 import styles from './Setup.module.css';
-import { TraitList } from './TraitList';
+import { TraitList } from '../../traits/TraitList';
 
 /** Points for each trait, for Simple scoring. */
 export function TraitPointsTab() {
