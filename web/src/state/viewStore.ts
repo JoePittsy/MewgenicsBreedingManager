@@ -11,7 +11,7 @@ export type Page =
   | 'furniture'
   | 'scoring'
   | 'mutationPlanner'
-  | 'roomOptimizer'
+  | 'rooms'
   | 'perfectPlanner';
 
 /** Only shows cats with this mark or tag. */
@@ -63,6 +63,12 @@ export function selectCats(keys: readonly number[]): void {
 
 export function showPage(page: Page): void {
   setState({ page });
+}
+
+/** Opens another part of the site, and leaves behind the cats that were being looked at. */
+export function showArea(start: Page): void {
+  setState({ page: start });
+  clearSelection();
 }
 
 export function showFamilyTree(key: number): void {

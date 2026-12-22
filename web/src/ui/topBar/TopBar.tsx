@@ -1,4 +1,4 @@
-import { showPage, useViewStore } from '../../state/viewStore';
+import { showArea, showPage, useViewStore } from '../../state/viewStore';
 import { AREAS, findArea } from './areas';
 import { DataButton } from './DataButton';
 import { SaveStatus } from './SaveStatus';
@@ -15,7 +15,7 @@ export function TopBar() {
       </span>
       <nav className={styles.areas} aria-label="Main">
         {AREAS.map((area) => (
-          <button key={area.name} type="button" aria-current={area === current} onClick={() => showPage(area.start)}>
+          <button key={area.name} type="button" aria-current={area === current} onClick={() => showArea(area.start)}>
             {area.name}
           </button>
         ))}

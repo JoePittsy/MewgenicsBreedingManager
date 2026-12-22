@@ -1,0 +1,39 @@
+.moves > li {
+  padding: 12px 0;
+  border-top: 2px solid var(--n4);
+}
+
+.moves h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.moves h3 svg {
+  width: 26px;
+  height: 14px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.moves ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.more {
+  margin: 4px 0 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t2);
+}
+
+.more:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}

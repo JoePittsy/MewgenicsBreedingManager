@@ -9,7 +9,7 @@ import { MutationPlanner } from './mutationPlanner/MutationPlanner';
 import { Pairs } from './pairs/Pairs';
 import { PerfectPlanner } from './perfectPlanner/PerfectPlanner';
 import { Recommendations } from './recommendations/Recommendations';
-import { RoomOptimizer } from './roomOptimizer/RoomOptimizer';
+import { Rooms } from './rooms/Rooms';
 import { Roster } from './roster/Roster';
 import { Scoring } from './scoring/Scoring';
 import { DesktopOffer } from './topBar/DesktopOffer';
@@ -23,7 +23,7 @@ const PAGES: Record<Page, () => React.ReactNode> = {
   scoring: Scoring,
   pairs: Pairs,
   mutationPlanner: MutationPlanner,
-  roomOptimizer: RoomOptimizer,
+  rooms: Rooms,
   perfectPlanner: PerfectPlanner,
   familyTree: FamilyTree,
   furniture: Furniture,

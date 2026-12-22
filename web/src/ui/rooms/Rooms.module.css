@@ -1,0 +1,71 @@
+.layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.house {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 24px 32px;
+  overflow-y: auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.head > :last-child {
+  margin-left: auto;
+}
+
+/* As wide as the details drawer, which takes its place. */
+.panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 400px;
+  padding: 20px 24px 32px;
+  overflow-y: auto;
+  border-left: var(--line);
+  background: var(--n2);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel > * {
+  flex: none;
+}
+
+.panel > button {
+  align-self: start;
+}
+
+@media (width < 1000px) {
+  .layout {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .house,
+  .panel {
+    flex: none;
+    width: auto;
+    overflow: visible;
+  }
+
+  .panel {
+    border-top: var(--line);
+    border-left: 0;
+  }
+}

@@ -1,0 +1,50 @@
+.faces {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+}
+
+.face {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+}
+
+.face:hover {
+  outline: 2px solid var(--t1);
+}
+
+/* Cats that move stand out by the colour of what can be acted on. */
+.face[data-moving] {
+  outline: 3px solid var(--accent);
+}
+
+.face[data-moving]:hover {
+  outline-color: var(--accent-hover);
+}
+
+.more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t2);
+  white-space: nowrap;
+}
+
+.more:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.named {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.named h3 {
+  margin-bottom: 4px;
+}

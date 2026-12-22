@@ -1,0 +1,32 @@
+.pairs {
+  display: grid;
+  gap: 2px;
+}
+
+.pairs button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--t2);
+  text-align: left;
+}
+
+.pairs button:hover {
+  background: var(--n4);
+}
+
+.names {
+  display: grid;
+  margin-left: 6px;
+  font-size: var(--size-sm);
+}
+
+.names b {
+  color: var(--t0);
+  font-size: var(--size-md);
+}

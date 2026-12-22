@@ -1,0 +1,34 @@
+.outlook {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+}
+
+.outlook div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.outlook dt {
+  color: var(--t2);
+}
+
+.outlook dd {
+  font-size: var(--size-lg);
+}
+
+.outlook dd:last-child {
+  font-family: var(--display);
+  font-size: var(--size-h1);
+  line-height: 1;
+}
+
+.outlook svg {
+  width: 18px;
+  height: 10px;
+  fill: none;
+  stroke: var(--t2);
+  stroke-linecap: round;
+  stroke-width: 2;
+}

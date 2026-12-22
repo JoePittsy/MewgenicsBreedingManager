@@ -30,9 +30,9 @@ export const AREAS: readonly Area[] = [
   },
   {
     name: 'House',
-    start: 'roomOptimizer',
+    start: 'rooms',
     pages: [
-      ['roomOptimizer', 'Rooms'],
+      ['rooms', 'Rooms'],
       ['furniture', 'Furniture'],
     ],
   },
