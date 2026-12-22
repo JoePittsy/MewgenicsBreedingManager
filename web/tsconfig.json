@@ -16,5 +16,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "scripts", "bench", "*.config.ts"]
+  "include": ["src", "tests", "scripts", "bench", "*.config.ts"],
+  "exclude": ["src/offline/serviceWorker.ts"]
 }

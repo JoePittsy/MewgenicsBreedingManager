@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { keepForOffline } from './offline/register';
 import { restoreLastSave } from './state/saveActions';
 import { openSettings } from './state/settingsStore';
 import { App } from './ui/App';
@@ -13,3 +14,4 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     <App />
   </StrictMode>,
 );
+keepForOffline();
