@@ -23,3 +23,8 @@ export function labelMutations(mutations: readonly Mutation[]): string[] {
     return isRepeated || SHARED_NAMES.has(name) ? `${name} (${slots.join(' / ')})` : name;
   });
 }
+
+/** One mutation's name, for lists that are not about a certain cat. */
+export function nameMutation({ name, group }: Mutation): string {
+  return SHARED_NAMES.has(name) ? `${name} (${group})` : name;
+}

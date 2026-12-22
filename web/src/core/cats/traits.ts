@@ -16,11 +16,14 @@ export interface Trait {
   effect: string;
 }
 
-/** An upgraded ability is a separate one, with a 2 after its id. */
+/** An upgraded ability is a separate one, with a 2 after its id. This gives the id without the upgrade. */
+export function baseAbility(id: string): string {
+  return id.endsWith('2') && ABILITIES[id.slice(0, -1)] !== undefined ? id.slice(0, -1) : id;
+}
+
 export function describeAbility(id: string): Trait {
   const { name, effect } = ABILITIES[id] ?? { name: displayName(id), effect: '' };
-  const isUpgraded = id.endsWith('2') && ABILITIES[id.slice(0, -1)] !== undefined;
-  return { name: isUpgraded ? `${name}+` : name, effect };
+  return { name: baseAbility(id) === id ? name : `${name}+`, effect };
 }
 
 /** Also describes disorders. */

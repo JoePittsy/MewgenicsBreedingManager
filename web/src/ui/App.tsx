@@ -8,6 +8,7 @@ import { NoticeBar } from './notice/NoticeBar';
 import { Pairs } from './pairs/Pairs';
 import { Recommendations } from './recommendations/Recommendations';
 import { Roster } from './roster/Roster';
+import { Scoring } from './scoring/Scoring';
 import { Sidebar } from './sidebar/Sidebar';
 import { StatusBar } from './statusBar/StatusBar';
 import { useSaveDrop } from './useSaveDrop';
@@ -16,6 +17,7 @@ import { Welcome } from './welcome/Welcome';
 const PAGES: Record<Page, () => React.ReactNode> = {
   roster: Roster,
   recommendations: Recommendations,
+  scoring: Scoring,
   pairs: Pairs,
   familyTree: FamilyTree,
   furniture: Furniture,

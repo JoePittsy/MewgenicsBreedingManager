@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findAvailableClasses } from '../../src/core/adventure/classFit';
+import { DEFAULT_THRESHOLDS, makeGrader } from '../../src/core/cats/grading';
 import { ACTIONS, recommendActions } from '../../src/core/recommendations/recommend';
 import { SaveReader } from '../../src/core/save/saveReader';
 import { readExpected, readSample, SAMPLE_NAMES } from '../golden/samples';
@@ -17,7 +18,7 @@ describe.each(SAMPLE_NAMES)('%s', (name) => {
   it('recommends the same actions, for the same reasons, as the desktop app', () => {
     // The desktop app calls classes by the names used in saves.
     const classes = findAvailableClasses(cats).map((info) => ({ ...info, name: info.id }));
-    const groups = recommendActions(cats, classes, MARKS);
+    const groups = recommendActions(cats, classes, MARKS, makeGrader(DEFAULT_THRESHOLDS));
     const rows = ACTIONS.flatMap((action) => groups[action].map(({ cat, why }) => [cat.key, action, why]));
     expect(rows).toEqual(expected.recommendations);
   });

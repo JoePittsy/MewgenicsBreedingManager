@@ -1,6 +1,6 @@
 import type { ClassFit } from '../adventure/classFit';
 import { suggestParty } from '../adventure/party';
-import { donationReasons } from '../cats/grading';
+import type { Grader } from '../cats/grading';
 import type { Cat } from '../model/cat';
 import type { ClassInfo } from '../model/gameData';
 import { sumStats } from '../model/stats';
@@ -43,9 +43,10 @@ export function recommendActions(
   cats: readonly Cat[],
   classes: readonly ClassInfo[],
   marks: BreedingMarks,
+  grader: Grader,
 ): Recommendations {
   const house = cats.filter((cat) => cat.status === 'house');
-  const keepers = chooseKeepers(house, marks);
+  const keepers = chooseKeepers(house, marks, grader);
   const party = suggestParty(house.filter((cat) => !keepers.has(cat) && canGo(cat)), classes);
   const travellers = new Map(party.map(({ cat, fit }) => [cat, fit]));
 
@@ -53,7 +54,7 @@ export function recommendActions(
   for (const cat of house) {
     const kept = keepers.get(cat);
     const fit = travellers.get(cat);
-    const reasons = donationReasons(cat);
+    const reasons = grader.donationReasons(cat);
     if (kept) result.keep.push({ cat, why: kept.join('; ') });
     else if (fit) {
       const extra = reasons.length > 0 ? '; would otherwise be a donation candidate' : '';

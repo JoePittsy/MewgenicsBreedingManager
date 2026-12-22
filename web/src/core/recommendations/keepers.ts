@@ -1,5 +1,5 @@
 import { byBreedingValue } from '../adventure/party';
-import { isExceptional } from '../cats/grading';
+import type { Grader } from '../cats/grading';
 import type { Cat, Gender } from '../model/cat';
 import { STATS, sumStats } from '../model/stats';
 
@@ -28,10 +28,15 @@ function describeSeven(stat: number, holders: number): string {
   return holders === 1 ? `Only cat with a 7 in ${name}` : `One of ${holders} cats with a 7 in ${name}`;
 }
 
-function standOutReasons(cat: Cat, rareSevens: { stat: number; holders: number }[], marks: BreedingMarks): string[] {
+function standOutReasons(
+  cat: Cat,
+  rareSevens: { stat: number; holders: number }[],
+  marks: BreedingMarks,
+  grader: Grader,
+): string[] {
   const reasons = marks.isMustBreed(cat) ? ['Marked must breed'] : [];
   if (marks.isBlocked(cat)) return reasons;
-  if (isExceptional(cat)) reasons.push(`Exceptional breeder (base sum ${sumStats(cat.baseStats)})`);
+  if (grader.isExceptional(cat)) reasons.push(`Exceptional breeder (${grader.describe(cat)})`);
   for (const { stat, holders } of rareSevens) {
     if ((cat.baseStats[stat] as number) >= TOP_STAT) reasons.push(describeSeven(stat, holders));
   }
@@ -47,11 +52,11 @@ function byBestFirst(a: Cat, b: Cat): number {
  * Chooses the cats to keep, with the reasons. Those that stand out come first. The best of the rest
  * then join them, so that the house never runs out of breeding cats of either sex.
  */
-export function chooseKeepers(house: readonly Cat[], marks: BreedingMarks): Map<Cat, string[]> {
+export function chooseKeepers(house: readonly Cat[], marks: BreedingMarks, grader: Grader): Map<Cat, string[]> {
   const keepers = new Map<Cat, string[]>();
   const rareSevens = findRareSevens(house);
   for (const cat of house) {
-    const reasons = standOutReasons(cat, rareSevens, marks);
+    const reasons = standOutReasons(cat, rareSevens, marks, grader);
     if (reasons.length > 0) keepers.set(cat, reasons);
   }
 

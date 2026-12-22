@@ -1,6 +1,6 @@
 # Web rewrite plan
 
-Status: phases 1 and 2 are built. The site is published from the `claude/happy-mayer-wa8ph6` branch at
+Status: phases 1 to 3 are built. The site is published from the `claude/happy-mayer-wa8ph6` branch at
 <https://joepittsy.github.io/MewgenicsBreedingManager/>.
 
 The look, layout and features follow the redesigned desktop app (`DESIGN.md`).
@@ -20,7 +20,7 @@ itself up to date while you play. No install, no account, and no save data leave
 | Reading the save | Our own small SQLite reader (`web/src/core/sqlite/`) | Only whole tables are ever read, which takes about 150 lines. The usual library, `sql.js`, is a 340 KB download. Results are checked against real SQLite. |
 | Your settings | Stored in the browser, with a backup file you can export and import | Browser storage can be cleared, so a backup matters. |
 | Hosting | GitHub Pages from this repository | The repository is already public, and the site is only static files. |
-| Old code | Stays in `src/` until the web version matches it, then removed | It is the reference that the new version is tested against. |
+| Old code | Stays in `src/` as a reference until the rewrite is done, then removed. It gets no more work | The new version is tested against it. |
 
 New code goes in `web/`:
 
@@ -49,7 +49,7 @@ web/
   inbreeding, furniture and unlocked rooms. This includes total stats with the real mutation bonuses.
 - **Game data.** Every ability, passive and disorder in the sample saves has its in-game name. Mutations that the game
   itself leaves unnamed show their body part and number, such as "Leg 401".
-- **Rules.** Recommended actions and their reasons, pair scores, risk, shared ancestors and room stats all match the
+- **Rules.** Recommended actions and their reasons, pair scores, risk, shared ancestors, room stats and scores all match the
   Python code on the same saves, apart from the differences listed below.
 - **Kitten odds.** Checked against the numbers on the wiki's [Breeding](https://mewgenics.wiki.gg/wiki/Breeding) page, which
   come from the game's code. The desktop app only has rough versions of these.
@@ -57,6 +57,7 @@ web/
   Also confirmed on Windows with the game running.
 - **Speed.** With 4,188 cats, a live update appears in about 0.1 s, sorting takes about 0.1 s and scrolling is
   smooth. Ranking all 8,517 possible pairs of a house of 175 cats takes about 0.03 s, and opening the page about 0.1 s.
+  Scoring that house takes about 0.1 s to open and 0.05 s to follow a change to the setup.
 
 **Not tested yet:** Edge and Safari.
 
@@ -109,9 +110,10 @@ Each phase ends with something usable on the site.
 - Family tree (without cat art) and furniture
 
 ### 3. Scoring
-- Detailed Scoring: weights, scope, filters, heatmap, custom rules, five profiles
-- Simple Scoring
-- Exceptional and donation flags
+- Detailed scoring: points, trait ratings, scope, filter, heatmap, custom rules
+- Simple scoring
+- Any number of profiles, kept in the browser and in backups
+- Limits for exceptional cats and donation candidates, by stats or by score
 
 ### 4. Planners
 - Mutation Planner first, because the other two use its traits
@@ -128,8 +130,6 @@ Each phase ends with something usable on the site.
 ### 6. Ask Claude
 The desktop version uses each player's own Claude login on their computer, which a website cannot do. The likely
 alternative is that each player pastes in their own API key, which costs them money to use. Needs a decision first.
-
-Phases 3 and 4 can swap. Detailed Scoring can feed the donation flags, but neither planner needs it.
 
 ## How we know it is right
 
@@ -151,6 +151,11 @@ Phases 3 and 4 can swap. Detailed Scoring can feed the donation flags, but neith
 - **Aggression, libido and sexuality** are not shown as inherited, because kittens do not inherit them.
 - **Cats that never age** add to their room's stats, as in the game, and are not offered as parents.
 - **Appeal** is the only stat added up for the whole house, because the others only matter within a room.
+- **Average risk** in Detailed scoring covers the cats that the game would let a cat have kittens with.
+- **Stats to score** are one choice of three. Two of the desktop app's options counted mutations twice when used together.
+- **A stat above 7** counts as a 7. The desktop app only counts exactly 7.
+- **High aggression** never makes a cat a donation candidate by itself. The desktop app does that when going by score.
+- **Scoring profiles** save themselves, so custom rules are no longer lost, and traits are told apart by id, not name.
 
 ## Desktop bugs we will not copy
 
@@ -163,8 +168,6 @@ Confirmed:
 Found by reading the code, to be confirmed as we reach them:
 - Breeding risk may not be recalculated when the same save reloads.
 - Saved planner results can be restored after stats or rooms have changed.
-- Detailed Scoring matches cats by name, so two cats with the same name get mixed up.
-- Custom scoring rules are lost unless you also save a profile.
 - "Avoid Lovers" actually keeps lovers together, so it needs a clearer name.
 - Choosing a keeper kitten in the Perfect 7 Planner does not change the plan, although the guide says it does.
 
@@ -173,6 +176,9 @@ Found by reading the code, to be confirmed as we reach them:
 - The Calibration screen. Correcting a cat's gender or sexuality moves into cat details, because it affects who can breed.
 - Marking a cat by hand as "not adventured".
 - Zoom and font settings, which the browser already has.
+- The "genetically unique" condition, which no cat can meet because every pair has a risk of at least 2%.
+- Limits that move with the average of the house. It takes a very large change to move them at all.
+- Importing scoring setups from the desktop app.
 - Pinning furniture. Sorting and searching cover the same need.
 - Save and game folder discovery, the splash screen, window layout, on-disk risk cache, and unused code.
 
@@ -182,5 +188,5 @@ Found by reading the code, to be confirmed as we reach them:
 |---|---|
 | Reading the save disturbs the game (desktop issue #94) | Read briefly, only after a change has settled. The game ran normally on Windows while the site followed it. |
 | A game patch changes the save format | Show which cats could not be read instead of failing. Keep all format details in one file. |
-| Planner logic is tangled with its screens, especially Perfect 7 (about 825 lines in one function) | Separate it in Python first, confirm results are unchanged, then port it. |
+| Planner logic is tangled with its screens, especially Perfect 7 (about 825 lines in one function) | Write it afresh for the web from the rules, and use the desktop app's results as a check. |
 | Browser data gets cleared | Backup file, with a reminder in the app. |

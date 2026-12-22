@@ -31,4 +31,10 @@ export interface ExpectedSave {
   pairs: Record<number, [number, number, number, number, number][]>;
   /** Key, action and reason. */
   recommendations: [number, string, string][];
+  /** By cat. Uses the setup in `scoringSetup.ts`. */
+  scores: {
+    /** Points in each of `DESKTOP_COLUMNS`, then the total, then which rules match. */
+    detailed: Record<number, [...number[], boolean[]]>;
+    simple: Record<number, number>;
+  };
 }

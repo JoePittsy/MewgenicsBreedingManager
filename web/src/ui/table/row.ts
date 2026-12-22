@@ -1,3 +1,4 @@
+import type { Grader } from '../../core/cats/grading';
 import type { Cat } from '../../core/model/cat';
 import type { ClassInfo } from '../../core/model/gameData';
 import type { CatNote } from '../../storage/notes';
@@ -11,6 +12,7 @@ export interface RowContext {
   /** Classes the player can use. */
   classes: readonly ClassInfo[];
   showTotalStats: boolean;
+  grader: Grader;
 }
 
 export interface Row {

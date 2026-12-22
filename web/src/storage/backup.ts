@@ -1,5 +1,8 @@
+import type { ScoringProfile } from '../core/scoring/setup';
 import { readAll } from './database';
+import { asList, asObject } from './json';
 import { MARKS, type Mark, type Notes } from './notes';
+import { readProfile } from './readProfile';
 import type { Tag } from './settings';
 
 const APP = 'mewgenics-breeding-manager';
@@ -9,20 +12,11 @@ export interface Backup {
   /** Notes for each playthrough, by campaign id. */
   notes: Record<string, Notes>;
   tags: readonly Tag[];
+  profiles: readonly ScoringProfile[];
 }
 
-export async function writeBackup(tags: readonly Tag[]): Promise<string> {
-  return JSON.stringify({ app: APP, version: 1, notes: await readAll<Notes>('notes'), tags }, null, 1);
-}
-
-type Json = Record<string, unknown>;
-
-function asObject(value: unknown): Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Json) : {};
-}
-
-function asList(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
+export async function writeBackup(settings: Pick<Backup, 'tags' | 'profiles'>): Promise<string> {
+  return JSON.stringify({ app: APP, version: 1, notes: await readAll<Notes>('notes'), ...settings }, null, 1);
 }
 
 function readTag(value: unknown): Tag[] {
@@ -47,8 +41,12 @@ export function readBackup(text: string): Backup {
   const file = asObject(JSON.parse(text));
   if (file.app === APP) {
     const notes = Object.entries(asObject(file.notes)).map(([campaign, value]) => [campaign, readNotes(value)] as const);
-    return { notes: Object.fromEntries(notes), tags: asList(file.tags).flatMap(readTag) };
+    return {
+      notes: Object.fromEntries(notes),
+      tags: asList(file.tags).flatMap(readTag),
+      profiles: asList(file.profiles).map(readProfile),
+    };
   }
-  if (Array.isArray(file.tag_definitions)) return { notes: {}, tags: file.tag_definitions.flatMap(readTag) };
+  if (Array.isArray(file.tag_definitions)) return { notes: {}, tags: file.tag_definitions.flatMap(readTag), profiles: [] };
   throw new Error('That file is not a backup or a desktop settings file');
 }

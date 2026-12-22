@@ -2,30 +2,71 @@ import type { Cat } from '../model/cat';
 import { sumStats } from '../model/stats';
 import { isAgeless } from './age';
 
-const EXCEPTIONAL_TOTAL = 40;
-const DONATION_TOTAL = 34;
-const DONATION_TOP_STAT = 6;
 const HIGH_AGGRESSION = 0.66;
 
-/** Worth keeping for breeding. */
-export function isExceptional(cat: Cat): boolean {
-  return sumStats(cat.baseStats) >= EXCEPTIONAL_TOTAL;
+/** The player's limits for which cats stand out. */
+export interface Thresholds {
+  /** Go by stats at birth, or by the cat's Detailed score. */
+  source: 'stats' | 'score';
+  exceptionalTotal: number;
+  donationTotal: number;
+  donationTopStat: number;
+  exceptionalScore: number;
+  donationScore: number;
 }
 
-/** Why a cat has little to offer kittens. Empty when it is worth keeping. */
-export function donationReasons(cat: Cat): string[] {
-  // Cats that never age are worth keeping whatever their stats.
-  if (isExceptional(cat) || isAgeless(cat)) return [];
-  const reasons: string[] = [];
-  const total = sumStats(cat.baseStats);
-  const topStat = Math.max(...cat.baseStats);
-  if (total <= DONATION_TOTAL) reasons.push(`base stat total is only ${total}`);
-  if (topStat <= DONATION_TOP_STAT) reasons.push(`best base stat is only ${topStat}`);
-  // Aggression alone is not a reason, but it adds to the case.
-  if (reasons.length > 0 && (cat.aggression ?? 0) >= HIGH_AGGRESSION) reasons.push('high aggression');
-  return reasons;
+export const DEFAULT_THRESHOLDS: Thresholds = {
+  source: 'stats',
+  exceptionalTotal: 40,
+  donationTotal: 34,
+  donationTopStat: 6,
+  exceptionalScore: 20,
+  donationScore: -5,
+};
+
+/** Decides which cats are worth keeping, and which have little to offer. */
+export interface Grader {
+  /** Worth keeping for breeding. */
+  isExceptional(cat: Cat): boolean;
+  /** What a cat was judged on, such as "base sum 41". */
+  describe(cat: Cat): string;
+  /** Why a cat has little to offer kittens. Empty when it is worth keeping. */
+  donationReasons(cat: Cat): string[];
 }
 
-export function isDonationCandidate(cat: Cat): boolean {
-  return donationReasons(cat).length > 0;
+/** Cats without a score, such as those away on an adventure, are judged on their stats. */
+export function makeGrader(limits: Thresholds, scores: ReadonlyMap<number, number> | null = null): Grader {
+  const scoreOf = ({ key }: Cat) => (limits.source === 'score' ? scores?.get(key) : undefined);
+
+  const isExceptional = (cat: Cat) => {
+    const score = scoreOf(cat);
+    return score === undefined ? sumStats(cat.baseStats) >= limits.exceptionalTotal : score >= limits.exceptionalScore;
+  };
+
+  const findFaults = (cat: Cat): string[] => {
+    const score = scoreOf(cat);
+    if (score !== undefined) return score <= limits.donationScore ? [`score is only ${score.toFixed(1)}`] : [];
+    const total = sumStats(cat.baseStats);
+    const topStat = Math.max(...cat.baseStats);
+    return [
+      ...(total <= limits.donationTotal ? [`base stat total is only ${total}`] : []),
+      ...(topStat <= limits.donationTopStat ? [`best base stat is only ${topStat}`] : []),
+    ];
+  };
+
+  return {
+    isExceptional,
+    describe: (cat) => {
+      const score = scoreOf(cat);
+      return score === undefined ? `base sum ${sumStats(cat.baseStats)}` : `score ${score.toFixed(1)}`;
+    },
+    donationReasons: (cat) => {
+      // Cats that never age are worth keeping whatever their stats.
+      if (isExceptional(cat) || isAgeless(cat)) return [];
+      const faults = findFaults(cat);
+      // Aggression alone is not a reason, but it adds to the case.
+      const isAggressive = faults.length > 0 && (cat.aggression ?? 0) >= HIGH_AGGRESSION;
+      return isAggressive ? [...faults, 'high aggression'] : faults;
+    },
+  };
 }

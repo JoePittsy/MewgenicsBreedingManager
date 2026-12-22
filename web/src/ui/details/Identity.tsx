@@ -1,10 +1,10 @@
 import { ageOf } from '../../core/cats/age';
-import { isExceptional } from '../../core/cats/grading';
 import { GENDER_LETTERS, roomName, STATUS_NAMES } from '../../core/cats/labels';
 import { inbreedingLevel, personalityLevel } from '../../core/cats/traitLevels';
 import { className } from '../../core/gameData/classes';
 import type { Cat } from '../../core/model/cat';
 import { STATS, sumStats } from '../../core/model/stats';
+import { useGrader } from '../../state/grader';
 import { findPartners } from '../../state/pairsStore';
 import { useSaveStore } from '../../state/saveStore';
 import { showFamilyTree } from '../../state/viewStore';
@@ -66,6 +66,7 @@ function listAttributes(cat: Cat): string[] {
 
 /** Who the cat is: name, whereabouts, stats and personality. */
 export function Identity({ cat }: { cat: Cat }) {
+  const grader = useGrader();
   const today = useSaveStore((state) => state.open?.save.day ?? 0);
   const age = ageOf(cat, today);
   const place = cat.status === 'house' ? roomName(cat.room) : STATUS_NAMES[cat.status];
@@ -74,7 +75,7 @@ export function Identity({ cat }: { cat: Cat }) {
     <div>
       <header className={styles.head}>
         <h2>
-          <span data-tone={isExceptional(cat) ? 'exceptional' : undefined}>{cat.name}</span>{' '}
+          <span data-tone={grader.isExceptional(cat) ? 'exceptional' : undefined}>{cat.name}</span>{' '}
           <span className={styles.sex}>{GENDER_LETTERS[cat.gender]}</span>
         </h2>
         {cat.status !== 'gone' && <Button onClick={() => findPartners(cat.key)}>Find partners</Button>}

@@ -1,5 +1,10 @@
+import { DEFAULT_THRESHOLDS, type Thresholds } from '../core/cats/grading';
 import type { RoomId } from '../core/model/rooms';
+import { DEFAULT_PROFILE, type ScoringProfile } from '../core/scoring/setup';
 import { readAll, writeEntry } from './database';
+import { asList } from './json';
+import { readProfile } from './readProfile';
+import { DEFAULT_SCORE_VIEW, type ScoreView } from './scoreView';
 
 export interface Tag {
   id: string;
@@ -16,6 +21,13 @@ export interface Settings {
   showTotalStats: boolean;
   /** Room to work out kittens for, or null for the one with the most stimulation. */
   breedingRoom: RoomId | null;
+  /** Limits for exceptional cats and donation candidates. */
+  thresholds: Thresholds;
+  /** Always at least one. */
+  profiles: readonly ScoringProfile[];
+  /** The profile in use. */
+  profileId: string;
+  scoreView: ScoreView;
   /** Playthroughs whose desktop app notes were already offered. */
   desktopNotesSeen: readonly string[];
 }
@@ -25,11 +37,24 @@ export const DEFAULT_SETTINGS: Settings = {
   hiddenColumns: ['generation', 'parents', 'className'],
   showTotalStats: false,
   breedingRoom: null,
+  thresholds: DEFAULT_THRESHOLDS,
+  profiles: [DEFAULT_PROFILE],
+  profileId: DEFAULT_PROFILE.id,
+  scoreView: DEFAULT_SCORE_VIEW,
   desktopNotesSeen: [],
 };
 
 export async function loadSettings(): Promise<Settings> {
-  return { ...DEFAULT_SETTINGS, ...(await readAll('settings')) };
+  const stored: Partial<Settings> = await readAll('settings');
+  const profiles = asList(stored.profiles).map(readProfile);
+  return {
+    ...DEFAULT_SETTINGS,
+    ...stored,
+    // These have many parts, and some may have been added since they were stored.
+    thresholds: { ...DEFAULT_THRESHOLDS, ...stored.thresholds },
+    scoreView: { ...DEFAULT_SCORE_VIEW, ...stored.scoreView },
+    profiles: profiles.length > 0 ? profiles : DEFAULT_SETTINGS.profiles,
+  };
 }
 
 export function storeSetting<K extends keyof Settings>(key: K, value: Settings[K]): Promise<void> {

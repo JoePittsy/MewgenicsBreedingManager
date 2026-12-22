@@ -12,6 +12,7 @@ const OTHER_GROUPS: readonly GroupId[] = ['away', 'gone'];
 
 const PAGES: readonly [Page, string][] = [
   ['recommendations', 'Recommended actions'],
+  ['scoring', 'Scoring'],
   ['pairs', 'Breeding pairs'],
   ['familyTree', 'Family tree'],
   ['furniture', 'Furniture'],

@@ -1,10 +1,12 @@
 import { readBackup, writeBackup } from '../storage/backup';
 import { loadNotes, mergeNotes, storeNotes } from '../storage/notes';
 import { openNotes, useNotesStore } from './notesStore';
+import { addProfiles } from './scoringProfiles';
 import { saveTags, useSettingsStore } from './settingsStore';
 
 export async function downloadBackup(): Promise<void> {
-  const text = await writeBackup(useSettingsStore.getState().tags);
+  const { tags, profiles } = useSettingsStore.getState();
+  const text = await writeBackup({ tags, profiles });
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
@@ -15,8 +17,9 @@ export async function downloadBackup(): Promise<void> {
 
 /** Adds everything in the file to what is already here. Nothing is removed. */
 export async function restoreBackup(file: File): Promise<void> {
-  const { notes, tags } = readBackup(await file.text());
+  const { notes, tags, profiles } = readBackup(await file.text());
   saveTags(tags);
+  addProfiles(profiles);
   for (const [campaignId, extra] of Object.entries(notes)) {
     await storeNotes(campaignId, mergeNotes(await loadNotes(campaignId), extra));
   }

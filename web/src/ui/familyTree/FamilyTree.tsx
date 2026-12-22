@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { isExceptional } from '../../core/cats/grading';
 import { GENDER_LETTERS, roomName, STATUS_NAMES } from '../../core/cats/labels';
 import { findAncestors, findDescendants } from '../../core/family/relatives';
 import type { Cat } from '../../core/model/cat';
+import { useGrader } from '../../state/grader';
 import { useSaveStore } from '../../state/saveStore';
 import { useFocusedCat } from '../../state/selectedCats';
 import { selectCats } from '../../state/viewStore';
@@ -17,6 +17,7 @@ const DESCENDANT_NAMES = ['Children', 'Grandchildren'];
 const NO_CATS: ReadonlyMap<number, Cat> = new Map();
 
 function CatBox({ cat, isCurrent = false }: { cat: Cat; isCurrent?: boolean }) {
+  const grader = useGrader();
   const place = cat.status === 'house' ? roomName(cat.room) : STATUS_NAMES[cat.status];
   const origin = cat.generation === 0 ? 'stray' : `generation ${cat.generation}`;
   return (
@@ -27,7 +28,7 @@ function CatBox({ cat, isCurrent = false }: { cat: Cat; isCurrent?: boolean }) {
       data-gone={cat.status === 'gone' || undefined}
       onClick={() => selectCats([cat.key])}
     >
-      <span className={styles.name} data-tone={isExceptional(cat) ? 'exceptional' : undefined}>
+      <span className={styles.name} data-tone={grader.isExceptional(cat) ? 'exceptional' : undefined}>
         {cat.name}
       </span>{' '}
       {GENDER_LETTERS[cat.gender]}

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { CatFilter } from '../core/cats/filters';
 import type { SortRule } from '../core/cats/sorting';
 
-export type Page = 'roster' | 'recommendations' | 'pairs' | 'familyTree' | 'furniture';
+export type Page = 'roster' | 'recommendations' | 'pairs' | 'familyTree' | 'furniture' | 'scoring';
 
 /** What the player is looking at right now. Starts afresh on each visit. */
 interface ViewState {
@@ -13,6 +13,8 @@ interface ViewState {
   pinnedOnly: boolean;
   search: string;
   sort: readonly SortRule[];
+  /** The order of the cats on the scoring page. */
+  scoreSort: readonly SortRule[];
   /** Keys of the selected cats. */
   selected: ReadonlySet<number>;
   /** The cat clicked last, which arrow keys and Shift-clicks start from. */
@@ -28,6 +30,7 @@ export const useViewStore = create<ViewState>(() => ({
   pinnedOnly: false,
   search: '',
   sort: [{ column: 'name', descending: false }],
+  scoreSort: [{ column: 'score', descending: true }],
   selected: NOTHING,
   lastClicked: null,
 }));
@@ -37,7 +40,6 @@ const { setState } = useViewStore;
 export function showFilter(filter: CatFilter): void {
   setState({ page: 'roster', filter });
 }
-
 
 export function clearSelection(): void {
   setState({ selected: NOTHING, lastClicked: null });

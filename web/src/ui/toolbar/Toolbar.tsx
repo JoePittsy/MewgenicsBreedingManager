@@ -1,6 +1,7 @@
 import type { ClassInfo } from '../../core/model/gameData';
 import { useViewStore } from '../../state/viewStore';
 import { useCats } from '../../state/visibleCats';
+import { LimitsButton } from '../dialogs/LimitsDialog';
 import { filterName } from '../filterNames';
 import { Button } from '../shared/Button';
 import inputs from '../shared/Input.module.css';
@@ -20,12 +21,14 @@ export function Toolbar({ rows, classes }: ToolbarProps) {
   const total = useCats().length;
   const { filter, search, pinnedOnly } = useViewStore();
   const isFightClub = filter === 'fightClub';
+  const isGraded = filter === 'exceptional' || filter === 'donation';
   return (
     <header className={styles.toolbar}>
       <h2>{filterName(filter)}</h2>
       <span className={styles.count}>
         {rows.length} / {total} cats
       </span>
+      {isGraded && <LimitsButton />}
       <MarkButtons />
       <TagMenu />
       <Button

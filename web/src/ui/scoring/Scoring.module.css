@@ -1,0 +1,24 @@
+.reasons {
+  display: grid;
+  gap: 3px;
+  margin-top: 3px;
+  color: var(--t1);
+  font-size: var(--size-sm);
+}
+
+.reasons li {
+  display: flex;
+  gap: 6px;
+}
+
+.reasons b {
+  flex: 0 0 34px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}

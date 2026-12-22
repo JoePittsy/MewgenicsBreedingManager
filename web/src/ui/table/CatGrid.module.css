@@ -115,6 +115,19 @@
   text-align: center;
 }
 
+/* Points in the score table, coloured by how much they matter. */
+.row td[data-heat] {
+  background: color-mix(in srgb, var(--heat-color) calc(var(--heat) * 45%), var(--ground));
+}
+
+.row td[data-heat='good'] {
+  --heat-color: var(--good);
+}
+
+.row td[data-heat='bad'] {
+  --heat-color: var(--bad);
+}
+
 /* The name stays in view when the table is scrolled sideways. */
 .head th:first-child,
 .row td:first-child {

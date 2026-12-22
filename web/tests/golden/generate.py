@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = Path(__file__).resolve().parent / "expected"
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(Path(__file__).resolve().parent)]
 
 from save_parser import (  # noqa: E402
     GameData, build_furniture_room_summaries, get_parents, kinship_coi, parse_save, set_class_levelup_stats,
@@ -27,6 +27,7 @@ import breeding  # noqa: E402
 
 # The app's own settings are read and written under the home folder, so point it at an empty one.
 os.environ["HOME"] = os.environ["LOCALAPPDATA"] = os.environ["APPDATA"] = tempfile.mkdtemp()
+import desktop_scores  # noqa: E402
 from mewgenics.utils.cat_analysis import _donation_candidate_reason, _is_exceptional_breeder  # noqa: E402
 from mewgenics.utils.class_suggest import available_classes  # noqa: E402
 from mewgenics.utils.recommendations import recommend_actions  # noqa: E402
@@ -149,6 +150,7 @@ def describe_save(path, furniture):
         "rooms": describe_rooms(save, furniture),
         "pairs": describe_pairs(save),
         "recommendations": describe_recommendations(save),
+        "scores": desktop_scores.describe_scores(save),
     }
 
 

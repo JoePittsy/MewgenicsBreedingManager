@@ -4,7 +4,7 @@ import { Button } from '../shared/Button';
 import { FilePicker } from '../shared/FilePicker';
 import { Dialog } from './Dialog';
 
-/** Pins, marks and tags live in this browser only, so this is how they are kept safe or moved. */
+/** Pins, marks, tags and scoring live in this browser only, so this is how they are kept safe or moved. */
 export function DataDialog({ onClose }: { onClose(): void }) {
   const [message, setMessage] = useState('');
   const restore = (file: File) => {
@@ -26,7 +26,7 @@ export function DataDialog({ onClose }: { onClose(): void }) {
         </>
       }
     >
-      <p>Your pins, marks and tags are kept in this browser. Download a backup to keep them safe or move them.</p>
+      <p>Your pins, marks, tags and scoring are kept in this browser. Download a backup to keep them safe or move them.</p>
       <p>
         Coming from the desktop app? Add its settings.json to bring your tag names and colours over. It is in
         %APPDATA%\MewgenicsBreedingManager.

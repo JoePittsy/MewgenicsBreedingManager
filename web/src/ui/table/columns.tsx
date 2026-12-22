@@ -1,5 +1,4 @@
 import { ageOf } from '../../core/cats/age';
-import { isExceptional } from '../../core/cats/grading';
 import { GENDER_LETTERS, roomName, STATUS_NAMES } from '../../core/cats/labels';
 import type { CatStatus } from '../../core/model/cat';
 import { sumStats } from '../../core/model/stats';
@@ -20,7 +19,7 @@ const IDENTITY_COLUMNS: readonly Column[] = [
     name: 'Name',
     width: 140,
     sortValue: ({ cat }) => cat.name,
-    tone: ({ cat }) => (isExceptional(cat) ? 'exceptional' : undefined),
+    tone: ({ cat }, { grader }) => (grader.isExceptional(cat) ? 'exceptional' : undefined),
   },
   {
     id: 'tags',
@@ -100,7 +99,7 @@ export const COLUMNS: readonly Column[] = [
     isCentred: true,
     startDescending: true,
     sortValue: ({ cat }, context) => sumStats(shownStats(cat, context)),
-    tone: ({ cat }) => (isExceptional(cat) ? 'best' : undefined),
+    tone: ({ cat }, { grader }) => (grader.isExceptional(cat) ? 'best' : undefined),
   },
   ...LEVEL_COLUMNS,
   ...TRAIT_COLUMNS,

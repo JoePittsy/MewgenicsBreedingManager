@@ -1,8 +1,8 @@
 import type { KeyboardEvent, RefObject } from 'react';
+import type { Cat } from '../../core/model/cat';
 import { toggleMark } from '../../state/notesStore';
 import { selectCats, useViewStore } from '../../state/viewStore';
 import type { Mark } from '../../storage/notes';
-import type { Row } from './row';
 import { HEADER_HEIGHT, ROW_HEIGHT } from './sizes';
 
 const PAGE = 15;
@@ -29,19 +29,19 @@ function scrollToRow(scroller: HTMLElement, index: number): void {
 }
 
 /** Arrow keys move through the cats, and B, M and P switch their marks on and off. */
-export function useTableKeys(scroller: RefObject<HTMLElement | null>, rows: readonly Row[]) {
+export function useGridKeys(scroller: RefObject<HTMLElement | null>, items: readonly { cat: Cat }[]) {
   return (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const { lastClicked, selected } = useViewStore.getState();
-    const current = rows.findIndex((row) => row.cat.key === lastClicked);
-    const next = findNext(event.key, current, rows.length - 1);
-    const row = next === null ? undefined : rows[next];
-    if (next !== null && row) {
+    const current = items.findIndex(({ cat }) => cat.key === lastClicked);
+    const next = findNext(event.key, current, items.length - 1);
+    const item = next === null ? undefined : items[next];
+    if (next !== null && item) {
       event.preventDefault();
-      selectCats([row.cat.key]);
+      selectCats([item.cat.key]);
       if (scroller.current) scrollToRow(scroller.current, next);
     }
     const mark = MARK_KEYS[event.key.toLowerCase()];
-    if (mark) toggleMark(rows.filter(({ cat }) => selected.has(cat.key)).map(({ cat }) => cat.id), mark);
+    if (mark) toggleMark(items.filter(({ cat }) => selected.has(cat.key)).map(({ cat }) => cat.id), mark);
   };
 }
