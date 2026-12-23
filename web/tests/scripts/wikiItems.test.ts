@@ -47,7 +47,12 @@ describe('an item', () => {
   });
 
   it('is described in short, also with gaps', () => {
-    expect(describeRow({ text: 'Stun.', rarity: 'Very Rare', slot: 'Trinket' })).toEqual({ kind: 'Very rare, trinket', text: 'Stun.' });
-    expect(describeRow({ text: null, rarity: 'No Rarity', slot: 'Head' })).toEqual({ kind: 'Head', text: '' });
+    expect(describeRow({ text: 'Stun.', rarity: 'Very Rare', slot: 'Trinket' })).toEqual({ rarity: 'very rare', slot: 'Trinket', text: 'Stun.' });
+    expect(describeRow({ text: null, rarity: 'No Rarity', slot: null })).toEqual({ rarity: undefined, slot: '', text: '' });
+  });
+
+  it('shows a curse instead of its rarity, as the game does', () => {
+    const rarityOf = (rarity: string, cursed = '') => describeRow({ rarity, cursed }).rarity;
+    expect([rarityOf('Rare'), rarityOf('Rare', '1'), rarityOf('Common')]).toEqual(['rare', 'cursed', undefined]);
   });
 });

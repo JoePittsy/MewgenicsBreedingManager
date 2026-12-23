@@ -5,7 +5,7 @@ import wikiItems from './wikiItems.json';
 
 const ITEMS: Record<string, ItemInfo> = items;
 /** From the Mewgenics wiki, under CC BY-SA 4.0. */
-const WIKI_ITEMS: Record<string, WikiItem> = wikiItems;
+const WIKI_ITEMS = wikiItems as Record<string, WikiItem>;
 const PICTURES = 'https://mewgenics.wiki.gg/images/';
 
 /** The game's files leave some numbers open: "Heal X HP". */

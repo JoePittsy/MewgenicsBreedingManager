@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { findWikiItem, pictureAddress } from '../../core/gameData/items';
 import styles from './ItemPicture.module.css';
+import { RarityShape } from './RarityShape';
 
 interface ItemPictureProps {
   id: string;
@@ -10,13 +11,16 @@ interface ItemPictureProps {
   fallback?: ReactNode;
 }
 
+/** An item on a piece of paper, with its rarity behind it, as in the game. */
 export function ItemPicture({ id, alt = '', fallback }: ItemPictureProps) {
   const [hasFailed, setHasFailed] = useState(false);
-  const file = findWikiItem(id)?.picture;
-  if (!file || hasFailed) return fallback;
+  const { picture, rarity } = findWikiItem(id) ?? {};
+  const isMissing = !picture || hasFailed;
+  if (isMissing && (fallback || !rarity)) return fallback;
   return (
     <span className={styles.picture}>
-      <img src={pictureAddress(file)} alt={alt} onError={() => setHasFailed(true)} />
+      {rarity && <RarityShape rarity={rarity} />}
+      {!isMissing && <img src={pictureAddress(picture)} alt={alt} onError={() => setHasFailed(true)} />}
     </span>
   );
 }

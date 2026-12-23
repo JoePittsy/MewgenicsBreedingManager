@@ -43,14 +43,15 @@ Screens narrower than 700px have a layout of their own. Style sheets use `@media
 | `--n4`, `--n5` | Buttons, thin lines inside a card |
 | `--ink`, `--line` | The black outline around cards, buttons, boxes and pictures |
 | `--picture-ground` | Behind cats, so that black outlines and pale coats both show |
+| `--paper`, `--uncommon` to `--cursed` | Behind items, and the shapes for how rare they are |
 | `--t0` to `--t3` | Text, from headings to the least important |
 | `--accent` | The current page, the main button and what is selected |
 | `--good`, `--warn`, `--bad` | State |
 | `--seven` | A stat of 7 |
 | `--minus` | The marks against a choice. Redder than `--bad`, to stand apart from yellow |
 
-1. **Yellow means 7.** Nothing else is yellow, so the best cats stand out in any list. The one exception is the `~` for a point
-   that goes both ways, below.
+1. **Yellow means 7.** Nothing else is yellow, so the best cats stand out in any list. The exceptions are the `~` for a point
+   that goes both ways and the pale triangle behind rare items, below.
 2. **Colour means state.** Set it with `data-tone`: `seven`, `good`, `warn`, `bad`, `quiet` or `muted`. Middling values have no tone.
 3. **Pink means "here" or "do this".** One main button to a group at most.
 4. **Never colour alone.** Say it in words or numbers as well.
@@ -78,6 +79,9 @@ Both fonts come with the site, so it needs no other servers and works offline.
 - Stats are shown with the game's icons. Their names appear on hover, to screen readers and in exports.
 - No emoji, and no symbols as icons.
 - More about an item shows beside the mouse, or below it after a tap (`WithTip`). A dotted line under its name says that there is more.
+- How rare an item is shows as the shape behind it (`RarityShape`), as in the game: grey circle for uncommon, yellow triangle for rare,
+  red diamond for very rare, green square for quests, blue square for side quests and purple splat for cursed. Screen readers get
+  the word.
 - What a cat wears is a row of pictures (`ItemIcons`), and what each does is only in there. An item without a picture, or without a
   connection, shows its name instead.
 - Reasons for and against a choice are a list, not sentences. Each has big marks in front (`Marks`): green `+` for, red `-`

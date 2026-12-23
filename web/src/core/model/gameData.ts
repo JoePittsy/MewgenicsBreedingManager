@@ -34,10 +34,16 @@ export interface ItemInfo {
   stats?: StatValues;
 }
 
+/** The game shows each of these as a shape behind the item, and nothing behind any other. A curse hides the rarity. */
+export const RARITIES = ['uncommon', 'rare', 'very rare', 'quest', 'side quest', 'cursed'] as const;
+
+export type Rarity = (typeof RARITIES)[number];
+
 /** What the Mewgenics wiki has on an item. */
 export interface WikiItem {
-  /** Such as "Rare, trinket". */
-  kind: string;
+  rarity?: Rarity;
+  /** Where it goes, such as "Trinket". */
+  slot: string;
   /** Empty if it only describes another form of the item. */
   text: string;
   /** The name of the file. */

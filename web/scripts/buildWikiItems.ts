@@ -22,7 +22,7 @@ async function ask<T>(question: Record<string, string>): Promise<T> {
 
 async function readRows(): Promise<WikiRow[]> {
   const rows: WikiRow[] = [];
-  const fields = '_pageName=page,ID=id,Name=name,Description=text,Rarity=rarity,Slot=slot';
+  const fields = '_pageName=page,ID=id,Name=name,Description=text,Rarity=rarity,Slot=slot,Cursed=cursed';
   while (rows.length % PAGE_SIZE === 0) {
     const question = { action: 'cargoquery', tables: 'Items', fields, limit: String(PAGE_SIZE), offset: String(rows.length) };
     const { cargoquery } = await ask<{ cargoquery: { title: WikiRow }[] }>(question);

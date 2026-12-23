@@ -16,6 +16,14 @@
   --line: 2px solid var(--ink);
   /* Behind pictures of cats, so that both their black outlines and pale coats stand out. */
   --picture-ground: #7d758c;
+  /* Behind pictures of items, and the shapes on it that show how rare they are. All as in the game. */
+  --paper: #c2bdc1;
+  --uncommon: #9a9398;
+  --rare: #e2d36c;
+  --very-rare: #dc7579;
+  --quest: #7db988;
+  --side-quest: #8f8bc8;
+  --cursed: #a26fb8;
 
   /* Text, from primary to muted. */
   --t0: #f5f1f7;

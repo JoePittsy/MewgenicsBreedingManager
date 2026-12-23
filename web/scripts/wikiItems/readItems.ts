@@ -1,9 +1,8 @@
-import type { ItemInfo, WikiItem } from '../../src/core/model/gameData';
-import { capitalised } from '../../src/core/text';
+import { type ItemInfo, RARITIES, type WikiItem } from '../../src/core/model/gameData';
 import { plainText } from './plainText';
 
 /** An item in the wiki's own table. Any of these can be missing. */
-export type WikiRow = Partial<Record<'page' | 'id' | 'name' | 'text' | 'rarity' | 'slot', string | null>>;
+export type WikiRow = Partial<Record<'page' | 'id' | 'name' | 'text' | 'rarity' | 'slot' | 'cursed', string | null>>;
 
 /** Finds the row of each item by the game's id, as some names have several pages. Forms without a row share that of their name. */
 export function matchRows(items: Record<string, ItemInfo>, rows: readonly WikiRow[]): Map<string, WikiRow> {
@@ -24,7 +23,7 @@ export function findPicture({ page, name }: WikiRow, files: ReadonlySet<string>)
   return [page, name].map((title) => toFile(title ?? '')).find((file) => files.has(file));
 }
 
-export function describeRow({ text, rarity, slot }: WikiRow): Omit<WikiItem, 'picture'> {
-  const facts = [rarity === 'No Rarity' ? '' : rarity, slot].filter(Boolean).join(', ');
-  return { kind: capitalised(facts.toLowerCase()), text: plainText(text ?? '') };
+export function describeRow({ text, rarity, slot, cursed }: WikiRow): Omit<WikiItem, 'picture'> {
+  const shown = cursed === '1' ? 'cursed' : rarity?.toLowerCase();
+  return { rarity: RARITIES.find((known) => known === shown), slot: slot ?? '', text: plainText(text ?? '') };
 }
