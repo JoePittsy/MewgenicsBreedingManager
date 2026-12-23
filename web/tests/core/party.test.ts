@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describeEffect, describeInjuries, describeItems } from '../../src/core/adventure/belongings';
 import { examineParty, type PartyCondition } from '../../src/core/adventure/condition';
-import { adviseRoute, isChoosingRoute } from '../../src/core/adventure/routes';
+import { adviseRoute, findRouteTaken, isChoosingRoute } from '../../src/core/adventure/routes';
 import type { Adventure, PartyMember } from '../../src/core/model/adventure';
 import type { Cat } from '../../src/core/model/cat';
 import { makeCat } from './makeCat';
@@ -76,6 +76,12 @@ describe('adviseRoute', () => {
   it('only comes up at the crossroads, once both ways are unlocked', () => {
     const at = (area: string, hasBothRoutes: boolean) => isChoosingRoute({ area, hasBothRoutes } as Adventure);
     expect([at('alley', true), at('alley', false), at('sewers', true)]).toEqual([true, false, false]);
+  });
+
+  it('knows which way was taken, but not before both are unlocked', () => {
+    const at = (area: string, hasBothRoutes = true) => findRouteTaken({ area, hasBothRoutes } as Adventure)?.id;
+    expect([at('sewers'), at('junkyard')]).toEqual(['caves', 'boneyard']);
+    expect([at('alley'), at('caves'), at('sewers', false)]).toEqual([undefined, undefined, undefined]);
   });
 
   describe('with a way that the player has yet to finish with a class', () => {

@@ -57,6 +57,11 @@ export function isChoosingRoute({ area, hasBothRoutes }: Adventure): boolean {
   return hasBothRoutes && area === CROSSROADS;
 }
 
+/** The route that the player is at the start of, with no other way to go until it ends. Null before both are unlocked. */
+export function findRouteTaken({ area, hasBothRoutes }: Adventure): RouteInfo | null {
+  return (hasBothRoutes && ROUTES.find(({ areas }) => areas[0] === area)) || null;
+}
+
 function hasStrength(cat: Cat, strength: Strength): boolean {
   const infos = [...cat.abilities.map((id) => ABILITIES[id]), ...cat.passives.map((id) => PASSIVES[id])];
   return infos.some((info) => info?.goodFor?.includes(strength));

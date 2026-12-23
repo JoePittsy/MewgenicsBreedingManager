@@ -44,6 +44,19 @@ function Reasons({ reasons, party }: { reasons: readonly RouteReason[]; party: P
   );
 }
 
+/** Explains why there is no advice, for a player who has already chosen. */
+export function RouteTaken({ route }: { route: RouteInfo }) {
+  return (
+    <section className={styles.route}>
+      <h2>On to {goalOf(route)}</h2>
+      <p>
+        The paths split in the Alley, and {startOf(route)} {route.isHard ? 'leads' : 'lead'} only to {goalOf(route)}. Next time you are in the Alley, you
+        can see here which path suits your party.
+      </p>
+    </section>
+  );
+}
+
 interface RouteChoiceProps {
   party: PartyCondition;
   finishedWith: Adventure['finishedWith'];

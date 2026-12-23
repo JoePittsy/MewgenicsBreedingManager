@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { examineParty, type Outlook, type PartyCondition } from '../../core/adventure/condition';
-import { isChoosingRoute } from '../../core/adventure/routes';
+import { findRouteTaken, isChoosingRoute } from '../../core/adventure/routes';
 import { areaName } from '../../core/gameData/areas';
 import type { Adventure as AdventureInfo } from '../../core/model/adventure';
 import { capitalised } from '../../core/text';
@@ -11,7 +11,7 @@ import { SplitPage } from '../shared/SplitPage';
 import styles from './Adventure.module.css';
 import { MemberCard } from './MemberCard';
 import { NobodyOut } from './NobodyOut';
-import { RouteChoice } from './RouteChoice';
+import { RouteChoice, RouteTaken } from './RouteChoice';
 import { Supplies } from './Supplies';
 
 const OUTLOOKS: Record<Outlook, string> = {
@@ -39,7 +39,12 @@ function UnderWay({ adventure, catsByKey }: { adventure: AdventureInfo; catsByKe
     [adventure, catsByKey],
   );
   const isPhone = useIsPhone();
-  const choice = isChoosingRoute(adventure) && <RouteChoice party={party} finishedWith={adventure.finishedWith} />;
+  const taken = findRouteTaken(adventure);
+  const choice = isChoosingRoute(adventure) ? (
+    <RouteChoice party={party} finishedWith={adventure.finishedWith} />
+  ) : (
+    taken && <RouteTaken route={taken} />
+  );
   const side = (
     <>
       {!isPhone && choice}
