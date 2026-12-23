@@ -1,19 +1,27 @@
 import type { PartyCondition } from '../../core/adventure/condition';
 import { adviseRoute, type RouteReason } from '../../core/adventure/routes';
 import { areaName } from '../../core/gameData/areas';
+import { className } from '../../core/gameData/classes';
+import type { Cat } from '../../core/model/cat';
+import type { Adventure } from '../../core/model/adventure';
 import type { RouteInfo } from '../../core/model/gameData';
 import { capitalised } from '../../core/text';
 import { inWords, listNames, percent } from '../shared/format';
 import styles from './Adventure.module.css';
 
-type Explain = (names: string, party: PartyCondition) => string;
+type Explain = (cats: readonly Cat[], party: PartyCondition) => string;
+
+const CHOICES = new Intl.ListFormat('en-GB', { type: 'disjunction' });
+const withClass = ({ className: id }: Cat) => (id ? `a ${className(id)}` : 'a cat without a class');
+const namesOf = (cats: readonly Cat[]) => listNames(cats.map(({ name }) => name));
 
 /** Says what it is about the party, rather than what waits for it. */
 const REASONS: Record<RouteReason['kind'], Explain> = {
-  holy: (names) => `Holy abilities do more there: ${names}.`,
-  area: (names) => `Hitting several at once does more there: ${names}.`,
-  lingering: (names) => `Poison, bleeding and burns do more there: ${names}.`,
-  ground: (names) => `Changing the ground does more there: ${names}.`,
+  new: (cats) => `Not finished yet with ${CHOICES.format(cats.map(withClass))}.`,
+  holy: (cats) => `Holy abilities do more there: ${namesOf(cats)}.`,
+  area: (cats) => `Hitting several at once does more there: ${namesOf(cats)}.`,
+  lingering: (cats) => `Poison, bleeding and burns do more there: ${namesOf(cats)}.`,
+  ground: (cats) => `Changing the ground does more there: ${namesOf(cats)}.`,
   hurt: (_, { health }) => `The party has ${percent(health)} of its health left.`,
   small: (_, { members }) => `There ${members.length === 1 ? 'is only one cat' : `are only ${inWords(members.length)} cats`}.`,
 };
@@ -22,19 +30,28 @@ const REASONS: Record<RouteReason['kind'], Explain> = {
 const goalOf = ({ areas }: RouteInfo) => areaName(areas.at(-1) ?? '');
 const startOf = ({ areas }: RouteInfo) => areaName(areas[0] ?? '');
 
+function describeHard({ outlook }: PartyCondition): string {
+  return outlook === 'good' ? 'It is the harder way, but your party is in good shape.' : 'It is the harder way.';
+}
+
 function Reasons({ reasons, party }: { reasons: readonly RouteReason[]; party: PartyCondition }) {
   return (
     <ul className={styles.reasons}>
       {reasons.map(({ kind, cats }) => (
-        <li key={kind}>{REASONS[kind](listNames(cats.map(({ name }) => name)), party)}</li>
+        <li key={kind}>{REASONS[kind](cats, party)}</li>
       ))}
     </ul>
   );
 }
 
+interface RouteChoiceProps {
+  party: PartyCondition;
+  finishedWith: Adventure['finishedWith'];
+}
+
 /** Which way suits the party, for a player who has yet to choose. */
-export function RouteChoice({ party }: { party: PartyCondition }) {
-  const advice = adviseRoute(party);
+export function RouteChoice({ party, finishedWith }: RouteChoiceProps) {
+  const advice = adviseRoute(party, finishedWith);
   if (!advice) return null;
   const { best, other, isClear, reasons, against } = advice;
   return (
@@ -42,8 +59,9 @@ export function RouteChoice({ party }: { party: PartyCondition }) {
       <h2>Go for {goalOf(best)}</h2>
       <div>
         <p>
-          Take the way through {startOf(best)}. {!isClear && 'There isn’t much in it. '}
-          {other.isHard && `${capitalised(goalOf(other))} is the harder way.`}
+          Take the way through {startOf(best)}.{' '}
+          {best.isHard ? describeHard(party) : `${capitalised(goalOf(other))} is the harder way.`}
+          {!isClear && ' There isn’t much between them.'}
         </p>
         <Reasons reasons={reasons} party={party} />
       </div>
@@ -54,7 +72,7 @@ export function RouteChoice({ party }: { party: PartyCondition }) {
         </div>
       )}
       <p className={styles.note}>
-        This is our own rule of thumb, based on your cats’ abilities and health. It doesn’t look at your map.
+        This is our own rule of thumb, based on your cats’ abilities, health and classes. It doesn’t look at your map.
       </p>
     </section>
   );

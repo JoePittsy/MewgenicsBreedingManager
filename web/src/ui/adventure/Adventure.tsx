@@ -39,7 +39,7 @@ function UnderWay({ adventure, catsByKey }: { adventure: AdventureInfo; catsByKe
     [adventure, catsByKey],
   );
   const isPhone = useIsPhone();
-  const choice = isChoosingRoute(adventure) && <RouteChoice party={party} />;
+  const choice = isChoosingRoute(adventure) && <RouteChoice party={party} finishedWith={adventure.finishedWith} />;
   const side = (
     <>
       {!isPhone && choice}

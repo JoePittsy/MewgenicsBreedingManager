@@ -5,6 +5,7 @@ import { decodePartyMember } from '../../src/core/cat/decodeCat';
 import { readItems } from '../../src/core/cat/items';
 import { readRecord } from '../../src/core/cat/record';
 import { readAdventure, readPartyKeys } from '../../src/core/save/adventure';
+import { readClassesFinished } from '../../src/core/save/classProgress';
 import { SaveReader } from '../../src/core/save/saveReader';
 import { SqliteDatabase } from '../../src/core/sqlite/database';
 import type { SqlValue } from '../../src/core/sqlite/record';
@@ -66,6 +67,28 @@ describe('readAdventure', () => {
       lost: [],
       backpack: [],
     });
+  });
+});
+
+describe('readClassesFinished', () => {
+  const AREAS = ['caves', 'boneyard'];
+
+  it('finds the classes that each area was finished with', () => {
+    const table = new BlockWriter().string('class_unlock_mage').u32(1);
+    for (const [area, id] of [['caves', 'Mage'], ['boneyard', 'Medic'], ['caves', 'Colorless'], ['caves', 'any']] as const) {
+      table.string(area).string(id).u32(-1).u32(0).u64(1).u32(0);
+    }
+    expect(readClassesFinished(table.build(), AREAS)).toEqual({ caves: ['Mage', ''], boneyard: ['Medic'] });
+  });
+
+  it('agrees with what the game has unlocked for it in a real save', () => {
+    const files = new SqliteDatabase(readSample('202cats.sav')).readMap('files');
+    const finished = readClassesFinished(files.get('npc_progress') as Uint8Array, AREAS);
+    expect(finished).toEqual({ caves: ['Fighter', 'Mage', 'Tank', 'Thief'], boneyard: ['Fighter', 'Mage', 'Tank', 'Thief'] });
+  });
+
+  it('finds none in a save without a table', () => {
+    expect(readClassesFinished(undefined, AREAS)).toEqual({ caves: [], boneyard: [] });
   });
 });
 

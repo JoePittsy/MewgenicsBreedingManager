@@ -115,7 +115,9 @@ party is in, and the page shows nothing about what lies ahead.
 
 The advice on the Caves or the Boneyard is a rule of thumb of our own. `routes.json` holds which share of the enemies on each way
 is undead, tiny, tough or on the ground, and `goodFor` in `abilities.json` and `passives.json` says which abilities do more
-against those. A party that is hurt or short of cats is sent the easier way. It only shows once the player has unlocked both ways
+against those. A party that is hurt or short of cats is sent the easier way. The game rewards finishing each way with
+each class, and the save lists which ones have, so a way that is still to be finished counts for a lot. The harder one only does if
+the party is in good shape. The advice only shows once the player has unlocked both ways
 and has yet to choose.
 
 ## Cat pictures
