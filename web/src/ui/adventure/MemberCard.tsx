@@ -1,4 +1,4 @@
-import { describeEffect, describeInjuries, describeItems } from '../../core/adventure/belongings';
+import { describeEach, describeEffect, describeInjuries } from '../../core/adventure/belongings';
 import type { Health, MemberCondition } from '../../core/adventure/condition';
 import { className } from '../../core/gameData/classes';
 import { selectCats } from '../../state/viewStore';
@@ -7,7 +7,7 @@ import { CatPicture } from '../shared/CatPicture';
 import { StatLine } from '../shared/StatLine';
 import { statTone, type Tone } from '../shared/tones';
 import { Traits } from '../details/Traits';
-import { ItemList } from './ItemList';
+import { ItemIcons } from './ItemIcons';
 import styles from './MemberCard.module.css';
 
 const PICTURE_SIZE = 92;
@@ -45,7 +45,7 @@ export function MemberCard({ cat, member, stats, ...condition }: MemberCondition
       <HealthLine {...condition} />
       <StatLine cells={stats.map((value) => ({ text: String(value), tone: statTone(value) }))} />
       <Traits title="Injuries" traits={describeInjuries(injuries)} isBad />
-      <ItemList title="Wearing" items={describeItems(items)} />
+      <ItemIcons title="Wearing" items={describeEach(items)} />
       {carriedEffects.length > 0 && <Chips title="Going into the next fight" names={carriedEffects.map(describeEffect)} />}
     </li>
   );

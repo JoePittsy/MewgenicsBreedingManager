@@ -110,8 +110,8 @@ After a game update:
    `npm run check` in `web/`.
 
 Pointing at an item shows what the [Mewgenics wiki](https://mewgenics.wiki.gg) has on it. The text and the names of the pictures ship
-with the site, because the wiki's robot check can turn down questions from other websites. Only the picture itself comes from the wiki,
-and only once it is needed. Items are matched by the game's id, as some names have several pages.
+with the site, because the wiki's robot check can turn down questions from other websites. Only the pictures themselves come from the
+wiki, once they are on the screen. Without a connection, names stand in for them. Items are matched by the game's id, as some names have several pages.
 
 ## Adventures
 

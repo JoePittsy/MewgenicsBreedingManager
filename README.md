@@ -4,8 +4,8 @@ A website that reads your Mewgenics save and helps you decide which cats to keep
 
 **Open it here: <https://joepittsy.github.io/MewgenicsBreedingManager/>**
 
-There is nothing to install and no account. Your save never leaves your device, and the site only ever reads it. When you point at
-an item, its picture comes from the [Mewgenics wiki](https://mewgenics.wiki.gg).
+There is nothing to install and no account. Your save never leaves your device, and the site only ever reads it. Pictures
+of items come from the [Mewgenics wiki](https://mewgenics.wiki.gg).
 
 ![Last night's kittens, and what is worth doing today](docs/screenshots/today.png)
 

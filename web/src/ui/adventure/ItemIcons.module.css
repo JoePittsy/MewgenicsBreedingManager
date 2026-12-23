@@ -1,0 +1,31 @@
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* A cat can wear five items, which fit on one line of any card. */
+.icons li:has(img) {
+  --item-size: 100%;
+
+  width: min(56px, calc((100% - 4 * 6px) / 5));
+}
+
+.icons li:has(img) > button {
+  display: block;
+  width: 100%;
+}
+
+.icons li:hover span {
+  border-color: var(--accent);
+}
+
+/* The name of an item without a picture. */
+.icons b {
+  display: block;
+  padding: 6px 10px;
+  border: var(--line);
+  border-radius: var(--radius-cut);
+  background: var(--n4);
+}

@@ -1,0 +1,20 @@
+/* Items have black outlines, which need a lighter ground. */
+.picture {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--item-size, 72px);
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 12px 9px 13px 10px;
+  background: var(--picture-ground);
+}
+
+/* Out of the flow, so that a tall picture can't stretch the square. */
+.picture img {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}

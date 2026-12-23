@@ -1,25 +1,14 @@
-import { useState } from 'react';
 import type { Item } from '../../core/adventure/belongings';
-import { findWikiItem, pictureAddress } from '../../core/gameData/items';
-import styles from './ItemList.module.css';
-
-/** Comes straight from the wiki, so it needs a connection. */
-function ItemPicture({ file }: { file: string }) {
-  const [hasFailed, setHasFailed] = useState(false);
-  if (hasFailed) return null;
-  return (
-    <span className={styles.picture}>
-      <img src={pictureAddress(file)} alt="" onError={() => setHasFailed(true)} />
-    </span>
-  );
-}
+import { findWikiItem } from '../../core/gameData/items';
+import { ItemPicture } from './ItemPicture';
+import styles from './ItemTip.module.css';
 
 /** What the wiki has on an item. The game's own text stands in where it has none. */
 export function ItemTip({ id, name, effect }: Item) {
-  const { kind, text, picture } = findWikiItem(id) ?? {};
+  const { kind, text } = findWikiItem(id) ?? {};
   return (
     <span className={styles.tip}>
-      {picture && <ItemPicture file={picture} />}
+      <ItemPicture id={id} />
       <span className={styles.facts}>
         <strong>{name}</strong>
         {kind && <span className={styles.quiet}>{kind}</span>}

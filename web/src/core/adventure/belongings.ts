@@ -21,9 +21,11 @@ function countEqual<T extends Trait>(traits: readonly T[]): T[] {
   });
 }
 
-export function describeItems(ids: readonly string[]): Item[] {
-  return countEqual(ids.map((id) => ({ id, ...describeItem(id) })));
+export function describeEach(ids: readonly string[]): Item[] {
+  return ids.map((id) => ({ id, ...describeItem(id) }));
 }
+
+export const describeItems = (ids: readonly string[]) => countEqual(describeEach(ids));
 
 /** Injuries are saved by their position in the game's list. */
 export function describeInjuries(positions: readonly number[]): Trait[] {
