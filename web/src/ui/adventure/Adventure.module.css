@@ -4,21 +4,30 @@
   gap: 16px;
 }
 
-.reasons {
-  display: grid;
-  gap: 6px;
-  margin: 6px 0 0 18px;
-  list-style: disc;
-}
-
 .route {
-  display: grid;
-  gap: 12px;
   padding-bottom: 16px;
   border-bottom: 2px solid var(--n4);
 }
 
-.note {
+.via {
   color: var(--t2);
-  font-size: var(--size-sm);
+}
+
+.reasons {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.reasons:empty {
+  display: none;
+}
+
+/* Wide enough for three marks, so that the text lines up. */
+.reasons li {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 10px;
+  align-items: center;
+  color: var(--t2);
 }

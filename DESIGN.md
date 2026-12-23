@@ -47,8 +47,10 @@ Screens narrower than 700px have a layout of their own. Style sheets use `@media
 | `--accent` | The current page, the main button and what is selected |
 | `--good`, `--warn`, `--bad` | State |
 | `--seven` | A stat of 7 |
+| `--minus` | The marks against a choice. Redder than `--bad`, to stand apart from yellow |
 
-1. **Yellow means 7.** Nothing else is yellow, so the best cats stand out in any list.
+1. **Yellow means 7.** Nothing else is yellow, so the best cats stand out in any list. The one exception is the `~` for a point
+   that goes both ways, below.
 2. **Colour means state.** Set it with `data-tone`: `seven`, `good`, `warn`, `bad`, `quiet` or `muted`. Middling values have no tone.
 3. **Pink means "here" or "do this".** One main button to a group at most.
 4. **Never colour alone.** Say it in words or numbers as well.
@@ -75,4 +77,6 @@ Both fonts come with the site, so it needs no other servers and works offline.
 - Short, plain and about cats: "Keep, four 7s", "Taken", "They can have kittens".
 - Stats are shown with the game's icons. Their names appear on hover, to screen readers and in exports.
 - No emoji, and no symbols as icons.
+- Reasons for and against a choice are a list, not sentences. Each has big marks in front (`Marks`): green `+` for, red `-`
+  against, yellow `~` both ways. One to three of them say how much it matters. The text is a few words and the cats' names.
 - When there is nothing to show, say why and what to do next.

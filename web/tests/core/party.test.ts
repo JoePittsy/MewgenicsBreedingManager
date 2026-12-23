@@ -47,30 +47,37 @@ describe('examineParty', () => {
 
 describe('adviseRoute', () => {
   const HOLY = { abilities: ['BasicMedicRanged'] };
-  const kindsOf = (reasons: readonly { kind: string }[] = []) => reasons.map(({ kind }) => kind);
+  /** What speaks for a route, against it, or both ways. */
+  const marksOf = (advice: ReturnType<typeof adviseRoute>) =>
+    advice?.reasons.map(({ kind, favours, size }) => {
+      const sign = favours === advice.best ? '+' : '-';
+      return `${favours ? sign.repeat(size) : '~'} ${kind}`;
+    });
   /** Advice for a player who has finished both ways with every class. */
   const advise = (party: PartyCondition) => adviseRoute(party, { caves: [''], boneyard: [''] });
 
   it('sends a battered party the easier way, and says why', () => {
     const advice = advise(examine(four({}, 6)));
     expect(advice).toMatchObject({ best: { id: 'caves' }, isClear: true });
-    expect(advice?.reasons[0]).toMatchObject({ kind: 'hurt', cats: { length: 4 } });
+    expect(marksOf(advice)).toEqual(['+++ hurt', '+ hard']);
   });
 
   it('sends a healthy party with Holy abilities to the Boneyard', () => {
     const advice = advise(examine(four(HOLY)));
     expect(advice).toMatchObject({ best: { id: 'boneyard' }, isClear: true });
-    expect(kindsOf(advice?.reasons)).toEqual(['holy']);
+    expect(marksOf(advice)).toEqual(['+++ holy', '- hard']);
   });
 
   it('weighs one against the other', () => {
     const advice = advise(examine([{ cat: HOLY, member: { health: 5 } }, ...four({}, 5).slice(1)]));
     expect(advice?.best.id).toBe('caves');
-    expect(kindsOf(advice?.against)).toEqual(['holy']);
+    expect(marksOf(advice)?.at(-1)).toMatch(/^-+ holy$/);
   });
 
   it('prefers the easier way when nothing speaks for either', () => {
-    expect(advise(examine(four()))).toMatchObject({ best: { id: 'caves' }, isClear: false, reasons: [] });
+    const advice = advise(examine(four()));
+    expect(advice).toMatchObject({ best: { id: 'caves' }, isClear: false });
+    expect(marksOf(advice)).toEqual(['+ hard']);
   });
 
   it('only comes up at the crossroads, once both ways are unlocked', () => {
@@ -92,7 +99,8 @@ describe('adviseRoute', () => {
     it('sends a party in good shape there, even if it is the harder one', () => {
       const advice = adviseRoute(party(null), { caves, boneyard: ['Fighter', 'Thief'] });
       expect(advice).toMatchObject({ best: { id: 'boneyard' }, isClear: true });
-      expect(advice?.reasons).toMatchObject([{ kind: 'new', cats: [{ className: 'Mage' }] }]);
+      expect(marksOf(advice)).toEqual(['++ new', '- hard']);
+      expect(advice?.reasons[0]?.cats).toMatchObject([{ className: 'Mage' }]);
     });
 
     it('counts each class once', () => {
@@ -103,15 +111,21 @@ describe('adviseRoute', () => {
     it('does not send a battered party the harder way, but does mention it', () => {
       const advice = adviseRoute(party(5), { caves, boneyard: [] });
       expect(advice?.best.id).toBe('caves');
-      expect(kindsOf(advice?.against)).toEqual(['new']);
+      expect(marksOf(advice)?.at(-1)).toBe('- new');
     });
 
     it('sends any party the easier way if that is the one', () => {
       for (const health of [null, 12, 5]) {
         const advice = adviseRoute(party(health), { caves: ['Mage'], boneyard: caves });
         expect(advice?.best.id).toBe('caves');
-        expect(kindsOf(advice?.reasons)).toContain('new');
+        expect(marksOf(advice)).toContain('+++ new');
       }
+    });
+
+    it('goes both ways if neither is finished', () => {
+      const advice = adviseRoute(party(null), { caves: [], boneyard: [] });
+      expect(marksOf(advice)).toEqual(['+ hard', '~ new']);
+      expect(advice?.reasons[1]?.cats).toHaveLength(3);
     });
   });
 });

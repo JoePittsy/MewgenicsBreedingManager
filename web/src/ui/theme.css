@@ -34,6 +34,8 @@
   --bad-soft: #4d2d2b;
   --bad-line: #96503f;
   --seven: #ffd257;
+  /* Redder than `--bad`, to stand apart from yellow and green in a list of marks. */
+  --minus: #ff6b5c;
 
   --display: 'Londrina Solid', 'Arial Narrow', sans-serif;
   --size-xs: 13px;

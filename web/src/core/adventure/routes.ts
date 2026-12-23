@@ -22,34 +22,40 @@ const TARGETS: Record<Strength, keyof RouteInfo['enemies']> = {
 };
 const STRENGTHS = Object.keys(TARGETS) as Strength[];
 
+/** What the hard path costs a party: for all of its health gone, for each empty place, and for being hard at all. */
+const HARD_COST = { noHealth: 0.4, emptyPlace: 0.08, whenFit: 0.02, whenNot: 0.05 };
+/** What each class is worth that has yet to finish a route. Only a party in good shape should take the hard path for that. */
+const NEW_CLASS = 0.15;
 /** Differences smaller than this are not worth mentioning. */
 const LEAST_REASON = 0.02;
-/** What the hard path costs a party: for all of its health gone, for each empty place, and unless it is in good shape. */
-const HARD_COST = { noHealth: 0.4, emptyPlace: 0.08, notGood: 0.05 };
-/**
- * What each class is worth that has yet to finish a route. Only a party in good shape should take the hard path for
- * that. For any other it is worth a mention, and no more.
- */
-const NEW_CLASS = 0.15;
-const MENTION = LEAST_REASON;
 const CLEAR_LEAD = 0.12;
+/** The least weight for a second and a third mark. */
+const [MEDIUM, LARGE] = [0.07, 0.16];
 
-/** Why one route suits the party. `cats` are the ones that it is down to. */
+/** Something that matters to the choice. */
 export interface RouteReason {
-  kind: Strength | 'hurt' | 'small' | 'new';
-  weight: number;
+  kind: Strength | 'hurt' | 'small' | 'hard' | 'new';
+  /** The route that it speaks for, or null when it goes both ways. */
+  favours: RouteInfo | null;
+  /** How much it matters. */
+  size: 1 | 2 | 3;
+  /** The ones that it is down to. */
   cats: readonly Cat[];
 }
 
 export interface RouteAdvice {
   best: RouteInfo;
-  other: RouteInfo;
   /** False when there is little in it. */
   isClear: boolean;
-  /** The most important ones first. */
+  /** What speaks for the best route, then what goes both ways, then what speaks against it. The most important ones first. */
   reasons: readonly RouteReason[];
-  /** What speaks for the other route. */
-  against: readonly RouteReason[];
+}
+
+/** What a reason adds to the easy route, or takes off it when it speaks for the hard one. */
+interface Weighed {
+  kind: RouteReason['kind'];
+  weight: number;
+  cats: readonly Cat[];
 }
 
 /** Whether the player still gets to choose. Before both ways are unlocked, there is nothing to choose, or to give away. */
@@ -67,28 +73,46 @@ function hasStrength(cat: Cat, strength: Strength): boolean {
   return infos.some((info) => info?.goodFor?.includes(strength));
 }
 
-/** The cats whose class has yet to finish a route, one for each class. */
-function newcomers({ areas }: RouteInfo, { members }: PartyCondition, finishedWith: Adventure['finishedWith']): Cat[] {
-  const finished = new Set(finishedWith[areas.at(-1) ?? '']);
-  const byClass = new Map(members.map(({ cat }) => [cat.className, cat]));
-  return [...byClass.values()].filter(({ className }) => !finished.has(className));
-}
-
-/** Reasons to take the first route rather than the second. Those with a negative weight speak for the second. */
-function compare(first: RouteInfo, second: RouteInfo, { members, health }: PartyCondition): RouteReason[] {
-  const strengths = STRENGTHS.map((kind): RouteReason => {
+function weighStrengths(easy: RouteInfo, hard: RouteInfo, { members }: PartyCondition): Weighed[] {
+  return STRENGTHS.map((kind) => {
     const cats = members.map(({ cat }) => cat).filter((cat) => hasStrength(cat, kind));
-    const difference = first.enemies[TARGETS[kind]] - second.enemies[TARGETS[kind]];
+    const difference = easy.enemies[TARGETS[kind]] - hard.enemies[TARGETS[kind]];
     return { kind, cats, weight: (difference * cats.length) / PARTY_SIZE };
   });
-  const effort = Number(second.isHard) - Number(first.isHard);
-  const battered = members.filter(({ state }) => state !== 'fine').map(({ cat }) => cat);
+}
+
+function weighShape({ members, health, outlook }: PartyCondition): Weighed[] {
   const emptyPlaces = Math.max(0, PARTY_SIZE - members.length);
   return [
-    ...strengths,
-    { kind: 'hurt', cats: battered, weight: effort * HARD_COST.noHealth * (1 - health) },
-    { kind: 'small', cats: [], weight: effort * HARD_COST.emptyPlace * emptyPlaces },
+    { kind: 'hurt', cats: [], weight: HARD_COST.noHealth * (1 - health) },
+    { kind: 'small', cats: [], weight: HARD_COST.emptyPlace * emptyPlaces },
+    { kind: 'hard', cats: [], weight: outlook === 'good' ? HARD_COST.whenFit : HARD_COST.whenNot },
   ];
+}
+
+/** Weighs what the classes in the party have yet to finish. Those that have finished neither route go both ways. */
+function weighClasses(
+  [easy, hard]: readonly RouteInfo[],
+  { members, outlook }: PartyCondition,
+  finishedWith: Adventure['finishedWith'],
+): Weighed[] {
+  const classes = [...new Map(members.map(({ cat }) => [cat.className, cat])).values()];
+  const isNewTo = (route: RouteInfo | undefined, cat: Cat) =>
+    !finishedWith[route?.areas.at(-1) ?? '']?.includes(cat.className);
+  const pick = (toEasy: boolean, toHard: boolean) =>
+    classes.filter((cat) => isNewTo(easy, cat) === toEasy && isNewTo(hard, cat) === toHard);
+  const [onlyEasy, onlyHard, both] = [pick(true, false), pick(false, true), pick(true, true)];
+  const hardWeight = outlook === 'good' ? NEW_CLASS * onlyHard.length : LEAST_REASON;
+  return [
+    { kind: 'new', cats: onlyEasy, weight: NEW_CLASS * onlyEasy.length },
+    { kind: 'new', cats: onlyHard, weight: onlyHard.length > 0 ? -hardWeight : 0 },
+    { kind: 'new', cats: both, weight: 0 },
+  ];
+}
+
+function sizeOf(weight: number): RouteReason['size'] {
+  if (Math.abs(weight) >= LARGE) return 3;
+  return Math.abs(weight) >= MEDIUM ? 2 : 1;
 }
 
 /**
@@ -98,24 +122,15 @@ function compare(first: RouteInfo, second: RouteInfo, { members, health }: Party
 export function adviseRoute(party: PartyCondition, finishedWith: Adventure['finishedWith']): RouteAdvice | null {
   const [easy, hard] = [ROUTES.find(({ isHard }) => !isHard), ROUTES.find(({ isHard }) => isHard)];
   if (!easy || !hard || party.members.length === 0) return null;
-  const isFit = party.outlook === 'good';
-  const [newToEasy, newToHard] = [newcomers(easy, party, finishedWith), newcomers(hard, party, finishedWith)];
-  const reasons: RouteReason[] = [
-    { kind: 'new', cats: newToEasy, weight: NEW_CLASS * newToEasy.length },
-    { kind: 'new', cats: newToHard, weight: -(isFit ? NEW_CLASS : MENTION) * newToHard.length },
-    ...compare(easy, hard, party),
-  ];
-  // A mere mention is taken out of the sum again.
-  const start = isFit ? 0 : HARD_COST.notGood + MENTION * newToHard.length;
-  const lead = reasons.reduce((sum, { weight }) => sum + weight, start);
+  const weighed = [...weighStrengths(easy, hard, party), ...weighShape(party), ...weighClasses([easy, hard], party, finishedWith)];
+  const lead = weighed.reduce((sum, { weight }) => sum + weight, 0);
   const direction = lead >= 0 ? 1 : -1;
-  const pick = (sign: number) =>
-    reasons.filter(({ weight }) => sign * weight >= LEAST_REASON).sort((a, b) => sign * (b.weight - a.weight));
-  return {
-    best: lead >= 0 ? easy : hard,
-    other: lead >= 0 ? hard : easy,
-    isClear: Math.abs(lead) >= CLEAR_LEAD,
-    reasons: pick(direction),
-    against: pick(-direction),
-  };
+  const reasons = weighed
+    .filter(({ kind, cats, weight }) => Math.abs(weight) >= LEAST_REASON || (kind === 'new' && weight === 0 && cats.length > 0))
+    .sort((a, b) => direction * (b.weight - a.weight))
+    .map(({ kind, cats, weight }): RouteReason => {
+      const favours = weight > 0 ? easy : hard;
+      return { kind, cats, favours: weight === 0 ? null : favours, size: sizeOf(weight) };
+    });
+  return { best: lead >= 0 ? easy : hard, isClear: Math.abs(lead) >= CLEAR_LEAD, reasons };
 }

@@ -6,7 +6,7 @@ import type { Adventure as AdventureInfo } from '../../core/model/adventure';
 import { capitalised } from '../../core/text';
 import { type OpenSave, useSaveStore } from '../../state/saveStore';
 import { useIsPhone } from '../../state/screen';
-import { inWords, percent } from '../shared/format';
+import { percent } from '../shared/format';
 import { SplitPage } from '../shared/SplitPage';
 import styles from './Adventure.module.css';
 import { MemberCard } from './MemberCard';
@@ -20,17 +20,13 @@ const OUTLOOKS: Record<Outlook, string> = {
   bad: 'Your party is in trouble',
 };
 
-function whereabouts({ area, party }: AdventureInfo): string {
-  if (!area) return 'You are';
+/** Where the party is and how it is doing, in as few words as possible. */
+function summarise({ area, party }: AdventureInfo, { members, health }: PartyCondition): string {
   const hasCleared = party.some(({ areasCleared }) => areasCleared.includes(area));
-  return hasCleared ? `You made it through ${areaName(area)}` : `You are in ${areaName(area)}`;
-}
-
-function describeHurt({ members }: PartyCondition): string {
-  const count = members.filter(({ state }) => state === 'critical').length;
-  if (count === 0) return 'Nobody is badly hurt.';
-  if (count === members.length) return count === 1 ? 'Your only cat is badly hurt.' : 'Every cat is badly hurt.';
-  return `${capitalised(inWords(count))} of ${inWords(members.length)} cats ${count === 1 ? 'is' : 'are'} badly hurt.`;
+  const place = hasCleared ? `${areaName(area)} cleared` : `in ${areaName(area)}`;
+  const critical = members.filter(({ state }) => state === 'critical').length;
+  const facts = [area && place, `${percent(health)} health`, critical > 0 && `${critical} of ${members.length} badly hurt`];
+  return capitalised(facts.filter(Boolean).join(', '));
 }
 
 function UnderWay({ adventure, catsByKey }: { adventure: AdventureInfo; catsByKey: OpenSave['catsByKey'] }) {
@@ -55,9 +51,7 @@ function UnderWay({ adventure, catsByKey }: { adventure: AdventureInfo; catsByKe
     <SplitPage side={side} sideLabel="The way ahead and what you carry">
       <header>
         <h1>{OUTLOOKS[party.outlook]}</h1>
-        <p data-tone="quiet">
-          {whereabouts(adventure)} with {percent(party.health)} of the party’s health left. {describeHurt(party)}
-        </p>
+        <p data-tone="quiet">{summarise(adventure, party)}</p>
       </header>
       {isPhone && choice}
       <ul className={styles.party}>
