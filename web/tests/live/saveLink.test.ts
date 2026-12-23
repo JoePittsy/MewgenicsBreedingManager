@@ -24,7 +24,7 @@ describe('downloading a save from its link', () => {
     'does not open "%s"',
     async (text) => {
       const fetch = answer('cats');
-      await expect(downloadSave(text)).rejects.toThrow('not a link to a save');
+      await expect(downloadSave(text)).rejects.toThrow('Not a save link');
       expect(fetch).not.toHaveBeenCalled();
     },
   );

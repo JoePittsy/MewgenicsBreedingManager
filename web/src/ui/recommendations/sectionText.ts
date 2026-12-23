@@ -2,30 +2,13 @@ import type { Action } from '../../core/recommendations/recommend';
 
 interface SectionText {
   title: string;
-  hint: string;
   /** Shown when no cat has this action. */
   empty: string;
 }
 
 export const SECTION_TEXT: Record<Action, SectionText> = {
-  keep: {
-    title: 'Keep',
-    hint: 'Must-breed cats, exceptional breeders, cats with a 7 that few others have, and enough of your best cats of both sexes to keep about a third of the house breeding.',
-    empty: 'No cats stand out for breeding.',
-  },
-  adventure: {
-    title: 'Adventure',
-    hint: 'The best party, with a different class each, from cats that can still go. Keepers stay home.',
-    empty: 'No cats can go on an adventure right now.',
-  },
-  donate: {
-    title: 'Donate',
-    hint: 'Cats with low stats that have little to offer kittens.',
-    empty: 'No donation candidates.',
-  },
-  none: {
-    title: 'No action',
-    hint: 'Everyone else in the house.',
-    empty: 'Every cat has a recommendation.',
-  },
+  keep: { title: 'Keep', empty: 'Nobody to keep' },
+  adventure: { title: 'Adventure', empty: 'Nobody can go right now' },
+  donate: { title: 'Donate', empty: 'Nobody to donate' },
+  none: { title: 'No action', empty: 'Nobody left over' },
 };

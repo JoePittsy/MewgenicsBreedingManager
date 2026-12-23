@@ -43,8 +43,8 @@ describe('whyNoKittens', () => {
   it("only considers the father's side, whichever way round the cats are given", () => {
     const dull = { ...father, totalStats: withCharisma(0) };
     const dullMother = { ...mother, totalStats: withCharisma(0) };
-    expect(whyNoKittens(dull, mother)).toContain('too little attracted');
-    expect(whyNoKittens(mother, dull)).toContain('too little attracted');
+    expect(whyNoKittens(dull, mother)).toContain('not attracted');
+    expect(whyNoKittens(mother, dull)).toContain('not attracted');
     expect(whyNoKittens(father, dullMother)).toBeNull();
     expect(whyNoKittens(dullMother, father)).toBeNull();
   });

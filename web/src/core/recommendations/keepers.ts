@@ -25,7 +25,7 @@ function findRareSevens(house: readonly Cat[]): { stat: number; holders: number 
 
 function describeSeven(stat: number, holders: number): string {
   const name = STATS[stat];
-  return holders === 1 ? `Only cat with a 7 in ${name}` : `One of ${holders} cats with a 7 in ${name}`;
+  return holders === 1 ? `only cat with a 7 in ${name}` : `one of ${holders} cats with a 7 in ${name}`;
 }
 
 function standOutReasons(
@@ -34,9 +34,9 @@ function standOutReasons(
   marks: BreedingMarks,
   grader: Grader,
 ): string[] {
-  const reasons = marks.isMustBreed(cat) ? ['Marked must breed'] : [];
+  const reasons = marks.isMustBreed(cat) ? ['must breed'] : [];
   if (marks.isBlocked(cat)) return reasons;
-  if (grader.isExceptional(cat)) reasons.push(`Exceptional breeder (${grader.describe(cat)})`);
+  if (grader.isExceptional(cat)) reasons.push(grader.describeExceptional(cat));
   for (const { stat, holders } of rareSevens) {
     if ((cat.baseStats[stat] as number) >= TOP_STAT) reasons.push(describeSeven(stat, holders));
   }
@@ -62,19 +62,19 @@ export function chooseKeepers(house: readonly Cat[], marks: BreedingMarks, grade
 
   const spare = house.filter((cat) => !keepers.has(cat) && !marks.isBlocked(cat)).sort(byBestFirst);
   const breeders = [...keepers.keys()].filter((cat) => !marks.isBlocked(cat));
-  const keepBest = (candidates: Cat[], wanted: number, explain: (total: number) => string) => {
+  const keepBest = (candidates: Cat[], wanted: number, reason: string) => {
     for (const cat of candidates.slice(0, Math.max(wanted, 0))) {
-      keepers.set(cat, [explain(sumStats(cat.baseStats))]);
+      keepers.set(cat, [reason]);
       breeders.push(cat);
     }
   };
   for (const sex of ['male', 'female'] satisfies Gender[]) {
     const kept = breeders.filter((cat) => cat.gender === sex).length;
     const candidates = spare.filter((cat) => cat.gender === sex);
-    keepBest(candidates, FEWEST_OF_EACH_SEX - kept, (total) => `One of your best ${sex} breeders (stat total ${total})`);
+    keepBest(candidates, FEWEST_OF_EACH_SEX - kept, `among your best ${sex}s`);
   }
   const target = Math.max(FEWEST_TO_KEEP, Math.ceil(house.length * SHARE_TO_KEEP));
   const remaining = spare.filter((cat) => !keepers.has(cat));
-  keepBest(remaining, target - breeders.length, (total) => `Breeding stock: among your best (stat total ${total})`);
+  keepBest(remaining, target - breeders.length, 'among your best');
   return keepers;
 }

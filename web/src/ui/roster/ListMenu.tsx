@@ -47,16 +47,16 @@ export function ListMenu({ rows, columns, context }: ListMenuProps) {
       ) : (
         <label>
           <input type="checkbox" checked={smallRows} onChange={({ target }) => changeSetting('smallRows', target.checked)} />
-          Small rows without pictures
+          Small rows
         </label>
       )}
-      <label title="Includes levelling, injuries and mutations.">
+      <label title="With levels, injuries and mutations, not stats at birth">
         <input
           type="checkbox"
           checked={showTotalStats}
           onChange={({ target }) => changeSetting('showTotalStats', target.checked)}
         />
-        Stats as they are now, not at birth
+        Current stats
       </label>
       <hr />
       {!isPhone && (

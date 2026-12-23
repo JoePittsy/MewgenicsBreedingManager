@@ -76,7 +76,7 @@ export function Scoring() {
             sort={sort}
             onSort={(rules) => useViewStore.setState({ scoreSort: rules })}
             rowHeight={context.smallRows ? SMALL_ROW_HEIGHT : ROW_HEIGHT}
-            emptyText="No cats to score. Check the rooms and the filter in the setup."
+            emptyText="No cats to score. Check the rooms and filter in Setup."
           />
         </div>
       </div>

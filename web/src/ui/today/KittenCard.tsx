@@ -16,7 +16,7 @@ function describe(cat: Cat, groups: ReturnType<typeof useRecommendations>): read
   const action = findRecommendation(groups, cat)?.action ?? 'none';
   const sevens = cat.baseStats.filter((value) => value >= TOP_STAT).length;
   if (action === 'keep' && sevens > 0) return [`Keep, ${inWords(sevens)} ${sevens === 1 ? '7' : '7s'}`, 'good'];
-  return VERDICTS[action] ?? ['Average so far', 'quiet'];
+  return VERDICTS[action] ?? ['Average', 'quiet'];
 }
 
 /** A new kitten: how it looks, its stats, and whether it is worth keeping. */

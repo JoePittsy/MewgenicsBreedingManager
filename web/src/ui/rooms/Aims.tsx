@@ -13,24 +13,24 @@ import { AIM_NAMES } from './roomUseNames';
 export function Aims() {
   const { aim, maxRisk, minStats, keepsCouples } = useSettingsStore((state) => state.roomSetup);
   return (
-    <section className={styles.aims} aria-label="What to aim for">
-      <h2>What to aim for</h2>
+    <section className={styles.aims} aria-label="Aims">
+      <h2>Aims</h2>
       <Select label="Go for" options={AIM_NAMES} value={aim} onChange={(next) => changeRoomSetup({ aim: next })} />
       <RiskSelect value={maxRisk} onChange={(limit) => changeRoomSetup({ maxRisk: limit })} />
       <NumberField
-        label="Lowest stat total to breed"
-        hint="Cats with a lower total at birth are kept from breeding"
+        label="Lowest stat total"
+        hint="Cats born below this don't breed"
         min={0}
         step={1}
         value={minStats}
         onChange={(least) => changeRoomSetup({ minStats: least })}
       />
       <Checkbox
-        label="Keep couples in love together"
+        label="Keep couples together"
         isOn={keepsCouples}
         onChange={(isOn) => changeRoomSetup({ keepsCouples: isOn })}
       />
-      <Button onClick={() => showPage('mutationPlanner')}>Choose traits to breed for</Button>
+      <Button onClick={() => showPage('mutationPlanner')}>Choose traits</Button>
     </section>
   );
 }

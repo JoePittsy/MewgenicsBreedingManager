@@ -14,37 +14,37 @@ export const WEIGHT_GROUPS: readonly (readonly [title: string, fields: readonly 
   [
     'Stats',
     [
-      { key: 'statTotal', label: 'Highest stat total', hint: 'The lowest total gets none, and the rest something between' },
-      { key: 'rareSeven', label: 'Each rare 7', hint: 'Doubled for the only cat with a 7 in that stat' },
-      limit('rareUpTo', 'Rare up to this many cats', 'Worth less and less beyond this'),
+      { key: 'statTotal', label: 'Highest stat total', hint: 'Down to 0 for the lowest' },
+      { key: 'rareSeven', label: 'Each rare 7', hint: 'Doubled if only one cat has it' },
+      limit('rareUpTo', 'Rare up to this many cats', 'Worth less beyond this'),
       { key: 'highStat', label: 'Each high stat' },
       limit('highFrom', 'High from'),
-      { key: 'outclassed', label: 'Outclassed', hint: 'When other cats have all the same 7s and more' },
-      limit('outclassedBy', 'In full from this many better cats'),
-      { key: 'lowCharisma', label: 'Low charisma', hint: 'For a charisma of 4, and double below that' },
+      { key: 'outclassed', label: 'Outclassed', hint: 'Others have the same 7s and more' },
+      limit('outclassedBy', 'Full points from this many better cats'),
+      { key: 'lowCharisma', label: 'Low charisma', hint: 'At 4, doubled below' },
     ],
   ],
   [
     'Traits',
     [
-      { key: 'topTrait', label: 'Top trait', hint: 'Shared by the cats that have it. Doubled for the only one' },
-      { key: 'goodTrait', label: 'Good trait', hint: 'Shared by the cats that have it. Doubled for the only one' },
-      { key: 'badTrait', label: 'Bad trait', hint: 'In full for every cat that has it' },
+      { key: 'topTrait', label: 'Top trait', hint: 'Split between the cats with it, doubled if only one' },
+      { key: 'goodTrait', label: 'Good trait', hint: 'Split between the cats with it, doubled if only one' },
+      { key: 'badTrait', label: 'Bad trait', hint: 'Full points for every cat with it' },
     ],
   ],
   [
     'Risk to kittens',
     [
-      { key: 'safeGenes', label: 'Low average risk', hint: 'Of a new disorder or birth defect, with the cats in scope' },
+      { key: 'safeGenes', label: 'Low average risk', hint: 'Of a new disorder or defect, with the group' },
       limit('safeUpTo', 'Low up to (%)'),
       { key: 'riskyGenes', label: 'Higher risk' },
-      limit('riskScale', 'Share for each % over', 'At 10, a risk that is 5% over the limit gets half the points'),
+      limit('riskScale', '% of points for each 1% over', 'At 10, 5% over gets half'),
     ],
   ],
   [
     'Nature',
     [
-      { key: 'oldAge', label: 'Old age', hint: 'Given again every three days' },
+      { key: 'oldAge', label: 'Old age', hint: 'Again every 3 days' },
       limit('oldFrom', 'Older than'),
       { key: 'lowAggression', label: 'Low aggression' },
       { key: 'highAggression', label: 'High aggression' },
@@ -58,9 +58,9 @@ export const WEIGHT_GROUPS: readonly (readonly [title: string, fields: readonly 
   [
     'Relations',
     [
-      { key: 'loverInScope', label: 'Loves a cat in scope' },
+      { key: 'loverInScope', label: 'Loves a cat in the group' },
       { key: 'loverInRoom', label: 'Loves a cat in the same room' },
-      { key: 'rivalInScope', label: 'Each rival in scope' },
+      { key: 'rivalInScope', label: 'Each rival in the group' },
       { key: 'rivalInRoom', label: 'Each rival in the same room' },
     ],
   ],

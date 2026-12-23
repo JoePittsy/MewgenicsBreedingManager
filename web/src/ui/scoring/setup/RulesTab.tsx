@@ -26,7 +26,7 @@ function RuleEditor({ rule, onChange, onRemove }: RuleEditorProps) {
       <input
         className={inputs.input}
         aria-label="Rule name"
-        placeholder="Name of the rule"
+        placeholder="Rule name"
         value={rule.name}
         onChange={({ target }) => onChange({ ...rule, name: target.value })}
       />
@@ -46,7 +46,7 @@ export function RulesTab() {
   const setRules = (changed: readonly Rule[]) => changeDetailed({ rules: changed });
   return (
     <>
-      <p className={styles.hint}>Give or take points from cats that meet your own conditions.</p>
+      <p className={styles.hint}>Points for your own conditions.</p>
       {rules.map((rule) => (
         <RuleEditor
           key={rule.id}

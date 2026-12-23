@@ -18,13 +18,12 @@ const { setState } = usePairsStore;
 /** Says whose partners are listed, and leads back to the whole house. */
 function Focus() {
   const cat = usePairFocus();
-  const isPhone = useIsPhone();
   if (!cat) return null;
   return (
     <div className={styles.focus}>
       <CatFace cat={cat} size={40} />
       <h2>Partners for {cat.name}</h2>
-      <Button onClick={() => setState({ focusKey: null })}>{isPhone ? 'Show all' : 'Show the whole house'}</Button>
+      <Button onClick={() => setState({ focusKey: null })}>Show all</Button>
     </div>
   );
 }
@@ -55,7 +54,7 @@ function PairOptions({ hasRisk }: { hasRisk: boolean }) {
       {hasRisk && <RiskLimit />}
       <label>
         <input type="checkbox" checked={hidesTaken} onChange={() => setState({ hidesTaken: !hidesTaken })} />
-        Hide cats that love another
+        Hide taken cats
       </label>
       <hr />
       <RoomSelect />

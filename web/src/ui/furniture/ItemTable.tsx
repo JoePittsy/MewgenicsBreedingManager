@@ -95,7 +95,7 @@ export function ItemTable({ items, room }: { items: readonly FurnitureItem[]; ro
           </tbody>
         </table>
       </div>
-      {groups.length === 0 && <p className={page.empty}>No furniture to show.</p>}
+      {groups.length === 0 && <p className={page.empty}>No furniture</p>}
     </section>
   );
 }

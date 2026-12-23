@@ -17,32 +17,25 @@ import cards from './StepCard.module.css';
 function describeShortfall({ missing, lines }: SevensPlan): string | null {
   const [first] = lines;
   const possible = STATS.length - missing.length;
-  const reason = missing.length > 0 ? `No cat has a 7 in ${missing.join(', ')}, so no kitten can get one. Look for a stray that does.` : '';
-  if (!first) return `${reason} No pair can get any further. Try allowing more risk.`.trim();
-  if (first.reaches.length < possible) return `${reason} Without more risk, ${first.reaches.length} stats at 7 is the most to be had.`.trim();
+  const reason = missing.length > 0 ? `No cat has a 7 in ${missing.join(', ')}. Look for a stray with one.` : '';
+  if (!first) return `${reason} No pair gets any further at this risk.`.trim();
+  if (first.reaches.length < possible) return `${reason} ${capitalised(inWords(first.reaches.length))} 7s is the most at this risk.`.trim();
   return reason || null;
 }
 
-function describeSteps(count: number): string {
-  if (count === 1) return 'One pairing is all it takes.';
-  return `${capitalised(inWords(count))} pairings, one after another. The plan changes by itself as kittens are born.`;
-}
-
 function describeResult({ reaches, nights }: BreedingLine): string {
-  const result = reaches.length === STATS.length ? 'A perfect cat' : `A cat with ${reaches.length} stats at 7`;
+  const result = reaches.length === STATS.length ? 'a perfect cat' : `a cat with ${inWords(reaches.length)} 7s`;
   return `${result} in about ${Math.round(nights)} nights`;
 }
 
 /** One way to breed a perfect cat, with its steps in order. */
 function Line({ line, isFirst, children }: { line: BreedingLine; isFirst: boolean; children?: ReactNode }) {
-  const title = describeResult(line);
+  const result = describeResult(line);
+  const title = isFirst ? capitalised(result) : `Or ${result}`;
   return (
     <section aria-label={title}>
       <header className={styles.head}>
-        <div>
-          {isFirst ? <h1>{title}</h1> : <h2>{title}, with other cats</h2>}
-          <p data-tone="quiet">{describeSteps(line.steps.length)}</p>
-        </div>
+        {isFirst ? <h1>{title}</h1> : <h2>{title}</h2>}
         {children}
       </header>
       <ol className={cards.steps}>
@@ -100,7 +93,7 @@ export function PerfectPlanner() {
   const { plan, isWorking, problem } = useSevensPlan();
   return (
     <div className={`${layout.page} ${styles.page}`} aria-busy={isWorking}>
-      {problem !== null && <p className={layout.empty}>The plan could not be worked out: {problem}</p>}
+      {problem !== null && <p className={layout.empty}>Couldn&apos;t make a plan: {problem}</p>}
       {plan && <Plan plan={plan} isWorking={isWorking} />}
       {!plan && isWorking && <p className={layout.empty}>Working out who to breed</p>}
     </div>

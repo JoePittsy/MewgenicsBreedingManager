@@ -10,7 +10,7 @@ export const USE_NAMES: Record<RoomUse, string> = {
 };
 
 export const AIM_NAMES: Record<Aim, string> = {
-  best: 'The best kittens',
-  balanced: 'A bit of both',
-  most: 'As many as possible',
+  best: 'Best kittens',
+  balanced: 'Balanced',
+  most: 'Most kittens',
 };

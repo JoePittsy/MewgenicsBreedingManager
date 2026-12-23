@@ -4,18 +4,18 @@ import { useRoomPlan } from '../../state/roomPlan';
 import { useSevensPlan } from '../../state/sevensPlan';
 import { showArea } from '../../state/viewStore';
 import { useCatsByKey } from '../shared/CatLinks';
+import { counted, inWords } from '../shared/format';
 import { Task } from './Task';
 
 /** Smaller differences are down to chance. */
 const LEAST_CHANGE = 0.1;
 
-function whyMove({ now, planned }: RoomPlan): string {
+function whyMove({ now, planned }: RoomPlan): string | null {
   if (planned.wanted - now.wanted >= LEAST_CHANGE) {
-    return `Gets you about ${planned.wanted.toFixed(1)} good kittens a night. Tonight you would get ${now.wanted.toFixed(1)}.`;
+    return `${now.wanted.toFixed(1)} good kittens a night now, ${planned.wanted.toFixed(1)} after`;
   }
-  if (now.unwanted - planned.unwanted >= LEAST_CHANGE) return 'Keeps cats apart that should not have kittens together.';
-  if (now.fights - planned.fights >= LEAST_CHANGE) return 'Makes the rooms more comfortable, so that cats fight less.';
-  return 'Puts every cat in the room that suits it best.';
+  if (now.unwanted - planned.unwanted >= LEAST_CHANGE) return 'Fewer unwanted kittens';
+  return now.fights - planned.fights >= LEAST_CHANGE ? 'Fewer fights' : null;
 }
 
 /** Moving cats to better rooms. */
@@ -26,7 +26,7 @@ export function MoveTask() {
   if (length === 0) return null;
   return (
     <Task
-      title={`Move ${length} ${length === 1 ? 'cat' : 'cats'}`}
+      title={`Move ${counted(length, 'cat', 'cats')}`}
       action={{ name: 'See the plan', isMain: true, onClick: () => showArea('rooms') }}
     >
       {whyMove(plan)}
@@ -43,14 +43,14 @@ export function PairTask() {
   if (!plan) return isWorking && <Task title="Working out who to breed" />;
   const [first, second] = cats;
   if (!line || !first || !second) return null;
-  const goal = line.reaches.length === STATS.length ? 'every stat' : `${line.reaches.length} stats`;
+  const goal = line.reaches.length === STATS.length ? 'perfect cat' : `cat with ${inWords(line.reaches.length)} 7s`;
   return (
     <Task
       title={`Pair ${first.name} with ${second.name}`}
       cats={cats}
       action={{ name: 'See the steps', onClick: () => showArea('perfectPlanner') }}
     >
-      Step 1 of {line.steps.length} towards a cat with {goal} at 7.
+      Step 1 of {line.steps.length} to a {goal}
     </Task>
   );
 }

@@ -45,7 +45,7 @@ function describeCount(pairs: readonly GoalPair[], { wishes }: Goal): string {
   const wanted = Object.keys(wishes).filter((key) => (wishes[key] as number) > 0);
   const complete = pairs.filter(({ odds }) => wanted.every((key) => odds.has(key))).length;
   const count = `${pairs.length.toLocaleString()} pairs`;
-  return wanted.length > 1 ? `${count}, ${complete.toLocaleString()} can pass on all you want` : count;
+  return wanted.length > 1 ? `${count}, ${complete.toLocaleString()} can pass on everything` : count;
 }
 
 const GOAL_OPTIONS = (Object.entries(GOAL_NAMES) as [GoalId, string][]).map(([id, name]) => ({ id, name }));
@@ -110,8 +110,8 @@ function GoalPairs({ goal, pairs }: { goal: Goal; pairs: readonly GoalPair[] }) 
       onSort={setSort}
       emptyText={
         isEmpty(goal)
-          ? 'Choose the traits or stats you want, to see which pairs can pass them on.'
-          : 'No pair can pass on what you want. Try allowing more risk.'
+          ? 'Choose traits or stats to find pairs'
+          : 'No pair can pass these on at this risk'
       }
     />
   );

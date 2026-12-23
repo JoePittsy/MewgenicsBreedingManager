@@ -23,15 +23,15 @@ const PICTURE_SIZE = 148;
 
 function describeAncestors(family: Family, a: Cat, b: Cat): string {
   const { cats } = family.sharedAncestors(a, b);
-  if (cats.length === 0) return 'They share no known ancestors.';
+  if (cats.length === 0) return 'No shared ancestors';
   const names = cats.slice(0, MOST_ANCESTORS).map(({ name }) => name);
   const others = cats.length - names.length;
-  return `Shared ancestors: ${names.join(', ')}${others > 0 ? ` and ${others} more` : ''}.`;
+  return `Shared ancestors: ${names.join(', ')}${others > 0 ? ` and ${others} more` : ''}`;
 }
 
 function describeRooms(a: Cat, b: Cat): string | null {
   if (a.status !== 'house' || b.status !== 'house' || a.room === b.room) return null;
-  return `They live apart, and cats only breed in the same room. ${a.name} is in ${placeOf(a)} and ${b.name} in ${placeOf(b)}.`;
+  return `Not in the same room: ${a.name} is in ${placeOf(a)}, ${b.name} in ${placeOf(b)}`;
 }
 
 function Couple({ a, b, nightly }: { a: Cat; b: Cat; nightly: number }) {
@@ -46,7 +46,7 @@ function Couple({ a, b, nightly }: { a: Cat; b: Cat; nightly: number }) {
         {a.name} and {b.name}
       </h2>
       <p className={styles.verdict} data-tone={problem ? 'bad' : 'good'}>
-        {problem ? `${problem}.` : `They can have kittens: ${percent(nightly)} chance a night`}
+        {problem ?? `Kittens: ${percent(nightly)} chance a night`}
       </p>
     </header>
   );
@@ -80,19 +80,16 @@ export function PairDetails({ a, b }: { a: Cat; b: Cat }) {
       />
       <Facts
         facts={[
-          ['Each night', percent(nightly)],
           ['Twins', percent(twinChance(a, b))],
+          ['Inbred', describeInbreeding(inbreeding)],
+          ['Defect risk', percent(risk), riskTone(risk)],
           ['New disorder', percent(disorder)],
           ['New defect', percent(defect)],
-          ['Inbred', describeInbreeding(inbreeding)],
         ]}
       />
       {apart !== null && <p className={styles.note}>{apart}</p>}
-      <p>
-        <span data-tone={riskTone(risk)}>{percent(risk)} risk of a new disorder or birth defect.</span>{' '}
-        {describeAncestors(family, a, b)}
-      </p>
-      {list('Abilities a kitten may inherit', traits.abilities)}
+      <p>{describeAncestors(family, a, b)}</p>
+      {list('Kitten abilities', traits.abilities)}
       {list('Passives', traits.passives)}
       {list('Mutations', traits.mutations)}
       {list('Disorders', traits.disorders, true)}

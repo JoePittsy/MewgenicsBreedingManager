@@ -31,7 +31,7 @@ function Day() {
   return (
     <>
       <span className={styles.dot} data-live={isLive || undefined} />
-      {isLive ? 'Following your game' : 'Not live'}, day {day}
+      {isLive ? 'Live' : 'Not live'}, day {day}
     </>
   );
 }
@@ -43,7 +43,7 @@ function Freshness() {
   return (
     <span className={styles.status} role="status">
       {problem ? <span data-tone="bad">{problem}</span> : <Day />}
-      {unreadable > 0 && <span data-tone="warn">{unreadable} cats could not be read</span>}
+      {unreadable > 0 && <span data-tone="warn">{unreadable} cats couldn&apos;t be read</span>}
     </span>
   );
 }
@@ -53,8 +53,8 @@ function FollowOptions({ isLive }: { isLive: boolean }) {
     <>
       <h3>{isLive ? 'Follow another save' : 'Follow your game'}</h3>
       <LiveSteps look={isLive ? 'plain' : 'primary'} />
-      <p>Your cats then update each time the game saves.</p>
-      <h3>Or look at a save once</h3>
+      <p>Updates every time the game saves.</p>
+      <h3>Or just open a save</h3>
       <SaveFilePicker />
     </>
   );
@@ -84,7 +84,7 @@ export function SaveStatus() {
       <Menu label={isLive ? 'Save' : label} look={isLive ? 'plain' : 'primary'} closesOn={isTouch && save}>
         <div className={styles.panel}>
           <SavePicker />
-          <p>Saved {savedAt}.</p>
+          <p>Saved {savedAt}</p>
           {isTouch ? <LoadOptions /> : <FollowOptions isLive={isLive} />}
           {isPhone && <DataButton />}
         </div>

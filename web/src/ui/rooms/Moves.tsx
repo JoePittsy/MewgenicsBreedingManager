@@ -36,11 +36,10 @@ function TripItem({ trip: { from, to, cats } }: { trip: Trip }) {
 export function Moves({ plan }: { plan: RoomPlan }) {
   const [showsAll, setShowsAll] = useState(false);
   const trips = useTrips(plan);
-  if (trips.length === 0) return <p data-tone="good">Every cat is where it should be.</p>;
+  if (trips.length === 0) return <p data-tone="good">Nobody to move</p>;
   const shown = showsAll ? trips : trips.slice(0, MOST_TRIPS);
   return (
     <>
-      <p data-tone="quiet">Each move disappears once you have made it in the game.</p>
       <ol className={styles.moves} aria-label="Moves">
         {shown.map((trip) => (
           <TripItem key={`${trip.from} ${trip.to}`} trip={trip} />

@@ -35,7 +35,7 @@ function RoomRow({ name, summary: { cats, furniture, stats, crowding }, isChosen
           {stats[stat]}
         </td>
       ))}
-      <td>{crowding > 0 && `Crowding takes off ${crowding} comfort`}</td>
+      <td>{crowding > 0 && `Crowded, -${crowding} comfort`}</td>
     </tr>
   );
 }

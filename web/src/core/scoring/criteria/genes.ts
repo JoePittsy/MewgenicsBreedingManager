@@ -8,7 +8,7 @@ export const judgeRisk: Criterion = ({ risk, weights: { safeGenes, safeUpTo, ris
   if (risk === null) return { value: null, reasons: [] };
   const percent = Math.round(risk * 100);
   const over = percent - safeUpTo;
-  const text = `Average risk of ${percent}% with the cats in scope`;
+  const text = `Average risk ${percent}% with the group`;
   const points = over > 0 ? (riskyGenes * over * riskScale) / 100 : safeGenes;
   return { value: percent, reasons: reasonFor(points, text) };
 };

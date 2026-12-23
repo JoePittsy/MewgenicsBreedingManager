@@ -43,7 +43,7 @@ function UnderWay({ adventure, catsByKey }: { adventure: AdventureInfo; catsByKe
     </>
   );
   return (
-    <SplitPage side={side} sideLabel="The way ahead and what you carry">
+    <SplitPage side={side} sideLabel="Advice and backpack">
       <header>
         <h1>{OUTLOOKS[party.outlook]}</h1>
         <p data-tone="quiet">{summarise(adventure, party)}</p>

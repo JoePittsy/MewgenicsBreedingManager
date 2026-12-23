@@ -21,8 +21,8 @@ export interface Recommendation {
 export type Recommendations = Record<Action, Recommendation[]>;
 
 function explainNoAction(cat: Cat, isBlocked: boolean): string {
-  const note = whyNoAdventure(cat) ?? 'Spare for a later adventure';
-  return isBlocked ? `${note}; excluded from breeding` : note;
+  const note = whyNoAdventure(cat) ?? 'Spare adventurer';
+  return isBlocked ? `${note}, marked don't breed` : note;
 }
 
 /** Highest base stats first, then by name. */
@@ -48,11 +48,11 @@ export function recommendActions(
     const kept = keepers.get(cat);
     const fit = travellers.get(cat);
     const reasons = grader.donationReasons(cat);
-    if (kept) result.keep.push({ cat, why: kept.join('; ') });
+    if (kept) result.keep.push({ cat, why: capitalised(kept.join(', ')) });
     else if (fit) {
-      const extra = reasons.length > 0 ? '; would otherwise be a donation candidate' : '';
-      result.adventure.push({ cat, fit, why: `Best fit as ${fit.info.name} (fit ${fit.score})${extra}` });
-    } else if (reasons.length > 0) result.donate.push({ cat, why: capitalised(reasons.join('; ')) });
+      const otherwise = reasons.length > 0 ? ', otherwise donate' : '';
+      result.adventure.push({ cat, fit, why: `Best as ${fit.info.name}${otherwise}` });
+    } else if (reasons.length > 0) result.donate.push({ cat, why: capitalised(reasons.join(', ')) });
     else result.none.push({ cat, why: explainNoAction(cat, marks.isBlocked(cat)) });
   }
   for (const action of ACTIONS) result[action].sort(byStatsThenName);

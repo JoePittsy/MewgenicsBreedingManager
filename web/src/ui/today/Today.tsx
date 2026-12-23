@@ -3,7 +3,7 @@ import { capitalised } from '../../core/text';
 import { findNewestCats } from '../../core/today/newestCats';
 import { useSaveStore } from '../../state/saveStore';
 import { useCats } from '../../state/visibleCats';
-import { inWords } from '../shared/format';
+import { counted, inWords } from '../shared/format';
 import { SplitPage } from '../shared/SplitPage';
 import { AdventureTask, DonateTask, PartyTask } from './CatTasks';
 import { KittenCard } from './KittenCard';
@@ -14,15 +14,15 @@ import styles from './Today.module.css';
 const MOST_YOUNGEST = 6;
 
 function titleOf(count: number, isNew: boolean): string {
-  if (!isNew) return 'No kittens were born last night';
-  return `${capitalised(inWords(count))} ${count === 1 ? 'kitten was' : 'kittens were'} born last night`;
+  if (!isNew) return 'No kittens born last night';
+  return `${capitalised(inWords(count))} ${count === 1 ? 'kitten' : 'kittens'} born last night`;
 }
 
 function WorthDoing() {
   const adventure = useSaveStore((state) => state.open?.save.adventure);
   return (
     <>
-      <h2>Worth doing today</h2>
+      <h2>To do</h2>
       <ul className={styles.tasks}>
         {adventure && <PartyTask adventure={adventure} />}
         <MoveTask />
@@ -41,12 +41,11 @@ export function Today() {
   const newest = useMemo(() => findNewestCats(cats, today, MOST_YOUNGEST), [cats, today]);
   const housed = cats.filter(({ status }) => status !== 'gone').length;
   return (
-    <SplitPage side={<WorthDoing />} sideLabel="Worth doing today">
+    <SplitPage side={<WorthDoing />} sideLabel="To do">
       <header>
         <h1>{titleOf(newest.cats.length, newest.isNew)}</h1>
         <p data-tone="quiet">
-          You have {housed} {housed === 1 ? 'cat' : 'cats'}. {!newest.isNew && 'These are the youngest. '}
-          Pick a cat to see everything about it.
+          You have {counted(housed, 'cat', 'cats')}. {!newest.isNew && 'These are the youngest.'}
         </p>
       </header>
       <ul className={styles.kittens}>

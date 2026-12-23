@@ -1,7 +1,7 @@
 {
   "name": "Mewgenics Breeding Manager",
   "short_name": "Mewgenics cats",
-  "description": "Look through your Mewgenics cats: stats, abilities, mutations and family.",
+  "description": "Breeding planner for Mewgenics.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

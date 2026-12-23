@@ -68,14 +68,14 @@ function Tree({ cat }: { cat: Cat }) {
       {ancestors
         .map((cats, i) => <Generation key={i} name={ANCESTOR_NAMES[i] ?? `${i + 1} generations back`} cats={cats} />)
         .reverse()}
-      {ancestors.length === 0 && <p>No known parents. This cat is a stray.</p>}
+      {ancestors.length === 0 && <p>Stray, parents unknown</p>}
       <section ref={current}>
         <CatBox cat={cat} isCurrent />
       </section>
       {descendants.map((cats, i) => (
         <Generation key={i} name={DESCENDANT_NAMES[i] ?? ''} cats={cats} />
       ))}
-      {descendants.length === 0 && <p>No kittens yet.</p>}
+      {descendants.length === 0 && <p>No kittens yet</p>}
     </div>
   );
 }
@@ -86,9 +86,9 @@ export function FamilyTree() {
   if (cat) return <Tree cat={cat} />;
   return (
     <div className={styles.empty}>
-      <p>Pick a cat in the list, then Family tree, to see its family.</p>
+      <p>Pick a cat first</p>
       <Button look="primary" onClick={() => showPage('roster')}>
-        Go to the list
+        Go to All cats
       </Button>
     </div>
   );

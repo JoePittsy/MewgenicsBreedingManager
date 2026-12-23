@@ -22,7 +22,7 @@ export function Family({ cat }: { cat: Cat }) {
       <Relatives title="Hates" keys={[cat.haterKey]} />
       <Relatives title="Parents" keys={cat.parents} />
       <Relatives title="Children" keys={cat.children} />
-      {cat.generation === 0 && <p className={styles.stray}>Parents unknown, as this cat is a stray.</p>}
+      {cat.generation === 0 && <p className={styles.stray}>Stray, parents unknown</p>}
     </section>
   );
 }

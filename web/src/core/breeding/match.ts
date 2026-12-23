@@ -14,8 +14,8 @@ function areEnemies(a: Cat, b: Cat): boolean {
 export function whyNotPair(a: Cat, b: Cat): string | null {
   const obstacle = whyNoKittens(a, b);
   if (obstacle !== null) return obstacle;
-  if (areCloseFamily(a, b)) return 'They are parent and child, or share a parent';
-  return areEnemies(a, b) ? 'They hate each other, so they are likely to fight' : null;
+  if (areCloseFamily(a, b)) return 'Close family';
+  return areEnemies(a, b) ? 'They hate each other' : null;
 }
 
 export function isGoodMatch(a: Cat, b: Cat): boolean {

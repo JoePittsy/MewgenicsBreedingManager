@@ -35,7 +35,7 @@ export function describeRisk(reason: Reason<RiskKind>, isYes: boolean, { party, 
     case 'small':
       return [`Only ${counted(party.members.length, 'cat', 'cats')}`, ''];
     case 'healing':
-      return ['Healing to hand', listNames([...new Set(findHealing(party, adventure).map(({ name }) => name))])];
+      return ['Healing items', listNames([...new Set(findHealing(party, adventure).map(({ name }) => name))])];
     case 'keeper':
       return ['Too good to lose', catNames(reason)];
     case 'haul':

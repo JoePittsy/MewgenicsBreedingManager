@@ -41,9 +41,9 @@ function isAccepted(a: Cat, b: Cat): boolean {
 export function whyNoKittens(a: Cat, b: Cat): string | null {
   if (a.key === b.key) return 'This is one cat';
   const ageless = [a, b].find(isAgeless);
-  if (ageless) return `${ageless.name} never grows up, so can't have kittens`;
-  if (a.gender === b.gender && a.gender !== 'unknown') return "Two cats of the same sex can't have kittens";
-  return isAccepted(a, b) ? null : 'They are too little attracted to each other for the game to allow it';
+  if (ageless) return `No kittens: ${ageless.name} never grows up`;
+  if (a.gender === b.gender && a.gender !== 'unknown') return 'No kittens: same sex';
+  return isAccepted(a, b) ? null : 'No kittens: not attracted';
 }
 
 /** How attracted the two are on average, since either may choose the other. */

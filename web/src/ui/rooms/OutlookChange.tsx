@@ -3,13 +3,8 @@ import styles from './OutlookChange.module.css';
 
 const PARTS: readonly { part: keyof Outlook; name: string; hint: string; isGood: boolean }[] = [
   { part: 'wanted', name: 'Good kittens a night', hint: 'From pairs that fit your limits', isGood: true },
-  {
-    part: 'unwanted',
-    name: 'Other kittens',
-    hint: 'Too risky, from low stats, or from cats that should not breed',
-    isGood: false,
-  },
-  { part: 'fights', name: 'Fights', hint: 'Cats fight less in comfortable rooms', isGood: false },
+  { part: 'unwanted', name: 'Other kittens', hint: 'Too risky, low stats or marked don\'t breed', isGood: false },
+  { part: 'fights', name: 'Fights', hint: 'More comfort, fewer fights', isGood: false },
 ];
 
 /** Smaller differences are down to chance. */

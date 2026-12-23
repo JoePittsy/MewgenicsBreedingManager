@@ -40,9 +40,9 @@ export function CatsTab() {
   return (
     <>
       <section>
-        <h3>{isDetailed ? 'Cats in scope' : 'Cats to list'}</h3>
+        <h3>{isDetailed ? 'Group to compare with' : 'Cats to list'}</h3>
         {isDetailed && (
-          <p className={styles.hint}>Scores show what a cat adds to these. Pick your breeding rooms to compare with those.</p>
+          <p className={styles.hint}>Usually your breeding rooms.</p>
         )}
         <RoomChoice />
       </section>
@@ -56,7 +56,7 @@ export function CatsTab() {
         {isDetailed && (
           <>
             <Checkbox
-              label="Hide cats that are not in scope"
+              label="Hide cats outside the group"
               isOn={detailed.hidesOthers}
               onChange={(isOn) => changeDetailed({ hidesOthers: isOn })}
             />

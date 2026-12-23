@@ -27,8 +27,8 @@ export function WeightsTab() {
         </section>
       ))}
       <ConfirmButton
-        label="Use the usual points"
-        confirmLabel="Replace all of these"
+        label="Reset points"
+        confirmLabel="Reset them all"
         onConfirm={() => changeDetailed({ weights: DEFAULT_WEIGHTS })}
       />
     </>

@@ -10,7 +10,7 @@ export const judgeTotal: Criterion = ({ subject: { total }, scope: { totals }, w
   const lower = totals.filter((other) => other < total).length;
   const others = totals.includes(total) ? totals.length - 1 : totals.length;
   const share = others === 0 ? 1 : lower / others;
-  const text = `Stat total of ${total}, where the cats in scope have ${totals[0]} to ${totals.at(-1)}`;
+  const text = `Stat total ${total} (group: ${totals[0]} to ${totals.at(-1)})`;
   return { value: total, reasons: reasonFor(weights.statTotal * share, text) };
 };
 
@@ -35,11 +35,11 @@ export const judgeOutclassed: Criterion = ({ subject, scope, weights: { outclass
   const isBetter = (other: number) => other !== sevens && (other & sevens) === sevens;
   const better = sevens ? scope.subjects.filter((other) => other.isInScope && isBetter(other.sevens)).length : 0;
   const points = outclassed * Math.min(better / Math.max(outclassedBy, 1), 1);
-  return { value: better, reasons: reasonFor(points, `Cats with the same 7s and more: ${better}`) };
+  return { value: better, reasons: reasonFor(points, `Outclassed by ${better}`) };
 };
 
 export const judgeCharisma: Criterion = ({ subject: { stats }, weights: { lowCharisma } }) => {
   const charisma = stats[CHARISMA] ?? 0;
   const times = charisma === LOW_CHARISMA ? 1 : Number(charisma < LOW_CHARISMA) * 2;
-  return { value: charisma, reasons: reasonFor(lowCharisma * times, `Low charisma of ${charisma}`) };
+  return { value: charisma, reasons: reasonFor(lowCharisma * times, `Charisma ${charisma}`) };
 };

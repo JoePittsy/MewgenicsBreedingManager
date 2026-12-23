@@ -87,7 +87,7 @@ export const KITTEN_TOTAL_COLUMN: PairColumn = {
 export const CHANCE_COLUMNS: readonly PairColumn[] = [
   {
     id: 'nightly',
-    name: 'Chance of kittens each night, if the two have the room to themselves',
+    name: 'Chance of kittens a night, alone in a room',
     heading: 'Kittens a night',
     width: 112,
     phonePlace: 'end',
@@ -99,7 +99,7 @@ export const CHANCE_COLUMNS: readonly PairColumn[] = [
   },
   {
     id: 'risk',
-    name: 'Chance that a kitten is born with a disorder or defect of its own',
+    name: 'Chance of a new disorder or birth defect',
     heading: 'Defect risk',
     width: 86,
     phonePlace: 'under',

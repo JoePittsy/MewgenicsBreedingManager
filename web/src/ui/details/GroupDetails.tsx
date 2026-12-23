@@ -15,7 +15,7 @@ export function GroupDetails({ cats }: { cats: readonly Cat[] }) {
       <div className={styles.actions}>
         <MarkMenu cats={cats} />
       </div>
-      <p className={styles.quiet}>Select two cats to see what their kittens would be like.</p>
+      <p className={styles.quiet}>Select just two to see their kittens</p>
       <div className={styles.faces}>
         {cats.slice(0, MOST_FACES).map((cat) => (
           <button key={cat.key} type="button" title={cat.name} aria-label={cat.name} onClick={() => selectCats([cat.key])}>

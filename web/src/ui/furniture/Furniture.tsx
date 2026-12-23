@@ -13,10 +13,7 @@ export function Furniture() {
   return (
     <div className={page.page}>
       <h1>Furniture</h1>
-      <p className={page.hint}>
-        Choose a room to see only its furniture. Each cat after the fourth takes 1 comfort off its room. Appeal counts
-        for the whole house.
-      </p>
+      <p className={page.hint}>Each cat after the fourth costs its room 1 comfort.</p>
       <RoomTable save={save} chosen={room} onChoose={setRoom} />
       <ItemTable items={save.furniture} room={room} />
     </div>

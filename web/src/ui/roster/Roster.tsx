@@ -51,7 +51,7 @@ export function Roster() {
           sort={sort}
           onSort={(rules) => useViewStore.setState({ sort: rules })}
           rowHeight={context.smallRows ? SMALL_ROW_HEIGHT : ROW_HEIGHT}
-          emptyText="No cats match. Try another filter or clear the search."
+          emptyText="No cats match"
         />
       </div>
     </>

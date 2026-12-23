@@ -18,7 +18,7 @@ export const NUMBER_NAMES: Record<NumberField, string> = {
   sevens: 'Number of 7s',
   age: 'Age',
   risk: 'Average risk (%)',
-  children: 'Children in scope',
+  children: 'Children in the group',
 };
 
 export const CHOICE_NAMES: Record<ChoiceField, string> = {

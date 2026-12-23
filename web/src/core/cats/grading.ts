@@ -28,8 +28,8 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
 export interface Grader {
   /** Worth keeping for breeding. */
   isExceptional(cat: Cat): boolean;
-  /** What a cat was judged on, such as "stat total 41". */
-  describe(cat: Cat): string;
+  /** Why a cat is exceptional. Gives the score if it went by that, as few pages show it. */
+  describeExceptional(cat: Cat): string;
   /** Why a cat has little to offer kittens. Empty when it is worth keeping. */
   donationReasons(cat: Cat): string[];
 }
@@ -45,20 +45,20 @@ export function makeGrader(limits: Thresholds, scores: ReadonlyMap<number, numbe
 
   const findFaults = (cat: Cat): string[] => {
     const score = scoreOf(cat);
-    if (score !== undefined) return score <= limits.donationScore ? [`score is only ${score.toFixed(1)}`] : [];
+    if (score !== undefined) return score <= limits.donationScore ? [`score ${score.toFixed(1)}`] : [];
     const total = sumStats(cat.baseStats);
     const topStat = Math.max(...cat.baseStats);
     return [
-      ...(total <= limits.donationTotal ? [`stat total is only ${total}`] : []),
-      ...(topStat <= limits.donationTopStat ? [`best stat is only ${topStat}`] : []),
+      ...(total <= limits.donationTotal ? [`stat total ${total}`] : []),
+      ...(topStat <= limits.donationTopStat ? [`best stat ${topStat}`] : []),
     ];
   };
 
   return {
     isExceptional,
-    describe: (cat) => {
+    describeExceptional: (cat) => {
       const score = scoreOf(cat);
-      return score === undefined ? `stat total ${sumStats(cat.baseStats)}` : `score ${score.toFixed(1)}`;
+      return score === undefined ? 'exceptional' : `exceptional (score ${score.toFixed(1)})`;
     },
     donationReasons: (cat) => {
       // Cats that never age are worth keeping whatever their stats.

@@ -61,8 +61,8 @@ export function PointsTab() {
         <NumberField label="Show in red below" value={lowScore} onChange={(value) => changeSimple({ lowScore: value })} />
       </section>
       <ConfirmButton
-        label="Use the usual points"
-        confirmLabel="Replace all of these"
+        label="Reset points"
+        confirmLabel="Reset them all"
         onConfirm={() => changeSimple({ points: DEFAULT_POINTS })}
       />
     </>

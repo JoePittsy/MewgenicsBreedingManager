@@ -48,7 +48,7 @@ function untilVisible(signal: AbortSignal): Promise<void> {
 
 /** The browser's own errors are too technical to show, and all mean that the files can't be reached. */
 function describe(error: unknown): string {
-  if (error instanceof DOMException) return "Your save can't be found or opened right now";
+  if (error instanceof DOMException) return "Can't open your save";
   return error instanceof Error ? error.message : String(error);
 }
 

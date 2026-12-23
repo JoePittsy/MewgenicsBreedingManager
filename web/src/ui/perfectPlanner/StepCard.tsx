@@ -5,7 +5,7 @@ import type { PlannedParent, PlannedStep } from '../../core/planning/sevens/plan
 import { useSaveStore } from '../../state/saveStore';
 import { selectCats } from '../../state/viewStore';
 import { CatPicture } from '../shared/CatPicture';
-import { percent } from '../shared/format';
+import { counted, percent } from '../shared/format';
 import { StatLine } from '../shared/StatLine';
 import styles from './StepCard.module.css';
 
@@ -24,7 +24,7 @@ function Parent({ parent }: { parent: PlannedParent }) {
 
 function ParentName({ parent }: { parent: PlannedParent }) {
   const cat = useCat(parent);
-  if (!cat) return <b>{'step' in parent && `Your kitten from step ${parent.step + 1}`}</b>;
+  if (!cat) return <b>{'step' in parent && `Kitten from step ${parent.step + 1}`}</b>;
   return (
     <>
       <b>{cat.name}</b> ({GENDER_NAMES[cat.gender].toLowerCase()}, {placeOf(cat)})
@@ -35,7 +35,7 @@ function ParentName({ parent }: { parent: PlannedParent }) {
 function describeKitten({ needs, sex }: PlannedStep): string {
   if (needs.length === STATS.length) return 'Until you have the perfect cat';
   if (sex === null) return 'Until a kitten has';
-  return sex === 'other' ? "Until a kitten of the opposite sex to its partner's has" : `Until a ${sex} kitten has`;
+  return sex === 'other' ? 'Until a kitten of the opposite sex has' : `Until a ${sex} kitten has`;
 }
 
 /** The stats that a kitten must have at 7, and those that may be anything for now. */
@@ -56,7 +56,7 @@ export function StepCard({ step, number }: { step: PlannedStep; number: number }
     <li className={styles.card} data-current={number === 1 || undefined}>
       <header>
         <h3>Step {number}</h3>
-        {number === 1 && <span>Do this now</span>}
+        {number === 1 && <span>Now</span>}
       </header>
       <button type="button" className={styles.parents} aria-label="Show details" onClick={() => selectCats(cats)}>
         <Parent parent={first} />
@@ -69,8 +69,7 @@ export function StepCard({ step, number }: { step: PlannedStep; number: number }
       <p data-tone="quiet">{describeKitten(step)}</p>
       <Needs {...step} />
       <p data-tone="quiet">
-        Usually takes {kittens} {kittens === 1 ? 'kitten' : 'kittens'}, with a {percent(nightly)} chance of one a night and{' '}
-        {percent(risk)} risk of a defect.
+        About {counted(kittens, 'kitten', 'kittens')} at {percent(nightly)} a night, {percent(risk)} defect risk
       </p>
     </li>
   );

@@ -12,10 +12,10 @@ import toolbar from '../toolbar/Toolbar.module.css';
 import { ProfileMenu } from './ProfileMenu';
 
 const MODES: readonly { id: ScoreView['mode']; name: string; hint: string }[] = [
-  { id: 'detailed', name: 'Detailed', hint: 'Rates each cat by how much it adds to the others' },
-  { id: 'simple', name: 'Simple', hint: 'Adds up a set number of points for each thing a cat has' },
+  { id: 'detailed', name: 'Detailed', hint: 'Compares each cat with the rest' },
+  { id: 'simple', name: 'Simple', hint: 'Fixed points for each thing a cat has' },
 ];
-const CELLS: Record<ScoreView['cells'], string> = { points: 'Points', values: 'What they are for', both: 'Both' };
+const CELLS: Record<ScoreView['cells'], string> = { points: 'Points', values: 'Values', both: 'Both' };
 const HEAT: Record<ScoreView['heat'], string> = { none: 'No colour', column: 'By column', row: 'By cat' };
 
 function ViewMenu({ view }: { view: ScoreView }) {
@@ -34,7 +34,7 @@ function ViewMenu({ view }: { view: ScoreView }) {
       </label>
       <label>
         <input type="checkbox" checked={smallRows} onChange={({ target }) => changeSetting('smallRows', target.checked)} />
-        Small rows without pictures
+        Small rows
       </label>
     </Menu>
   );

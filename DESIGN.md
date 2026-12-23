@@ -76,7 +76,11 @@ Both fonts come with the site, so it needs no other servers and works offline.
 
 ## Words
 
-- Short, plain and about cats: "Keep, four 7s", "Taken", "They can have kittens".
+- Short, plain and about cats: "Keep, four 7s", "Taken", "Close family".
+- Facts, not sentences: "0.3 good kittens a night now, 2.8 after". Never explain what the page already shows, repeat a number that
+  is beside it, or tell players how to click.
+- A hint has to say something the player can't see or guess, such as a rule of the game. Otherwise leave it out.
+- One word for one thing: the cats that scores compare with are "the group", and a cat that loves another is "taken".
 - Stats are shown with the game's icons. Their names appear on hover, to screen readers and in exports.
 - No emoji, and no symbols as icons.
 - More about an item shows beside the mouse, or below it after a tap (`WithTip`).

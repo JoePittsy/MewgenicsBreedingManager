@@ -9,8 +9,8 @@ export function DataDialog({ onClose }: { onClose(): void }) {
   const [message, setMessage] = useState('');
   const restore = (file: File) => {
     restoreBackup(file).then(
-      () => setMessage(`Added everything from ${file.name}.`),
-      () => setMessage(`${file.name} is not a backup or a desktop settings file.`),
+      () => setMessage(`Added ${file.name}`),
+      () => setMessage(`${file.name} is not a backup or a desktop settings file`),
     );
   };
   return (
@@ -26,10 +26,9 @@ export function DataDialog({ onClose }: { onClose(): void }) {
         </>
       }
     >
-      <p>Your pins, marks, tags and scoring are kept in this browser. Download a backup to keep them safe or move them.</p>
+      <p>Pins, marks, tags and scoring are saved in this browser only.</p>
       <p>
-        Coming from the desktop app? Add its settings.json to bring your tag names and colours over. It is in
-        %APPDATA%\MewgenicsBreedingManager.
+        From the desktop app? Add settings.json from %APPDATA%\MewgenicsBreedingManager.
       </p>
       <p role="status">{message}</p>
     </Dialog>

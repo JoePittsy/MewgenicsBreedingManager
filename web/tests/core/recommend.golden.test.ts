@@ -11,13 +11,29 @@ const MARKS = {
   isBlocked: ({ key }: { key: number }) => key % 7 === 0,
 };
 
-/** The desktop app says the same things with other words. */
-const inOurWords = (why: string) =>
-  why
-    .replace(/base sum/g, 'stat total')
-    .replace(/base stat/g, 'stat')
-    .replace(/^Base stat/, 'Stat')
-    .replace(/^(Has been on an adventure|Not able to go on an adventure yet)/, 'Retired');
+/** What the desktop app says, and how the site puts it. */
+const OUR_WORDS: readonly (readonly [RegExp, string])[] = [
+  [/ \((base sum|fit) [\d.]+\)/, ''],
+  [/Marked must breed/, 'Must breed'],
+  [/Exceptional breeder/, 'Exceptional'],
+  [/One of your best (male|female) breeders/, 'Among your best $1s'],
+  [/Breeding stock: among/, 'Among'],
+  [/Base stat total is only/i, 'Stat total'],
+  [/Best base stat is only/i, 'Best stat'],
+  [/Best fit as/, 'Best as'],
+  [/would otherwise be a donation candidate/, 'otherwise donate'],
+  [/Spare for a later adventure/, 'Spare adventurer'],
+  [/Has been on an adventure|Not able to go on an adventure yet/, 'Retired'],
+  [/excluded from breeding/, "marked don't breed"],
+];
+
+const inOurWords = (why: string) => {
+  const reasons = why.split('; ').map((reason) => OUR_WORDS.reduce((text, [theirs, ours]) => text.replace(theirs, ours), reason));
+  return reasons.map((reason, i) => (i === 0 ? reason : reason.charAt(0).toLowerCase() + reason.slice(1))).join(', ');
+};
+
+/** The desktop app also says how well a cat suits its class. */
+const fitIn = (why: string) => Number(/\(fit ([\d.]+)\)/.exec(why)?.[1] ?? 0);
 
 describe.each(SAMPLE_NAMES)('%s', (name) => {
   const expected = readExpected(name);
@@ -30,7 +46,7 @@ describe.each(SAMPLE_NAMES)('%s', (name) => {
     // The desktop app calls classes by the names used in saves.
     const classes = findAvailableClasses(cats).map((info) => ({ ...info, name: info.id }));
     const groups = recommendActions(cats, classes, MARKS, makeGrader(DEFAULT_THRESHOLDS));
-    const rows = ACTIONS.flatMap((action) => groups[action].map(({ cat, why }) => [cat.key, action, why]));
-    expect(rows).toEqual(expected.recommendations.map(([key, action, why]) => [key, action, inOurWords(why)]));
+    const rows = ACTIONS.flatMap((action) => groups[action].map(({ cat, why, fit }) => [cat.key, action, why, fit?.score ?? 0]));
+    expect(rows).toEqual(expected.recommendations.map(([key, action, why]) => [key, action, inOurWords(why), fitIn(why)]));
   });
 });

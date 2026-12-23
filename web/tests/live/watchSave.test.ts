@@ -114,7 +114,7 @@ describe('watching a save', () => {
     folder.list = () => Promise.reject(new DOMException('A requested file or directory could not be found'));
     watch();
     await pass(1_500);
-    expect(onProblem).toHaveBeenLastCalledWith("Your save can't be found or opened right now");
+    expect(onProblem).toHaveBeenLastCalledWith("Can't open your save");
     folder.put('a.sav', COMPLETE, 1);
     folder.list = () => Promise.resolve(folder.files);
     await pass(1_500);

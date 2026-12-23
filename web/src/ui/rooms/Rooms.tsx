@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { RoomPlan } from '../../core/planning/rooms/planRooms';
 import type { PlanState } from '../../state/planStore';
 import { useRoomPlan } from '../../state/roomPlan';
+import { counted } from '../shared/format';
 import { Segments } from '../shared/Segments';
 import { SplitPage } from '../shared/SplitPage';
 import { Aims } from './Aims';
@@ -21,12 +22,12 @@ const VIEWS: readonly { id: View; name: string }[] = [
 ];
 
 function titleOf({ plan, problem }: PlanState<RoomPlan>): string {
-  if (problem !== null) return 'The rooms could not be worked out';
+  if (problem !== null) return "Couldn't plan the rooms";
   if (!plan) return 'Working out the best rooms';
   if (plan.rooms.length === 0) return 'Choose a use for at least one room';
   const { length } = plan.moves;
-  if (length === 0) return 'Every cat is where it should be';
-  return `A better house in ${length} ${length === 1 ? 'move' : 'moves'}`;
+  if (length === 0) return 'Everyone is in the right room';
+  return `${counted(length, 'cat', 'cats')} to move`;
 }
 
 /** Shows the house, and works out which room each cat should sleep in. */
@@ -57,7 +58,7 @@ export function Rooms() {
       {problem !== null && <p data-tone="bad">{problem}</p>}
       {plan && plan.rooms.length > 0 && <OutlookChange plan={plan} />}
       {plan && plan.rooms.length > 0 && plan.planned.wanted < HARDLY_ANY && (
-        <p data-tone="warn">Hardly any pair fits your limits. Try allowing more risk or a lower stat total.</p>
+        <p data-tone="warn">Hardly any pairs fit. Allow more risk or a lower stat total.</p>
       )}
       <House rooms={rooms} />
     </SplitPage>

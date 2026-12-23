@@ -41,7 +41,7 @@ describe.each(SAMPLE_NAMES)('%s', (name) => {
       for (const other of cats) {
         if (other === cat || other.status === 'gone' || isGoodMatch(cat, other) === partners.has(other.key)) continue;
         // It pairs cats the game turns down, and never two gay cats, though the game now and then allows it.
-        if (partners.has(other.key)) expect(whyNoKittens(cat, other)).toMatch(/too little|never grows up/);
+        if (partners.has(other.key)) expect(whyNoKittens(cat, other)).toMatch(/not attracted|never grows up/);
         else expect([cat.sexuality, other.sexuality]).toEqual(['gay', 'gay']);
       }
     }

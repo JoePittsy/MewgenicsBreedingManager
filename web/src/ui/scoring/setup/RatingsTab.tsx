@@ -35,7 +35,7 @@ export function RatingsTab() {
   const { ratings } = useProfile().detailed;
   return (
     <>
-      <p className={styles.hint}>Top and good traits are worth more the fewer cats have them.</p>
+      <p className={styles.hint}>Rare top and good traits score more.</p>
       <TraitList isDone={({ key }) => ratingOf(ratings, key) !== undefined}>
         {(trait) => <RatingButtons trait={trait} ratings={ratings} />}
       </TraitList>

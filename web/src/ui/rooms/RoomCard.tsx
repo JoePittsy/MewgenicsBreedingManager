@@ -17,9 +17,8 @@ const LIMIT_NAMES = { [ANY]: ANY, ...Object.fromEntries(LIMITS.map((limit) => [`
 function CatCount({ now, then }: Pick<RoomView, 'now' | 'then'>) {
   return (
     <p className={styles.count}>
-      {now !== then && `${now} ${now === 1 ? 'cat' : 'cats'}, then `}
-      <b>{then}</b>
-      {now === then && (now === 1 ? ' cat' : ' cats')}
+      {now !== then && `${now} now, `}
+      <b>{then}</b> {now === then ? (now === 1 ? 'cat' : 'cats') : 'after'}
     </p>
   );
 }
@@ -34,7 +33,7 @@ function Mood({ view: { comfort, stimulation, planned } }: { view: RoomView }) {
         Stimulation <b data-tone={stimulation < 0 ? 'bad' : undefined}>{stimulation}</b>
       </span>
       {planned && (
-        <span title="Good kittens a night, from pairs that fit your limits">
+        <span title="Good kittens a night">
           Kittens <b>{planned.outlook.wanted.toFixed(1)}</b>
         </span>
       )}

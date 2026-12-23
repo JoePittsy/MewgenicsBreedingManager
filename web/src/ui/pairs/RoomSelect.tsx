@@ -26,8 +26,7 @@ export function RoomEffect() {
   const { stimulation, comfort } = useBreedingConditions();
   return (
     <p data-tone="quiet">
-      Stimulation of {stimulation} decides what kittens inherit, and comfort of {comfort} how often cats breed. The comfort
-      is for an uncrowded room.
+      Stimulation {stimulation}, comfort {comfort} before crowding
     </p>
   );
 }

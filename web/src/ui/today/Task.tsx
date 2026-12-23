@@ -22,7 +22,7 @@ export function Task({ title, children, cats = [], action }: TaskProps) {
     <li className={styles.task}>
       <div>
         <h3>{title}</h3>
-        <p>{children}</p>
+        {children && <p>{children}</p>}
         {cats.length > 0 && (
           <div className={styles.faces}>
             {cats.slice(0, MOST_FACES).map((cat) => (

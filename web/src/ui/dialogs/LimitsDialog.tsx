@@ -16,13 +16,13 @@ const SOURCES: Record<Thresholds['source'], string> = { stats: 'Stats at birth',
 
 const FIELDS: Record<Thresholds['source'], readonly (readonly [LimitKey, string])[]> = {
   stats: [
-    ['exceptionalTotal', 'Exceptional from a stat total of'],
-    ['donationTotal', 'Donate up to a stat total of'],
-    ['donationTopStat', 'Or when the best stat is at most'],
+    ['exceptionalTotal', 'Exceptional: stat total of at least'],
+    ['donationTotal', 'Donate: stat total of at most'],
+    ['donationTopStat', 'Donate: best stat of at most'],
   ],
   score: [
-    ['exceptionalScore', 'Exceptional from a score of'],
-    ['donationScore', 'Donate up to a score of'],
+    ['exceptionalScore', 'Exceptional: score of at least'],
+    ['donationScore', 'Donate: score of at most'],
   ],
 };
 
@@ -34,7 +34,7 @@ function Outcome() {
   const spare = cats.filter((cat) => grader.donationReasons(cat).length > 0).length;
   return (
     <p role="status">
-      Of your {cats.length} cats, {exceptional} are exceptional and {spare} are donation candidates.
+      {exceptional} exceptional and {spare} to donate, out of {cats.length}
     </p>
   );
 }
@@ -45,9 +45,9 @@ function LimitsDialog({ onClose }: { onClose(): void }) {
   const change = (part: Partial<Thresholds>) => changeSetting('thresholds', { ...limits, ...part });
   return (
     <Dialog
-      title="Limits for exceptional cats and donations"
+      title="Exceptional and donation limits"
       onClose={onClose}
-      actions={<Button onClick={() => changeSetting('thresholds', DEFAULT_THRESHOLDS)}>Use the usual limits</Button>}
+      actions={<Button onClick={() => changeSetting('thresholds', DEFAULT_THRESHOLDS)}>Reset</Button>}
     >
       <div className={styles.fields}>
         <Select label="Judge cats by" options={SOURCES} value={limits.source} onChange={(source) => change({ source })} />
@@ -56,7 +56,7 @@ function LimitsDialog({ onClose }: { onClose(): void }) {
         ))}
       </div>
       {limits.source === 'score' && (
-        <p>Uses the scoring profile {name}. Cats that are away have no score, so those go by their stats.</p>
+        <p>Scores from {name}. Cats that are away go by their stats.</p>
       )}
       <Outcome />
     </Dialog>

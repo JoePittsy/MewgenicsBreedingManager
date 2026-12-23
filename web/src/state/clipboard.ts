@@ -10,6 +10,6 @@ export async function readClipboard(): Promise<string> {
     );
     return (await Promise.all(texts)).join(' ');
   } catch {
-    throw new Error('Your browser did not let us paste. Try again, or choose a save file instead.');
+    throw new Error('Your browser blocked the paste. Try again, or choose a save file.');
   }
 }

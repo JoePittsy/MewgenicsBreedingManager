@@ -12,7 +12,7 @@ export function TraitPointsTab() {
   };
   return (
     <>
-      <p className={styles.hint}>Every cat with the trait gets these points. Take points away for traits you don't want.</p>
+      <p className={styles.hint}>Use minus points for traits you don't want.</p>
       <TraitList isDone={({ key }) => key in traits}>
         {({ key }) => (
           <NumberField label="Points" value={traits[key] ?? 0} onChange={(points) => change(key, points)} />

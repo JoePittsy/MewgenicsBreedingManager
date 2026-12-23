@@ -30,10 +30,10 @@ function FollowOptions() {
       <section className={styles.live}>
         <h2>Follow your game live</h2>
         <LiveSteps />
-        <p className={styles.quiet}>Your cats then update by themselves each time the game saves.</p>
+        <p className={styles.quiet}>Updates every time the game saves.</p>
       </section>
       <section className={styles.once}>
-        <h2>Or look at a save once</h2>
+        <h2>Or just open a save</h2>
         <SaveFilePicker />
       </section>
     </>
@@ -50,7 +50,7 @@ function LoadOptions() {
       </section>
       <section className={styles.live}>
         <h2>Or follow your game live</h2>
-        <p>Open this page on the computer you play on, and your cats update each time the game saves.</p>
+        <p>Open this page on the computer you play on.</p>
       </section>
       <InstallTip />
     </>
@@ -63,7 +63,7 @@ export function Welcome() {
   return (
     <main className={styles.page}>
       <h1>Mewgenics Breeding Manager</h1>
-      <p>Open your save to see which cats to keep, who to pair up and where everyone should sleep.</p>
+      <p>See who to keep and who to breed.</p>
       <LineUp />
       {isTouch ? <LoadOptions /> : <FollowOptions />}
       {problem && (
@@ -71,7 +71,7 @@ export function Welcome() {
           {problem}
         </p>
       )}
-      <p className={styles.quiet}>Your save is only ever read, and it never leaves this device.</p>
+      <p className={styles.quiet}>Read only. Your save never leaves this device.</p>
     </main>
   );
 }

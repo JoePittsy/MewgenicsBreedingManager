@@ -43,7 +43,7 @@ function StayingHome({ keepers }: { keepers: readonly Cat[] }) {
       <summary>
         {keepers.length} {keepers.length === 1 ? 'cat stays' : 'cats stay'} home to breed
       </summary>
-      <p>{listNames(keepers.map(({ name }) => name))}. To keep another cat home, mark it as must breed.</p>
+      <p>{listNames(keepers.map(({ name }) => name))}. Mark a cat as must breed to keep it home.</p>
     </details>
   );
 }
@@ -52,7 +52,7 @@ export function PartyDialog({ party, keepers, onClose }: PartyDialogProps) {
   if (party.length === 0) {
     return (
       <Dialog title="Suggested party" onClose={onClose}>
-        <p>None of the cats on show can go on an adventure without leaving the breeding pool.</p>
+        <p>Nobody in this list can be spared</p>
       </Dialog>
     );
   }
@@ -66,7 +66,7 @@ export function PartyDialog({ party, keepers, onClose }: PartyDialogProps) {
       onClose={onClose}
       actions={
         <Button look="primary" onClick={select}>
-          Select them in the list
+          Select them
         </Button>
       }
     >
@@ -75,7 +75,7 @@ export function PartyDialog({ party, keepers, onClose }: PartyDialogProps) {
           <Member key={member.cat.key} {...member} />
         ))}
       </ul>
-      <p className={styles.quiet}>The stats are the ones that matter most to the class, with its bonuses included.</p>
+      <p className={styles.quiet}>Main stats, with class bonuses</p>
       {keepers.length > 0 && <StayingHome keepers={keepers} />}
     </Dialog>
   );

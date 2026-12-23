@@ -8,7 +8,7 @@ const AGE_STEP = 3;
 export const judgeAge: Criterion = ({ subject: { age }, weights: { oldAge, oldFrom } }) => {
   const over = age === null ? 0 : age - oldFrom;
   const times = over > 0 ? Math.ceil(over / AGE_STEP) : 0;
-  return { value: age, reasons: reasonFor(oldAge * times, `Age ${age}, which is ${over} over the limit`) };
+  return { value: age, reasons: reasonFor(oldAge * times, `Age ${age}, ${over} over the limit`) };
 };
 
 export const judgeSex: Criterion = ({ subject: { cat }, weights }) => ({

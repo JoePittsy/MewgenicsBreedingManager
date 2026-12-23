@@ -28,10 +28,7 @@ export function GameFiles() {
   return (
     <main className={styles.page}>
       <h1>Get the game&apos;s text files</h1>
-      <p>
-        Makes a small zip of the names, descriptions and numbers inside the game. It skips the art and sound, so it
-        takes seconds even though the file is several gigabytes. Nothing is uploaded.
-      </p>
+      <p>Zips the game&apos;s names, descriptions and numbers. Nothing is uploaded.</p>
       <ol>
         <li>
           <CopyButton label="Copy the usual path" text={USUAL_PATH} />
@@ -42,9 +39,7 @@ export function GameFiles() {
         <li>Paste the path into the File name box and press Enter.</li>
       </ol>
       <p role="status">{message}</p>
-      <p className={styles.hint}>
-        Not there? In Steam, right-click Mewgenics, then choose Manage and Browse local files to see where it is.
-      </p>
+      <p className={styles.hint}>Not there? In Steam, right-click Mewgenics, then Manage, then Browse local files.</p>
     </main>
   );
 }

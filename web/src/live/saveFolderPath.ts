@@ -9,7 +9,7 @@ const WINDOWS: SaveFolder = {
   steps: [
     'Press Win + E to open File Explorer',
     'Press Ctrl + L, then Ctrl + V, then Enter',
-    'Drag the folder with a long number for a name onto this page',
+    'Drag the folder named with a long number onto this page',
   ],
 };
 
@@ -18,7 +18,7 @@ const LINUX: SaveFolder = {
   steps: [
     'Open your file manager',
     'Press Ctrl + L, then Ctrl + V, then Enter',
-    'Drag the folder with a long number for a name onto this page',
+    'Drag the folder named with a long number onto this page',
   ],
 };
 

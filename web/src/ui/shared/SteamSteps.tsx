@@ -14,15 +14,12 @@ export function SteamSteps() {
         <li>
           <LinkButton href={STEAM_SAVES}>Open your Steam saves</LinkButton>
         </li>
-        <li>Hold your finger on Download beside the save with the latest date, and copy the link</li>
+        <li>Press and hold Download on the newest save, then copy the link</li>
         <li>
           <PasteLinkButton />
         </li>
       </ol>
-      <p className={styles.note}>
-        Steam&apos;s links soon run out, so paste yours straight away. Steam usually gets your latest save when you close the
-        game.
-      </p>
+      <p className={styles.note}>Links run out fast. Steam usually gets your save when you close the game.</p>
       <div className={styles.other}>
         <span>Already have the file?</span>
         <SaveFilePicker />

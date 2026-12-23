@@ -29,6 +29,6 @@ describe('reading the clipboard', () => {
 
   it('says so when the browser does not allow it', async () => {
     vi.stubGlobal('navigator', { clipboard: { read: () => Promise.reject(new Error('NotAllowedError')) } });
-    await expect(readClipboard()).rejects.toThrow('did not let us paste');
+    await expect(readClipboard()).rejects.toThrow('blocked the paste');
   });
 });

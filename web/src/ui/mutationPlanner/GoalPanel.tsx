@@ -12,7 +12,7 @@ function StatToggles({ goalId }: { goalId: GoalId }) {
   const { stats } = useGoals()[goalId];
   return (
     <section>
-      <h3>Stats that matter most</h3>
+      <h3>Key stats</h3>
       <div className={styles.stats}>
         {STATS.map((stat) => (
           <button

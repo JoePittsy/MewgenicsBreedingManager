@@ -8,10 +8,10 @@ export function DesktopOffer() {
   if (!hasOffer) return null;
   return (
     <div className={styles.offer}>
-      <p>Found pins, tags or breeding marks from the desktop app beside this save.</p>
+      <p>Found pins, tags and marks from the desktop app</p>
       <Button onClick={() => answerDesktopOffer(false)}>No thanks</Button>
       <Button look="primary" onClick={() => answerDesktopOffer(true)}>
-        Bring them over
+        Import
       </Button>
     </div>
   );

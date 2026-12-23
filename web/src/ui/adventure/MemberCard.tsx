@@ -48,7 +48,7 @@ export function MemberCard({ cat, member, stats, sets, ...condition }: MemberCon
       <Traits title="Injuries" traits={describeInjuries(injuries)} isBad />
       <ItemIcons title="Wearing" items={describeItems(items)} sets={sets} />
       <SetList sets={sets} />
-      {carriedEffects.length > 0 && <Chips title="Going into the next fight" names={carriedEffects.map(describeEffect)} />}
+      {carriedEffects.length > 0 && <Chips title="Next fight" names={carriedEffects.map(describeEffect)} />}
     </li>
   );
 }

@@ -22,8 +22,8 @@ function PairItem({ pair: { a, b, chance, risk, isWanted } }: { pair: LikelyPair
             {first.name} and {second.name}
           </b>
           <span>
-            {percent(chance)} tonight, <span data-tone={riskTone(risk)}>{percent(risk)} risk of a defect</span>
-            {!isWanted && <span data-tone="warn">, not a pair you want</span>}
+            {percent(chance)} tonight, <span data-tone={riskTone(risk)}>{percent(risk)} defect risk</span>
+            {!isWanted && <span data-tone="warn">, unwanted</span>}
           </span>
         </span>
       </button>

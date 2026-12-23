@@ -29,7 +29,7 @@ export function ExportButtons({ name, makeSheet }: ExportProps) {
   };
   return (
     <>
-      <p className={styles.hint}>Save the cats and columns shown, in this order, as a file.</p>
+      <p className={styles.hint}>Saves the list as shown</p>
       <div className={styles.buttons}>
         <Button isSmall onClick={() => void saveXlsx()}>
           Excel

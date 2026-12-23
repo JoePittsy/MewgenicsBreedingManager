@@ -59,17 +59,15 @@ export function Recommendations() {
   const action = useViewStore((state) => state.action);
   const [sort, setSort] = useState<readonly SortRule[]>([]);
   const { items, columns, context } = useItems(sort);
-  const { hint, empty } = SECTION_TEXT[action];
   return (
     <>
       <div className={toolbar.toolbar}>
         <ActionPicker />
         <LimitsButton />
         <Button disabled={items.length === 0} onClick={() => showInRoster(items.map(({ cat }) => cat.key))}>
-          Select all in the cat list
+          Open in All cats
         </Button>
       </div>
-      <p className={styles.hint}>{hint}</p>
       <div className={page.framed}>
         <CatGrid
           label="Recommended"
@@ -78,7 +76,7 @@ export function Recommendations() {
           context={context}
           sort={sort}
           onSort={setSort}
-          emptyText={empty}
+          emptyText={SECTION_TEXT[action].empty}
         />
       </div>
     </>

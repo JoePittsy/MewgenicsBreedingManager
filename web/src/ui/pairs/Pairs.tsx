@@ -33,7 +33,7 @@ function PairList() {
           catsOf={catsOfPair}
           sort={sort}
           onSort={(rules) => usePairsStore.setState({ sort: rules })}
-          emptyText="No pairs to show. Close family, enemies, blocked cats and pairs the game turns down are left out."
+          emptyText="No pairs. Close family, enemies and blocked cats are left out."
         />
       </div>
     </>
@@ -56,7 +56,7 @@ function CoupleList() {
           catsOf={({ lover, loved }) => [lover, loved]}
           sort={sort}
           onSort={setSort}
-          emptyText="No cat is in love yet."
+          emptyText="Nobody is in love yet"
         />
       </div>
     </>
