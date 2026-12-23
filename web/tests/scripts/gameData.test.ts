@@ -109,10 +109,18 @@ it('lists injuries and areas in the order that saves number them', () => {
     { name: 'Chair', effect: '' },
     { name: 'Block', effect: '-1 CON' },
   ]);
-  const areas = parseGon('chapter_id_enum [debug alley] chapter_names { alley BLOCK_NAME }');
-  expect(readAreas(areas, findText)).toEqual([
+  const areas = parseGon(`
+    chapter_id_enum [debug alley sewers] chapter_names { alley BLOCK_NAME }
+    pause_menu_completion_hints { map_areas { alley started sewers mapflag } }`);
+  const maps: Record<string, string> = {
+    alley: 'act 1 chapter 1 map { exit0 { next_map sewers.gon } exit1 { next_map desert.gon } }',
+    sewers: 'act 1 chapter 2',
+    desert: 'act 2 chapter 1',
+  };
+  expect(readAreas(areas, (area) => parseGon(maps[area] ?? ''), findText)).toEqual([
     { id: 'debug', name: 'debug' },
-    { id: 'alley', name: 'Block' },
+    { id: 'alley', name: 'Block', chapter: 1, next: ['sewers'], flag: 'started' },
+    { id: 'sewers', name: 'sewers', chapter: 2, next: [], flag: 'mapflag' },
   ]);
 });
 

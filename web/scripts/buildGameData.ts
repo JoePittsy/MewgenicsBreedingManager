@@ -49,8 +49,8 @@ writeData('passives.json', readAbilities(readFolder('data/passives/'), findText)
 writeData('items.json', readItems(readFolder('data/items/'), findText));
 writeData('itemSets.json', readItemSets(parseGon(read('data/item_setbonuses.gon')), findText));
 writeData('injuries.json', readInjuries(parseGon(read('data/injuries.gon')), findText));
-writeData('areas.json', readAreas(parseGon(read('data/chapter_id_enum.gon')), findText));
 const readMap = (area: string) => parseGon(read(`data/maps/${area}.gon`));
+writeData('areas.json', readAreas(parseGon(read('data/chapter_id_enum.gon')), readMap, findText));
 writeData('routes.json', readRoutes(readMap, readFolder('data/characters/')));
 writeData('furniture.json', readFurniture(parseGon(read('data/furniture_effects.gon')), findText));
 for (const part of BODY_PARTS) {

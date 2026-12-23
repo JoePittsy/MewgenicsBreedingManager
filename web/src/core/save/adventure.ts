@@ -1,5 +1,6 @@
 import { ByteReader } from '../binary/byteReader';
 import { readItems } from '../cat/items';
+import { AREAS, isGoal } from '../gameData/areas';
 import type { Adventure, PartyMember } from '../model/adventure';
 import type { SqlValue } from '../sqlite/record';
 import { readClassesFinished } from './classProgress';
@@ -7,8 +8,6 @@ import { readClassesFinished } from './classProgress';
 const LONGEST_TEAM_NAME = 80;
 const LARGEST_PARTY = 20;
 const MAP_FILE_NAME = 32;
-/** What the two ways through the first act end with. */
-const ROUTE_ENDS = ['caves', 'boneyard'];
 
 type Block = Uint8Array | undefined;
 type Values = ReadonlyMap<string, SqlValue>;
@@ -88,7 +87,7 @@ export function readAdventure(files: Values, properties: Values, party: readonly
     food: amount('adventure_food'),
     furnitureBoxes: amount('adventure_furniture_boxes'),
     backpack: readBackpack(blockIn(files, 'inventory_backpack')),
-    hasBothRoutes: amount('mapflag_CavesUnlocked') > 0 && amount('mapflag_BoneyardUnlocked') > 0,
-    finishedWith: readClassesFinished(blockIn(files, 'npc_progress'), ROUTE_ENDS),
+    unlocked: AREAS.filter(({ flag }) => flag && amount(flag) > 0).map(({ id }) => id),
+    finishedWith: readClassesFinished(blockIn(files, 'npc_progress'), AREAS.filter(isGoal).map(({ id }) => id)),
   };
 }

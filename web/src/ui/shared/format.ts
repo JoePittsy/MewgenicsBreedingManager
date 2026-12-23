@@ -29,6 +29,9 @@ export function inWords(count: number): string {
   return WORDS[count] ?? String(count);
 }
 
+/** An amount with the right word after it: "1 box" or "3 boxes". */
+export const counted = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
 const LIST = new Intl.ListFormat('en-GB');
 
 /** Joins names as in a sentence: "Kari, Ford and Walton". */

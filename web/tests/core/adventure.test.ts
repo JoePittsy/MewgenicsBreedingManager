@@ -49,9 +49,9 @@ describe('readAdventure', () => {
   });
 
   it('knows that one way through the first act is still locked', () => {
-    expect(adventure?.hasBothRoutes).toBe(false);
+    expect(adventure?.unlocked).toEqual(['caves']);
     const unlocked = new Map([...PROPERTIES, ['mapflag_BoneyardUnlocked', 1] as const]);
-    expect(readAdventure(files, unlocked, [])?.hasBothRoutes).toBe(true);
+    expect(readAdventure(files, unlocked, [])?.unlocked).toEqual(['caves', 'boneyard']);
   });
 
   it('is null when nobody is out', () => {

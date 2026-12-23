@@ -30,8 +30,8 @@ export interface Adventure {
   furnitureBoxes: number;
   /** Ids of the items being carried but not worn. */
   backpack: readonly string[];
-  /** Whether both ways through the first act have been unlocked. */
-  hasBothRoutes: boolean;
-  /** By area that a way through the first act ends with: the classes that the player has finished it with. */
+  /** Ids of the areas that the player has opened up, on this adventure or before. */
+  unlocked: readonly string[];
+  /** By area that the game keeps count of: the classes that the player has finished it with. */
   finishedWith: Readonly<Record<string, readonly string[]>>;
 }

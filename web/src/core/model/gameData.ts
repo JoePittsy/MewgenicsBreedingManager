@@ -80,6 +80,12 @@ export interface AreaInfo {
   /** The name used in saves. */
   id: string;
   name: string;
+  /** Where it comes in its act: 1 to 4. Left out for places that are not part of one. */
+  chapter?: number;
+  /** Ids of the areas that a party can carry on to. */
+  next?: readonly string[];
+  /** What a save has set once the player has opened it up. */
+  flag?: string;
 }
 
 export interface ClassInfo {

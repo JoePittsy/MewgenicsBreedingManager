@@ -39,8 +39,8 @@ browser's Share menu, or in its main menu on Android.
 
 **Today**
 - Last night's kittens, and what is worth doing next: who to move, donate, send on an adventure or pair up.
-- How the adventure in progress is going: health, injuries, items and supplies, and whether to go for the Caves or the
-  Boneyard, also by which classes have yet to finish them. Nothing about what is still to come.
+- How the adventure in progress is going: health, injuries, items and supplies, whether to go for the Caves or the
+  Boneyard, and when to go home, also by which classes have yet to finish them. Nothing about what is still to come.
 - **Keep or donate** says what to do with every cat, and why.
 
 **Cats**

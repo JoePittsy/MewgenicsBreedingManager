@@ -4,7 +4,7 @@ import type { Adventure } from '../../core/model/adventure';
 import { capitalised } from '../../core/text';
 import { Facts } from '../details/Facts';
 import { CatLinks } from '../shared/CatLinks';
-import { listNames } from '../shared/format';
+import { counted, listNames } from '../shared/format';
 import { ItemIcons } from './ItemIcons';
 
 /** What the party has gathered so far, and who it lost. */
@@ -18,7 +18,7 @@ export function Supplies({ adventure }: { adventure: Adventure }) {
         facts={[
           ['Coins', String(coins)],
           ['Food', String(food)],
-          ['Furniture', furnitureBoxes > 0 ? `${furnitureBoxes} ${furnitureBoxes === 1 ? 'box' : 'boxes'}` : ''],
+          ['Furniture', furnitureBoxes > 0 ? counted(furnitureBoxes, 'box', 'boxes') : ''],
           ['Lost', lost.length === 0 ? 'nobody' : ''],
         ]}
       />

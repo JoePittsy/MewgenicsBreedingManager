@@ -6,6 +6,7 @@ import type { Cat } from '../model/cat';
 import type { AbilityInfo, RouteInfo, Strength } from '../model/gameData';
 import type { PartyCondition } from './condition';
 import { PARTY_SIZE } from './party';
+import { isClearLead, LEAST_REASON, leadOf, type Size, sizeOf, type Weighed } from './weighing';
 
 const ABILITIES: Record<string, AbilityInfo> = abilities;
 const PASSIVES: Record<string, AbilityInfo> = passives;
@@ -26,19 +27,13 @@ const STRENGTHS = Object.keys(TARGETS) as Strength[];
 const HARD_COST = { noHealth: 0.4, emptyPlace: 0.08, whenFit: 0.02, whenNot: 0.05 };
 /** What each class is worth that has yet to finish a route. Only a party in good shape should take the hard path for that. */
 const NEW_CLASS = 0.15;
-/** Differences smaller than this are not worth mentioning. */
-const LEAST_REASON = 0.02;
-const CLEAR_LEAD = 0.12;
-/** The least weight for a second and a third mark. */
-const [MEDIUM, LARGE] = [0.07, 0.16];
 
 /** Something that matters to the choice. */
 export interface RouteReason {
   kind: Strength | 'hurt' | 'small' | 'hard' | 'new';
   /** The route that it speaks for, or null when it goes both ways. */
   favours: RouteInfo | null;
-  /** How much it matters. */
-  size: 1 | 2 | 3;
+  size: Size;
   /** The ones that it is down to. */
   cats: readonly Cat[];
 }
@@ -51,21 +46,12 @@ export interface RouteAdvice {
   reasons: readonly RouteReason[];
 }
 
-/** What a reason adds to the easy route, or takes off it when it speaks for the hard one. */
-interface Weighed {
-  kind: RouteReason['kind'];
-  weight: number;
-  cats: readonly Cat[];
-}
+/** Above zero speaks for the easy route, and below zero for the hard one. */
+type Reason = Weighed<RouteReason['kind']>;
 
 /** Whether the player still gets to choose. Before both ways are unlocked, there is nothing to choose, or to give away. */
-export function isChoosingRoute({ area, hasBothRoutes }: Adventure): boolean {
-  return hasBothRoutes && area === CROSSROADS;
-}
-
-/** The route that the player is at the start of, with no other way to go until it ends. Null before both are unlocked. */
-export function findRouteTaken({ area, hasBothRoutes }: Adventure): RouteInfo | null {
-  return (hasBothRoutes && ROUTES.find(({ areas }) => areas[0] === area)) || null;
+export function isChoosingRoute({ area, unlocked }: Adventure): boolean {
+  return area === CROSSROADS && ROUTES.every(({ id }) => unlocked.includes(id));
 }
 
 function hasStrength(cat: Cat, strength: Strength): boolean {
@@ -73,7 +59,7 @@ function hasStrength(cat: Cat, strength: Strength): boolean {
   return infos.some((info) => info?.goodFor?.includes(strength));
 }
 
-function weighStrengths(easy: RouteInfo, hard: RouteInfo, { members }: PartyCondition): Weighed[] {
+function weighStrengths(easy: RouteInfo, hard: RouteInfo, { members }: PartyCondition): Reason[] {
   return STRENGTHS.map((kind) => {
     const cats = members.map(({ cat }) => cat).filter((cat) => hasStrength(cat, kind));
     const difference = easy.enemies[TARGETS[kind]] - hard.enemies[TARGETS[kind]];
@@ -81,7 +67,7 @@ function weighStrengths(easy: RouteInfo, hard: RouteInfo, { members }: PartyCond
   });
 }
 
-function weighShape({ members, health, outlook }: PartyCondition): Weighed[] {
+function weighShape({ members, health, outlook }: PartyCondition): Reason[] {
   const emptyPlaces = Math.max(0, PARTY_SIZE - members.length);
   return [
     { kind: 'hurt', cats: [], weight: HARD_COST.noHealth * (1 - health) },
@@ -95,7 +81,7 @@ function weighClasses(
   [easy, hard]: readonly RouteInfo[],
   { members, outlook }: PartyCondition,
   finishedWith: Adventure['finishedWith'],
-): Weighed[] {
+): Reason[] {
   const classes = [...new Map(members.map(({ cat }) => [cat.className, cat])).values()];
   const isNewTo = (route: RouteInfo | undefined, cat: Cat) =>
     !finishedWith[route?.areas.at(-1) ?? '']?.includes(cat.className);
@@ -110,11 +96,6 @@ function weighClasses(
   ];
 }
 
-function sizeOf(weight: number): RouteReason['size'] {
-  if (Math.abs(weight) >= LARGE) return 3;
-  return Math.abs(weight) >= MEDIUM ? 2 : 1;
-}
-
 /**
  * Says which way through the first act suits a party better. This is a rule of thumb of our own, based on
  * which enemies each way can have and what the player has yet to finish. It never looks at the player's own map.
@@ -123,7 +104,7 @@ export function adviseRoute(party: PartyCondition, finishedWith: Adventure['fini
   const [easy, hard] = [ROUTES.find(({ isHard }) => !isHard), ROUTES.find(({ isHard }) => isHard)];
   if (!easy || !hard || party.members.length === 0) return null;
   const weighed = [...weighStrengths(easy, hard, party), ...weighShape(party), ...weighClasses([easy, hard], party, finishedWith)];
-  const lead = weighed.reduce((sum, { weight }) => sum + weight, 0);
+  const lead = leadOf(weighed);
   const direction = lead >= 0 ? 1 : -1;
   const reasons = weighed
     .filter(({ kind, cats, weight }) => Math.abs(weight) >= LEAST_REASON || (kind === 'new' && weight === 0 && cats.length > 0))
@@ -132,5 +113,5 @@ export function adviseRoute(party: PartyCondition, finishedWith: Adventure['fini
       const favours = weight > 0 ? easy : hard;
       return { kind, cats, favours: weight === 0 ? null : favours, size: sizeOf(weight) };
     });
-  return { best: lead >= 0 ? easy : hard, isClear: Math.abs(lead) >= CLEAR_LEAD, reasons };
+  return { best: lead >= 0 ? easy : hard, isClear: isClearLead(lead), reasons };
 }
