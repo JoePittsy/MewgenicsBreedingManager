@@ -6,7 +6,7 @@ import type { Cat } from '../model/cat';
 import type { AbilityInfo, RouteInfo, Strength } from '../model/gameData';
 import type { PartyCondition } from './condition';
 import { PARTY_SIZE } from './party';
-import { isClearLead, LEAST_REASON, leadOf, type Size, sizeOf, type Weighed } from './weighing';
+import { costOfSize, isClearLead, LEAST_REASON, leadOf, type Size, sizeOf, type Weighed } from './weighing';
 
 const ABILITIES: Record<string, AbilityInfo> = abilities;
 const PASSIVES: Record<string, AbilityInfo> = passives;
@@ -23,8 +23,8 @@ const TARGETS: Record<Strength, keyof RouteInfo['enemies']> = {
 };
 const STRENGTHS = Object.keys(TARGETS) as Strength[];
 
-/** What the hard path costs a party: for all of its health gone, for each empty place, and for being hard at all. */
-const HARD_COST = { noHealth: 0.4, emptyPlace: 0.08, whenFit: 0.02, whenNot: 0.05 };
+/** What the hard path costs a party: for all of its health gone, and for being hard at all. */
+const HARD_COST = { noHealth: 0.4, whenFit: 0.02, whenNot: 0.05 };
 /** What each class is worth that has yet to finish a route. Only a party in good shape should take the hard path for that. */
 const NEW_CLASS = 0.15;
 
@@ -68,10 +68,9 @@ function weighStrengths(easy: RouteInfo, hard: RouteInfo, { members }: PartyCond
 }
 
 function weighShape({ members, health, outlook }: PartyCondition): Reason[] {
-  const emptyPlaces = Math.max(0, PARTY_SIZE - members.length);
   return [
     { kind: 'hurt', cats: [], weight: HARD_COST.noHealth * (1 - health) },
-    { kind: 'small', cats: [], weight: HARD_COST.emptyPlace * emptyPlaces },
+    { kind: 'small', cats: [], weight: costOfSize(members.length) },
     { kind: 'hard', cats: [], weight: outlook === 'good' ? HARD_COST.whenFit : HARD_COST.whenNot },
   ];
 }

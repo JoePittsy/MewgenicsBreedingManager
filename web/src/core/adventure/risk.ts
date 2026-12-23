@@ -2,13 +2,11 @@ import type { Adventure } from '../model/adventure';
 import type { Cat } from '../model/cat';
 import { describeItems, type Item } from './belongings';
 import type { PartyCondition } from './condition';
-import { PARTY_SIZE } from './party';
-import type { Weighed } from './weighing';
+import { costOfSize, type Weighed } from './weighing';
 
 /** How much every bit of health above or below enough adds. */
 const HEALTH = 0.6;
 const CRITICAL_CAT = -0.08;
-const EMPTY_PLACE = -0.06;
 /** An item that heals, and the share of the missing health that all of them can make up for. */
 const HEALING = { item: 0.06, most: 0.5 };
 /** A cat worth breeding, and a big haul. Both count for more as health runs out: losing the party loses them for good. */
@@ -33,11 +31,10 @@ export function findHealing(party: PartyCondition, adventure: Adventure): Item[]
 
 function weighShape({ members, health }: PartyCondition, healing: number, enoughHealth: number): Weighed<RiskKind>[] {
   const critical = members.filter(({ state }) => state === 'critical').map(({ cat }) => cat);
-  const emptyPlaces = Math.max(0, PARTY_SIZE - members.length);
   return [
     { kind: 'health', cats: [], weight: HEALTH * (health - enoughHealth) },
     { kind: 'critical', cats: critical, weight: CRITICAL_CAT * critical.length },
-    { kind: 'small', cats: [], weight: EMPTY_PLACE * emptyPlaces },
+    { kind: 'small', cats: [], weight: -costOfSize(members.length) },
     { kind: 'healing', cats: [], weight: Math.min(HEALING.item * healing, HEALING.most * (1 - health)) },
   ];
 }

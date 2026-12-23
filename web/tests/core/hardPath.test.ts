@@ -28,6 +28,11 @@ describe('adviseHardPath', () => {
     expect(advise({ ...worn, finishedWith: {} })?.isYes).toBe(false);
   });
 
+  it('is not for two cats, however healthy', () => {
+    expect(advise({ health: [null, null] })?.isYes).toBe(false);
+    expect(advise({ health: [null, null, null] })?.isYes).toBe(true);
+  });
+
   it('only shows where there can be one ahead', () => {
     expect(advise({ hasHardPaths: false })).toBeNull();
     expect(advise({ isCleared: true })).toBeNull();

@@ -127,9 +127,10 @@ the player has unlocked both ways and has yet to choose. A party that is better 
 
 In every area, the page says whether to carry on or go home (`homeward.ts`), which the game only allows once the boss is beaten.
 Before that, the advice is for how things stand now. Health, badly hurt cats, empty places and healing items say how likely the party
-is to make it. Classes that have yet to finish what is ahead speak for carrying on, as long as the party is in good enough shape.
-Losing means losing everything, so a big haul and cats worth breeding that have no kittens yet speak for going home. This is a rule
-of thumb of our own as well. It only looks at the party, and there is no advice before the player has opened up the next area.
+is to make it. Three cats can do well, but two are sent home: one bad fight is the end, and we found nothing to say that fights get
+easier for a small party. Classes that have yet to finish what is ahead speak for carrying on, as long as the party is in good enough
+shape. Losing means losing everything, so a big haul and cats worth breeding that have no kittens yet speak for going home. This is a
+rule of thumb of our own as well. It only looks at the party, and there is no advice before the player has opened up the next area.
 
 Until the boss is beaten, the page also says whether to take the area's hard path (`hardPath.ts`). That always means one more fight,
 so one more level, and better items. The same risks are weighed (`risk.ts`), but it takes more health than carrying on does. The site

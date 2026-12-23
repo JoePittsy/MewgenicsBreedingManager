@@ -18,7 +18,7 @@ describe('adviseHomeward', () => {
   it('sends a battered party home, and says what it would lose', () => {
     const advice = advise({ health: [2, 3, 18], coins: 60, food: 20, backpack: ['Lard'], keepers: [1] });
     expect(advice).toMatchObject({ isYes: false, isClear: true });
-    expect(marksOf(advice)).toEqual(['+++ critical', '++ health', '++ keeper', '++ haul', '+ small', '- healing']);
+    expect(marksOf(advice)).toEqual(['+++ critical', '++ health', '++ keeper', '++ haul', '++ small', '- healing']);
     expect(advice?.reasons[0]?.cats.map(({ key }) => key)).toEqual([0, 1]);
   });
 
@@ -29,6 +29,15 @@ describe('adviseHomeward', () => {
     expect(middling?.reasons[0]?.cats.map(({ className }) => className)).toEqual(['Fighter', 'Hunter', 'Mage']);
     expect(advise({ health: [12, 12, 12, 12] })?.isClear).toBe(false);
     expect(advise({ health: [6, 6, 6, 6], finishedWith })?.isYes).toBe(false);
+  });
+
+  it('sends two cats home, even in good health with healing and something left to finish', () => {
+    const pair = { coins: 21, food: 61, backpack: ['FoodMedium', 'FoodMedium'], finishedWith: { caves: ['Hunter'] } };
+    const advice = advise({ ...pair, health: [16, 16] });
+    expect(advice).toMatchObject({ isYes: false, isClear: true });
+    expect(marksOf(advice)).toEqual(['+++ small', '+ haul', '- new', '- healing', '--- health']);
+    expect(advise({ ...pair, health: [null, null] })?.isYes).toBe(false);
+    expect(advise({ ...pair, health: [16, 16, 16] })?.isYes).toBe(true);
   });
 
   it('gives away nothing that the player has yet to open up', () => {

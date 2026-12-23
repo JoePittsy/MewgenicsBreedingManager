@@ -6,6 +6,11 @@ export const LEAST_REASON = 0.02;
 const CLEAR_LEAD = 0.12;
 /** The least weight for a second and a third mark. */
 const [MEDIUM, LARGE] = [0.07, 0.16];
+/**
+ * What it costs to be a party of none, one, two or three cats. Three can do well, and the game even suggests it. With
+ * two, one bad fight is the end, and fights are no easier for it.
+ */
+const SHORT_PARTY = [1, 0.7, 0.35, 0.08];
 
 /** How much something matters to a choice, from a little to a lot. */
 export type Size = 1 | 2 | 3;
@@ -22,6 +27,9 @@ export function sizeOf(weight: number): Size {
   if (Math.abs(weight) >= LARGE) return 3;
   return Math.abs(weight) >= MEDIUM ? 2 : 1;
 }
+
+/** What a party loses by having so few cats. Nothing for a full one. */
+export const costOfSize = (cats: number) => SHORT_PARTY[cats] ?? 0;
 
 /** Adds everything up. The first choice is best when this is not below zero. */
 export const leadOf = (weighed: readonly Weighed<unknown>[]) => weighed.reduce((sum, { weight }) => sum + weight, 0);

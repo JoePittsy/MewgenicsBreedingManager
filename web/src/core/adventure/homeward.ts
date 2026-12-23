@@ -3,13 +3,17 @@ import type { Adventure } from '../model/adventure';
 import type { Cat } from '../model/cat';
 import type { AreaInfo } from '../model/gameData';
 import type { PartyCondition } from './condition';
+import { PARTY_SIZE } from './party';
 import { goalsAhead, knownNext } from './progress';
 import { itemsWith, type RiskKind, weighRisk } from './risk';
 import { judge, type Verdict, type Weighed } from './weighing';
 
 /** The share of health that a party needs for that alone to speak for carrying on. */
 const ENOUGH_HEALTH = 0.6;
-/** For each class that has yet to finish what is ahead. Counts in full from two thirds of health, and not at all below one. */
+/**
+ * For each class that has yet to finish what is ahead. Counts in full from two thirds of health, and not at all below one.
+ * The fewer cats there are, the less it counts, down to nothing for a lone cat.
+ */
 const NEW_CLASS = { weight: 0.08, from: 1 / 3, full: 2 / 3 };
 /** Items that have been on an adventure before always break after the last chapter, and half the time before it. */
 const WORN_GEAR = -0.04;
@@ -24,6 +28,8 @@ export interface HomewardAdvice extends Verdict<HomewardKind> {
   goals: readonly AreaInfo[];
 }
 
+const shareOf = (value: number) => Math.min(1, Math.max(0, value));
+
 /** Weighs the classes in the party that have yet to finish something ahead. */
 function weighClasses(
   { members, health }: PartyCondition,
@@ -32,8 +38,9 @@ function weighClasses(
 ): Weighed<HomewardKind> {
   const classes = [...new Map(members.map(({ cat }) => [cat.className, cat])).values()];
   const cats = classes.filter(({ className }) => goals.some(({ id }) => !finishedWith[id]?.includes(className)));
-  const share = (health - NEW_CLASS.from) / (NEW_CLASS.full - NEW_CLASS.from);
-  return { kind: 'new', cats, weight: NEW_CLASS.weight * cats.length * Math.min(1, Math.max(0, share)) };
+  const byHealth = shareOf((health - NEW_CLASS.from) / (NEW_CLASS.full - NEW_CLASS.from));
+  const bySize = shareOf((members.length - 1) / (PARTY_SIZE - 1));
+  return { kind: 'new', cats, weight: NEW_CLASS.weight * cats.length * byHealth * bySize };
 }
 
 /**

@@ -109,6 +109,11 @@ describe('adviseRoute', () => {
       expect(marksOf(advice)?.at(-1)).toBe('- new');
     });
 
+    it('does not send two cats the harder way, however healthy', () => {
+      const pair = examine(['Fighter', 'Mage'].map((className) => ({ cat: { className }, member: { health: null } })));
+      expect(adviseRoute(pair, { caves, boneyard: [] })?.best.id).toBe('caves');
+    });
+
     it('sends any party the easier way if that is the one', () => {
       for (const health of [null, 12, 5]) {
         const advice = adviseRoute(party(health), { caves: ['Mage'], boneyard: caves });
