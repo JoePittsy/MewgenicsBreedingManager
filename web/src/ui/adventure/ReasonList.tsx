@@ -12,6 +12,7 @@ export interface ListedReason {
 
 /** What speaks for some advice and against it, in a few words each. */
 export function ReasonList({ reasons }: { reasons: readonly ListedReason[] }) {
+  if (reasons.length === 0) return null;
   return (
     <ul className={styles.reasons}>
       {reasons.map(({ mark, size, title, detail }) => (

@@ -27,3 +27,31 @@ export function sizeOf(weight: number): Size {
 export const leadOf = (weighed: readonly Weighed<unknown>[]) => weighed.reduce((sum, { weight }) => sum + weight, 0);
 
 export const isClearLead = (lead: number) => Math.abs(lead) >= CLEAR_LEAD;
+
+export interface Reason<Kind> {
+  kind: Kind;
+  /** Whether it speaks for what is advised, or against it. */
+  isFor: boolean;
+  size: Size;
+  cats: readonly Cat[];
+}
+
+/** The answer to whether to do something. */
+export interface Verdict<Kind> {
+  isYes: boolean;
+  /** False when there is little in it. */
+  isClear: boolean;
+  /** What speaks for the answer, then what speaks against it. The most important ones first. */
+  reasons: readonly Reason<Kind>[];
+}
+
+/** Answers whether to do something, from what speaks for it (above zero) and against it (below). */
+export function judge<Kind>(weighed: readonly Weighed<Kind>[]): Verdict<Kind> {
+  const lead = leadOf(weighed);
+  const direction = lead >= 0 ? 1 : -1;
+  const reasons = weighed
+    .filter(({ weight }) => Math.abs(weight) >= LEAST_REASON)
+    .sort((a, b) => direction * (b.weight - a.weight))
+    .map(({ kind, cats, weight }) => ({ kind, cats, isFor: weight * direction > 0, size: sizeOf(weight) }));
+  return { isYes: lead >= 0, isClear: isClearLead(lead), reasons };
+}

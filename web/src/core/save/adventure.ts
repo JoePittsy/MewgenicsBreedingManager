@@ -88,6 +88,7 @@ export function readAdventure(files: Values, properties: Values, party: readonly
     furnitureBoxes: amount('adventure_furniture_boxes'),
     backpack: readBackpack(blockIn(files, 'inventory_backpack')),
     unlocked: AREAS.filter(({ flag }) => flag && amount(flag) > 0).map(({ id }) => id),
+    hasHardPaths: amount('mapflag_HardPathUnlocked') > 0,
     finishedWith: readClassesFinished(blockIn(files, 'npc_progress'), AREAS.filter(isGoal).map(({ id }) => id)),
   };
 }

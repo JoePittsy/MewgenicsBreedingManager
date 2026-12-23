@@ -48,16 +48,20 @@ const detailOf = ({ kind, cats }: RouteReason) => listNames(cats.map((cat) => (k
 interface RouteChoiceProps {
   party: PartyCondition;
   finishedWith: Adventure['finishedWith'];
+  /** For a party that is better off at home. */
+  isFallback: boolean;
 }
 
 /** Which way suits the party, for a player who has yet to choose. */
-export function RouteChoice({ party, finishedWith }: RouteChoiceProps) {
+export function RouteChoice({ party, finishedWith, isFallback }: RouteChoiceProps) {
   const advice = adviseRoute(party, finishedWith);
   if (!advice) return null;
   const { best, isClear, reasons } = advice;
   return (
     <section className={styles.route}>
-      <h2>Go for {goalOf(best)}</h2>
+      <h2>
+        {isFallback ? 'Or go for' : 'Go for'} {goalOf(best)}
+      </h2>
       <p className={styles.via}>
         Via {startOf(best)}
         {!isClear && ', but it’s close'}

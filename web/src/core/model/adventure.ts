@@ -32,6 +32,8 @@ export interface Adventure {
   backpack: readonly string[];
   /** Ids of the areas that the player has opened up, on this adventure or before. */
   unlocked: readonly string[];
+  /** Whether areas have a hard path to choose, which the player opens up early on. */
+  hasHardPaths: boolean;
   /** By area that the game keeps count of: the classes that the player has finished it with. */
   finishedWith: Readonly<Record<string, readonly string[]>>;
 }

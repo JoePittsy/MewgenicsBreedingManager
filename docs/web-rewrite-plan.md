@@ -123,13 +123,17 @@ is undead, tiny, tough or on the ground, and `goodFor` in `abilities.json` and `
 against those. A party that is hurt or short of cats is sent the easier way. The game rewards finishing each way with
 each class, and the save lists which ones have, so a way that is still to be finished counts for a lot. The harder one only does if
 the party is in good shape. Each point shows as one to three pluses or minuses, by how much it weighs. The advice only shows once
-the player has unlocked both ways and has yet to choose.
+the player has unlocked both ways and has yet to choose. A party that is better off at home is told so first.
 
-In every other area, the page says whether to carry on or go home (`homeward.ts`), which the game only allows once the boss is beaten.
+In every area, the page says whether to carry on or go home (`homeward.ts`), which the game only allows once the boss is beaten.
 Before that, the advice is for how things stand now. Health, badly hurt cats, empty places and healing items say how likely the party
 is to make it. Classes that have yet to finish what is ahead speak for carrying on, as long as the party is in good enough shape.
 Losing means losing everything, so a big haul and cats worth breeding that have no kittens yet speak for going home. This is a rule
 of thumb of our own as well. It only looks at the party, and there is no advice before the player has opened up the next area.
+
+Until the boss is beaten, the page also says whether to take the area's hard path (`hardPath.ts`). That always means one more fight,
+so one more level, and better items. The same risks are weighed (`risk.ts`), but it takes more health than carrying on does. The site
+doesn't read the map, so it can't tell when the party is already past that choice.
 
 Set bonuses come from the game's own list, `itemSets.json`. Every set takes three pieces. Item Proxy makes that two, or one once upgraded,
 and the Rune of Perthro counts towards any set. The stats of a complete set are added to the cat's. Armor Specialist, which doubles
@@ -205,7 +209,7 @@ Each phase ends with something usable on the site.
 ### 8. Adventures
 - How the party is doing: health, injuries, items, set bonuses, what it takes into the next fight, supplies and lost cats
 - Whether the Caves or the Boneyard suits the party better
-- After that, whether to carry on or go home
+- Whether to take the hard path, and whether to carry on or go home
 
 ## How we know it is right
 

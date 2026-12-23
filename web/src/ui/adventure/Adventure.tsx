@@ -1,22 +1,17 @@
 import { useMemo } from 'react';
 import { examineParty, type Outlook, type PartyCondition } from '../../core/adventure/condition';
-import { adviseHomeward } from '../../core/adventure/homeward';
-import { isChoosingRoute } from '../../core/adventure/routes';
+import { isCleared } from '../../core/adventure/progress';
 import { areaName } from '../../core/gameData/areas';
 import type { Adventure as AdventureInfo } from '../../core/model/adventure';
 import { capitalised } from '../../core/text';
-import type { Cat } from '../../core/model/cat';
-import { useGrader } from '../../state/grader';
-import { useNotesStore } from '../../state/notesStore';
 import { type OpenSave, useSaveStore } from '../../state/saveStore';
 import { useIsPhone } from '../../state/screen';
 import { percent } from '../shared/format';
 import { SplitPage } from '../shared/SplitPage';
 import styles from './Adventure.module.css';
-import { Homeward } from './Homeward';
+import { Advice } from './Advice';
 import { MemberCard } from './MemberCard';
 import { NobodyOut } from './NobodyOut';
-import { RouteChoice } from './RouteChoice';
 import { Supplies } from './Supplies';
 
 const OUTLOOKS: Record<Outlook, string> = {
@@ -26,28 +21,12 @@ const OUTLOOKS: Record<Outlook, string> = {
 };
 
 /** Where the party is and how it is doing, in as few words as possible. */
-function summarise({ area, party }: AdventureInfo, { members, health }: PartyCondition): string {
-  const hasCleared = party.some(({ areasCleared }) => areasCleared.includes(area));
-  const place = hasCleared ? `${areaName(area)} cleared` : `in ${areaName(area)}`;
+function summarise(adventure: AdventureInfo, { members, health }: PartyCondition): string {
+  const { area } = adventure;
+  const place = isCleared(adventure) ? `${areaName(area)} cleared` : `in ${areaName(area)}`;
   const critical = members.filter(({ state }) => state === 'critical').length;
   const facts = [area && place, `${percent(health)} health`, critical > 0 && `${critical} of ${members.length} badly hurt`];
   return capitalised(facts.filter(Boolean).join(', '));
-}
-
-/** Tells which cats would be a loss to the house: good ones that have yet to have kittens. */
-function useIsKeeper(): (cat: Cat) => boolean {
-  const grader = useGrader();
-  const notes = useNotesStore((state) => state.notes);
-  return (cat) =>
-    cat.children.length === 0 && (grader.isExceptional(cat) || notes[cat.id]?.marks.includes('mustBreed') === true);
-}
-
-/** Which way to go for a party at the crossroads, and whether to go on at all for one that is past it. */
-function Advice({ adventure, party }: { adventure: AdventureInfo; party: PartyCondition }) {
-  const isKeeper = useIsKeeper();
-  if (isChoosingRoute(adventure)) return <RouteChoice party={party} finishedWith={adventure.finishedWith} />;
-  const advice = adviseHomeward(party, adventure, isKeeper);
-  return advice && <Homeward advice={advice} party={party} adventure={adventure} />;
 }
 
 function UnderWay({ adventure, catsByKey }: { adventure: AdventureInfo; catsByKey: OpenSave['catsByKey'] }) {
