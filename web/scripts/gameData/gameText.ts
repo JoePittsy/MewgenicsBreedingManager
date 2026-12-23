@@ -35,7 +35,7 @@ function toPlainText(text: string): string {
   return text
     .replace(/\[img:([^\]]+)\]/g, (_, id: string) => namePicture(id))
     .replace(/\[\/?[a-z]+(?::[^\]]*)?\]/g, '')
-    .replace(/\{v\d\}/g, 'X') // A number that only a battle can fill in.
+    .replace(/\{(?:v\d|aux)\}/g, 'X') // A number that only the game can fill in.
     .replace(/&([a-z]+);/g, (whole, name: string) => ENTITIES[name] ?? whole)
     .replace(/\u200b/g, '')
     .replace(/\s+/g, ' ')

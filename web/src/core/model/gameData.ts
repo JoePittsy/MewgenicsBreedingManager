@@ -11,6 +11,9 @@ export interface MutationInfo {
   isDefect: boolean;
 }
 
+/** Something that pays off more on one route through the game than on another. See `core/adventure/routes`. */
+export type Strength = 'holy' | 'area' | 'lingering' | 'ground';
+
 export interface AbilityInfo {
   name: string;
   effect: string;
@@ -18,6 +21,38 @@ export interface AbilityInfo {
   upgraded?: string;
   /** True when it belongs to no class. Kittens are more likely to inherit from a parent with class abilities. */
   isCollarless?: boolean;
+  goodFor?: readonly string[];
+  /** What a passive adds to the cat's stats, and what it adds instead once upgraded. */
+  stats?: StatValues;
+  upgradedStats?: StatValues;
+}
+
+export interface ItemInfo {
+  name: string;
+  effect: string;
+  /** Added to the stats of a cat that wears it. Left out when it adds none. */
+  stats?: StatValues;
+}
+
+export interface InjuryInfo {
+  name: string;
+  effect: string;
+}
+
+/** One way through the first act. The shares are of the kinds of enemy on it, from 0 to 1. */
+export interface RouteInfo {
+  id: string;
+  /** Ids of the areas it goes through, in order. */
+  areas: readonly string[];
+  isHard: boolean;
+  enemies: Record<'undead' | 'tiny' | 'lasting' | 'grounded', number>;
+}
+
+/** A part of the world that an adventure goes through. */
+export interface AreaInfo {
+  /** The name used in saves. */
+  id: string;
+  name: string;
 }
 
 export interface ClassInfo {

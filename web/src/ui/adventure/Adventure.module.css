@@ -1,0 +1,24 @@
+.party {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
+.reasons {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0 18px;
+  list-style: disc;
+}
+
+.route {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--n4);
+}
+
+.note {
+  color: var(--t2);
+  font-size: var(--size-sm);
+}

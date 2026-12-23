@@ -13,7 +13,7 @@ const ORDINARY: Cat = {
   baseStats: [5, 5, 5, 5, 5, 5, 5],
   totalStats: [5, 5, 5, 5, 5, 5, 5],
   hasAdventured: false,
-  birthDays: [0],
+  birthDay: 0,
   deathDay: null,
   aggression: 0.5,
   libido: 0.5,

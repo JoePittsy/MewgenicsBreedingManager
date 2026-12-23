@@ -1,0 +1,4 @@
+[
+{"id":"caves","areas":["sewers","caves"],"isHard":false,"enemies":{"undead":0,"tiny":0.09,"lasting":0.48,"grounded":0.91}},
+{"id":"boneyard","areas":["junkyard","boneyard"],"isHard":true,"enemies":{"undead":0.37,"tiny":0.3,"lasting":0.3,"grounded":0.7}}
+]

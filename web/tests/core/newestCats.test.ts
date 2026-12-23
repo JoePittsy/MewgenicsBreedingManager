@@ -4,7 +4,7 @@ import { makeCat } from './makeCat';
 
 const TODAY = 50;
 const born = (key: number, age: number, stat: number, generation = 1) =>
-  makeCat({ key, birthDays: [TODAY - age], generation, baseStats: Array<number>(7).fill(stat) });
+  makeCat({ key, birthDay: TODAY - age, generation, baseStats: Array<number>(7).fill(stat) });
 
 describe('findNewestCats', () => {
   it('lists the kittens born last night, best stats first', () => {

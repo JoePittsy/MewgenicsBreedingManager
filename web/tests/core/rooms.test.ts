@@ -31,7 +31,7 @@ function makeCats(count: number, change: (i: number) => Partial<Cat> = () => ({}
 }
 
 function makeSave(cats: Cat[]): Save {
-  return { campaignId: '', day: 9, cats, unreadable: [], furniture: [], unlockedRooms: ['Attic', 'Floor2_Large'] };
+  return { campaignId: '', day: 9, cats, unreadable: [], furniture: [], unlockedRooms: ['Attic', 'Floor2_Large'], adventure: null };
 }
 
 function wish(setup: Partial<RoomSetup> = {}, blocked: number[] = []): PlanWishes {

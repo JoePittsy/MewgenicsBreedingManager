@@ -11,8 +11,16 @@ import { DESKTOP_COLUMNS, POINTS, ratingFor, RULES, SIMPLE_TRAIT_POINTS, WEIGHTS
 
 describe.each(SAMPLE_NAMES)('%s', (name) => {
   const save = new SaveReader().read(readSample(name));
-  const house = save.cats.filter((cat) => cat.status === 'house');
-  const expected = readExpected(name).scores;
+  const { scores: expected, cats } = readExpected(name);
+  // The desktop app gets the age of some cats wrong, so it is scored with the ages that it used.
+  const ages = new Map(cats.map(({ key, age }) => [key, age as number | null]));
+  const birthDayOf = (key: number) => {
+    const age = ages.get(key) ?? null;
+    return age === null ? null : save.day - age;
+  };
+  const house = save.cats
+    .filter((cat) => cat.status === 'house')
+    .map((cat) => ({ ...cat, birthDay: birthDayOf(cat.key) }));
   const traits = countTraits(house);
 
   it('gives the same Detailed scores as the desktop app', () => {

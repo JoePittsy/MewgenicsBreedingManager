@@ -1,45 +1,38 @@
 import type { ByteReader } from '../binary/byteReader';
 
-/** These fields sit at fixed distances from the end of the block. */
-const NEAREST_BIRTH_DAY = 100;
-const FARTHEST_BIRTH_DAY = 110;
-const DEATH_DAY = 95;
-const CLASS_NAME_END = 115;
-
+/** How far the class name ends from the end of the block. Some cats have a byte more after it than others. */
+const CLASS_NAME_ENDS = [115, 116];
 const LONGEST_CLASS_NAME = 29;
 const SHORTEST_CLASS_NAME = 3;
 const NO_CLASS = 'Colorless';
-const LAST_PLAUSIBLE_DAY = 1_000_000;
+const INBREEDING_BYTES = 8;
 
-/**
- * The birth day shifts by a few bytes between cats, so every plausible reading is returned,
- * latest first. `ageOf` picks the right one once today's date is known.
- */
-export function readBirthDays(reader: ByteReader): number[] {
-  const days: number[] = [];
-  for (let distance = NEAREST_BIRTH_DAY; distance <= FARTHEST_BIRTH_DAY; distance++) {
-    const day = reader.view.getUint32(reader.length - distance, true);
-    if (day <= LAST_PLAUSIBLE_DAY) days.push(day);
-  }
-  return days.sort((a, b) => b - a);
+export interface Lifecycle {
+  className: string;
+  level: number;
+  birthDay: number | null;
+  deathDay: number | null;
 }
 
-export function readDeathDay(reader: ByteReader): number | null {
-  const position = reader.length - DEATH_DAY;
-  const isAlive = reader.view.getUint32(position + 4, true) !== 0;
-  const day = reader.view.getUint32(position, true);
-  return isAlive || day > LAST_PLAUSIBLE_DAY ? null : day;
+/** Only the end of the class name has a known position, so each possible length is tried. */
+function readClassName(reader: ByteReader): string | null {
+  for (const distance of CLASS_NAME_ENDS) {
+    const end = reader.length - distance;
+    for (let length = SHORTEST_CLASS_NAME; length <= LONGEST_CLASS_NAME && end - length >= 8; length++) {
+      reader.position = end - length - 8;
+      if (reader.size() === length) return reader.text(length);
+    }
+  }
+  return null;
 }
 
-/** Only the end of the class name has a fixed position, so each possible length is tried. */
-export function readClassName(reader: ByteReader): string {
-  const end = reader.length - CLASS_NAME_END;
-  for (let length = SHORTEST_CLASS_NAME; length <= LONGEST_CLASS_NAME; length++) {
-    reader.position = end - length - 8;
-    if (reader.position < 0) return '';
-    if (reader.size() !== length) continue;
-    const name = reader.text(length);
-    return name === NO_CLASS ? '' : name;
-  }
-  return '';
+export function readLifecycle(reader: ByteReader): Lifecycle {
+  const className = readClassName(reader);
+  if (className === null) return { className: '', level: 0, birthDay: null, deathDay: null };
+  const level = reader.u32();
+  reader.skip(INBREEDING_BYTES);
+  const birthDay = reader.i32();
+  reader.skip(4); // Days are stored in 8 bytes.
+  const deathDay = reader.i32();
+  return { className: className === NO_CLASS ? '' : className, level, birthDay, deathDay: deathDay < 0 ? null : deathDay };
 }

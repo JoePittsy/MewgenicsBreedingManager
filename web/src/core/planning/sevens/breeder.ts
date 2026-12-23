@@ -75,7 +75,7 @@ export function toKitten(step: Step, id: number, nights: number): Breeder {
     loverKey: null,
     haterKey: null,
     parents: [a.key, b.key],
-    birthDays: [],
+    birthDay: null,
     passives: [],
     disorders: [],
   };

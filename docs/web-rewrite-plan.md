@@ -53,6 +53,10 @@ web/
   itself leaves unnamed show their body part and number, such as "Leg 401".
 - **Rules.** Recommended actions and their reasons, pair scores, risk, shared ancestors, room stats and scores all match the
   Python code on the same saves, apart from the differences listed below.
+- **Class, age and death day.** Match an exact reading of all 12,666 cats in the sample saves and one more. The desktop app
+  misses the class of 292 cats in the sample saves.
+- **Adventures.** Read from one real save made during an adventure, and from made-up ones. The highest health a cat can have is
+  4 for each point of CON, which fits the sample cats. That items with CON raise it too is likely, but not confirmed.
 - **Kitten odds.** Checked against the numbers on the wiki's [Breeding](https://mewgenics.wiki.gg/wiki/Breeding) page, which
   come from the game's code. The desktop app only has rough versions of these.
 - **Live updates.** Work in Chrome and Firefox on Linux from a dropped folder, including when the file is replaced.
@@ -103,6 +107,16 @@ After a game update:
    shows what the game changed.
 3. Run `python web/tests/golden/generate.py path/to/mewgenics-game-text.zip` from the repository root, then
    `npm run check` in `web/`.
+
+## Adventures
+
+The save holds the whole map of an adventure, including what the player has not seen. The site only reads the name of the area the
+party is in, and the page shows nothing about what lies ahead.
+
+The advice on the Caves or the Boneyard is a rule of thumb of our own. `routes.json` holds which share of the enemies on each way
+is undead, tiny, tough or on the ground, and `goodFor` in `abilities.json` and `passives.json` says which abilities do more
+against those. A party that is hurt or short of cats is sent the easier way. It only shows once the player has unlocked both ways
+and has yet to choose.
 
 ## Cat pictures
 
@@ -171,6 +185,10 @@ Each phase ends with something usable on the site.
   added to the site's address as `#save=<link>`, which an iPhone Shortcut can do
 - Opening from the home screen without the browser around it
 
+### 8. Adventures
+- How the party is doing: health, injuries, items, what it takes into the next fight, supplies and lost cats
+- Whether the Caves or the Boneyard suits the party better
+
 ## How we know it is right
 
 - A script runs the Python code over the sample saves and stores the results. The TypeScript must match them for
@@ -185,6 +203,8 @@ Each phase ends with something usable on the site.
 
 ## Where the web version differs on purpose
 
+- **Class, age and death day** are read for every cat. The desktop app expects them at a fixed place, which is one byte off in some
+  cats, and takes the first strays to be younger than they are.
 - **Attraction** follows the game's exact rules, including how strongly a cat loves its partner. The game always decides
   as if the father chose the mother. The desktop app takes the better of both directions, so it lists some pairs that the
   game turns down.

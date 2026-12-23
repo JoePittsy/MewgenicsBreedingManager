@@ -39,8 +39,8 @@ export interface CatRecord {
   /** Stats with levelling, injuries and mutations included. */
   totalStats: StatValues;
   hasAdventured: boolean;
-  /** Days the cat may have been born, latest first. See `ageOf`. */
-  birthDays: readonly number[];
+  /** The day it was born, which is before day 0 for the first strays. */
+  birthDay: number | null;
   deathDay: number | null;
   /** 0 to 1, or null when the save holds no usable value. */
   aggression: number | null;

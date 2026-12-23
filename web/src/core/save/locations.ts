@@ -15,17 +15,3 @@ export function readHouse(block: Uint8Array | undefined): Map<number, string> {
   }
   return rooms;
 }
-
-/** Reads the keys of the cats currently out on an adventure. */
-export function readAdventurers(block: Uint8Array | undefined): Set<number> {
-  const keys = new Set<number>();
-  if (!block || block.length < 8) return keys;
-  const reader = new ByteReader(block);
-  reader.skip(4);
-  for (let remaining = reader.u32(); remaining > 0 && reader.position + 8 <= reader.length; remaining--) {
-    reader.skip(4); // The key is the upper half of each entry.
-    const key = reader.u32();
-    if (key !== 0) keys.add(key);
-  }
-  return keys;
-}

@@ -1,0 +1,22 @@
+[
+{"id":"debug","name":"debug"},
+{"id":"tutorial","name":"The Path"},
+{"id":"alley","name":"The Alley"},
+{"id":"sewers","name":"The Sewers"},
+{"id":"junkyard","name":"The Junkyard"},
+{"id":"caves","name":"The Caves"},
+{"id":"boneyard","name":"The Boneyard"},
+{"id":"meatworld","name":"The Throbbing Domain"},
+{"id":"desert","name":"The Desert"},
+{"id":"crater","name":"The Crater"},
+{"id":"bunker","name":"The Bunker"},
+{"id":"moon","name":"The Moon"},
+{"id":"core","name":"The Core"},
+{"id":"dimensionx","name":"The Rift"},
+{"id":"lab","name":"The Lab"},
+{"id":"iceage","name":"The Ice Age"},
+{"id":"future","name":"Das Füture"},
+{"id":"jurassic","name":"The Jurassic"},
+{"id":"theend","name":"The End"},
+{"id":"endoftime","name":"The Infinite"}
+]

@@ -7,10 +7,9 @@ export function isAgeless({ disorders }: CatRecord): boolean {
   return disorders.some((disorder) => disorder.toLowerCase() === 'eternalyouth');
 }
 
-/** Age in days. Padding in the save can look like day 0, so the latest day not in the future is used. */
+/** Age in days. Cats that left long ago have none, as nobody knows how they are getting on. */
 export function ageOf(cat: CatRecord, today: number): number | null {
-  const birthDay = cat.birthDays.find((day) => day <= today);
-  if (birthDay === undefined) return null;
-  const age = today - birthDay;
+  if (cat.birthDay === null) return null;
+  const age = today - cat.birthDay;
   return age <= OLDEST_AGE || isAgeless(cat) ? age : null;
 }

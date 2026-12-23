@@ -1,5 +1,9 @@
+import { areaName } from '../../core/gameData/areas';
+import type { Adventure } from '../../core/model/adventure';
 import { useRecommendations } from '../../state/recommendations';
-import { showRecommendations } from '../../state/viewStore';
+import { useSaveStore } from '../../state/saveStore';
+import { showArea, showRecommendations } from '../../state/viewStore';
+import { useCatsByKey } from '../shared/CatLinks';
 import { listNames } from '../shared/format';
 import { Task } from './Task';
 
@@ -19,9 +23,25 @@ export function DonateTask() {
   );
 }
 
+/** Shown first while a party is out, as that is what the player is busy with. */
+export function PartyTask({ adventure: { party, area } }: { adventure: Adventure }) {
+  const cats = useCatsByKey(party.map(({ key }) => key));
+  const hasCleared = party.some(({ areasCleared }) => areasCleared.includes(area));
+  return (
+    <Task
+      title="Your party is out on an adventure"
+      cats={cats}
+      action={{ name: 'See party', isMain: true, onClick: () => showArea('adventure') }}
+    >
+      {area && (hasCleared ? `They made it through ${areaName(area)}.` : `They are in ${areaName(area)}.`)}
+    </Task>
+  );
+}
+
 export function AdventureTask() {
+  const isPartyOut = useSaveStore((state) => Boolean(state.open?.save.adventure));
   const cats = useRecommendations().adventure.map(({ cat }) => cat);
-  if (cats.length === 0) return null;
+  if (isPartyOut || cats.length === 0) return null;
   return (
     <Task
       title={`Send ${countCats(cats.length)} on an adventure`}

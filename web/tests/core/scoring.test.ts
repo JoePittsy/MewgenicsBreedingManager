@@ -12,7 +12,7 @@ import { makeCat, makeMutation } from './makeCat';
 const STATS = [5, 5, 5, 5, 5, 5, 5];
 
 function makeSave(cats: Cat[]): Save {
-  return { campaignId: 'test', day: 100, cats, unreadable: [], furniture: [], unlockedRooms: [] };
+  return { campaignId: 'test', day: 100, cats, unreadable: [], furniture: [], unlockedRooms: [], adventure: null };
 }
 
 function withDetailed(change: Partial<DetailedSetup>) {

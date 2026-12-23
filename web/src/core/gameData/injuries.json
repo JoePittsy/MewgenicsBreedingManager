@@ -1,0 +1,14 @@
+[
+{"name":"Broken Paw","effect":"-1 STR"},
+{"name":"Torn Tendon","effect":"-1 DEX"},
+{"name":"Broken Rib","effect":"-1 CON"},
+{"name":"Concussion","effect":"-1 INT"},
+{"name":"Disfigured","effect":"-1 CHA"},
+{"name":"Broken Leg","effect":"-1 SPD"},
+{"name":"Jinxed","effect":"-1 LCK"},
+{"name":"Immolated","effect":"-1 CHA, -1 LCK"},
+{"name":"Exsanguinated","effect":"-1 STR, -1 DEX"},
+{"name":"Poisoned","effect":"-1 CON, -1 INT"},
+{"name":"Cursed","effect":"-2 LCK"},
+{"name":"Radiated","effect":"-1 CON"}
+]

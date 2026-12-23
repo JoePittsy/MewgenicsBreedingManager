@@ -6,11 +6,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
 import { readAbilities } from './gameData/abilities';
+import { readAreas, readInjuries } from './gameData/adventure';
 import { readClasses } from './gameData/classes';
 import { readFurniture } from './gameData/furniture';
 import { readGameText } from './gameData/gameText';
 import { parseGon } from './gameData/gon';
+import { readItems } from './gameData/items';
 import { readMutations } from './gameData/mutations';
+import { readRoutes } from './gameData/routes';
 
 const OUTPUT = new URL('../src/core/gameData/', import.meta.url);
 /** Body parts whose mutations show on a cat, by file name. */
@@ -51,6 +54,11 @@ const isForCats = (path: string) => SHARED_ABILITIES.concat(classFiles).some((na
 write('classes.json', classes);
 write('abilities.json', readAbilities(readFolder('data/abilities/', isForCats), findText));
 write('passives.json', readAbilities(readFolder('data/passives/'), findText));
+write('items.json', readItems(readFolder('data/items/'), findText));
+write('injuries.json', readInjuries(parseGon(read('data/injuries.gon')), findText));
+write('areas.json', readAreas(parseGon(read('data/chapter_id_enum.gon')), findText));
+const readMap = (area: string) => parseGon(read(`data/maps/${area}.gon`));
+write('routes.json', readRoutes(readMap, readFolder('data/characters/')));
 write('furniture.json', readFurniture(parseGon(read('data/furniture_effects.gon')), findText));
 for (const part of BODY_PARTS) {
   write(`mutations/${part}.json`, readMutations(parseGon(read(`data/mutations/${part}.gon`)), findText));

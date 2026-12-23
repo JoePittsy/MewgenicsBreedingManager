@@ -18,6 +18,12 @@ export class ByteReader {
     return this.bytes.length;
   }
 
+  u8(): number {
+    const value = this.view.getUint8(this.position);
+    this.position += 1;
+    return value;
+  }
+
   u16(): number {
     const value = this.view.getUint16(this.position, true);
     this.position += 2;
