@@ -131,9 +131,9 @@ describe('adviseRoute', () => {
 });
 
 describe('belongings', () => {
-  it('names items, and counts those there are several of', () => {
+  it('names items', () => {
     const items = describeItems(['Lard', 'FeatheredCap', 'Lard', 'MadeUpThing']);
-    expect(items.map(({ name }) => name)).toEqual(['Big Bucket of Lard ×2', 'Feathered Cap', 'Made Up Thing']);
+    expect(items.map(({ name }) => name)).toEqual(['Big Bucket of Lard', 'Feathered Cap', 'Big Bucket of Lard', 'Made Up Thing']);
     expect(items[1]?.effect).toBe('+4 SPD');
   });
 

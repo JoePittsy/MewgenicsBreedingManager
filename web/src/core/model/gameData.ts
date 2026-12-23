@@ -32,6 +32,17 @@ export interface ItemInfo {
   effect: string;
   /** Added to the stats of a cat that wears it. Left out when it adds none. */
   stats?: StatValues;
+  /** Ids of the sets it belongs to. `*` counts towards any set. */
+  sets?: readonly string[];
+}
+
+/** Items that give a cat something extra when it wears enough of them. */
+export interface ItemSet {
+  name: string;
+  effect: string;
+  /** How many it takes. */
+  pieces: number;
+  stats?: StatValues;
 }
 
 /** The game shows each of these as a shape behind the item, and nothing behind any other. A curse hides the rarity. */

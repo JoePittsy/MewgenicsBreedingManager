@@ -44,6 +44,7 @@ Screens narrower than 700px have a layout of their own. Style sheets use `@media
 | `--ink`, `--line` | The black outline around cards, buttons, boxes and pictures |
 | `--picture-ground` | Behind cats, so that black outlines and pale coats both show |
 | `--paper`, `--uncommon` to `--cursed` | Behind items, and the shapes for how rare they are |
+| `--metal` | The frame around pieces of a complete set |
 | `--t0` to `--t3` | Text, from headings to the least important |
 | `--accent` | The current page, the main button and what is selected |
 | `--good`, `--warn`, `--bad` | State |
@@ -78,12 +79,16 @@ Both fonts come with the site, so it needs no other servers and works offline.
 - Short, plain and about cats: "Keep, four 7s", "Taken", "They can have kittens".
 - Stats are shown with the game's icons. Their names appear on hover, to screen readers and in exports.
 - No emoji, and no symbols as icons.
-- More about an item shows beside the mouse, or below it after a tap (`WithTip`). A dotted line under its name says that there is more.
+- More about an item shows beside the mouse, or below it after a tap (`WithTip`).
 - How rare an item is shows as the shape behind it (`RarityShape`), as in the game: grey circle for uncommon, yellow triangle for rare,
   red diamond for very rare, green square for quests, blue square for side quests and purple splat for cursed. Screen readers get
   the word.
-- What a cat wears is a row of pictures (`ItemIcons`), and what each does is only in there. An item without a picture, or without a
-  connection, shows its name instead.
+- What a cat wears and what is in the backpack are rows of pictures (`ItemIcons`), and what each does is only in there. An item
+  without a picture, or without a connection, shows its name instead.
+- The parts of an item's text never look alike (`ItemFacts`): what it adds is big and green, or red for a loss, what it does is plain
+  text, and words for the item itself, such as Fragile, are small tags.
+- Pieces of a set that gives its bonus have a metal frame, as in the game (`SetFrame`). A set that is not there yet is listed without
+  colour, with how many pieces it still needs.
 - Reasons for and against a choice are a list, not sentences. Each has big marks in front (`Marks`): green `+` for, red `-`
   against, yellow `~` both ways. One to three of them say how much it matters. The text is a few words and the cats' names.
 - When there is nothing to show, say why and what to do next.

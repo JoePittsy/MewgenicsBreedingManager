@@ -24,6 +24,8 @@
   --quest: #7db988;
   --side-quest: #8f8bc8;
   --cursed: #a26fb8;
+  /* The frame around pieces of a complete set. */
+  --metal: #a9aaa8;
 
   /* Text, from primary to muted. */
   --t0: #f5f1f7;

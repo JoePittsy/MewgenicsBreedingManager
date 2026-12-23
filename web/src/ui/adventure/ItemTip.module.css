@@ -1,12 +1,12 @@
 .tip {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 
 .facts {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -18,8 +18,17 @@
   line-height: 1.1;
 }
 
-.text {
-  white-space: pre-line;
+.set {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 2px solid var(--n5);
+}
+
+/* Beside what the item does itself, this comes second. */
+.set b {
+  font-size: var(--size-md);
 }
 
 .quiet {

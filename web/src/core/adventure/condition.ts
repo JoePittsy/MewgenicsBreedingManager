@@ -5,6 +5,7 @@ import type { PartyMember } from '../model/adventure';
 import type { Cat } from '../model/cat';
 import type { AbilityInfo } from '../model/gameData';
 import type { StatValues } from '../model/stats';
+import { findSets, type SetProgress } from './setBonuses';
 
 const PASSIVES: Record<string, AbilityInfo> = passives;
 const CON = 2;
@@ -19,8 +20,9 @@ export type Outlook = 'good' | 'mixed' | 'bad';
 export interface MemberCondition {
   cat: Cat;
   member: PartyMember;
-  /** Stats in a fight: with class, passives and items added. */
+  /** Stats in a fight: with class, passives, items and sets added. */
   stats: StatValues;
+  sets: readonly SetProgress[];
   health: number;
   maxHealth: number;
   state: Health;
@@ -41,8 +43,9 @@ function passiveBonuses({ passives: ids, passiveTiers, disorders }: Cat): StatVa
   return [...upgradable, ...disorders.map((id) => PASSIVES[id]?.stats)].filter((stats) => stats !== undefined);
 }
 
-function statsInFight(cat: Cat, { items }: PartyMember): StatValues {
-  const fromItems = items.map((id) => describeItem(id).stats).filter((stats) => stats !== undefined);
+function statsInFight(cat: Cat, items: readonly string[], sets: readonly SetProgress[]): StatValues {
+  const worn = [...items.map(describeItem), ...sets.filter(({ isActive }) => isActive)];
+  const fromItems = worn.map(({ stats }) => stats).filter((stats) => stats !== undefined);
   const bonuses = [classBonuses(cat.className) ?? [], ...passiveBonuses(cat), ...fromItems];
   return cat.totalStats.map((value, stat) => bonuses.reduce((sum, bonus) => sum + (bonus[stat] ?? 0), value));
 }
@@ -53,12 +56,13 @@ function stateOf(share: number): Health {
 }
 
 function examine(cat: Cat, member: PartyMember): MemberCondition {
-  const stats = statsInFight(cat, member);
+  const sets = findSets(cat, member.items);
+  const stats = statsInFight(cat, member.items, sets);
   const usual = Math.max(1, HEALTH_PER_CON * (stats[CON] ?? 0));
   // Losing CON on the way lowers what a cat can have, but not what it has.
   const maxHealth = Math.max(usual, member.health ?? 0);
   const health = member.health ?? maxHealth;
-  return { cat, member, stats, health, maxHealth, state: stateOf(health / maxHealth) };
+  return { cat, member, stats, sets, health, maxHealth, state: stateOf(health / maxHealth) };
 }
 
 function outlookOf(members: readonly MemberCondition[], health: number, lost: number): Outlook {

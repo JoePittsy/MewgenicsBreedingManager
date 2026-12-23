@@ -2,16 +2,17 @@ import type { Trait } from '../cats/traits';
 import { displayName } from '../cats/displayName';
 import injuries from '../gameData/injuries.json';
 import { describeItem } from '../gameData/items';
+import type { ItemInfo } from '../model/gameData';
 
 const UNKNOWN_INJURY = { name: 'Injury', effect: '' };
 
-export interface Item extends Trait {
+export interface Item extends ItemInfo {
   /** The game's name for it. */
   id: string;
 }
 
 /** Lists what there is several of only once, with how many there are. */
-function countEqual<T extends Trait>(traits: readonly T[]): T[] {
+function countEqual(traits: readonly Trait[]): Trait[] {
   const counts = new Map<string, number>();
   for (const { name } of traits) counts.set(name, (counts.get(name) ?? 0) + 1);
   const firsts = traits.filter(({ name }, i) => traits.findIndex((trait) => trait.name === name) === i);
@@ -21,11 +22,9 @@ function countEqual<T extends Trait>(traits: readonly T[]): T[] {
   });
 }
 
-export function describeEach(ids: readonly string[]): Item[] {
+export function describeItems(ids: readonly string[]): Item[] {
   return ids.map((id) => ({ id, ...describeItem(id) }));
 }
-
-export const describeItems = (ids: readonly string[]) => countEqual(describeEach(ids));
 
 /** Injuries are saved by their position in the game's list. */
 export function describeInjuries(positions: readonly number[]): Trait[] {

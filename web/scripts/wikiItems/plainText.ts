@@ -26,5 +26,8 @@ export function plainText(wikitext: string): string {
     .replace(/&nbsp;|[^\S\n]+/g, ' ')
     .replaceAll('&amp;', '&')
     .replace(/ ?\n\s*/g, '\n')
+    // Slips on the wiki: "+6Shield", "+2 CHA,-1 SPD" and "+2 CON -1 CHA".
+    .replace(/([+-]\d+)(?=[A-Z][a-z])/g, '$1 ')
+    .replace(/,(?=[+-]\d)|(?<=\b[A-Z]{3})(?= [+-]\d)/g, (comma) => (comma ? ', ' : ','))
     .trim();
 }

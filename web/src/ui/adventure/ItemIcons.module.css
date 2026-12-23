@@ -5,7 +5,7 @@
   margin-top: 6px;
 }
 
-/* A cat can wear five items, which fit on one line of any card. */
+/* Five to a line at least, which is as many as a cat can wear. */
 .icons li:has(img) {
   --item-size: 100%;
 
@@ -17,7 +17,7 @@
   width: 100%;
 }
 
-.icons li:hover span {
+.icons li:hover button > span {
   border-color: var(--accent);
 }
 

@@ -1,8 +1,0 @@
-.items b {
-  text-decoration: underline dotted var(--t3);
-  text-underline-offset: 4px;
-}
-
-.items li:hover b {
-  color: var(--accent);
-}

@@ -125,6 +125,10 @@ each class, and the save lists which ones have, so a way that is still to be fin
 the party is in good shape. Each point shows as one to three pluses or minuses, by how much it weighs. The advice only shows once
 the player has unlocked both ways and has yet to choose. After that, the page says that the path is already picked.
 
+Set bonuses come from the game's own list, `itemSets.json`. Every set takes three pieces. Item Proxy makes that two, or one once upgraded,
+and the Rune of Perthro counts towards any set. The stats of a complete set are added to the cat's. Armor Specialist, which doubles
+what items and sets do, is not counted.
+
 ## Cat pictures
 
 The save lists 14 body parts for each cat. Every part has its own shape, fur pattern and scars, and the cat has one row of colours
@@ -193,7 +197,7 @@ Each phase ends with something usable on the site.
 - Opening from the home screen without the browser around it
 
 ### 8. Adventures
-- How the party is doing: health, injuries, items, what it takes into the next fight, supplies and lost cats
+- How the party is doing: health, injuries, items, set bonuses, what it takes into the next fight, supplies and lost cats
 - Whether the Caves or the Boneyard suits the party better
 
 ## How we know it is right
