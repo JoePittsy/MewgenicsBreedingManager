@@ -5,8 +5,6 @@ import { STATS, type StatValues } from '../model/stats';
 export interface CatStats {
   base: StatValues;
   total: StatValues;
-  /** True when levelling, or a fight, has raised any stat. */
-  hasGains: boolean;
 }
 
 function readSeven(reader: ByteReader): number[] {
@@ -23,5 +21,5 @@ export function readStats(reader: ByteReader, mutations: readonly Mutation[]): C
     for (const { stats } of mutations) sum += stats?.[i] ?? 0;
     return sum;
   });
-  return { base, total, hasGains: gains.some((gain) => gain > 0) };
+  return { base, total };
 }

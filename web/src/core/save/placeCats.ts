@@ -1,3 +1,4 @@
+import { isKittenOn } from '../cats/age';
 import { buildFamilyTree, findChildren } from '../family/familyTree';
 import { Kinship } from '../genetics/kinship';
 import type { Cat, CatRecord, CatStatus } from '../model/cat';
@@ -7,7 +8,8 @@ interface Surroundings {
   /** Room of each cat in the house. */
   house: ReadonlyMap<number, string>;
   adventurers: ReadonlySet<number>;
-  pedigree: Pedigree;
+  parents: Pedigree;
+  day: number;
 }
 
 /** Dead cats can linger in the house list, so a death day takes priority over it. */
@@ -18,9 +20,9 @@ function findStatus({ key, deathDay }: CatRecord, { house, adventurers }: Surrou
 
 /** Combines each cat's own data with where it lives and who it is related to. */
 export function placeCats(records: readonly CatRecord[], surroundings: Surroundings): Cat[] {
-  const { house, pedigree } = surroundings;
+  const { house, parents, day } = surroundings;
   const keys = records.map((record) => record.key);
-  const tree = buildFamilyTree(keys, pedigree.parents);
+  const tree = buildFamilyTree(keys, parents);
   const children = findChildren(tree);
   const kinship = new Kinship(tree);
   const keyAt = (position: number | undefined) => keys[position ?? -1] ?? null;
@@ -35,7 +37,7 @@ export function placeCats(records: readonly CatRecord[], surroundings: Surroundi
       children: (children[position] ?? []).map((child) => keys[child] as number),
       generation: tree.generation[position] as number,
       inbreeding: kinship.inbreedingOf(position),
-      isAccessible: status !== 'gone' && pedigree.accessible.has(record.key),
+      isKitten: isKittenOn(record, day),
     };
   });
 }

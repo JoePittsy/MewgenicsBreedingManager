@@ -16,7 +16,6 @@ const PARENT_ID_BYTES = 16;
 const BYTES_BEFORE_APPEARANCE = 68;
 const APPEARANCE_BYTES = 72 * 4;
 const BYTES_AFTER_APPEARANCE = 12;
-const ABILITIES_WHEN_ADVENTURED = 4;
 const ITEM_SLOTS = 5;
 
 /** Reused for every cat, so decoding thousands of them does not allocate thousands of buffers. */
@@ -30,6 +29,10 @@ function decompress(block: Uint8Array): ByteReader {
   return new ByteReader(scratch.subarray(0, size));
 }
 
+/** Where a cat's marks are, counted from the end of its name tag, and which of them says that it is retired. */
+const MARKS = 8;
+const RETIRED = 2;
+
 /** Reads everything up to and including the stats. What comes after that has no fixed position. */
 function readStart(reader: ByteReader, key: number) {
   reader.skip(4); // Breed.
@@ -37,6 +40,7 @@ function readStart(reader: ByteReader, key: number) {
   const name = reader.utf16String();
   reader.string(); // Name tag.
 
+  const isRetired = (reader.view.getUint8(reader.position + MARKS) & RETIRED) !== 0;
   const personality = readPersonality(reader, reader.position, key);
   reader.skip(PARENT_ID_BYTES);
   reader.string(); // Collar.
@@ -47,7 +51,7 @@ function readStart(reader: ByteReader, key: number) {
   reader.string(); // Voice, which repeats the gender.
   reader.skip(8);
 
-  return { id, name, personality, look, mutations, stats: readStats(reader, mutations) };
+  return { id, name, isRetired, personality, look, mutations, stats: readStats(reader, mutations) };
 }
 
 /**
@@ -56,7 +60,7 @@ function readStart(reader: ByteReader, key: number) {
  */
 export function decodeCat(key: number, block: Uint8Array): CatRecord {
   const reader = decompress(block);
-  const { id, name, personality, look, mutations, stats } = readStart(reader, key);
+  const { id, name, isRetired, personality, look, mutations, stats } = readStart(reader, key);
   const abilities = readAbilities(reader);
   const { className, birthDay, deathDay } = readLifecycle(reader);
   return {
@@ -67,7 +71,7 @@ export function decodeCat(key: number, block: Uint8Array): CatRecord {
     look,
     baseStats: stats.base,
     totalStats: stats.total,
-    hasAdventured: stats.hasGains && abilities.abilities.length >= ABILITIES_WHEN_ADVENTURED,
+    isRetired,
     ...abilities,
     mutations: mutations.filter((mutation) => !mutation.isDefect),
     defects: mutations.filter((mutation) => mutation.isDefect),

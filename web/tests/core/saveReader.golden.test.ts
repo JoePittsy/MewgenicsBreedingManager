@@ -10,14 +10,13 @@ function describeMutations(mutations: readonly Mutation[]): string[] {
 
 /** Rewrites a cat in the shape the desktop results are stored in. */
 function toExpectedShape(cat: Cat, keys: ReadonlySet<number>, today: number): ExpectedSave['cats'][number] {
-  const { loverKey, haterKey, mutations, defects, birthDay, isAccessible, ...shared } = cat;
+  const { loverKey, haterKey, mutations, defects, birthDay, ...shared } = cat;
   // The desktop app does not use these, or not in the same way.
-  const { sameSexAttraction, loverAffinity, fertility, look, ...rest } = shared;
+  const { sameSexAttraction, loverAffinity, fertility, look, isRetired, isKitten, ...rest } = shared;
   const known = (key: number | null) => (key !== null && keys.has(key) ? [key] : []);
   return {
     ...rest,
     age: ageOf(cat, today),
-    canAdventure: isAccessible && !cat.hasAdventured,
     mutations: describeMutations(mutations),
     defects: describeMutations(defects),
     lovers: known(loverKey),
@@ -34,8 +33,10 @@ function withoutInbreeding(cat: ExpectedCat) {
 /** Some cats' data is a byte longer than the desktop app expects, so it misses their class and when they lived. */
 function correct(expected: ExpectedCat, { className, birthDay, age, deathDay }: ExpectedCat & { birthDay: number }) {
   const isMisread = expected.className === '' && className !== '';
+  // It guesses who is retired from their stats and abilities, and sends kittens on adventures.
+  const { hasAdventured, canAdventure, ...known } = expected;
   return {
-    ...expected,
+    ...known,
     className: isMisread ? className : expected.className,
     deathDay: expected.deathDay ?? deathDay,
     // It also takes the first strays, who were born before day 0, to be younger than they are.

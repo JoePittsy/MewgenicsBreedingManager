@@ -11,12 +11,20 @@ const MARKS = {
   isBlocked: ({ key }: { key: number }) => key % 7 === 0,
 };
 
-/** The desktop app says the same things with other words for a cat's stats. */
-const inOurWords = (why: string) => why.replace(/base sum/g, 'stat total').replace(/base stat/g, 'stat').replace(/^Base stat/, 'Stat');
+/** The desktop app says the same things with other words. */
+const inOurWords = (why: string) =>
+  why
+    .replace(/base sum/g, 'stat total')
+    .replace(/base stat/g, 'stat')
+    .replace(/^Base stat/, 'Stat')
+    .replace(/^(Has been on an adventure|Not able to go on an adventure yet)/, 'Retired');
 
 describe.each(SAMPLE_NAMES)('%s', (name) => {
-  const { cats } = new SaveReader().read(readSample(name));
   const expected = readExpected(name);
+  // The rules get what the desktop app takes for retired. It knows no kittens.
+  const cats = new SaveReader()
+    .read(readSample(name))
+    .cats.map((cat, i) => ({ ...cat, isRetired: expected.cats[i]?.canAdventure !== true, isKitten: false }));
 
   it('recommends the same actions, for the same reasons, as the desktop app', () => {
     // The desktop app calls classes by the names used in saves.

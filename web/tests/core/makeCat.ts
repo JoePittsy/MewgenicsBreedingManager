@@ -12,7 +12,7 @@ const ORDINARY: Cat = {
   look: [],
   baseStats: [5, 5, 5, 5, 5, 5, 5],
   totalStats: [5, 5, 5, 5, 5, 5, 5],
-  hasAdventured: false,
+  isRetired: false,
   birthDay: 0,
   deathDay: null,
   aggression: 0.5,
@@ -33,7 +33,7 @@ const ORDINARY: Cat = {
   children: [],
   generation: 0,
   inbreeding: 0,
-  isAccessible: true,
+  isKitten: false,
 };
 
 export function makeCat(changes: Partial<Cat> = {}): Cat {

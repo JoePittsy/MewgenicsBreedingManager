@@ -37,13 +37,14 @@ export class SaveReader {
 
     const furniture = readAllFurniture(database);
     const house = readHouse(asBlock(files.get('house_state')));
-    const pedigree = readPedigree(asBlock(files.get('pedigree')));
+    const parents = readPedigree(asBlock(files.get('pedigree')));
+    const day = Number(properties.get('current_day') ?? 0);
     const roomsInUse = new Set([...house.values(), ...furniture.map((item) => item.room)]);
     return {
       // Cats stay in the save forever, so the first one identifies the playthrough.
       campaignId: first.id,
-      day: Number(properties.get('current_day') ?? 0),
-      cats: placeCats(records, { house, adventurers, pedigree }),
+      day,
+      cats: placeCats(records, { house, adventurers, parents, day }),
       unreadable,
       furniture,
       unlockedRooms: findUnlockedRooms(asBlock(files.get('house_unlocks')), roomsInUse),

@@ -38,7 +38,8 @@ export interface CatRecord {
   baseStats: StatValues;
   /** Stats with levelling, injuries and mutations included. */
   totalStats: StatValues;
-  hasAdventured: boolean;
+  /** Whether it has finished an adventure. It can't go on another. */
+  isRetired: boolean;
   /** The day it was born, which is before day 0 for the first strays. */
   birthDay: number | null;
   deathDay: number | null;
@@ -70,6 +71,6 @@ export interface Cat extends CatRecord {
   generation: number;
   /** Coefficient of inbreeding: 0.25 for a child of full siblings. */
   inbreeding: number;
-  /** Whether the game lets this cat be picked for an adventure. */
-  isAccessible: boolean;
+  /** Kittens can't have kittens of their own, fight or go on an adventure. */
+  isKitten: boolean;
 }

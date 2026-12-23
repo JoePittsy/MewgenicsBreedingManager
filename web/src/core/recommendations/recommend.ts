@@ -1,5 +1,6 @@
 import type { ClassFit } from '../adventure/classFit';
 import { suggestParty } from '../adventure/party';
+import { canAdventure, whyNoAdventure } from '../cats/eligibility';
 import type { Grader } from '../cats/grading';
 import type { Cat } from '../model/cat';
 import type { ClassInfo } from '../model/gameData';
@@ -19,13 +20,8 @@ export interface Recommendation {
 
 export type Recommendations = Record<Action, Recommendation[]>;
 
-function canGo(cat: Cat): boolean {
-  return cat.isAccessible && !cat.hasAdventured;
-}
-
 function explainNoAction(cat: Cat, isBlocked: boolean): string {
-  const adventured = cat.hasAdventured ? 'Has been on an adventure' : 'Not able to go on an adventure yet';
-  const note = canGo(cat) ? 'Spare for a later adventure' : adventured;
+  const note = whyNoAdventure(cat) ?? 'Spare for a later adventure';
   return isBlocked ? `${note}; excluded from breeding` : note;
 }
 
@@ -44,7 +40,7 @@ export function recommendActions(
 ): Recommendations {
   const house = cats.filter((cat) => cat.status === 'house');
   const keepers = chooseKeepers(house, marks, grader);
-  const party = suggestParty(house.filter((cat) => !keepers.has(cat) && canGo(cat)), classes);
+  const party = suggestParty(house.filter((cat) => !keepers.has(cat) && canAdventure(cat)), classes);
   const travellers = new Map(party.map(({ cat, fit }) => [cat, fit]));
 
   const result: Recommendations = { keep: [], adventure: [], donate: [], none: [] };

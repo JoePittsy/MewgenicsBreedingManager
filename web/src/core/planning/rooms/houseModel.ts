@@ -1,4 +1,4 @@
-import { ageOf, isAgeless } from '../../cats/age';
+import { isAgeless } from '../../cats/age';
 import { familyOf } from '../../family/family';
 import type { RoomSummary } from '../../house/roomStats';
 import type { Cat } from '../../model/cat';
@@ -7,9 +7,6 @@ import type { Save } from '../../model/save';
 import { findPossiblePairs, type PossiblePair, worthOfKittens } from './kittenWorth';
 import { type AttractionTable, makeAttractionTable } from './nightOdds';
 import { chooseUses, type PlanWishes, type RoomChoice } from './setup';
-
-/** Kittens grow up on their second day. */
-const GROWN_AGE = 2;
 
 export interface RoomModel extends RoomChoice {
   id: RoomId;
@@ -84,7 +81,7 @@ export function modelHouse(save: Save, summaries: readonly RoomSummary[], wishes
   const included = residents.filter((cat) => rooms.some(({ id }) => id === cat.room));
   placeAgeless(rooms, included.filter(isAgeless));
   const cats = included.filter((cat) => !isAgeless(cat));
-  const isGrown = cats.map((cat) => (ageOf(cat, save.day) ?? GROWN_AGE) >= GROWN_AGE);
+  const isGrown = cats.map((cat) => !cat.isKitten);
   const grown = new Set(cats.filter((_, i) => isGrown[i]));
   const positions = new Map(cats.map((cat, i) => [cat.key, i]));
   const positionOf = (key: number | null) => positions.get(key ?? -1) ?? -1;

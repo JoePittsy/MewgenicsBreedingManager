@@ -228,6 +228,8 @@ Each phase ends with something usable on the site.
 
 - **Class, age and death day** are read for every cat. The desktop app expects them at a fixed place, which is one byte off in some
   cats, and takes the first strays to be younger than they are.
+- **Who can go on an adventure** follows the game: cats in the house that are grown up and not retired. The save marks retired cats.
+  The desktop app guesses from stats and abilities, so it misses some, and it also sends kittens and cats that are already out.
 - **Attraction** follows the game's exact rules, including how strongly a cat loves its partner. The game always decides
   as if the father chose the mother. The desktop app takes the better of both directions, so it lists some pairs that the
   game turns down.

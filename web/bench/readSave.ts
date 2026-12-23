@@ -48,7 +48,7 @@ time('decode cats', () => blocks.map(([key, block]) => decodeCat(key, block)));
 const pedigreeBlock = new SqliteDatabase(bytes).readMap('files').get('pedigree') as Uint8Array;
 const pedigree = time('read pedigree', () => readPedigree(pedigreeBlock));
 const keys = blocks.map(([key]) => key);
-const tree = time('build family tree', () => buildFamilyTree(keys, pedigree.parents));
+const tree = time('build family tree', () => buildFamilyTree(keys, pedigree));
 time('inbreeding of every cat', () => {
   const kinship = new Kinship(tree);
   for (let cat = 0; cat < keys.length; cat++) kinship.inbreedingOf(cat);
