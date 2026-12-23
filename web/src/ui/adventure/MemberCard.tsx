@@ -7,6 +7,7 @@ import { CatPicture } from '../shared/CatPicture';
 import { StatLine } from '../shared/StatLine';
 import { statTone, type Tone } from '../shared/tones';
 import { Traits } from '../details/Traits';
+import { ItemList } from './ItemList';
 import styles from './MemberCard.module.css';
 
 const PICTURE_SIZE = 92;
@@ -44,7 +45,7 @@ export function MemberCard({ cat, member, stats, ...condition }: MemberCondition
       <HealthLine {...condition} />
       <StatLine cells={stats.map((value) => ({ text: String(value), tone: statTone(value) }))} />
       <Traits title="Injuries" traits={describeInjuries(injuries)} isBad />
-      <Traits title="Wearing" traits={describeItems(items)} />
+      <ItemList title="Wearing" items={describeItems(items)} />
       {carriedEffects.length > 0 && <Chips title="Going into the next fight" names={carriedEffects.map(describeEffect)} />}
     </li>
   );

@@ -77,6 +77,8 @@ Both fonts come with the site, so it needs no other servers and works offline.
 - Short, plain and about cats: "Keep, four 7s", "Taken", "They can have kittens".
 - Stats are shown with the game's icons. Their names appear on hover, to screen readers and in exports.
 - No emoji, and no symbols as icons.
+- More about an item shows beside the mouse, or below it after a tap (`WithTip`). A dotted line under its name says that there is more.
+  Nothing that people need is only in there.
 - Reasons for and against a choice are a list, not sentences. Each has big marks in front (`Marks`): green `+` for, red `-`
   against, yellow `~` both ways. One to three of them say how much it matters. The text is a few words and the cats' names.
 - When there is nothing to show, say why and what to do next.

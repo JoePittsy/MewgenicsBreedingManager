@@ -137,6 +137,13 @@ describe('belongings', () => {
     expect(items[1]?.effect).toBe('+4 SPD');
   });
 
+  it('fills in the numbers that the game leaves open', () => {
+    expect(describeItems(['FoodMedium', 'NuclearKnife']).map(({ effect }) => effect)).toEqual([
+      'Use: Heal 12 HP.',
+      expect.stringContaining('damage = charges (X)'),
+    ]);
+  });
+
   it('names injuries', () => {
     expect(describeInjuries([5, 5])).toEqual([{ name: 'Broken Leg ×2', effect: '-1 SPD' }]);
     expect(describeInjuries([99])).toEqual([{ name: 'Injury', effect: '' }]);

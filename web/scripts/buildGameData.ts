@@ -3,7 +3,7 @@
  *   1. Open game-files.html on the site and choose the game's resources.gpak to get the zip.
  *   2. Run: npm run game-data -- path/to/mewgenics-game-text.zip
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
 import { readAbilities } from './gameData/abilities';
 import { readAreas, readInjuries } from './gameData/adventure';
@@ -14,8 +14,8 @@ import { parseGon } from './gameData/gon';
 import { readItems } from './gameData/items';
 import { readMutations } from './gameData/mutations';
 import { readRoutes } from './gameData/routes';
+import { writeData } from './writeData';
 
-const OUTPUT = new URL('../src/core/gameData/', import.meta.url);
 /** Body parts whose mutations show on a cat, by file name. */
 const BODY_PARTS = ['body', 'ears', 'eyebrows', 'eyes', 'head', 'legs', 'mouth', 'tail', 'texture'];
 
@@ -37,29 +37,20 @@ function readFolder(folder: string, isWanted: (path: string) => boolean = () => 
   return paths.filter(isWanted).sort().map((path) => parseGon(read(path)));
 }
 
-/** One entry per line, so that a game update shows up as a readable change. */
-function write(name: string, data: object): void {
-  const lines = Object.entries(data).map(([key, value]) => {
-    return `${Array.isArray(data) ? '' : `${JSON.stringify(key)}:`}${JSON.stringify(value)}`;
-  });
-  const [open, close] = Array.isArray(data) ? '[]' : '{}';
-  writeFileSync(new URL(name, OUTPUT), `${open}\n${lines.join(',\n')}\n${close}\n`);
-}
-
 const findText = readGameText(read('data/text/combined.csv'));
 const classes = readClasses(readFolder('data/classes/'), findText);
 const classFiles = classes.map(({ id }) => `${id.toLowerCase()}_abilities.gon`);
 const isForCats = (path: string) => SHARED_ABILITIES.concat(classFiles).some((name) => path.endsWith(`/${name}`));
 
-write('classes.json', classes);
-write('abilities.json', readAbilities(readFolder('data/abilities/', isForCats), findText));
-write('passives.json', readAbilities(readFolder('data/passives/'), findText));
-write('items.json', readItems(readFolder('data/items/'), findText));
-write('injuries.json', readInjuries(parseGon(read('data/injuries.gon')), findText));
-write('areas.json', readAreas(parseGon(read('data/chapter_id_enum.gon')), findText));
+writeData('classes.json', classes);
+writeData('abilities.json', readAbilities(readFolder('data/abilities/', isForCats), findText));
+writeData('passives.json', readAbilities(readFolder('data/passives/'), findText));
+writeData('items.json', readItems(readFolder('data/items/'), findText));
+writeData('injuries.json', readInjuries(parseGon(read('data/injuries.gon')), findText));
+writeData('areas.json', readAreas(parseGon(read('data/chapter_id_enum.gon')), findText));
 const readMap = (area: string) => parseGon(read(`data/maps/${area}.gon`));
-write('routes.json', readRoutes(readMap, readFolder('data/characters/')));
-write('furniture.json', readFurniture(parseGon(read('data/furniture_effects.gon')), findText));
+writeData('routes.json', readRoutes(readMap, readFolder('data/characters/')));
+writeData('furniture.json', readFurniture(parseGon(read('data/furniture_effects.gon')), findText));
 for (const part of BODY_PARTS) {
-  write(`mutations/${part}.json`, readMutations(parseGon(read(`data/mutations/${part}.gon`)), findText));
+  writeData(`mutations/${part}.json`, readMutations(parseGon(read(`data/mutations/${part}.gon`)), findText));
 }

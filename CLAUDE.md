@@ -28,6 +28,7 @@ npm run check    # Lint, tests, types and build. Run before every push
 npm run bench    # Time how long saves take to read
 npm run game-data -- path/to/zip   # Rebuild src/core/gameData after a game update
 npm run cat-art  # Rebuild src/art/data after the game's artwork changes
+npm run wiki-items  # Copy the wiki's item texts and picture names into src/core/gameData/wikiItems.json
 ```
 
 - Keep files small and single-purpose. ESLint enforces the size limits and the layers (`core` has no browser, storage or UI code).

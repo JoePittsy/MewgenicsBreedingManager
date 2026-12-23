@@ -5,19 +5,24 @@ import { describeItem } from '../gameData/items';
 
 const UNKNOWN_INJURY = { name: 'Injury', effect: '' };
 
+export interface Item extends Trait {
+  /** The game's name for it. */
+  id: string;
+}
+
 /** Lists what there is several of only once, with how many there are. */
-function countEqual(traits: readonly Trait[]): Trait[] {
+function countEqual<T extends Trait>(traits: readonly T[]): T[] {
   const counts = new Map<string, number>();
   for (const { name } of traits) counts.set(name, (counts.get(name) ?? 0) + 1);
   const firsts = traits.filter(({ name }, i) => traits.findIndex((trait) => trait.name === name) === i);
-  return firsts.map(({ name, effect }) => {
-    const count = counts.get(name) ?? 1;
-    return { name: count > 1 ? `${name} ×${count}` : name, effect };
+  return firsts.map((trait) => {
+    const count = counts.get(trait.name) ?? 1;
+    return count > 1 ? { ...trait, name: `${trait.name} ×${count}` } : trait;
   });
 }
 
-export function describeItems(ids: readonly string[]): Trait[] {
-  return countEqual(ids.map(describeItem));
+export function describeItems(ids: readonly string[]): Item[] {
+  return countEqual(ids.map((id) => ({ id, ...describeItem(id) })));
 }
 
 /** Injuries are saved by their position in the game's list. */

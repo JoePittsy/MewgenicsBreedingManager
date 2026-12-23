@@ -4,7 +4,8 @@ A website that reads your Mewgenics save and helps you decide which cats to keep
 
 **Open it here: <https://joepittsy.github.io/MewgenicsBreedingManager/>**
 
-There is nothing to install and no account. Your save never leaves your device, and the site only ever reads it.
+There is nothing to install and no account. Your save never leaves your device, and the site only ever reads it. When you point at
+an item, its picture comes from the [Mewgenics wiki](https://mewgenics.wiki.gg).
 
 ![Last night's kittens, and what is worth doing today](docs/screenshots/today.png)
 
@@ -93,6 +94,7 @@ npm run check    # Lint, tests, types and build
 - **Detailed Scoring view** — concept and implementation by [Byron Altice](https://github.com/byronaltice) (ported from his fork)
 - PR contributors: [0demongamer0](https://github.com/0demongamer0), [An-on-im](https://github.com/An-on-im), [byronaltice](https://github.com/byronaltice), [heartskingu](https://github.com/heartskingu), [ICaxapl](https://github.com/ICaxapl), [luisMolina95](https://github.com/luisMolina95), [TheMegax](https://github.com/TheMegax)
 - Simulated annealing (SA) idea from [PurpleMyst](https://github.com/PurpleMyst/mewgenics_breeding_helper)
+- Item pictures and descriptions: the [Mewgenics wiki](https://mewgenics.wiki.gg), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). The copy in `web/src/core/gameData/wikiItems.json` is under the same licence, with icons turned into words
 - Fonts: [Londrina Solid](https://github.com/marcelommp/Londrina-Typeface) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), both under the SIL Open Font License 1.1
 - Original app, idea and reference from frankieg33, who you can support [here](https://ko-fi.com/frankieg33)
 

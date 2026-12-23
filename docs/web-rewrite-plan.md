@@ -105,8 +105,13 @@ After a game update:
    `resources.gpak`. It saves a zip of only the text files. Keep the zip out of the repo.
 2. In `web/`, run `npm run game-data -- path/to/mewgenics-game-text.zip`. Each entry is on its own line, so the diff
    shows what the game changed.
-3. Run `python web/tests/golden/generate.py path/to/mewgenics-game-text.zip` from the repository root, then
+3. Run `npm run wiki-items` for new items, once the wiki has them.
+4. Run `python web/tests/golden/generate.py path/to/mewgenics-game-text.zip` from the repository root, then
    `npm run check` in `web/`.
+
+Pointing at an item shows what the [Mewgenics wiki](https://mewgenics.wiki.gg) has on it. The text and the names of the pictures ship
+with the site, because the wiki's robot check can turn down questions from other websites. Only the picture itself comes from the wiki,
+and only once it is needed. Items are matched by the game's id, as some names have several pages.
 
 ## Adventures
 

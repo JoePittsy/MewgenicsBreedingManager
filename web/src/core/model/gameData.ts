@@ -34,6 +34,16 @@ export interface ItemInfo {
   stats?: StatValues;
 }
 
+/** What the Mewgenics wiki has on an item. */
+export interface WikiItem {
+  /** Such as "Rare, trinket". */
+  kind: string;
+  /** Empty if it only describes another form of the item. */
+  text: string;
+  /** The name of the file. */
+  picture?: string;
+}
+
 export interface InjuryInfo {
   name: string;
   effect: string;

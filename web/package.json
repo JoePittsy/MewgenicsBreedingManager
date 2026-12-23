@@ -13,6 +13,7 @@
     "lint": "eslint . --max-warnings 0",
     "check": "npm run lint && npm run test && npm run build",
     "game-data": "tsx scripts/buildGameData.ts",
+    "wiki-items": "tsx scripts/buildWikiItems.ts",
     "cat-art": "tsx scripts/buildCatArt.ts"
   },
   "dependencies": {

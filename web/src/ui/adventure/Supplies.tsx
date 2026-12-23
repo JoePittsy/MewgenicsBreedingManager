@@ -5,7 +5,7 @@ import { capitalised } from '../../core/text';
 import { Facts } from '../details/Facts';
 import { CatLinks } from '../shared/CatLinks';
 import { listNames } from '../shared/format';
-import { Traits } from '../details/Traits';
+import { ItemList } from './ItemList';
 
 /** What the party has gathered so far, and who it lost. */
 export function Supplies({ adventure }: { adventure: Adventure }) {
@@ -29,7 +29,7 @@ export function Supplies({ adventure }: { adventure: Adventure }) {
           <CatLinks keys={lost} />
         </section>
       )}
-      <Traits title="In the backpack" traits={describeItems(backpack)} />
+      <ItemList title="In the backpack" items={describeItems(backpack)} />
     </>
   );
 }
