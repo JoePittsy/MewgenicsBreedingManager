@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
@@ -36,6 +36,7 @@ function writeSave(mark: number): Uint8Array {
 async function startGame(): Promise<void> {
   const env = { ...process.env, APPDATA: home, LOCALAPPDATA: home, MEWGENICS_SYNC_RELAY: relay.address };
   game = spawn(join(BUILT, 'examples/fake_game.exe'), [join(BUILT, 'mewgenics_sync.dll')], { env });
+  game.stderr?.on('data', (text: Buffer) => console.log(`The game: ${text}`));
   game.stdout?.on('data', (text: Buffer) => (screen = text.toString().trim().split(/\r?\n/).at(-1) ?? ''));
   await vi.waitFor(() => expect(screen).toBe('closed'), within);
 }
@@ -58,9 +59,8 @@ beforeAll(async () => {
 }, 30_000);
 
 afterAll(async () => {
-  const log = join(home, 'Mewgenics Live Sync/log.txt');
-  if (existsSync(log)) copyFileSync(log, join(tmpdir(), 'mewgenics-sync-log.txt'));
   tell('quit');
+  console.log(`The mod's window: ${screen}\nThe mod's log:\n${readFileSync(join(home, 'Mewgenics Live Sync/log.txt'), 'utf8')}`);
   await relay.stop();
   rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 });
@@ -84,7 +84,6 @@ it('pairs, sends every save, survives a restart, and unpairs', { timeout: 60_000
   await vi.waitFor(() => expect(seen.isPlaying).toBe(true), within);
 
   tell('unpair');
-  await new Promise((done) => setTimeout(done, 1_000));
   tell('yes');
   await vi.waitFor(() => expect(seen.isUnpaired).toBe(true), within);
   expect(existsSync(pairedFile)).toBe(false);

@@ -129,6 +129,7 @@ impl App {
         if let Err(error) = room::remove(&self.folder) {
             note(&format!("couldn't forget the devices: {error}"));
         }
+        note("unpaired every device");
         self.stop_pairing();
         self.with(|state| state.room = None);
     }

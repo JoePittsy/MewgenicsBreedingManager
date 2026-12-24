@@ -10,12 +10,12 @@ mod game {
     use std::thread::{sleep, spawn};
     use std::time::Duration;
 
-    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::Foundation::{HWND, LPARAM};
     use windows_sys::Win32::System::LibraryLoader::LoadLibraryW;
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{KEYEVENTF_KEYUP, VK_F9, keybd_event};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DispatchMessageW, FindWindowExW, FindWindowW, GetMessageW, GetWindowTextW, IsWindowVisible, MSG,
-        PostMessageW, SetForegroundWindow, WM_COMMAND, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
+        CreateWindowExW, DispatchMessageW, FindWindowExW, FindWindowW, GetDlgItem, GetMessageW, GetWindowTextW, IDYES,
+        IsWindowVisible, MSG, PostMessageW, SetForegroundWindow, WM_COMMAND, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
     };
 
     fn wide(text: &str) -> Vec<u16> {
@@ -32,9 +32,19 @@ mod game {
         unsafe { FindWindowW(wide("MewgenicsLiveSync").as_ptr(), null()) }
     }
 
-    /// The box that asks whether to unpair every device.
-    fn question() -> HWND {
-        unsafe { FindWindowW(wide("#32770").as_ptr(), wide("Mewgenics Breeding Manager").as_ptr()) }
+    /// Clicks "Yes" in the box that asks whether to unpair every device, once it is there.
+    fn say_yes() {
+        let (class, title) = (wide("#32770"), wide("Mewgenics Breeding Manager"));
+        for _ in 0..100 {
+            let question = unsafe { FindWindowW(class.as_ptr(), title.as_ptr()) };
+            let yes = unsafe { GetDlgItem(question, IDYES) };
+            if !yes.is_null() {
+                unsafe { PostMessageW(question, WM_COMMAND, 6, yes as LPARAM) };
+                return;
+            }
+            sleep(Duration::from_millis(50));
+        }
+        eprintln!("nobody asked");
     }
 
     fn describe(window: HWND) -> String {
@@ -63,7 +73,7 @@ mod game {
             match line.trim() {
                 "key" => press_key(),
                 "pair" => _ = unsafe { PostMessageW(mod_window(), WM_COMMAND, 1, 0) },
-                "yes" => _ = unsafe { PostMessageW(question(), WM_COMMAND, 6, 0) },
+                "yes" => say_yes(),
                 "unpair" => _ = unsafe { PostMessageW(mod_window(), WM_COMMAND, 2, 0) },
                 _ => break,
             }
