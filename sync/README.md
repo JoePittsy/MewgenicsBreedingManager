@@ -1,10 +1,11 @@
 # Live sync
 
-Sends each new save from the game to the website, on any device, as soon as the game writes it.
+Sends each new save from the game to the website, on any device, as soon as the game writes it. The website can also move cats
+in the running game.
 
 | Part | What it is |
 |---|---|
-| `mod/` | A DLL that a Mewgenics mod loader runs inside the game. It only ever reads the save. |
+| `mod/` | A DLL that a Mewgenics mod loader runs inside the game. It only ever reads the save, and only moves cats when a paired device asks. |
 | `relay/` | A Cloudflare Worker that passes messages between the two. It can't read them. |
 | `../web/src/live/` | The website's side. |
 | `relay-address.txt` | Where the relay runs. The mod and the website are both built with it. The website hides pairing while it is empty. |
@@ -69,7 +70,7 @@ public keys unchanged, so use one that you run yourself.
 Each PC has one room, `/room/<32 hex digits>/pc`, and each paired device connects to `/room/<same>/device`.
 
 - The PC's saves go to every device. The relay keeps the newest one for 30 days, so a device can catch up when the PC is off.
-- Messages from a device go to the PC. Nothing uses this yet. It is there for moving cats.
+- Messages from a device go to the PC, and the relay keeps none of them.
 - The relay tells devices `online` or `offline` as the PC comes and goes.
 - The text `forget` from the PC deletes its save. The relay tells the devices `unpaired`, and for 30 days any device that
   comes back later.
@@ -85,6 +86,37 @@ changed. A kind only ever travels one way.
 | 0 | PC to device | The room (16 bytes) and its key (32 bytes) |
 | 1 | Device to PC | Nothing |
 | 2 | PC to device | A save: when it was saved (8 bytes, milliseconds), the length of its file name (2 bytes), the name, and the file, gzipped. Numbers are little-endian |
+| 3 | Device to PC | Cats to move, as text. First the request's id and when it was made in milliseconds, then a cat's key and its room on each line |
+| 4 | PC to device | How that went, as text. First the request's id and a result, then a cat's key, an outcome and its room on each line |
+
+## Moving cats
+
+A request looks like this, with rooms as the save names them, and its answer like the text below it:
+
+```
+2f1c… 1798000000123
+51 Attic
+52 Floor1_Large
+```
+
+```
+2f1c… done
+51 moved Attic
+52 gone Floor1_Large
+```
+
+| Result | Meaning |
+|---|---|
+| `done` | Every cat had its turn: `moved`, `gone` if the cat or the room isn't in the house, or `refused` by the game |
+| `away` | The house wasn't open for 4 seconds, or the player held a cat or had a menu open. Cats that went before that are listed |
+| `late` | The request was made more than 10 minutes ago, so somebody could be sending an old one again |
+| `unsupported` | The mod doesn't know this version of the game |
+
+The mod carries out each request once. The answer goes to every device, because the game itself only saves the move later.
+
+`mod/src/house.rs` does what the game does when a player drops a cat in a room, and `mod/src/hook.rs` gets it a turn on the
+game's own thread. The addresses in them are for game version 1.1.21239, and the mod leaves any other version alone. After a
+game update, `../tools/house_watch/` helps to find the new ones. `cargo test` and `fake_game` use a stand-in for the house.
 
 ## Close codes
 

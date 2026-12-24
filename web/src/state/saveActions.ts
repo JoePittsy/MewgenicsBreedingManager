@@ -1,11 +1,14 @@
 import { downloadSave } from '../live/saveLink';
+import { followPc, type PcWatcher } from '../live/pairing/followPc';
+import type { MoveAnswer } from '../live/pairing/moveCats';
 import type { Room } from '../live/pairing/pairWithPc';
-import { followPc } from '../live/pairing/followPc';
 import { type SaveSource, uploadSource } from '../live/saveSource';
 import { watchSave } from '../live/watchSave';
 import { type LastSave, loadLastSave, storeLastSave } from '../storage/lastSave';
-import { readSave } from '../worker/saveClient';
+import { byKey } from '../worker/changes';
+import { moveCats, readSave } from '../worker/saveClient';
 import { openNotes } from './notesStore';
+import { clearReport, hearAnswer, setLine } from './pcMoves';
 import { type SaveState, useSaveStore } from './saveStore';
 import { clearSelection } from './viewStore';
 
@@ -25,8 +28,16 @@ async function show({ bytes, fileName, savedAt }: LastSave, signal: AbortSignal)
     clearSelection();
     await openNotes(save.campaignId);
   }
-  const catsByKey = new Map(save.cats.map((cat) => [cat.key, cat]));
-  setState({ open: { save, catsByKey, fileName, savedAt }, isStarting: false, problem: null });
+  setState({ open: { save, catsByKey: byKey(save.cats), fileName, savedAt }, isStarting: false, problem: null });
+}
+
+/** Shows cats where the paired PC has just put them. The game itself only saves that later. */
+async function showMoved(answer: MoveAnswer, signal: AbortSignal): Promise<void> {
+  const save = answer.moved.length > 0 ? await moveCats(answer.moved) : null;
+  const { open } = getState();
+  if (signal.aborted || !open) return;
+  if (save) setState({ open: { ...open, save, catsByKey: byKey(save.cats) } });
+  hearAnswer(answer);
 }
 
 /** Tells the player what went wrong. */
@@ -83,13 +94,16 @@ export function connect(source: SaveSource, chosenPath: string | null = null): v
 /** Shows every save that a paired PC sends, for as long as it stays paired. */
 export function connectToPc(room: Room, onUnpaired: () => void): void {
   const signal = startOver({ connection: 'waiting', isFromPc: true, available: [] });
-  const watcher = {
-    onSave: (save: LastSave) => {
+  const watcher: PcWatcher = {
+    onSave: (save) => {
       // Each time we connect, the relay starts with the newest save, which we often have already.
       const open = getState().open;
       if (open?.savedAt !== save.savedAt || open.fileName !== save.fileName) receive(save, signal);
+      clearReport();
     },
-    onPresence: (isPlaying: boolean) => setState({ connection: isPlaying ? 'live' : 'waiting' }),
+    onPresence: (isPlaying) => setState({ connection: isPlaying ? 'live' : 'waiting' }),
+    onConnection: (connection) => setLine(connection, room),
+    onMoved: (answer) => void showMoved(answer, signal).catch(report),
     onUnpaired: () => {
       leavePc();
       onUnpaired();

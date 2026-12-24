@@ -17,6 +17,8 @@ pub enum Kind {
     Room = 0,
     Accepted = 1,
     Save = 2,
+    Move = 3,
+    Moved = 4,
 }
 
 /// # Panics

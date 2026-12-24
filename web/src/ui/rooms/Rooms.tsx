@@ -8,6 +8,7 @@ import { SplitPage } from '../shared/SplitPage';
 import { Aims } from './Aims';
 import { House } from './House';
 import { Moves } from './Moves';
+import { MoveThem } from './MoveThem';
 import { OutlookChange } from './OutlookChange';
 import styles from './Rooms.module.css';
 import { useRoomViews } from './useRoomViews';
@@ -50,6 +51,7 @@ export function Rooms() {
     >
       <header className={styles.head}>
         <h1>{titleOf(state)}</h1>
+        {plan && <MoveThem plan={plan} />}
         <span role="status" data-tone="quiet">
           {isWorking && plan && 'Updating the plan'}
         </span>

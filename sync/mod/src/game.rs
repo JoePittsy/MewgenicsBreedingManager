@@ -15,6 +15,7 @@ use windows_sys::core::BOOL;
 
 use crate::app::App;
 use crate::follow::follow;
+use crate::hook::get_ready;
 use crate::log::{self, note};
 use crate::window;
 
@@ -36,7 +37,7 @@ fn run(module: usize) {
     }
     let app = App::new(&relay, own_folder);
     let follower = app.clone();
-    thread::spawn(move || follow(&follower, folder("APPDATA", "Glaiel Games\\Mewgenics")));
+    thread::spawn(move || follow(&follower, folder("APPDATA", "Glaiel Games\\Mewgenics"), get_ready));
     window::run(app, module as HINSTANCE);
 }
 

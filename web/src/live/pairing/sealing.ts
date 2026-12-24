@@ -3,7 +3,7 @@
 export type Bytes = Uint8Array<ArrayBuffer>;
 
 /** What a message is for. Each kind only ever travels one way. */
-export const Kind = { room: 0, accepted: 1, save: 2 } as const;
+export const Kind = { room: 0, accepted: 1, save: 2, move: 3, moved: 4 } as const;
 type AnyKind = (typeof Kind)[keyof typeof Kind];
 
 const CURVE = { name: 'ECDH', namedCurve: 'P-256' };

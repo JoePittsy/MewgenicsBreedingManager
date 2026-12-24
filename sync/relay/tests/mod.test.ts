@@ -2,13 +2,18 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { createInterface } from 'node:readline';
+import type { Readable } from 'node:stream';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+import type { Connection } from '../../../web/src/live/pairing/connection';
 import { followPc } from '../../../web/src/live/pairing/followPc';
+import { type MoveAnswer, sealMoves } from '../../../web/src/live/pairing/moveCats';
 import { pairWithPc, type Room } from '../../../web/src/live/pairing/pairWithPc';
 import { startRelay } from './worker';
 
 // Runs the DLL on Windows, inside `fake_game`, and follows it with the website's own code.
 const BUILT = resolve('../mod/target/release');
+const CATS = '1 Attic, 2 Attic, 3 Floor1_Large';
 const PLAYER = 'Glaiel Games/Mewgenics/123/saves';
 const within = { timeout: 10_000, interval: 50 };
 
@@ -18,6 +23,7 @@ const pairedFile = join(home, 'Mewgenics Live Sync/paired-devices.txt');
 let relay: Awaited<ReturnType<typeof startRelay>>;
 let game: ChildProcess;
 let screen = '';
+let house = '';
 
 const tell = (command: string) => game.stdin?.write(`${command}\n`);
 
@@ -35,17 +41,28 @@ function writeSave(mark: number): Uint8Array {
 
 async function startGame(): Promise<void> {
   const env = { ...process.env, APPDATA: home, LOCALAPPDATA: home, MEWGENICS_SYNC_RELAY: relay.address };
-  game = spawn(join(BUILT, 'examples/fake_game.exe'), [join(BUILT, 'mewgenics_sync.dll')], { env });
+  game = spawn(join(BUILT, 'examples/fake_game.exe'), [join(BUILT, 'mewgenics_sync.dll'), CATS], { env });
   game.stderr?.on('data', (text: Buffer) => console.log(`The game: ${text}`));
-  game.stdout?.on('data', (text: Buffer) => (screen = text.toString().trim().split(/\r?\n/).at(-1) ?? ''));
+  createInterface({ input: game.stdout as Readable }).on('line', (line) => {
+    if (line.startsWith('House: ')) house = line.slice(7);
+    else screen = line;
+  });
   await vi.waitFor(() => expect(screen).toBe('closed'), within);
 }
 
 function follow(room: Room) {
-  const seen = { saves: [] as Uint8Array[], isPlaying: false, isUnpaired: false };
+  const seen = {
+    saves: [] as Uint8Array[],
+    answers: [] as MoveAnswer[],
+    connection: null as Connection | null,
+    isPlaying: false,
+    isUnpaired: false,
+  };
   const watcher = {
     onSave: ({ bytes }: { bytes: Uint8Array }) => void seen.saves.push(bytes),
     onPresence: (isPlaying: boolean) => void (seen.isPlaying = isPlaying),
+    onConnection: (connection: Connection | null) => void (seen.connection = connection),
+    onMoved: (answer: MoveAnswer) => void seen.answers.push(answer),
     onUnpaired: () => void (seen.isUnpaired = true),
   };
   void followPc(relay.address, room, watcher, new AbortController().signal);
@@ -65,7 +82,7 @@ afterAll(async () => {
   rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 });
 
-it('pairs, sends every save, survives a restart, and unpairs', { timeout: 60_000 }, async () => {
+it('pairs, sends every save, moves cats, survives a restart, and unpairs', { timeout: 60_000 }, async () => {
   const first = writeSave(1);
   tell('key');
   await vi.waitFor(() => expect(screen).toMatch(/^\d{3} \d{3} \|/), within);
@@ -76,6 +93,25 @@ it('pairs, sends every save, survives a restart, and unpairs', { timeout: 60_000
   await vi.waitFor(() => expect(seen.saves.at(-1)).toEqual(first), within);
   const second = writeSave(2);
   await vi.waitFor(() => expect(seen.saves.at(-1)).toEqual(second), within);
+
+  const ask = async (id: string) =>
+    seen.connection?.send(
+      await sealMoves(room.key, id, [
+        [1, 'Floor1_Large'],
+        [3, 'Attic'],
+        [4, 'Attic'],
+      ]),
+    );
+  await ask('first');
+  const moved = [
+    [1, 'Floor1_Large'],
+    [3, 'Attic'],
+  ];
+  await vi.waitFor(() => expect(seen.answers).toEqual([{ id: 'first', result: 'done', moved }]), within);
+  expect(house).toBe('1 Floor1_Large, 2 Attic, 3 Attic');
+  tell('leave');
+  await ask('second');
+  await vi.waitFor(() => expect(seen.answers[1]).toEqual({ id: 'second', result: 'away', moved: [] }), within);
   expect(new Uint8Array(readFileSync(saveFile))).toEqual(second);
 
   tell('quit');

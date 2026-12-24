@@ -1,19 +1,20 @@
-//! Sends each new save to the paired devices. Does nothing until there is one.
+//! Sends each new save to the paired devices, and passes on what they ask for. Does nothing until there is one.
 
 use std::io::Write;
 use std::path::PathBuf;
 use std::thread::sleep;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use flate2::Compression;
 use flate2::write::GzEncoder;
 
 use crate::app::{App, Following};
-use crate::link::{Gone, Link};
+use crate::link::{Gone, Incoming, Link};
 use crate::log::note;
+use crate::moves::DESK;
 use crate::room::Room;
 use crate::saves::{Save, SaveWatcher};
-use crate::seal::{Kind, seal};
+use crate::seal::{Kind, open, seal};
 
 /// Short, because the game often saves right before it closes, which ends this mod too.
 const LOOK_EVERY: Duration = Duration::from_millis(200);
@@ -43,16 +44,28 @@ fn send_save(app: &App, room: &Room, link: &mut Link, save: &Save) -> Result<(),
     if is_too_big { Ok(()) } else { link.send(sealed) }
 }
 
+/// Takes in requests to move cats, and answers the ones that are done.
+fn attend(room: &Room, link: &mut Link, can_move: fn() -> bool) -> Result<(), Gone> {
+    while let Some(message) = link.poll()? {
+        let Incoming::Bytes(sealed) = message else { continue };
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+        if let Some(request) = open(&room.key, Kind::Move, &sealed) {
+            DESK.ask(&request, u64::try_from(now).unwrap_or_default(), can_move);
+        }
+    }
+    let Some(answer) = DESK.answer() else { return Ok(()) };
+    link.send(seal(&room.key, Kind::Moved, answer.as_bytes()))
+}
+
 /// Keeps a room up to date until its connection or its pairing ends.
-fn serve(app: &App, room: &Room, saves: &mut SaveWatcher) -> Result<(), Gone> {
+fn serve(app: &App, room: &Room, saves: &mut SaveWatcher, can_move: fn() -> bool) -> Result<(), Gone> {
     let mut link = Link::open(&room.address(&app.relay))?;
     note("connected");
     app.set_following(Following::Live);
     saves.start_over();
     let mut last_look = Instant::now();
     while app.room().as_ref() == Some(room) {
-        // Devices have nothing to say yet. Reading keeps the connection going all the same.
-        while link.poll()?.is_some() {}
+        attend(room, &mut link, can_move)?;
         if last_look.elapsed() >= LOOK_EVERY {
             last_look = Instant::now();
             if let Some(save) = saves.changed() {
@@ -74,8 +87,8 @@ fn forget(app: &App, room: &Room) {
     note(&format!("forgetting the devices: {forgotten:?}"));
 }
 
-/// Runs for as long as the game does.
-pub fn follow(app: &App, saves_folder: PathBuf) -> ! {
+/// Runs for as long as the game does. `can_move` gets ready to move cats, and finds out whether this game lets us.
+pub fn follow(app: &App, saves_folder: PathBuf, can_move: fn() -> bool) -> ! {
     let mut saves = SaveWatcher::new(saves_folder);
     let mut retry = FIRST_RETRY;
     loop {
@@ -84,7 +97,7 @@ pub fn follow(app: &App, saves_folder: PathBuf) -> ! {
             continue;
         };
         let started = Instant::now();
-        let ended = serve(app, &room, &mut saves);
+        let ended = serve(app, &room, &mut saves, can_move);
         app.set_following(Following::Offline);
         if ended.is_ok() {
             forget(app, &room);

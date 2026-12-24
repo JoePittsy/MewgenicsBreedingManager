@@ -1,6 +1,8 @@
 import { type Connection, ConnectionClosed, connectTo } from './connection';
+import { type MoveAnswer, readMoveAnswer } from './moveCats';
 import type { Room } from './pairWithPc';
 import { type ReceivedSave, readReceivedSave } from './receivedSave';
+import { type Bytes, Kind } from './sealing';
 
 const PING_EVERY_MS = 45_000;
 const ANSWER_WITHIN_MS = 10_000;
@@ -11,6 +13,10 @@ export interface PcWatcher {
   onSave(save: ReceivedSave): void;
   /** Called when the game starts or stops, and when we lose the connection. */
   onPresence(isPlaying: boolean): void;
+  /** Called when there is a connection to ask things over, and with null when it is gone. */
+  onConnection(connection: Connection | null): void;
+  /** Called when the PC has moved cats, for whichever device asked for that. */
+  onMoved(answer: MoveAnswer): void;
   /** Called when the PC has unpaired its devices. Nothing follows after this. */
   onUnpaired(): void;
 }
@@ -55,23 +61,31 @@ function keepAlive(connection: Connection, signal: AbortSignal): { heard(): void
   return { heard: () => void (lastHeard = Date.now()) };
 }
 
+/** Passes on a sealed message. Leaves out what only a newer version of this page would understand. */
+async function passOn(sealed: Bytes, { key }: Room, watcher: PcWatcher): Promise<void> {
+  if (sealed[0] === Kind.save) watcher.onSave(await readReceivedSave(key, sealed));
+  if (sealed[0] === Kind.moved) watcher.onMoved(await readMoveAnswer(key, sealed));
+}
+
 /** Listens to one connection until it ends. Gives whether the PC has unpaired its devices. */
 async function listen(connection: Connection, room: Room, watcher: PcWatcher): Promise<boolean> {
   const ended = new AbortController();
   const { heard } = keepAlive(connection, ended.signal);
+  watcher.onConnection(connection);
   try {
     for (;;) {
       const message = await connection.next();
       heard();
       if (message === 'unpaired') return true;
       if (message === 'online' || message === 'offline') watcher.onPresence(message === 'online');
-      else if (typeof message !== 'string') watcher.onSave(await readReceivedSave(room.key, message));
+      else if (typeof message !== 'string') await passOn(message, room, watcher);
     }
   } catch (error) {
     if (error instanceof ConnectionClosed) return false;
     throw error;
   } finally {
     ended.abort();
+    watcher.onConnection(null);
   }
 }
 
