@@ -1,7 +1,7 @@
 const NAME = 'mewgenics-breeding-manager';
 const VERSION = 1;
 
-/** `lastSave` holds one file, `notes` one entry per playthrough, `settings` one entry per name. */
+/** `lastSave` holds one file and the PC that is paired, `notes` one entry per playthrough, `settings` one entry per name. */
 export type StoreName = 'lastSave' | 'notes' | 'settings';
 const STORES: readonly StoreName[] = ['lastSave', 'notes', 'settings'];
 
@@ -36,4 +36,9 @@ export async function readAll<T>(store: StoreName): Promise<Record<string, T>> {
 export async function writeEntry(store: StoreName, key: string, value: unknown): Promise<void> {
   const database = await connect();
   await settle(database.transaction(store, 'readwrite').objectStore(store).put(value, key));
+}
+
+export async function deleteEntry(store: StoreName, key: string): Promise<void> {
+  const database = await connect();
+  await settle(database.transaction(store, 'readwrite').objectStore(store).delete(key));
 }

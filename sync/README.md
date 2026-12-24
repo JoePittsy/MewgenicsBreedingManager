@@ -10,6 +10,32 @@ Sends each new save from the game to the website, on any device, as soon as the 
 | `relay-address.txt` | Where the relay runs. The mod and the website are both built with it. The website hides pairing while it is empty. |
 | `test-vectors.json` | Messages that the mod and the website must both be able to open. |
 
+## Installing the mod
+
+1. Install a mod loader that runs DLLs: [Mewjector](https://www.nexusmods.com/mewgenics/mods/218) or the
+   [Mewgenics Mod Framework](https://www.nexusmods.com/mewgenics/mods/183). They can't be used together.
+2. Put `mewgenics_sync.dll` in the `Mods` folder beside `Mewgenics.exe`.
+3. Start the game and press F9.
+
+The mod keeps its pairing and a log of the current session in `%LOCALAPPDATA%\Mewgenics Live Sync`.
+
+## Working on it
+
+```bash
+cd sync/relay && npm ci
+npm run check   # Types and tests, against a relay on this computer
+npm run dev     # A relay to try things with
+
+cd sync/mod
+cargo test
+cargo build --release   # On Windows. Elsewhere, add --target x86_64-pc-windows-gnu
+```
+
+`MEWGENICS_SYNC_RELAY=ws://127.0.0.1:8787` makes the mod use a relay on this computer, and `VITE_RELAY` does the same when
+building the website. On Windows, `npm run test:mod` in `relay/` pairs with the built DLL inside `fake_game`.
+`.github/workflows/sync.yml` runs all of this, and has the DLL to download. After changing how messages are locked, run
+`node sync/make-vectors.mjs`.
+
 ## Pairing
 
 1. The mod picks a six-digit PIN and opens `/pair/<PIN>/pc`. It shows the PIN once the relay has accepted it.

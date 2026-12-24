@@ -1,21 +1,19 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { unstable_startWorker } from 'wrangler';
 import { Client } from './client';
+import { startRelay } from './worker';
 
-let worker: Awaited<ReturnType<typeof unstable_startWorker>>;
-let address: string;
+let relay: Awaited<ReturnType<typeof startRelay>>;
 
 beforeAll(async () => {
-  worker = await unstable_startWorker({ config: 'wrangler.jsonc', dev: { server: { port: 0 }, logLevel: 'error', persist: false } });
-  address = (await worker.url).href.replace('http', 'ws');
+  relay = await startRelay();
 }, 30_000);
-afterAll(() => worker.dispose());
+afterAll(() => relay.stop());
 
 const newPin = () => String(randomInt(1e6)).padStart(6, '0');
 const newRoom = () => randomBytes(16).toString('hex');
 async function connect(path: string): Promise<Client> {
-  const client = new Client(address + path);
+  const client = new Client(`${relay.address}/${path}`);
   await client.opened;
   return client;
 }
@@ -131,8 +129,8 @@ it('slows down anyone who is guessing PINs', async () => {
 });
 
 it('answers other addresses with a plain page', async () => {
-  const home = address.replace('ws', 'http');
+  const home = relay.address.replace('ws', 'http');
   expect((await fetch(home)).status).toBe(200);
-  expect((await fetch(`${home}pair/12345/pc`)).status).toBe(404);
-  expect((await fetch(`${home}pair/123456/pc`)).status).toBe(426);
+  expect((await fetch(`${home}/pair/12345/pc`)).status).toBe(404);
+  expect((await fetch(`${home}/pair/123456/pc`)).status).toBe(426);
 });

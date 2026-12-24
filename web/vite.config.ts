@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { offlineFiles } from './scripts/vite/offlineFiles';
+
+// The mod is built with the same address. Tests put their own relay here.
+process.env.VITE_RELAY ??= readFileSync('../sync/relay-address.txt', 'utf8').trim();
 
 export default defineConfig({
   // Relative paths let the same build run on GitHub Pages or any other folder.

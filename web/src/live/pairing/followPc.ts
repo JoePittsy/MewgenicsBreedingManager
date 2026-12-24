@@ -1,0 +1,95 @@
+import { Close, type Connection, ConnectionClosed, connectTo } from './connection';
+import type { Room } from './pairWithPc';
+import { type ReceivedSave, readReceivedSave } from './receivedSave';
+
+const PING_EVERY_MS = 45_000;
+const ANSWER_WITHIN_MS = 10_000;
+const FIRST_RETRY_MS = 1_000;
+const LAST_RETRY_MS = 60_000;
+
+export interface PcWatcher {
+  onSave(save: ReceivedSave): void;
+  /** Called when the game starts or stops, and when we lose the connection. */
+  onPresence(isPlaying: boolean): void;
+  /** Called when the PC has unpaired its devices. Nothing follows after this. */
+  onUnpaired(): void;
+}
+
+/** Calls `action` whenever the player comes back to the page. */
+function onReturn(action: () => void, signal: AbortSignal): void {
+  const check = () => {
+    if (!document.hidden) action();
+  };
+  globalThis.document?.addEventListener('visibilitychange', check, { signal });
+}
+
+/** Waits for a while, or until the player comes back to the page. */
+function rest(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const done = new AbortController();
+    const finish = () => {
+      clearTimeout(timer);
+      done.abort();
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    signal.addEventListener('abort', finish, { signal: done.signal });
+    globalThis.addEventListener?.('online', finish, { signal: done.signal });
+    onReturn(finish, done.signal);
+  });
+}
+
+/** Closes a connection that no longer answers. Phones can leave one dead without saying so while the page is hidden. */
+function keepAlive(connection: Connection, signal: AbortSignal): { heard(): void } {
+  let lastHeard = Date.now();
+  const ping = () => {
+    const asked = Date.now();
+    connection.send('ping');
+    setTimeout(() => {
+      if (lastHeard < asked) connection.close();
+    }, ANSWER_WITHIN_MS);
+  };
+  const timer = setInterval(ping, PING_EVERY_MS);
+  signal.addEventListener('abort', () => clearInterval(timer));
+  onReturn(ping, signal);
+  return { heard: () => void (lastHeard = Date.now()) };
+}
+
+/** Listens to one connection until it ends, and gives the code that it ended with. */
+async function listen(connection: Connection, room: Room, watcher: PcWatcher): Promise<number> {
+  const ended = new AbortController();
+  const { heard } = keepAlive(connection, ended.signal);
+  try {
+    for (;;) {
+      const message = await connection.next();
+      heard();
+      if (message === 'online' || message === 'offline') watcher.onPresence(message === 'online');
+      else if (typeof message !== 'string') watcher.onSave(await readReceivedSave(room.key, message));
+    }
+  } catch (error) {
+    if (error instanceof ConnectionClosed) return error.code;
+    throw error;
+  } finally {
+    ended.abort();
+  }
+}
+
+/** Follows a paired PC until `signal` is aborted, and connects again whenever that is needed. */
+export async function followPc(relay: string, room: Room, watcher: PcWatcher, signal: AbortSignal): Promise<void> {
+  let retry = FIRST_RETRY_MS;
+  while (!signal.aborted) {
+    const connection = await connectTo(`${relay}/room/${room.id}/device`);
+    const started = Date.now();
+    const close = () => connection.close();
+    signal.addEventListener('abort', close);
+    if (signal.aborted) close();
+    const code = await listen(connection, room, watcher).catch(() => 0);
+    signal.removeEventListener('abort', close);
+    if (signal.aborted) return;
+    close();
+    watcher.onPresence(false);
+    if (code === Close.unpaired) return watcher.onUnpaired();
+    retry = Date.now() - started > LAST_RETRY_MS ? FIRST_RETRY_MS : Math.min(retry * 2, LAST_RETRY_MS);
+    await rest(retry, signal);
+  }
+}

@@ -7,7 +7,8 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "types": "tsc --noEmit && tsc --noEmit -p tests",
-    "test": "vitest run",
+    "test": "vitest run tests/relay.test.ts",
+    "test:mod": "vitest run tests/mod.test.ts",
     "check": "npm run types && npm run test"
   },
   "devDependencies": {

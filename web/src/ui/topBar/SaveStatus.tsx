@@ -1,3 +1,4 @@
+import { RELAY } from '../../state/saveActions';
 import { useIsPhone, useIsTouch } from '../../state/screen';
 import { useSaveStore } from '../../state/saveStore';
 import { InstallTip } from '../shared/InstallTip';
@@ -6,6 +7,7 @@ import { Menu } from '../shared/Menu';
 import { SaveFilePicker } from '../shared/SaveFilePicker';
 import { SteamSteps } from '../shared/SteamSteps';
 import { DataButton } from './DataButton';
+import { PairedPc } from './PairedPc';
 import { SavePicker } from './SavePicker';
 import styles from './SaveStatus.module.css';
 
@@ -24,7 +26,7 @@ function Day() {
     return (
       <span className={styles.saved}>
         <b>Day {day}</b>
-        <span>{savedAt}</span>
+        <span>{isLive ? 'Live' : savedAt}</span>
       </span>
     );
   }
@@ -61,6 +63,8 @@ function FollowOptions({ isLive }: { isLive: boolean }) {
 }
 
 function LoadOptions() {
+  const isFromPc = useSaveStore((state) => state.isFromPc);
+  if (isFromPc) return <InstallTip />;
   return (
     <>
       <h3>Load a newer save</h3>
@@ -75,16 +79,18 @@ export function SaveStatus() {
   const save = useSaveStore((state) => state.open);
   const savedAt = useSavedAt();
   const isLive = useIsLive();
+  const isFollowing = useSaveStore((state) => state.connection !== 'still');
   const isTouch = useIsTouch();
   const isPhone = useIsPhone();
   const label = isTouch ? 'Load save' : 'Go live';
   return (
     <>
       <Freshness />
-      <Menu label={isLive ? 'Save' : label} look={isLive ? 'plain' : 'primary'} closesOn={isTouch && save}>
+      <Menu label={isFollowing ? 'Save' : label} look={isFollowing ? 'plain' : 'primary'} closesOn={isTouch && save}>
         <div className={styles.panel}>
           <SavePicker />
           <p>Saved {savedAt}</p>
+          {RELAY && <PairedPc />}
           {isTouch ? <LoadOptions /> : <FollowOptions isLive={isLive} />}
           {isPhone && <DataButton />}
         </div>

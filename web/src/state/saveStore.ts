@@ -10,14 +10,19 @@ export interface OpenSave {
   savedAt: number;
 }
 
-/** `live` follows the game. `still` is an upload, or the save remembered from the last visit. */
-export type Connection = 'live' | 'still';
+/**
+ * `live` follows the game. `waiting` is for a paired PC that isn't playing. `still` is an upload, or the save remembered
+ * from the last visit.
+ */
+export type Connection = 'live' | 'waiting' | 'still';
 
-interface SaveState {
+export interface SaveState {
   /** True until we know whether there is a remembered save to show. */
   isStarting: boolean;
   open: OpenSave | null;
   connection: Connection;
+  /** Whether the save on screen comes from the paired PC. */
+  isFromPc: boolean;
   /** Paths of the saves in the connected folder, most recently played first. */
   available: readonly string[];
   chosenPath: string | null;
@@ -28,6 +33,7 @@ export const useSaveStore = create<SaveState>(() => ({
   isStarting: true,
   open: null,
   connection: 'still',
+  isFromPc: false,
   available: [],
   chosenPath: null,
   problem: null,

@@ -43,3 +43,9 @@
 .panel h3 {
   margin-top: 6px;
 }
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

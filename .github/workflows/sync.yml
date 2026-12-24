@@ -1,0 +1,51 @@
+name: Live sync
+
+on:
+  push:
+    paths: ['sync/**', 'web/src/live/pairing/**', '.github/workflows/sync.yml']
+  pull_request:
+    paths: ['sync/**', 'web/src/live/pairing/**', '.github/workflows/sync.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sync/relay
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sync/relay/package-lock.json
+      - run: npm ci
+      - run: npm run check
+
+  # Builds the DLL, then pairs with it while it runs inside a stand-in for the game.
+  mod:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: sync/mod
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sync/relay/package-lock.json
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release --lib --example fake_game
+      - run: npm ci && npm run test:mod
+        working-directory: sync/relay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mewgenics-live-sync
+          path: sync/mod/target/release/mewgenics_sync.dll

@@ -1,8 +1,10 @@
+import { RELAY } from '../../state/saveActions';
 import { useSaveStore } from '../../state/saveStore';
 import { useIsTouch } from '../../state/screen';
 import { CatPicture } from '../shared/CatPicture';
 import { InstallTip } from '../shared/InstallTip';
 import { LiveSteps } from '../shared/LiveSteps';
+import { PairSteps } from '../shared/PairSteps';
 import { SaveFilePicker } from '../shared/SaveFilePicker';
 import { SteamSteps } from '../shared/SteamSteps';
 import lineUp from './lineUp.json';
@@ -23,6 +25,18 @@ function LineUp() {
   );
 }
 
+/** Follows the game from any device, once a mod is in place. */
+function PairOption({ title }: { title: string }) {
+  return (
+    RELAY && (
+      <section className={styles.live}>
+        <h2>{title}</h2>
+        <PairSteps />
+      </section>
+    )
+  );
+}
+
 /** For the computer that the game is played on. */
 function FollowOptions() {
   return (
@@ -32,6 +46,7 @@ function FollowOptions() {
         <LiveSteps />
         <p className={styles.quiet}>Updates every time the game saves.</p>
       </section>
+      <PairOption title="Or pair with the game" />
       <section className={styles.once}>
         <h2>Or just open a save</h2>
         <SaveFilePicker />
@@ -44,14 +59,17 @@ function FollowOptions() {
 function LoadOptions() {
   return (
     <>
+      <PairOption title="Follow your game live" />
       <section className={styles.live}>
-        <h2>Get your save from Steam</h2>
+        <h2>{RELAY ? 'Or get' : 'Get'} your save from Steam</h2>
         <SteamSteps />
       </section>
-      <section className={styles.live}>
-        <h2>Or follow your game live</h2>
-        <p>Open this page on the computer you play on.</p>
-      </section>
+      {!RELAY && (
+        <section className={styles.live}>
+          <h2>Or follow your game live</h2>
+          <p>Open this page on the computer you play on.</p>
+        </section>
+      )}
       <InstallTip />
     </>
   );
@@ -71,7 +89,7 @@ export function Welcome() {
           {problem}
         </p>
       )}
-      <p className={styles.quiet}>Read only. Your save never leaves this device.</p>
+      <p className={styles.quiet}>{RELAY ? 'Read only. Your save stays on this device. Pairing sends it encrypted.' : 'Read only. Your save never leaves this device.'}</p>
     </main>
   );
 }

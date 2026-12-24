@@ -45,3 +45,14 @@
   gap: 6px 12px;
   margin-top: 14px;
 }
+
+.pin {
+  display: flex;
+  gap: 8px;
+}
+
+.pin input {
+  width: 7em;
+  font-size: var(--size-lg);
+  letter-spacing: 0.08em;
+}

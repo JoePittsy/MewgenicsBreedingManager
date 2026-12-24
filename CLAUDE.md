@@ -45,6 +45,15 @@ npm run wiki-items  # Copy the wiki's item texts and picture names into src/core
 - A new page needs an entry in `Page` (`state/viewStore.ts`), in `AREAS` (`ui/topBar/areas.ts`) and in `PAGES` (`ui/App.tsx`).
 - `.github/workflows/web.yml` publishes to GitHub Pages when the checks pass.
 
+## Live sync (`sync/`)
+
+A mod for the game (`mod/`, a Rust DLL) and a relay (`relay/`, a Cloudflare Worker) that send each new save to paired devices.
+`sync/README.md` has the protocol, the commands and how to test it. The website's side is `web/src/live/pairing/`.
+
+- The mod runs inside the game, so it must never crash or slow it down, and it only ever reads the save.
+- The relay must never be able to read a save. Don't log PINs, keys or room ids anywhere.
+- `sync/relay-address.txt` switches the feature on. The website hides pairing while it is empty.
+
 ## Module Structure
 
 Entry point is `src/mewgenics_manager.py` (thin wrapper that calls `mewgenics.app.main()`). All application code lives in the `src/mewgenics/` package.

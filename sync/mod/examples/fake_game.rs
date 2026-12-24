@@ -1,6 +1,7 @@
 //! Stands in for the game in tests: opens a window, loads the DLL and presses keys and buttons when told to.
 //!
-//! `fake_game <dll>` prints the text of the mod's window whenever it changes. It takes `key`, `pair`, `unpair` and `quit`.
+//! `fake_game <dll>` prints the text of the mod's window whenever it changes. It takes `key`, `pair`, `unpair`,
+//! `yes` and `quit`.
 
 #[cfg(windows)]
 mod game {
@@ -31,6 +32,11 @@ mod game {
         unsafe { FindWindowW(wide("MewgenicsLiveSync").as_ptr(), null()) }
     }
 
+    /// The box that asks whether to unpair every device.
+    fn question() -> HWND {
+        unsafe { FindWindowW(wide("#32770").as_ptr(), wide("Mewgenics Breeding Manager").as_ptr()) }
+    }
+
     fn describe(window: HWND) -> String {
         if unsafe { IsWindowVisible(window) } == 0 {
             return "closed".to_owned();
@@ -57,6 +63,7 @@ mod game {
             match line.trim() {
                 "key" => press_key(),
                 "pair" => _ = unsafe { PostMessageW(mod_window(), WM_COMMAND, 1, 0) },
+                "yes" => _ = unsafe { PostMessageW(question(), WM_COMMAND, 6, 0) },
                 "unpair" => _ = unsafe { PostMessageW(mod_window(), WM_COMMAND, 2, 0) },
                 _ => break,
             }
