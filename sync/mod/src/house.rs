@@ -1,12 +1,12 @@
-//! The player's house inside the running game: which cats are in which room, and how to put one in another.
+//! The player's house inside the running game: which cats are in which room, how to put one in another, and how to show one.
 //!
-//! This does what the game does when the player drops a cat: it changes where the cat is, then has the room take it in. The cat
-//! falls to the floor by itself. `tools/house_watch` found out how the game does it.
+//! To move a cat, this does what the game does when the player drops a cat: it changes where the cat is, then has the room take it in. The cat
+//! falls to the floor by itself. To show one, it does what a right click on the cat does. `tools/house_watch` found out how the game does this.
 
 use std::mem::transmute;
 
 use crate::memory::{follow, read, read_addresses, read_f64, read_u32, write};
-use crate::moves::{Move, Outcome};
+use crate::orders::{Order, Outcome};
 
 /// Functions of the game, by their addresses.
 #[derive(Clone, Copy)]
@@ -19,6 +19,10 @@ pub struct Functions {
     pub screen_of: usize,
     /// Has a room take in a cat. The room that it came from lets go of it.
     pub take_in: usize,
+    /// Finds the panel with the stats of one cat, from an object in the house.
+    pub panel_of: usize,
+    /// Opens that panel for a cat, or switches it to that cat.
+    pub show: usize,
 }
 
 // Numbers that the game gives to kinds of objects.
@@ -49,6 +53,8 @@ const CAT_ROOM: usize = 0xe8;
 const ROOM_PLACE: usize = 0x38;
 const ROOM_NAME: usize = 0x40;
 const ROOM_WIDTH: usize = 0xf0;
+// In the panel with a cat's stats.
+const PANEL_CAT: usize = 0x78;
 // In a place: three numbers for left to right, up, and depth.
 const POSITION: usize = 0x80;
 
@@ -163,14 +169,30 @@ impl House {
         Some(Outcome::Moved)
     }
 
-    /// Moves a cat, unless the player is in the way. `nth` is how many went before it.
+    /// Opens the panel with a cat's stats, wherever the cat is.
+    fn show_cat(&self, cat: usize) -> Outcome {
+        let panel_of: extern "system" fn(usize) -> usize = unsafe { transmute(self.functions.panel_of) };
+        let show: extern "system" fn(usize, usize, bool) = unsafe { transmute(self.functions.show) };
+        let panel = panel_of(self.clicks);
+        if panel == 0 {
+            return Outcome::Refused;
+        }
+        show(panel, cat, true);
+        if follow(panel + PANEL_CAT) == Some(cat) { Outcome::Shown } else { Outcome::Refused }
+    }
+
+    /// Moves or shows a cat, unless the player is in the way. `nth` is how many went before it.
     #[must_use]
-    pub fn carry_out(&self, order: &Move, nth: usize) -> Option<Outcome> {
+    pub fn carry_out(&self, order: &Order, nth: usize) -> Option<Outcome> {
         if !self.is_free()? {
             return None;
         }
-        let (cat, room) = (self.find_cat(order.cat), self.find_room(&order.room));
-        let outcome = cat.zip(room).and_then(|(cat, room)| self.move_cat(cat, room, nth));
+        let outcome = match order {
+            Order::Move { cat, room } => {
+                self.find_cat(*cat).zip(self.find_room(room)).and_then(|(cat, room)| self.move_cat(cat, room, nth))
+            }
+            Order::Show { cat } => self.find_cat(*cat).map(|cat| self.show_cat(cat)),
+        };
         Some(outcome.unwrap_or(Outcome::Gone))
     }
 }

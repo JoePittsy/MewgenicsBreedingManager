@@ -1,4 +1,4 @@
-use mewgenics_sync::moves::{Desk, Move, Outcome};
+use mewgenics_sync::orders::{Desk, Order, Outcome};
 
 const NOW: u64 = 1_800_000_000_000;
 
@@ -7,22 +7,33 @@ fn ask(desk: &Desk, id: &str, made_at: u64, is_ready: bool) {
 }
 
 #[test]
-fn carries_out_one_move_at_a_time_and_then_answers() {
+fn carries_out_one_order_at_a_time_and_then_answers() {
     let desk = Desk::new();
     ask(&desk, "a1", NOW - 5_000, true);
     assert_eq!(desk.answer(), None);
     desk.take_turn(|order, nth| {
-        assert_eq!((order, nth), (&Move { cat: 51, room: "Attic".to_owned() }, 0));
+        assert_eq!((order, nth), (&Order::Move { cat: 51, room: "Attic".to_owned() }, 0));
         Some(Outcome::Moved)
     });
     desk.take_turn(|_, _| None);
     assert_eq!(desk.answer(), None, "the player is in the way");
     desk.take_turn(|order, nth| {
-        assert_eq!((order.cat, nth), (52, 1));
+        assert_eq!((order, nth), (&Order::Move { cat: 52, room: "Floor1_Large".to_owned() }, 1));
         Some(Outcome::Gone)
     });
     assert_eq!(desk.answer().as_deref(), Some("a1 done\n51 moved Attic\n52 gone Floor1_Large"));
     assert_eq!(desk.answer(), None);
+}
+
+#[test]
+fn shows_a_cat_when_no_room_is_given() {
+    let desk = Desk::new();
+    desk.ask(format!("a1 {NOW}\n51").as_bytes(), NOW, || true);
+    desk.take_turn(|order, _| {
+        assert_eq!(order, &Order::Show { cat: 51 });
+        Some(Outcome::Shown)
+    });
+    assert_eq!(desk.answer().as_deref(), Some("a1 done\n51 shown"));
 }
 
 #[test]

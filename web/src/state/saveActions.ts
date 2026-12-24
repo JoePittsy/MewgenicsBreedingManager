@@ -1,6 +1,6 @@
 import { downloadSave } from '../live/saveLink';
 import { followPc, type PcWatcher } from '../live/pairing/followPc';
-import type { MoveAnswer } from '../live/pairing/moveCats';
+import type { Answer } from '../live/pairing/orders';
 import type { Room } from '../live/pairing/pairWithPc';
 import { type SaveSource, uploadSource } from '../live/saveSource';
 import { watchSave } from '../live/watchSave';
@@ -8,7 +8,7 @@ import { type LastSave, loadLastSave, storeLastSave } from '../storage/lastSave'
 import { byKey } from '../worker/changes';
 import { moveCats, readSave } from '../worker/saveClient';
 import { openNotes } from './notesStore';
-import { clearReport, hearAnswer, setLine } from './pcMoves';
+import { clearReport, hearAnswer, setLine } from './pcOrders';
 import { type SaveState, useSaveStore } from './saveStore';
 import { clearSelection } from './viewStore';
 
@@ -32,7 +32,7 @@ async function show({ bytes, fileName, savedAt }: LastSave, signal: AbortSignal)
 }
 
 /** Shows cats where the paired PC has just put them. The game itself only saves that later. */
-async function showMoved(answer: MoveAnswer, signal: AbortSignal): Promise<void> {
+async function takeAnswer(answer: Answer, signal: AbortSignal): Promise<void> {
   const save = answer.moved.length > 0 ? await moveCats(answer.moved) : null;
   const { open } = getState();
   if (signal.aborted || !open) return;
@@ -103,7 +103,7 @@ export function connectToPc(room: Room, onUnpaired: () => void): void {
     },
     onPresence: (isPlaying) => setState({ connection: isPlaying ? 'live' : 'waiting' }),
     onConnection: (connection) => setLine(connection, room),
-    onMoved: (answer) => void showMoved(answer, signal).catch(report),
+    onAnswer: (answer) => void takeAnswer(answer, signal).catch(report),
     onUnpaired: () => {
       leavePc();
       onUnpaired();

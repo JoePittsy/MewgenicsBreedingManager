@@ -1,11 +1,11 @@
 # Live sync
 
 Sends each new save from the game to the website, on any device, as soon as the game writes it. The website can also move cats
-in the running game.
+in the running game, and open a cat's stats there.
 
 | Part | What it is |
 |---|---|
-| `mod/` | A DLL that a Mewgenics mod loader runs inside the game. It only ever reads the save, and only moves cats when a paired device asks. |
+| `mod/` | A DLL that a Mewgenics mod loader runs inside the game. It only ever reads the save, and only moves or shows cats when a paired device asks. |
 | `relay/` | A Cloudflare Worker that passes messages between the two. It can't read them. |
 | `../web/src/live/` | The website's side. |
 | `relay-address.txt` | Where the relay runs. The mod and the website are both built with it. The website hides pairing while it is empty. |
@@ -15,8 +15,13 @@ in the running game.
 
 1. Install a mod loader that runs DLLs: [Mewjector](https://www.nexusmods.com/mewgenics/mods/218) or the
    [Mewgenics Mod Framework](https://www.nexusmods.com/mewgenics/mods/183). They can't be used together.
-2. Put `mewgenics_sync.dll` in the `Mods` folder beside `Mewgenics.exe`.
+2. Put `mewgenics_sync.dll` itself in the `Mods` folder beside `Mewgenics.exe`, not in a folder of its own. A mod manager that
+   tells the loader where DLLs are, such as [Mewtator](https://www.nexusmods.com/mewgenics/mods/1), needs the whole folder
+   instead.
 3. Start the game and press F9.
+
+The other files, from `mod/package/`, are for mod managers and for the game itself: from version 1.2, it only loads mods whose
+`modinfo.gon` names its version.
 
 The mod keeps its pairing and a log of the current session in `%LOCALAPPDATA%\Mewgenics Live Sync`.
 
@@ -86,10 +91,10 @@ changed. A kind only ever travels one way.
 | 0 | PC to device | The room (16 bytes) and its key (32 bytes) |
 | 1 | Device to PC | Nothing |
 | 2 | PC to device | A save: when it was saved (8 bytes, milliseconds), the length of its file name (2 bytes), the name, and the file, gzipped. Numbers are little-endian |
-| 3 | Device to PC | Cats to move, as text. First the request's id and when it was made in milliseconds, then a cat's key and its room on each line |
-| 4 | PC to device | How that went, as text. First the request's id and a result, then a cat's key, an outcome and its room on each line |
+| 3 | Device to PC | Orders, as text. First the request's id and when it was made in milliseconds, then on each line a cat's key and the room to put it in, or only its key to open its stats |
+| 4 | PC to device | How that went, as text. First the request's id and a result, then on each line a cat's key, an outcome, and the room if there was one |
 
-## Moving cats
+## Moving and showing cats
 
 A request looks like this, with rooms as the save names them, and its answer like the text below it:
 
@@ -97,24 +102,26 @@ A request looks like this, with rooms as the save names them, and its answer lik
 2f1c… 1798000000123
 51 Attic
 52 Floor1_Large
+53
 ```
 
 ```
 2f1c… done
 51 moved Attic
 52 gone Floor1_Large
+53 shown
 ```
 
 | Result | Meaning |
 |---|---|
-| `done` | Every cat had its turn: `moved`, `gone` if the cat or the room isn't in the house, or `refused` by the game |
-| `away` | The house wasn't open for 4 seconds, or the player held a cat or had a menu open. Cats that went before that are listed |
+| `done` | Every cat had its turn: `moved`, `shown`, `gone` if the cat or the room isn't in the house, or `refused` by the game |
+| `away` | The house wasn't open for 4 seconds, or the player held a cat or had a menu open. Cats that had their turn before that are listed |
 | `late` | The request was made more than 10 minutes ago, so somebody could be sending an old one again |
 | `unsupported` | The mod doesn't know this version of the game |
 
 The mod carries out each request once. The answer goes to every device, because the game itself only saves the move later.
 
-`mod/src/house.rs` does what the game does when a player drops a cat in a room, and `mod/src/hook.rs` gets it a turn on the
+`mod/src/house.rs` does what the game does when a player drops a cat in a room or right-clicks one, and `mod/src/hook.rs` gets it a turn on the
 game's own thread. The addresses in them are for game version 1.1.21239, and the mod leaves any other version alone. After a
 game update, `../tools/house_watch/` helps to find the new ones. `cargo test` and `fake_game` use a stand-in for the house.
 

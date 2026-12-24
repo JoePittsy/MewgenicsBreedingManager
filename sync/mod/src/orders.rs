@@ -1,8 +1,8 @@
-//! Requests from paired devices to move cats. The connection's thread takes them in, and the game's own thread carries them
+//! Requests from paired devices, to move cats or to show one. The connection's thread takes them in, and the game's own thread carries them
 //! out. `sync/README.md` describes both messages.
 
 use std::collections::VecDeque;
-use std::fmt::Write as _;
+use std::iter;
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -14,18 +14,38 @@ const WAIT: Duration = Duration::from_secs(4);
 const FRESH_MS: u64 = 10 * 60_000;
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct Move {
-    pub cat: u64,
-    /// As the save calls it.
-    pub room: String,
+pub enum Order {
+    /// Puts a cat in a room, which is named as in the save.
+    Move { cat: u64, room: String },
+    /// Opens the game's own view of a cat.
+    Show { cat: u64 },
+}
+
+impl Order {
+    /// A cat and a room, or just a cat.
+    fn read(line: &str) -> Option<Self> {
+        Some(match line.split_once(' ') {
+            Some((cat, room)) => Self::Move { cat: cat.parse().ok()?, room: room.to_owned() },
+            None => Self::Show { cat: line.parse().ok()? },
+        })
+    }
+
+    fn describe(&self, outcome: Outcome) -> String {
+        let outcome = outcome.name();
+        match self {
+            Self::Move { cat, room } => format!("{cat} {outcome} {room}"),
+            Self::Show { cat } => format!("{cat} {outcome}"),
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Outcome {
     Moved,
-    /// The cat isn't in any room, or there is no such room.
+    Shown,
+    /// The cat isn't there, or the room.
     Gone,
-    /// The game didn't want the cat there.
+    /// The game didn't do it.
     Refused,
 }
 
@@ -33,6 +53,7 @@ impl Outcome {
     fn name(self) -> &'static str {
         match self {
             Self::Moved => "moved",
+            Self::Shown => "shown",
             Self::Gone => "gone",
             Self::Refused => "refused",
         }
@@ -41,13 +62,13 @@ impl Outcome {
 
 struct Job {
     id: String,
-    waiting: VecDeque<Move>,
-    done: Vec<(Move, Outcome)>,
+    waiting: VecDeque<Order>,
+    done: Vec<(Order, Outcome)>,
     /// When it was asked, or had its last turn.
     since: Instant,
     /// How often the game offered a turn.
     turns: u32,
-    /// Why nothing will be moved at all.
+    /// Why nothing will be done at all.
     problem: Option<&'static str>,
 }
 
@@ -63,14 +84,10 @@ pub struct Desk(Mutex<State>);
 pub static DESK: Desk = Desk::new();
 
 /// The id of a request, when it was made, and what it asks for.
-fn read(contents: &[u8]) -> Option<(String, u64, VecDeque<Move>)> {
+fn read(contents: &[u8]) -> Option<(String, u64, VecDeque<Order>)> {
     let mut lines = str::from_utf8(contents).ok()?.lines();
     let (id, made_at) = lines.next()?.split_once(' ')?;
-    let moves = lines.map(|line| {
-        let (cat, room) = line.split_once(' ')?;
-        Some(Move { cat: cat.parse().ok()?, room: room.to_owned() })
-    });
-    Some((id.to_owned(), made_at.parse().ok()?, moves.collect::<Option<_>>()?))
+    Some((id.to_owned(), made_at.parse().ok()?, lines.map(Order::read).collect::<Option<_>>()?))
 }
 
 impl Desk {
@@ -79,7 +96,7 @@ impl Desk {
         Self(Mutex::new(State { jobs: VecDeque::new(), seen: Vec::new() }))
     }
 
-    /// Takes in a request. `is_ready` finds out whether cats can be moved in this game at all.
+    /// Takes in a request. `is_ready` finds out whether anything can be done in this game at all.
     pub fn ask(&self, contents: &[u8], now_ms: u64, is_ready: impl FnOnce() -> bool) {
         let Some((id, made_at, waiting)) = read(contents) else { return };
         let mut state = self.0.lock().unwrap_or_else(PoisonError::into_inner);
@@ -92,9 +109,9 @@ impl Desk {
         state.jobs.push_back(Job { id, waiting, done: Vec::new(), since: Instant::now(), turns: 0, problem });
     }
 
-    /// Carries out one move. The game calls this for every picture it draws, so it never waits for the other thread.
-    /// `carry_out` also gets how many cats went before, and gives nothing if the player is in the way.
-    pub fn take_turn(&self, carry_out: impl FnOnce(&Move, usize) -> Option<Outcome>) {
+    /// Carries out one order. The game calls this for every picture it draws, so it never waits for the other thread.
+    /// `carry_out` also gets how many went before, and gives nothing if the player is in the way.
+    pub fn take_turn(&self, carry_out: impl FnOnce(&Order, usize) -> Option<Outcome>) {
         let Ok(mut state) = self.0.try_lock() else { return };
         let Some(job) = state.jobs.front_mut().filter(|job| job.problem.is_none()) else { return };
         let Some(next) = job.waiting.front() else { return };
@@ -105,7 +122,7 @@ impl Desk {
         }
     }
 
-    /// The answer to the oldest request, once there is one. What hasn't been moved by then never will be.
+    /// The answer to the oldest request, once there is one. What hasn't been done by then never will be.
     pub fn answer(&self) -> Option<String> {
         let mut state = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         let job = state.jobs.front()?;
@@ -113,12 +130,11 @@ impl Desk {
         let result = job.problem.or_else(|| is_over.then_some(if job.waiting.is_empty() { "done" } else { "away" }))?;
         let job = state.jobs.pop_front()?;
         let count = |outcome| job.done.iter().filter(|(_, other)| *other == outcome).count();
-        let [moved, gone, refused] = [Outcome::Moved, Outcome::Gone, Outcome::Refused].map(count);
-        note(&format!("moving cats: {result} in {} turns, {moved} moved, {gone} gone, {refused} refused", job.turns));
-        Some(job.done.iter().fold(format!("{} {result}", job.id), |mut text, (Move { cat, room }, outcome)| {
-            let _ = write!(text, "\n{cat} {} {room}", outcome.name());
-            text
-        }))
+        let [moved, shown, gone, refused] = [Outcome::Moved, Outcome::Shown, Outcome::Gone, Outcome::Refused].map(count);
+        let counts = format!("{moved} moved, {shown} shown, {gone} gone, {refused} refused");
+        note(&format!("orders: {result} in {} turns, {counts}", job.turns));
+        let lines = job.done.iter().map(|(order, outcome)| order.describe(*outcome));
+        Some(iter::once(format!("{} {result}", job.id)).chain(lines).collect::<Vec<_>>().join("\n"))
     }
 }
 

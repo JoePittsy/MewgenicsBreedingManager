@@ -1,5 +1,5 @@
 import { type Connection, ConnectionClosed, connectTo } from './connection';
-import { type MoveAnswer, readMoveAnswer } from './moveCats';
+import { type Answer, readAnswer } from './orders';
 import type { Room } from './pairWithPc';
 import { type ReceivedSave, readReceivedSave } from './receivedSave';
 import { type Bytes, Kind } from './sealing';
@@ -15,8 +15,8 @@ export interface PcWatcher {
   onPresence(isPlaying: boolean): void;
   /** Called when there is a connection to ask things over, and with null when it is gone. */
   onConnection(connection: Connection | null): void;
-  /** Called when the PC has moved cats, for whichever device asked for that. */
-  onMoved(answer: MoveAnswer): void;
+  /** Called when the PC has done something, for whichever device asked for that. */
+  onAnswer(answer: Answer): void;
   /** Called when the PC has unpaired its devices. Nothing follows after this. */
   onUnpaired(): void;
 }
@@ -64,7 +64,7 @@ function keepAlive(connection: Connection, signal: AbortSignal): { heard(): void
 /** Passes on a sealed message. Leaves out what only a newer version of this page would understand. */
 async function passOn(sealed: Bytes, { key }: Room, watcher: PcWatcher): Promise<void> {
   if (sealed[0] === Kind.save) watcher.onSave(await readReceivedSave(key, sealed));
-  if (sealed[0] === Kind.moved) watcher.onMoved(await readMoveAnswer(key, sealed));
+  if (sealed[0] === Kind.answer) watcher.onAnswer(await readAnswer(key, sealed));
 }
 
 /** Listens to one connection until it ends. Gives whether the PC has unpaired its devices. */

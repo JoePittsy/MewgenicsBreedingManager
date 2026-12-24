@@ -4,7 +4,7 @@ pub mod app;
 pub mod follow;
 pub mod link;
 pub mod log;
-pub mod moves;
+pub mod orders;
 pub mod pairing;
 pub mod room;
 pub mod saves;

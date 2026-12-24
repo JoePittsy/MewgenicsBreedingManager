@@ -51,7 +51,7 @@ A mod for the game (`mod/`, a Rust DLL) and a relay (`relay/`, a Cloudflare Work
 `sync/README.md` has the protocol, the commands and how to test it. The website's side is `web/src/live/pairing/`.
 
 - The mod runs inside the game, so it must never crash or slow it down, and it only ever reads the save.
-- `mod/src/house.rs` moves cats in the running game, and only when a paired device asks. Its addresses are for one version of the
+- `mod/src/house.rs` moves and shows cats in the running game, and only when a paired device asks. Its addresses are for one version of the
   game, so it must do nothing in any other. Only the game's own thread may touch the house.
 - The relay must never be able to read a save. Don't log PINs, keys or room ids anywhere.
 - `tools/house_watch/` is a separate DLL that finds out how the game moves cats. Its reports hold the game's code, so never commit one.

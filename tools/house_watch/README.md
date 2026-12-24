@@ -1,6 +1,6 @@
 # House watch
 
-Finds out which code of the game moves a cat to another room, for the **Move them** button on the website. It is a tool for
+Finds out which code of the game moves a cat to another room, for the **Move them** and **Select in game** buttons on the website. It is a tool for
 working on the mod in `sync/mod`, not something for players.
 
 It puts a breakpoint on every function of the game. Each goes off once and is then gone. After a while in the house, everything

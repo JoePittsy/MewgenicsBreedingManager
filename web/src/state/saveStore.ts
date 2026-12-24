@@ -38,3 +38,6 @@ export const useSaveStore = create<SaveState>(() => ({
   chosenPath: null,
   problem: null,
 }));
+
+/** Whether the game itself is running on the paired PC, so that it can be asked to do things. */
+export const useIsPlaying = (): boolean => useSaveStore((state) => state.isFromPc && state.connection === 'live');

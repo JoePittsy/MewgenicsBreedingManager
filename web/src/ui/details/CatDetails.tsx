@@ -19,6 +19,7 @@ import { describeInbreeding } from '../shared/format';
 import styles from './Details.module.css';
 import { Facts } from './Facts';
 import { Family } from './Family';
+import { SelectInGame, SelectProblem } from './SelectInGame';
 import { StatRows } from './StatRows';
 import { Traits } from './Traits';
 import { Verdict } from './Verdict';
@@ -53,8 +54,10 @@ function Actions({ cat }: { cat: Cat }) {
           </Button>
         )}
         <Button onClick={() => showFamilyTree(cat.key)}>Family tree</Button>
+        <SelectInGame cat={cat} />
         <MarkMenu cats={[cat]} />
       </div>
+      <SelectProblem cat={cat} />
       <div className={styles.labels}>
         <Labels note={note} tags={tags} isFull />
       </div>

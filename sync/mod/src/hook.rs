@@ -17,7 +17,7 @@ use windows_sys::Win32::System::Memory::{PAGE_READWRITE, VirtualProtect};
 use crate::house::{Functions, House};
 use crate::log::note;
 use crate::memory::{follow, read_u32};
-use crate::moves::DESK;
+use crate::orders::DESK;
 
 /// When the version of the game that these addresses are from was built. It is 1.1.21239.
 const BUILT: u32 = 0x6a9c_51e5;
@@ -39,12 +39,14 @@ static IS_READY: LazyLock<bool> = LazyLock::new(|| {
 });
 
 impl Places {
-    fn from_start(start: usize, [slot, update, refresh, house_of, screen_of, take_in]: [usize; 6]) -> Self {
+    fn from_start(start: usize, [slot, update, refresh, house_of, screen_of, take_in, panel_of, show]: [usize; 8]) -> Self {
         let functions = Functions {
             refresh: start + refresh,
             house_of: start + house_of,
             screen_of: start + screen_of,
             take_in: start + take_in,
+            panel_of: start + panel_of,
+            show: start + show,
         };
         Self { slot: start + slot, update: start + update, functions }
     }
@@ -54,10 +56,10 @@ impl Places {
         let start = unsafe { GetModuleHandleW(null()) } as usize;
         let built = read_u32(start + read_u32(start + HEADER_AT)? as usize + BUILT_AT)?;
         if built != BUILT {
-            note(&format!("can't move cats in a game built {built:x}"));
+            note(&format!("can't reach the house in a game built {built:x}"));
             return None;
         }
-        Some(Self::from_start(start, [0xf1_0498, 0x1f_e940, 0x96_b470, 0xe_cc30, 0xe_d390, 0x2e_88d0]))
+        Some(Self::from_start(start, [0xf1_0498, 0x1f_e940, 0x96_b470, 0xe_cc30, 0xe_d390, 0x2e_88d0, 0x1a_9e10, 0xe_c7b0]))
     }
 
     /// For trying the mod in a stand-in for the game, which says where everything is.
@@ -70,7 +72,7 @@ impl Places {
     /// Puts our function in the table. Gives whether that worked.
     fn take_slot(&self) -> bool {
         if follow(self.slot) != Some(self.update) {
-            note("can't move cats: another mod got there first");
+            note("can't reach the house: another mod got there first");
             return false;
         }
         let mut before = 0;
@@ -79,7 +81,7 @@ impl Places {
         }
         // The game can be reading it at this very moment, so it has to change in one go.
         unsafe { AtomicUsize::from_ptr(self.slot as *mut usize) }.store(on_update as *const () as usize, Ordering::Release);
-        note("ready to move cats");
+        note("can reach the house");
         unsafe { VirtualProtect(self.slot as *const c_void, 8, before, &raw mut before) != 0 }
     }
 }
@@ -95,7 +97,7 @@ unsafe extern "system" fn on_update(clicks: usize) {
     update(clicks);
 }
 
-/// Gives whether cats can be moved. The mod leaves the game alone until a device first asks for it.
+/// Gives whether the mod can reach the house. The mod leaves the game alone until a device first asks for it.
 pub fn get_ready() -> bool {
     *IS_READY
 }

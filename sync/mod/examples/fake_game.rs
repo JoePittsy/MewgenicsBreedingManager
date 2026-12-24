@@ -1,7 +1,8 @@
 //! Stands in for the game in tests: opens a window, loads the DLL and presses keys and buttons when told to.
 //!
 //! `fake_game <dll> <cats>` prints the text of the mod's window whenever it changes, and after `House: ` where the cats are.
-//! Cats are given and printed as `51 Attic, 52 Floor1_Large`. It takes `key`, `pair`, `unpair`, `yes`, `leave` to close the house, `return` to open it again, and `quit`.
+//! Cats are given and printed as `51 Attic, 52 Floor1_Large`, with ` | showing 51` for the cat whose stats are open.
+//! It takes `key`, `pair`, `unpair`, `yes`, `leave` to close the house, `return` to open it again, and `quit`.
 
 #[cfg(windows)]
 #[path = "support/house.rs"]
@@ -107,7 +108,9 @@ mod game {
     }
 
     fn describe_house() -> String {
-        house::cats().iter().map(|(id, room, _)| format!("{id} {room}")).collect::<Vec<_>>().join(", ")
+        let cats: Vec<_> = house::cats().iter().map(|(id, room, _)| format!("{id} {room}")).collect();
+        let shown = house::shown().map(|id| format!(" | showing {id}")).unwrap_or_default();
+        cats.join(", ") + &shown
     }
 
     pub fn run() {

@@ -1,20 +1,20 @@
-//! Moves cats in a house that is laid out like the game's.
+//! Moves and shows cats in a house that is laid out like the game's.
 #![cfg(windows)]
 
 #[path = "../examples/support/house.rs"]
 mod stand_in;
 
 use mewgenics_sync::house::{Functions, House};
-use mewgenics_sync::moves::{Move, Outcome};
+use mewgenics_sync::orders::{Order, Outcome};
 
 fn build() -> House {
     let cats = [(51, "Attic"), (52, "Floor1_Large"), (53, ""), (54, "Elsewhere")];
-    let [_, _, refresh, house_of, screen_of, take_in] = stand_in::build(&cats);
-    unsafe { House::new(Functions { refresh, house_of, screen_of, take_in }, stand_in::clicks()) }
+    let [_, _, refresh, house_of, screen_of, take_in, panel_of, show] = stand_in::build(&cats);
+    unsafe { House::new(Functions { refresh, house_of, screen_of, take_in, panel_of, show }, stand_in::clicks()) }
 }
 
-fn order(cat: u64, room: &str) -> Move {
-    Move { cat, room: room.to_owned() }
+fn order(cat: u64, room: &str) -> Order {
+    Order::Move { cat, room: room.to_owned() }
 }
 
 #[test]
@@ -57,4 +57,19 @@ fn waits_for_the_player() {
     assert_eq!(stand_in::cats(), before);
     stand_in::cover(false);
     assert_eq!(house.carry_out(&order(51, "Floor1_Large"), 0), Some(Outcome::Moved));
+}
+
+#[test]
+fn shows_any_cat_that_is_there() {
+    let house = build();
+    let before = stand_in::cats();
+    assert_eq!(house.carry_out(&Order::Show { cat: 99 }, 0), Some(Outcome::Gone), "doesn't exist");
+    assert_eq!(stand_in::shown(), None);
+    for cat in [52, 53, 52] {
+        assert_eq!(house.carry_out(&Order::Show { cat }, 0), Some(Outcome::Shown));
+        assert_eq!(stand_in::shown().map(|id| id as u64), Some(cat));
+    }
+    stand_in::hold(true);
+    assert_eq!(house.carry_out(&Order::Show { cat: 51 }, 0), None, "the player holds a cat");
+    assert_eq!(stand_in::cats(), before);
 }

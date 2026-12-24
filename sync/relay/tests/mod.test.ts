@@ -7,7 +7,7 @@ import type { Readable } from 'node:stream';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import type { Connection } from '../../../web/src/live/pairing/connection';
 import { followPc } from '../../../web/src/live/pairing/followPc';
-import { type MoveAnswer, sealMoves } from '../../../web/src/live/pairing/moveCats';
+import { type Answer, sealOrders } from '../../../web/src/live/pairing/orders';
 import { pairWithPc, type Room } from '../../../web/src/live/pairing/pairWithPc';
 import { startRelay } from './worker';
 
@@ -53,7 +53,7 @@ async function startGame(): Promise<void> {
 function follow(room: Room) {
   const seen = {
     saves: [] as Uint8Array[],
-    answers: [] as MoveAnswer[],
+    answers: [] as Answer[],
     connection: null as Connection | null,
     isPlaying: false,
     isUnpaired: false,
@@ -62,7 +62,7 @@ function follow(room: Room) {
     onSave: ({ bytes }: { bytes: Uint8Array }) => void seen.saves.push(bytes),
     onPresence: (isPlaying: boolean) => void (seen.isPlaying = isPlaying),
     onConnection: (connection: Connection | null) => void (seen.connection = connection),
-    onMoved: (answer: MoveAnswer) => void seen.answers.push(answer),
+    onAnswer: (answer: Answer) => void seen.answers.push(answer),
     onUnpaired: () => void (seen.isUnpaired = true),
   };
   void followPc(relay.address, room, watcher, new AbortController().signal);
@@ -82,7 +82,7 @@ afterAll(async () => {
   rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 });
 
-it('pairs, sends every save, moves cats, survives a restart, and unpairs', { timeout: 60_000 }, async () => {
+it('pairs, sends every save, moves and shows cats, survives a restart, and unpairs', { timeout: 60_000 }, async () => {
   const first = writeSave(1);
   tell('key');
   await vi.waitFor(() => expect(screen).toMatch(/^\d{3} \d{3} \|/), within);
@@ -96,10 +96,11 @@ it('pairs, sends every save, moves cats, survives a restart, and unpairs', { tim
 
   const ask = async (id: string) =>
     seen.connection?.send(
-      await sealMoves(room.key, id, [
+      await sealOrders(room.key, id, [
         [1, 'Floor1_Large'],
         [3, 'Attic'],
         [4, 'Attic'],
+        [2],
       ]),
     );
   await ask('first');
@@ -107,11 +108,11 @@ it('pairs, sends every save, moves cats, survives a restart, and unpairs', { tim
     [1, 'Floor1_Large'],
     [3, 'Attic'],
   ];
-  await vi.waitFor(() => expect(seen.answers).toEqual([{ id: 'first', result: 'done', moved }]), within);
-  expect(house).toBe('1 Floor1_Large, 2 Attic, 3 Attic');
+  await vi.waitFor(() => expect(seen.answers).toEqual([{ id: 'first', result: 'done', moved, shown: [2] }]), within);
+  expect(house).toBe('1 Floor1_Large, 2 Attic, 3 Attic | showing 2');
   tell('leave');
   await ask('second');
-  await vi.waitFor(() => expect(seen.answers[1]).toEqual({ id: 'second', result: 'away', moved: [] }), within);
+  await vi.waitFor(() => expect(seen.answers[1]).toEqual({ id: 'second', result: 'away', moved: [], shown: [] }), within);
   expect(new Uint8Array(readFileSync(saveFile))).toEqual(second);
 
   tell('quit');

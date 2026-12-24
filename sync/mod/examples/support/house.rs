@@ -19,6 +19,8 @@ pub struct House {
     /// The house as an object of the game.
     object: usize,
     screen: usize,
+    /// The panel with the stats of one cat.
+    panel: usize,
     rooms: Vec<usize>,
     cats: Vec<usize>,
 }
@@ -69,6 +71,15 @@ extern "system" fn take_in(room: usize, cat: usize) {
     }
 }
 
+extern "system" fn panel_of(_object: usize) -> usize {
+    HOUSE.with_borrow(|house| house.as_ref().expect("a house").panel)
+}
+
+extern "system" fn show(panel: usize, cat: usize, is_right_click: bool) {
+    assert!(panel == panel_of(cat) && is_right_click);
+    set(panel + 0x78, cat);
+}
+
 fn name_of(room: usize) -> String {
     let bytes = unsafe { *((room + 0x40) as *const [u8; 16]) };
     String::from_utf8_lossy(&bytes[..get(room + 0x50)]).into_owned()
@@ -113,8 +124,8 @@ impl House {
 
 /// Builds the house for this thread, with these cats in these rooms. An empty name is for a cat outside.
 /// Gives where everything is, as `MEWGENICS_SYNC_HOUSE` takes it.
-pub fn build(cats: &[(usize, &str)]) -> [usize; 6] {
-    let mut house = House { things: Vec::new(), clicks: 0, object: 0, screen: 0, rooms: Vec::new(), cats: Vec::new() };
+pub fn build(cats: &[(usize, &str)]) -> [usize; 8] {
+    let mut house = House { things: Vec::new(), clicks: 0, object: 0, screen: 0, panel: 0, rooms: Vec::new(), cats: Vec::new() };
     let [clicks, owner, scene, screen, menu, table] = std::array::from_fn(|_| house.thing());
     // Kinds of objects go up to 0x448, with 16 bytes for each.
     let lists = vec![0_usize; 0x450 * 2].leak().as_ptr() as usize;
@@ -126,6 +137,7 @@ pub fn build(cats: &[(usize, &str)]) -> [usize; 6] {
     set(table + 80, update as *const () as usize);
     (house.clicks, house.screen, house.object) = (clicks, screen, house.thing());
     set(house.object + 0x18, owner);
+    house.panel = house.thing();
     house.rooms = vec![
         house.room("Attic", PLAIN_ROOM, [-1.0, 8.0]),
         house.room("Floor1_Large", PLAIN_ROOM, [0.0, 0.0]),
@@ -141,10 +153,18 @@ pub fn build(cats: &[(usize, &str)]) -> [usize; 6] {
     house.list(scene, 0x1d2, &rooms);
     house.list(scene, 0x448, &cats);
     HOUSE.set(Some(house));
-    let addresses =
-        [update as *const (), refresh as *const (), house_of as *const (), screen_of as *const (), take_in as *const ()];
-    let [update, refresh, house_of, screen_of, take_in] = addresses.map(|function| function as usize);
-    [table + 80, update, refresh, house_of, screen_of, take_in]
+    let functions = [
+        update as *const (),
+        refresh as *const (),
+        house_of as *const (),
+        screen_of as *const (),
+        take_in as *const (),
+        panel_of as *const (),
+        show as *const (),
+    ];
+    let mut addresses = [table + 80; 8];
+    addresses[1..].copy_from_slice(&functions.map(|function| function as usize));
+    addresses
 }
 
 fn with<T>(look: impl FnOnce(&House) -> T) -> T {
@@ -174,6 +194,12 @@ pub fn hold(is_holding: bool) {
 #[allow(dead_code)]
 pub fn cover(is_covered: bool) {
     with(|house| set(get(house.screen + 0x58) + 0xc8, usize::from(is_covered)));
+}
+
+/// The id of the cat whose stats are open.
+pub fn shown() -> Option<usize> {
+    let cat = with(|house| get(house.panel + 0x78));
+    (cat != 0).then(|| get(cat + 0x80))
 }
 
 /// Where each cat is: its id, the name of its room, and its position.
