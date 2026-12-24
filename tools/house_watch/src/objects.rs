@@ -54,8 +54,8 @@ fn find(image: &Image, classes: &Classes, except: &Range<usize>) -> BTreeMap<usi
     for region in regions() {
         for start in region.clone().step_by(READ_AT_ONCE) {
             let length = copy(start, &mut buffer[..READ_AT_ONCE.min(region.end - start)]);
-            for (at, value) in buffer[..length].chunks_exact(8).enumerate() {
-                let (value, address) = (usize::from_le_bytes(value.try_into().unwrap_or_default()), start + at * 8);
+            for (at, value) in buffer[..length].as_chunks().0.iter().enumerate() {
+                let (value, address) = (usize::from_le_bytes(*value), start + at * 8);
                 let table = value.wrapping_sub(image.base);
                 let is_object = table < image.size && classes.0.contains_key(&table);
                 if is_object && !except.contains(&address) && !itself.contains(&address) {

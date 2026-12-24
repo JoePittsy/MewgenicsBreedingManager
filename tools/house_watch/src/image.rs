@@ -33,7 +33,7 @@ fn find_functions(base: usize, header: usize) -> Vec<Range<u32>> {
         return Vec::new();
     };
     let table = bytes(base + table as usize, size as usize);
-    let entries = table.chunks_exact(FUNCTION_ENTRY_BYTES).map(|entry| {
+    let entries = table.as_chunks::<FUNCTION_ENTRY_BYTES>().0.iter().map(|entry| {
         let part = |at: usize| u32::from_le_bytes([entry[at], entry[at + 1], entry[at + 2], entry[at + 3]]);
         (part(0)..part(4), part(8))
     });
