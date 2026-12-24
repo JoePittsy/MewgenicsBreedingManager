@@ -44,7 +44,7 @@ changed. A kind only ever travels one way.
 |---|---|---|
 | 0 | PC to device | The room (16 bytes) and its key (32 bytes) |
 | 1 | Device to PC | Nothing |
-| 2 | PC to device | A save: the length of its details (4 bytes, little-endian), the details as JSON (`name`, `savedAt` in milliseconds), and the file, gzipped |
+| 2 | PC to device | A save: when it was saved (8 bytes, milliseconds), the length of its file name (2 bytes), the name, and the file, gzipped. Numbers are little-endian |
 
 ## Close codes
 

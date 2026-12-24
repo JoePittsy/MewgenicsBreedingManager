@@ -1,0 +1,26 @@
+{
+  "pin": "048213",
+  "pcSecret": "26445e4a2d429e2b9e1d8288b87fefa60d0321536310c05c035aff030eb473cb",
+  "pcPublic": "04b1e00cf542d8a3e3b4d0c8ca2e2a178daca07df02ffe28bb82d3410084821f97baedd068244993915a1f321c6223fd83ea154a9a28c317ef682d31fd1c399ef4",
+  "deviceJwk": {
+    "key_ops": [
+      "deriveBits"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "BJVs1cLwtEr6MZKFExHle8GizZ7Zwkeaf9FE_irxSQg",
+    "y": "73Wt9U8DtZuMnCdB2Uh37fTxOxuiz2mnKDLwK3DU9Mg",
+    "crv": "P-256",
+    "d": "t4hBCrqQa7MJ68YWVPVLLGG2NuGpKZYUwN5cxxxoAJk"
+  },
+  "devicePublic": "0404956cd5c2f0b44afa3192851311e57bc1a2cd9ed9c2479a7fd144fe2af14908ef75adf54f03b59b8c9c2741d94877edf4f13b1ba2cf69a72832f02b70d4f4c8",
+  "key": "49f6fd10e8026c954cab76c331a84289c9ffc164a5f21f6c9713042750dd81f1",
+  "room": "3a88be971040534d0510b0d199d1b11b931f399a140c0e8aa93664f156afac8895c8561b90d6be40837bc1e866963b6d",
+  "sealedRoom": "0022896876d4b83ce7a9b02921c2c56b4e510f36900ddc06976beb58375c902af2119b5bcaebba1105016f40533dbae8406636a830128691ae255904cd8af6299ac1bb3ccc6e5bc779030f3e2e",
+  "save": {
+    "name": "steamcampaign01.sav",
+    "savedAt": 1798000000123,
+    "file": "Not really a save"
+  },
+  "sealedSave": "02cedae726e0a612ba6728f04b430774c4d7a8890d55b177d36fff854b770601baa18a9207313f639753d360677e2433df488813ac3a8d8ea5bead81012ef41aa905878f9248fd741a04ab78ee04bbf5435f0ba720c5d6addfcc5b1829a66e"
+}
