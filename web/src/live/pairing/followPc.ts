@@ -1,17 +1,16 @@
 import { type Connection, ConnectionClosed, connectTo } from './connection';
 import { type Answer, readAnswer } from './orders';
 import type { Room } from './pairWithPc';
+import { onReturn, type Presence, watchPresence } from './presence';
 import { type ReceivedSave, readReceivedSave } from './receivedSave';
 import { type Bytes, Kind } from './sealing';
 
-const PING_EVERY_MS = 45_000;
-const ANSWER_WITHIN_MS = 10_000;
 const FIRST_RETRY_MS = 1_000;
 const LAST_RETRY_MS = 60_000;
 
 export interface PcWatcher {
   onSave(save: ReceivedSave): void;
-  /** Called when the game starts or stops, and when we lose the connection. */
+  /** Called when the game answers, and when it stops doing that or we lose the connection. */
   onPresence(isPlaying: boolean): void;
   /** Called when there is a connection to ask things over, and with null when it is gone. */
   onConnection(connection: Connection | null): void;
@@ -19,14 +18,6 @@ export interface PcWatcher {
   onAnswer(answer: Answer): void;
   /** Called when the PC has unpaired its devices. Nothing follows after this. */
   onUnpaired(): void;
-}
-
-/** Calls `action` whenever the player comes back to the page. */
-function onReturn(action: () => void, signal: AbortSignal): void {
-  const check = () => {
-    if (!document.hidden) action();
-  };
-  globalThis.document?.addEventListener('visibilitychange', check, { signal });
 }
 
 /** Waits for a while, or until the player comes back to the page. */
@@ -45,40 +36,27 @@ function rest(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-/** Closes a connection that no longer answers. Phones can leave one dead without saying so while the page is hidden. */
-function keepAlive(connection: Connection, signal: AbortSignal): { heard(): void } {
-  let lastHeard = Date.now();
-  const ping = () => {
-    const asked = Date.now();
-    connection.send('ping');
-    setTimeout(() => {
-      if (lastHeard < asked) connection.close();
-    }, ANSWER_WITHIN_MS);
-  };
-  const timer = setInterval(ping, PING_EVERY_MS);
-  signal.addEventListener('abort', () => clearInterval(timer));
-  onReturn(ping, signal);
-  return { heard: () => void (lastHeard = Date.now()) };
-}
-
 /** Passes on a sealed message. Leaves out what only a newer version of this page would understand. */
-async function passOn(sealed: Bytes, { key }: Room, watcher: PcWatcher): Promise<void> {
+async function passOn(sealed: Bytes, { key }: Room, watcher: PcWatcher, presence: Presence): Promise<void> {
   if (sealed[0] === Kind.save) watcher.onSave(await readReceivedSave(key, sealed));
-  if (sealed[0] === Kind.answer) watcher.onAnswer(await readAnswer(key, sealed));
+  if (sealed[0] !== Kind.answer) return;
+  const answer = await readAnswer(key, sealed);
+  presence.answered();
+  watcher.onAnswer(answer);
 }
 
 /** Listens to one connection until it ends. Gives whether the PC has unpaired its devices. */
 async function listen(connection: Connection, room: Room, watcher: PcWatcher): Promise<boolean> {
   const ended = new AbortController();
-  const { heard } = keepAlive(connection, ended.signal);
+  const presence = watchPresence(connection, room, (isPlaying) => watcher.onPresence(isPlaying), ended.signal);
   watcher.onConnection(connection);
   try {
     for (;;) {
       const message = await connection.next();
-      heard();
+      presence.heard();
       if (message === 'unpaired') return true;
-      if (message === 'online' || message === 'offline') watcher.onPresence(message === 'online');
-      else if (typeof message !== 'string') await passOn(message, room, watcher);
+      if (message === 'online' || message === 'offline') presence.told(message === 'online');
+      else if (typeof message !== 'string') await passOn(message, room, watcher, presence);
     }
   } catch (error) {
     if (error instanceof ConnectionClosed) return false;

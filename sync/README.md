@@ -76,7 +76,8 @@ Each PC has one room, `/room/<32 hex digits>/pc`, and each paired device connect
 
 - The PC's saves go to every device. The relay keeps the newest one for 30 days, so a device can catch up when the PC is off.
 - Messages from a device go to the PC, and the relay keeps none of them.
-- The relay tells devices `online` or `offline` as the PC comes and goes.
+- The relay tells devices `online` or `offline` as the PC comes and goes. It can take a while to notice that a PC went to sleep, so
+  devices also ask the game itself, as below.
 - The text `forget` from the PC deletes its save. The relay tells the devices `unpaired`, and for 30 days any device that
   comes back later.
 - The text `ping` is answered with `pong`, which keeps a quiet connection open.
@@ -118,6 +119,8 @@ A request looks like this, with rooms as the save names them, and its answer lik
 | `away` | The house wasn't open for 4 seconds, or the player held a cat or had a menu open. Cats that had their turn before that are listed |
 | `late` | The request was made more than 10 minutes ago, so somebody could be sending an old one again |
 | `unsupported` | The mod doesn't know this version of the game |
+
+A request without cats that was made at `0` asks whether the game is there. The mod answers `late` and doesn't touch the game.
 
 The mod carries out each request once. The answer goes to every device, because the game itself only saves the move later.
 

@@ -1,4 +1,5 @@
 import { usePairedPc } from '../../state/pairedPc';
+import { NOT_CONNECTED } from '../../state/pcOrders';
 import { useIsPhone, useIsTouch } from '../../state/screen';
 import { useSaveStore } from '../../state/saveStore';
 import { InstallTip } from '../load/InstallTip';
@@ -13,25 +14,28 @@ const FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeSty
 
 const useSavedAt = () => FORMAT.format(useSaveStore((state) => state.open?.savedAt ?? 0));
 const useIsLive = () => useSaveStore((state) => state.connection === 'live');
+const useIsWaiting = () => useSaveStore((state) => state.connection === 'waiting');
 
 /** The day in the game, and either whether the site is following along or when the save is from. */
 function Day() {
   const day = useSaveStore((state) => state.open?.save.day);
   const savedAt = useSavedAt();
   const isLive = useIsLive();
+  const isWaiting = useIsWaiting();
   const isTouch = useIsTouch();
+  const lack = isWaiting ? NOT_CONNECTED : null;
   if (isTouch) {
     return (
       <span className={styles.saved}>
         <b>Day {day}</b>
-        <span>{isLive ? 'Live' : savedAt}</span>
+        <span>{isLive ? 'Live' : (lack ?? savedAt)}</span>
       </span>
     );
   }
   return (
     <>
       <span className={styles.dot} data-live={isLive || undefined} />
-      {isLive ? 'Live' : 'Not live'}, day {day}
+      {isLive ? 'Live' : (lack ?? 'Not live')}, day {day}
     </>
   );
 }

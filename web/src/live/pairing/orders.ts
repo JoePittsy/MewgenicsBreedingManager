@@ -25,6 +25,14 @@ export function sealOrders(key: Bytes, id: string, orders: readonly Order[]): Pr
   return seal(key, Kind.order, new TextEncoder().encode(lines.join('\n')));
 }
 
+/**
+ * Asks whether the game is there. A request without cats that is as old as can be is always answered with `late`, and the mod
+ * leaves the game alone for it.
+ */
+export function sealQuestion(key: Bytes): Promise<Bytes> {
+  return seal(key, Kind.order, new TextEncoder().encode(`${crypto.randomUUID()} 0`));
+}
+
 export async function readAnswer(key: Bytes, sealed: Bytes): Promise<Answer> {
   const text = new TextDecoder().decode(await open(key, Kind.answer, sealed));
   const [[id = '', result] = [], ...cats] = text.split('\n').map((line) => line.split(' '));

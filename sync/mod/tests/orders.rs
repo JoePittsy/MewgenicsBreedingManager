@@ -50,6 +50,13 @@ fn refuses_what_it_cannot_or_should_not_do() {
 }
 
 #[test]
+fn says_that_it_is_there_without_looking_at_the_game() {
+    let desk = Desk::new();
+    desk.ask(b"a1 0", NOW, || panic!("nobody asked for anything"));
+    assert_eq!(desk.answer().as_deref(), Some("a1 late"));
+}
+
+#[test]
 fn does_the_same_request_only_once() {
     let desk = Desk::new();
     ask(&desk, "a1", NOW, true);

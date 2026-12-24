@@ -11,8 +11,8 @@ export interface OpenSave {
 }
 
 /**
- * `live` follows the game. `waiting` is for a paired PC that isn't playing. `still` is an upload, or the save remembered
- * from the last visit.
+ * `live` follows the game. `waiting` is for a paired PC whose game doesn't answer. `still` is an upload, or the save
+ * remembered from the last visit.
  */
 export type Connection = 'live' | 'waiting' | 'still';
 
@@ -39,5 +39,5 @@ export const useSaveStore = create<SaveState>(() => ({
   problem: null,
 }));
 
-/** Whether the game itself is running on the paired PC, so that it can be asked to do things. */
+/** Whether the game on the paired PC answers, so that it can be asked to do things. */
 export const useIsPlaying = (): boolean => useSaveStore((state) => state.isFromPc && state.connection === 'live');

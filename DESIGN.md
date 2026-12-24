@@ -85,4 +85,6 @@ Both fonts come with the site, so it needs no other servers and works offline.
   it after a tap (`WithTip`). Without a picture, or without a connection, the name stands alone.
 - The parts of that card never look alike (`AbilityTip`): what an ability adds is big and green, or red for a loss, and what it does
   is plain text.
+- Buttons that need the game are grey while it doesn't answer, with "Game not connected" beside them. They aren't there at all for a
+  save that doesn't come from a paired PC.
 - When there is nothing to show, say why and what to do next.

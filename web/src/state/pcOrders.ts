@@ -8,6 +8,9 @@ const ANSWER_WITHIN_MS = 8_000;
 /** The mod moves one cat for every picture that the game draws. */
 const EACH_CAT_MS = 50;
 
+/** Why the game can't be asked for anything at the moment. */
+export const NOT_CONNECTED = 'Game not connected';
+
 const NO_ANSWER = 'No answer from the game. The mod may need an update.';
 const CUT_OFF = 'Lost the connection to the game';
 const PROBLEMS: Record<Exclude<Result, 'done'>, string> = {
