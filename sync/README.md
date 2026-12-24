@@ -19,6 +19,19 @@ Sends each new save from the game to the website, on any device, as soon as the 
 
 The mod keeps its pairing and a log of the current session in `%LOCALAPPDATA%\Mewgenics Live Sync`.
 
+## Putting the relay online
+
+It fits in Cloudflare's free plan. With Node.js 22.19 or later:
+
+```bash
+cd sync/relay && npm ci
+npm run deploy
+```
+
+The first time, this signs in to Cloudflare in the browser and asks for a `workers.dev` name. It ends by printing the relay's
+address. Put that in `sync/relay-address.txt` with `wss://` instead of `https://` and no slash at the end, then push. The
+website and the mod both take the address from there when they are built.
+
 ## Working on it
 
 ```bash
