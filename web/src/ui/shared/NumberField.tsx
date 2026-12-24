@@ -25,8 +25,13 @@ export function NumberField(props: NumberFieldProps) {
     if (text.trim() !== '' && Number.isFinite(next) && next >= (min ?? -Infinity)) onChange(next);
   };
   return (
-    <label className={styles.field} title={hint} data-indented={isIndented || undefined}>
-      {!hidesLabel && <span>{label}</span>}
+    <label className={styles.field} data-indented={isIndented || undefined}>
+      {!hidesLabel && (
+        <span>
+          {label}
+          {hint && <small>{hint}</small>}
+        </span>
+      )}
       <input
         type="number"
         aria-label={label}

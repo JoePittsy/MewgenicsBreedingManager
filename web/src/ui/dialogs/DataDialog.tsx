@@ -15,7 +15,7 @@ export function DataDialog({ onClose }: { onClose(): void }) {
   };
   return (
     <Dialog
-      title="Your data"
+      title="Backup"
       onClose={onClose}
       actions={
         <>

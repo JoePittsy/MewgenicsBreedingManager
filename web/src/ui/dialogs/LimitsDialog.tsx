@@ -16,13 +16,13 @@ const SOURCES: Record<Thresholds['source'], string> = { stats: 'Stats at birth',
 
 const FIELDS: Record<Thresholds['source'], readonly (readonly [LimitKey, string])[]> = {
   stats: [
-    ['exceptionalTotal', 'Exceptional: stat total of at least'],
-    ['donationTotal', 'Donate: stat total of at most'],
-    ['donationTopStat', 'Donate: best stat of at most'],
+    ['exceptionalTotal', 'Best: stat total of at least'],
+    ['donationTotal', 'Weakest: stat total of at most'],
+    ['donationTopStat', 'Weakest: no stat above'],
   ],
   score: [
-    ['exceptionalScore', 'Exceptional: score of at least'],
-    ['donationScore', 'Donate: score of at most'],
+    ['exceptionalScore', 'Best: score of at least'],
+    ['donationScore', 'Weakest: score of at most'],
   ],
 };
 
@@ -30,11 +30,11 @@ const FIELDS: Record<Thresholds['source'], readonly (readonly [LimitKey, string]
 function Outcome() {
   const grader = useGrader();
   const cats = useCats().filter((cat) => cat.status !== 'gone');
-  const exceptional = cats.filter(grader.isExceptional).length;
-  const spare = cats.filter((cat) => grader.donationReasons(cat).length > 0).length;
+  const best = cats.filter(grader.isExceptional).length;
+  const weakest = cats.filter((cat) => grader.donationReasons(cat).length > 0).length;
   return (
     <p role="status">
-      {exceptional} exceptional and {spare} to donate, out of {cats.length}
+      {best} best and {weakest} weakest, out of {cats.length}
     </p>
   );
 }
@@ -45,7 +45,7 @@ function LimitsDialog({ onClose }: { onClose(): void }) {
   const change = (part: Partial<Thresholds>) => changeSetting('thresholds', { ...limits, ...part });
   return (
     <Dialog
-      title="Exceptional and donation limits"
+      title="Best and weakest cats"
       onClose={onClose}
       actions={<Button onClick={() => changeSetting('thresholds', DEFAULT_THRESHOLDS)}>Reset</Button>}
     >

@@ -29,8 +29,8 @@ export const SORT_COLUMNS: readonly Column[] = [
 ];
 const COLUMNS_BY_ID = new Map(SORT_COLUMNS.map((column) => [column.id, column]));
 
-export function useIsFightClub(): boolean {
-  return useViewStore((state) => state.group === 'fightClub');
+export function useIsForAdventure(): boolean {
+  return useViewStore((state) => state.group === 'canAdventure');
 }
 
 /** Whether the list is ranked by score, or shows the scores anyway. */
@@ -46,8 +46,8 @@ export function useRowContext(): RowContext {
   const cats = useCats();
   const tags = useKnownTags();
   // Fights are fought with a cat's stats as they are now, whatever they were at birth.
-  const isFightClub = useIsFightClub();
-  const showTotalStats = useSettingsStore((state) => state.showTotalStats) || isFightClub;
+  const isForAdventure = useIsForAdventure();
+  const showTotalStats = useSettingsStore((state) => state.showTotalStats) || isForAdventure;
   const smallRows = useSettingsStore((state) => state.smallRows);
   const scores = useScoreTotals(useShowsScores());
   return useMemo(
@@ -75,13 +75,13 @@ export function useRows(context: RowContext): readonly Row[] {
   }, [cats, notes, sort, context]);
 }
 
-/** The columns the player chose, and the one the list is sorted by. Fight Club always shows the class. */
+/** The columns the player chose, and the one the list is sorted by. Cats that can adventure always show their class. */
 export function useShownColumns(): readonly Column[] {
-  const isFightClub = useIsFightClub();
+  const isForAdventure = useIsForAdventure();
   const chosen = useSettingsStore((state) => state.columns);
   const sortedBy = useViewStore((state) => state.sort[0]?.column);
   return useMemo(() => {
-    const isShown = ({ id }: Column) => id === sortedBy || chosen.includes(id) || (isFightClub && id === 'className');
+    const isShown = ({ id }: Column) => id === sortedBy || chosen.includes(id) || (isForAdventure && id === 'className');
     return [NAME_COLUMN, ...STAT_COLUMNS, TOTAL_COLUMN, ...[SCORE_COLUMN, ROOM_COLUMN, ...TRAIT_COLUMNS].filter(isShown)];
-  }, [isFightClub, chosen, sortedBy]);
+  }, [isForAdventure, chosen, sortedBy]);
 }

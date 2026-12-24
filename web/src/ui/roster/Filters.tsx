@@ -14,7 +14,7 @@ import { SCORE_COLUMN } from '../table/columns';
 import { SORT_COLUMNS } from '../table/useRows';
 import toolbar from '../toolbar/Toolbar.module.css';
 import styles from './Roster.module.css';
-import { GROUP_NAMES } from './groupNames';
+import { GROUP_HINTS, GROUP_NAMES } from './groupNames';
 
 const { setState } = useViewStore;
 
@@ -27,6 +27,7 @@ export function GroupPicker() {
   const counts = useGroupCounts();
   const options = GROUPS.map((id) => ({
     id,
+    hint: GROUP_HINTS[id],
     name: (
       <>
         {GROUP_NAMES[id]} <span className={styles.count}>{counts[id]}</span>

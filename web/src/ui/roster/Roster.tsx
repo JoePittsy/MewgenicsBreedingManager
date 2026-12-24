@@ -26,7 +26,7 @@ export function Roster() {
       <div className={toolbar.toolbar}>
         <GroupPicker />
         {isGraded && <LimitsButton />}
-        {group === 'fightClub' && <SuggestParty rows={rows} classes={context.classes} />}
+        {group === 'canAdventure' && <SuggestParty rows={rows} classes={context.classes} />}
       </div>
       <div className={`${toolbar.toolbar} ${styles.filters}`}>
         <SearchBox />

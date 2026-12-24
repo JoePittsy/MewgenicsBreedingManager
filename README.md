@@ -44,14 +44,14 @@ To open the site like an app, choose **Add to Home Screen** in the browser's Sha
 
 **Cats**
 - Sort, search and filter every cat, with its picture, stats, abilities, mutations and family. Point at an ability to see what
-  it does. Pin cats, tag them, or keep them out of breeding. **Fight Club** suggests a party.
+  it does. Pin cats, tag them, or keep them out of breeding. **Can adventure** lists who can go, and suggests a party.
 - **Scoring** ranks your cats by what matters to you, with your own points, trait ratings and rules.
 - **Family tree** opens from a cat's details.
 
 **Breeding**
 - **Best pairs** lists the best or safest pairs, with the kittens' likely stats and the chance of each trait and defect.
 - **For a trait** finds the pairs most likely to pass on what you want.
-- **Perfect 7** is the fastest way to a cat with 7 in every stat, step by step.
+- **Perfect cat** is the fastest way to a cat with 7 in every stat, step by step.
 
 **House**
 - **Rooms** shows who should sleep where, with the moves to make and the kittens and fights to expect.
@@ -70,7 +70,7 @@ It also opens without a connection after your first visit, and Chrome can instal
 ## Your data
 
 Pins, marks, tags and scoring are kept in your browser. Clearing the browser's data removes them, so download a backup now and
-then: click **Your data** at the top right, or find it under **Load save** on a phone. The same place brings in tag names and colours from the old desktop app.
+then: click **Backup** at the top right, or find it under **Load save** on a phone. The same place brings in tag names and colours from the old desktop app.
 
 ## Working on it
 

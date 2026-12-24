@@ -10,10 +10,10 @@ const BEST = 'best';
 export function RoomSelect() {
   const rooms = useRoomSummaries().map(({ room }) => room);
   const chosen = useSettingsStore((state) => state.breedingRoom);
-  const options = { [BEST]: 'Most stimulating', ...Object.fromEntries(rooms.map((room) => [room, roomName(room)])) };
+  const options = { [BEST]: 'Most stimulating room', ...Object.fromEntries(rooms.map((room) => [room, roomName(room)])) };
   return (
     <Select<string>
-      label="Room"
+      label="Breed in"
       options={options}
       value={chosen && rooms.includes(chosen) ? chosen : BEST}
       onChange={(room) => changeSetting('breedingRoom', isRoomId(room) ? room : null)}

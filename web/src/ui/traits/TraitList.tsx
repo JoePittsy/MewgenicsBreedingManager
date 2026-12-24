@@ -40,8 +40,8 @@ export function TraitList({ isDone, children }: TraitListProps) {
           value={kind}
           onChange={setKind}
         />
-        <Button pressed={hidesDone} title="Hide the ones already set" onClick={() => setHidesDone(!hidesDone)}>
-          Not set
+        <Button pressed={hidesDone} onClick={() => setHidesDone(!hidesDone)}>
+          Hide chosen
         </Button>
         <input
           type="search"

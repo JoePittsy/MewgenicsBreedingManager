@@ -21,7 +21,7 @@ const DETAILED: readonly (FindingSpec & { 0: CriterionId })[] = [
   ['total', 'Stat total', 76],
   ['rareSevens', 'Rare 7s', 120],
   ['highStats', 'High stats', 76],
-  ['outclassed', 'Outclassed', 80],
+  ['outclassed', 'Beaten on 7s', 98],
   ['charisma', 'Low charisma', 94],
   ['traits', 'Traits', 180],
   ['risk', 'Average risk', 88, '%'],

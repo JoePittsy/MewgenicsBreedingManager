@@ -29,7 +29,7 @@ export function SuggestParty({ rows, classes }: SuggestPartyProps) {
   return (
     <>
       <Button look="primary" title="Best 4 from this list, one to a class" onClick={suggest}>
-        Suggest party
+        Suggest a party
       </Button>
       {suggestion && <PartyDialog {...suggestion} onClose={() => setSuggestion(null)} />}
     </>

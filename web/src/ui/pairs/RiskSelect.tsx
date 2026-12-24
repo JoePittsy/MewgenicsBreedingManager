@@ -14,5 +14,5 @@ interface RiskSelectProps {
 /** Chooses how likely a kitten may be to have a new disorder or birth defect. */
 export function RiskSelect({ value, onChange }: RiskSelectProps) {
   const choose = (name: string) => onChange(LIMITS.find((limit) => nameOf(limit) === name) ?? 1);
-  return <Select<string> label="Max risk" options={OPTIONS} value={nameOf(value)} onChange={choose} />;
+  return <Select<string> label="Defect risk" options={OPTIONS} value={nameOf(value)} onChange={choose} />;
 }

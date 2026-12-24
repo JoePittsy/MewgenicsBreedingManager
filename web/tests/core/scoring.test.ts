@@ -120,7 +120,7 @@ describe('limits', () => {
   it('can go by the score instead of the stats', () => {
     const limits = { ...DEFAULT_THRESHOLDS, source: 'score' } as const;
     const good = makeGrader(limits, new Map([[1, 25]]));
-    expect([good.isExceptional(cat), good.describeExceptional(cat)]).toEqual([true, 'exceptional (score 25.0)']);
+    expect([good.isExceptional(cat), good.describeExceptional(cat)]).toEqual([true, 'score 25.0']);
     expect(makeGrader(limits, new Map([[1, -6]])).donationReasons(cat)).toEqual(['score -6.0']);
   });
 

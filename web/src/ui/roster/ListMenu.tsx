@@ -50,13 +50,13 @@ export function ListMenu({ rows, columns, context }: ListMenuProps) {
           Small rows
         </label>
       )}
-      <label title="With levels, injuries and mutations, not stats at birth">
+      <label title="With levels, injuries and mutations">
         <input
           type="checkbox"
           checked={showTotalStats}
           onChange={({ target }) => changeSetting('showTotalStats', target.checked)}
         />
-        Current stats
+        Stats as they are now
       </label>
       <hr />
       {!isPhone && (
@@ -66,7 +66,7 @@ export function ListMenu({ rows, columns, context }: ListMenuProps) {
         </>
       )}
       <ExportButtons
-        name={`${GROUP_NAMES[group]} cats`}
+        name={`Cats (${GROUP_NAMES[group].toLowerCase()})`}
         makeSheet={() => toSheet(rows, [NAME_COLUMN, ...NAME_PARTS, ...others], context)}
       />
     </Menu>

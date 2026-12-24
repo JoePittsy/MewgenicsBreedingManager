@@ -10,9 +10,9 @@ import { USE_NAMES } from './roomUseNames';
 import type { RoomView } from './useRoomViews';
 
 const LIMITS = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 50];
-const ANY = 'Any';
+const NONE = 'None';
 /** The words keep the options in order, which plain numbers would not. */
-const LIMIT_NAMES = { [ANY]: ANY, ...Object.fromEntries(LIMITS.map((limit) => [`${limit} cats`, `${limit} cats`])) };
+const LIMIT_NAMES = { [NONE]: NONE, ...Object.fromEntries(LIMITS.map((limit) => [`${limit} cats`, `${limit} cats`])) };
 
 function CatCount({ now, then }: Pick<RoomView, 'now' | 'then'>) {
   return (
@@ -55,13 +55,13 @@ function Choices({ view: { id, choice } }: { view: RoomView }) {
         value={use}
         onChange={(next) => chooseRoom(id, { ...choice, use: next })}
       />
-      <span>At most</span>
+      <span>Cat limit</span>
       <Select<string>
         label={`Most cats in ${name}`}
         hidesLabel
         options={LIMIT_NAMES}
-        value={limit === null ? ANY : `${limit} cats`}
-        onChange={(next) => chooseRoom(id, { ...choice, limit: next === ANY ? null : parseInt(next, 10) })}
+        value={limit === null ? NONE : `${limit} cats`}
+        onChange={(next) => chooseRoom(id, { ...choice, limit: next === NONE ? null : parseInt(next, 10) })}
       />
     </div>
   );

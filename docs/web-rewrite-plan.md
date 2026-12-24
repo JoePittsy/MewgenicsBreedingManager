@@ -141,7 +141,7 @@ Each phase ends with something usable on the site.
 - Save parser, folder drop, file upload, live updates
 - Cat table: sorting, search, room and status filters, column choice
 - Cat details, tags, pins, breeding block, must-breed
-- Fight Club with party suggestions, and recommended actions
+- Who can adventure, with party suggestions, and recommended actions
 - Backup and restore, and import from the desktop app. Its tag, pin and planner files sit beside the save, so dropping
   the folder can pick them up. Tag names and colours are in a separate settings file, which needs its own drop.
 - Ability and mutation descriptions, class bonuses and mutation stats from the game's files

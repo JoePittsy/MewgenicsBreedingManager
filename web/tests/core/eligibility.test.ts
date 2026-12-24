@@ -29,7 +29,7 @@ it('reads who is retired from the save, whatever their stats and abilities', () 
 it.each(SAMPLE_NAMES)('never offers kittens or retired cats from %s', (name) => {
   const { cats, day } = new SaveReader().read(readSample(name));
   const { adventure } = recommendActions(cats, findAvailableClasses(cats), NO_MARKS, GRADER);
-  const offered = [...adventure.map(({ cat }) => cat), ...cats.filter((cat) => isInGroup(cat, 'fightClub', GRADER))];
+  const offered = [...adventure.map(({ cat }) => cat), ...cats.filter((cat) => isInGroup(cat, 'canAdventure', GRADER))];
   expect(offered.length).toBeGreaterThan(0);
   for (const { status, isRetired, birthDay, disorders } of offered) {
     expect({ status, isRetired }).toEqual({ status: 'house', isRetired: false });

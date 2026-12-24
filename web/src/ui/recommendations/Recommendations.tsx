@@ -12,9 +12,11 @@ import { Segments } from '../shared/Segments';
 import { CatGrid } from '../table/CatGrid';
 import { useRowContext } from '../table/useRows';
 import toolbar from '../toolbar/Toolbar.module.css';
-import { recommendationColumns } from './columns';
+import { RECOMMENDATION_COLUMNS } from './columns';
 import styles from './Recommendations.module.css';
 import { SECTION_TEXT } from './sectionText';
+
+const COLUMNS_BY_ID = new Map(RECOMMENDATION_COLUMNS.map((column) => [column.id, column]));
 
 /** The cats that the chosen action is for. Best stats first, unless the player sorts them. */
 function useItems(sort: readonly SortRule[]) {
@@ -24,13 +26,11 @@ function useItems(sort: readonly SortRule[]) {
   const chosen = useRowContext();
   // Cats are judged by their stats at birth, whatever the main list shows.
   const context = useMemo(() => ({ ...chosen, showTotalStats: false, smallRows: false }), [chosen]);
-  const columns = useMemo(() => recommendationColumns(action), [action]);
   const items = useMemo(() => {
-    const byId = new Map(columns.map((column) => [column.id, column]));
     const rows = recommended.map((item) => ({ ...item, note: notes[item.cat.id] ?? EMPTY_NOTE }));
-    return sortBy(rows, sort, (row, id) => byId.get(id)?.sortValue(row, context) ?? null);
-  }, [recommended, notes, sort, columns, context]);
-  return { items, columns, context };
+    return sortBy(rows, sort, (row, id) => COLUMNS_BY_ID.get(id)?.sortValue(row, context) ?? null);
+  }, [recommended, notes, sort, context]);
+  return { items, context };
 }
 
 function ActionPicker() {
@@ -58,7 +58,7 @@ function ActionPicker() {
 export function Recommendations() {
   const action = useViewStore((state) => state.action);
   const [sort, setSort] = useState<readonly SortRule[]>([]);
-  const { items, columns, context } = useItems(sort);
+  const { items, context } = useItems(sort);
   return (
     <>
       <div className={toolbar.toolbar}>
@@ -72,7 +72,7 @@ export function Recommendations() {
         <CatGrid
           label="Recommended"
           items={items}
-          columns={columns}
+          columns={RECOMMENDATION_COLUMNS}
           context={context}
           sort={sort}
           onSort={setSort}

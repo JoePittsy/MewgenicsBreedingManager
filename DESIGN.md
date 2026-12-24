@@ -78,6 +78,8 @@ Both fonts come with the site, so it needs no other servers and works offline.
 - Facts, not sentences: "0.3 good kittens a night now, 2.8 after". Never explain what the page already shows, repeat a number that
   is beside it, or tell players how to click.
 - A hint has to say something the player can't see or guess, such as a rule of the game. Otherwise leave it out.
+- Names have to make sense to someone who has never seen the site or the old app. What a setting does stands under its name, as a
+  phone can't show what only appears on hover.
 - One word for one thing: the cats that scores compare with are "the group", and a cat that loves another is "taken".
 - Stats are shown with the game's icons. Their names appear on hover, to screen readers and in exports.
 - No emoji, and no symbols as icons.

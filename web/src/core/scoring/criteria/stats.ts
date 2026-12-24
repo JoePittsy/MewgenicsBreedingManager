@@ -35,7 +35,7 @@ export const judgeOutclassed: Criterion = ({ subject, scope, weights: { outclass
   const isBetter = (other: number) => other !== sevens && (other & sevens) === sevens;
   const better = sevens ? scope.subjects.filter((other) => other.isInScope && isBetter(other.sevens)).length : 0;
   const points = outclassed * Math.min(better / Math.max(outclassedBy, 1), 1);
-  return { value: better, reasons: reasonFor(points, `Outclassed by ${better}`) };
+  return { value: better, reasons: reasonFor(points, `Beaten on 7s by ${better}`) };
 };
 
 export const judgeCharisma: Criterion = ({ subject: { stats }, weights: { lowCharisma } }) => {

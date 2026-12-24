@@ -10,7 +10,7 @@ import { TraitPointsTab } from './TraitPointsTab';
 import { WeightsTab } from './WeightsTab';
 
 const TABS: Record<ScoreView['mode'], Record<string, () => ReactNode>> = {
-  detailed: { Points: WeightsTab, Traits: RatingsTab, Cats: CatsTab, Rules: RulesTab, Filter: FilterTab },
+  detailed: { Points: WeightsTab, Traits: RatingsTab, Group: CatsTab, Rules: RulesTab, Filter: FilterTab },
   simple: { Points: PointsTab, Traits: TraitPointsTab, Cats: CatsTab },
 };
 

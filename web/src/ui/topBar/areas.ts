@@ -38,7 +38,7 @@ export const AREAS: readonly Area[] = [
     pages: [
       ['pairs', 'Best pairs'],
       ['mutationPlanner', 'For a trait'],
-      ['perfectPlanner', 'Perfect 7'],
+      ['perfectPlanner', 'Perfect cat'],
     ],
   },
   {

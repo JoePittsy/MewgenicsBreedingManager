@@ -12,7 +12,7 @@ export function Furniture() {
   if (!save) return null;
   return (
     <div className={page.page}>
-      <h1>Furniture</h1>
+      <h1>Comfort by room</h1>
       <p className={page.hint}>Each cat after the fourth costs its room 1 comfort.</p>
       <RoomTable save={save} chosen={room} onChoose={setRoom} />
       <ItemTable items={save.furniture} room={room} />

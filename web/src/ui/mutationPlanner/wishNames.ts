@@ -13,7 +13,7 @@ const HALF = STRONGEST_WISH / 2;
 const LEVELS: readonly (readonly [strength: number, name: string])[] = [
   [STRONGEST_WISH, 'Want a lot'],
   [HALF, 'Want'],
-  [0, 'No matter'],
+  [0, "Don't mind"],
   [-HALF, 'Avoid'],
   [-STRONGEST_WISH, 'Avoid a lot'],
 ];

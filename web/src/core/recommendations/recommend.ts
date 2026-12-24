@@ -21,7 +21,7 @@ export interface Recommendation {
 export type Recommendations = Record<Action, Recommendation[]>;
 
 function explainNoAction(cat: Cat, isBlocked: boolean): string {
-  const note = whyNoAdventure(cat) ?? 'Spare adventurer';
+  const note = whyNoAdventure(cat) ?? 'Can adventure';
   return isBlocked ? `${note}, marked don't breed` : note;
 }
 
