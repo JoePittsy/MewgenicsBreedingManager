@@ -92,7 +92,7 @@ The desktop app has a separate "quick refresh" that updates only rooms and leave
 parsing is fast enough that the web version does not need it.
 
 Chrome cannot remember a protected folder between visits, so going live again takes one drag per visit. The last
-loaded cats still show in the meantime. A plain "Choose save file" button covers anyone who does not want live updates.
+loaded cats still show in the meantime. The mod (`sync/`) has no such limit, so it is the way that the site offers first.
 
 ## Game data
 

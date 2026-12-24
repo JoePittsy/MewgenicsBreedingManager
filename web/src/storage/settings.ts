@@ -17,6 +17,9 @@ export interface Tag {
   color: string;
 }
 
+/** How the player gets a save onto this device. */
+export type LoadWay = 'mod' | 'folder' | 'steam' | 'file';
+
 /** Choices that apply to every playthrough. */
 export interface Settings {
   tags: readonly Tag[];
@@ -41,6 +44,8 @@ export interface Settings {
   roomSetup: RoomSetup;
   /** Playthroughs whose desktop app notes were already offered. */
   desktopNotesSeen: readonly string[];
+  /** The way that was chosen last, or null for the best one. */
+  loadWay: LoadWay | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -56,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   goals: DEFAULT_GOALS,
   roomSetup: DEFAULT_ROOM_SETUP,
   desktopNotesSeen: [],
+  loadWay: null,
 };
 
 export async function loadSettings(): Promise<Settings> {

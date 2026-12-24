@@ -26,30 +26,13 @@
   pointer-events: none;
 }
 
-.live,
-.once {
+.load {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
   border: var(--line);
   border-radius: 14px 11px 15px 12px;
   background: var(--n2);
-}
-
-.live {
-  display: grid;
-  gap: 16px;
-  padding: 24px;
-}
-
-.once {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 24px;
-}
-
-.quiet {
-  color: var(--t2);
 }
 
 @media (width < 700px) {
@@ -57,7 +40,7 @@
     padding-top: calc(28px + env(safe-area-inset-top));
   }
 
-  .live {
+  .load {
     padding: 20px;
   }
 

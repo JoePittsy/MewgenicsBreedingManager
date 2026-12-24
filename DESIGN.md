@@ -16,6 +16,8 @@ the fonts in `web/src/ui/fonts.css`. Components use those names and never a colo
   never has a second panel beside it, so `SplitPage` gives up its own while details are open.
 - **Start with the answer.** A page opens on what the player should do or know, such as "A better house in 42 moves".
   Settings come after it, or behind a button.
+- **One way to load a save at a time.** `LoadSave` is the only place for them, on the first page and in the menu at the top. The mod
+  comes first and the player's last choice is remembered. A new way goes in there, never beside it.
 - **Faces before names.** Show a cat's face wherever it is named in a list, with `CatCell`, `CatLinks` or `CatFace`.
 
 ## On a phone

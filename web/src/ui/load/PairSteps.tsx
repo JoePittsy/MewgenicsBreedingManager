@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { pairWithPin } from '../../state/pairedPc';
-import { Button, LinkButton } from './Button';
-import inputs from './Input.module.css';
+import { Button, LinkButton } from '../shared/Button';
+import inputs from '../shared/Input.module.css';
 import styles from './Steps.module.css';
 
 const MOD = 'https://github.com/JoePittsy/MewgenicsBreedingManager/releases?q=live+sync';
@@ -36,7 +36,7 @@ function PinForm() {
           value={pin}
           onChange={({ target }) => setPin(target.value)}
         />
-        <Button type="submit" look="primary" disabled={isPairing || !pin}>
+        <Button type="submit" disabled={isPairing || !pin}>
           {isPairing ? 'Pairing…' : 'Pair'}
         </Button>
       </div>
@@ -49,17 +49,20 @@ function PinForm() {
   );
 }
 
-/** How to follow the game from any device. */
+/** The best way to use the site: a mod for the game, which every device can follow. */
 export function PairSteps() {
   return (
-    <ol className={styles.steps}>
-      <li>
-        <LinkButton href={MOD}>Get the mod</LinkButton>
-      </li>
-      <li>Press F9 in the game</li>
-      <li>
-        <PinForm />
-      </li>
-    </ol>
+    <>
+      <p>Updates as you play, on your phone too. Can also move cats for you.</p>
+      <ol className={styles.steps}>
+        <li>
+          <LinkButton href={MOD} look="primary">Get the mod for your PC</LinkButton>
+        </li>
+        <li>Press F9 in the game</li>
+        <li>
+          <PinForm />
+        </li>
+      </ol>
+    </>
   );
 }

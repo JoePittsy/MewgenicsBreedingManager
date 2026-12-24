@@ -4,37 +4,37 @@ A website that reads your Mewgenics save and helps you decide which cats to keep
 
 **Open it here: <https://joepittsy.github.io/MewgenicsBreedingManager/>**
 
-There is nothing to install and no account. The site only ever reads your save, and keeps it on your device. If you pair a
-device with the game, your saves also travel to it through a relay, encrypted so that the relay can't open them. Pictures
-of items come from the [Mewgenics wiki](https://mewgenics.wiki.gg).
+There is no account. The site never changes your save file, and keeps your save on your device. If you pair a device with
+the game, your saves also travel to it through a relay, encrypted so that the relay can't open them. Pictures of items
+come from the [Mewgenics wiki](https://mewgenics.wiki.gg).
 
 ![Last night's kittens, and what is worth doing today](docs/screenshots/today.png)
 
 ## Getting started
 
-1. Open the site and click **Copy save folder path**.
-2. Paste the path into File Explorer's address bar.
-3. Drag the numbered folder onto the page.
+### With the mod
 
-The page now follows your game: each time it saves, the cats update by themselves. This works in Chrome and Firefox on a
-computer. Browsers forget the folder when you close the page, so drag it in again next time. Your last cats still show
-until you do.
+The cats update by themselves as you play, on your computer, your phone or both. The mod can also move cats to the rooms that the
+site suggests, and open a cat in the game.
 
-If you don't need live updates, **Choose save file** loads a save once.
+1. Get the mod from the [releases](https://github.com/JoePittsy/MewgenicsBreedingManager/releases?q=live+sync), which say how to
+   install it.
+2. Press **F9** in the game to see a PIN.
+3. Open the site, type the PIN and press **Pair**. Each device needs this once.
 
-### On a phone
+### Without the mod
 
-A phone has no save of its own to follow, but Steam keeps a copy that you can load:
+Pick another way beside **Mod**. The site opens on the one you used last.
 
-1. Tap **Open your Steam saves**, and sign in if it asks. It goes straight to your Mewgenics files.
-2. Hold your finger on **Download** beside the save with the latest date, and copy the link.
-3. Come back and tap **Paste link** straight away, as Steam's links soon run out.
+- **Folder** follows the game too, in Chrome and Firefox on the computer that you play on. Browsers forget the folder when you
+  close the page, so drag it in again next time. Your last cats still show until you do.
+- **Steam** loads the copy that Steam keeps, on any device. Open your Steam saves, copy the link of **Download** beside the save
+  with the latest date, then press **Paste link** straight away, as Steam's links soon run out. If you add the site to an Android
+  home screen, you can also share the link with it from the **Share** menu. Steam usually gets your latest save when you close
+  the game.
+- **File** loads one save as it is now.
 
-If you add the site to an Android home screen, it is also in the **Share** menu, so you can share the link with it instead.
-Downloading the file and tapping **Choose save file** works too.
-
-Steam usually gets your latest save when you close the game. To open the site like an app, choose **Add to Home Screen** in the
-browser's Share menu, or in its main menu on Android.
+To open the site like an app, choose **Add to Home Screen** in the browser's Share menu, or in its main menu on Android.
 
 ## What it does
 

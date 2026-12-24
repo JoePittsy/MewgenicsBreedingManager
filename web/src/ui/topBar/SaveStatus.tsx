@@ -1,13 +1,9 @@
 import { usePairedPc } from '../../state/pairedPc';
-import { RELAY } from '../../state/saveActions';
 import { useIsPhone, useIsTouch } from '../../state/screen';
 import { useSaveStore } from '../../state/saveStore';
-import { InstallTip } from '../shared/InstallTip';
-import { LiveSteps } from '../shared/LiveSteps';
+import { InstallTip } from '../load/InstallTip';
+import { LoadSave } from '../load/LoadSave';
 import { Menu } from '../shared/Menu';
-import { PairSteps } from '../shared/PairSteps';
-import { SaveFilePicker } from '../shared/SaveFilePicker';
-import { SteamSteps } from '../shared/SteamSteps';
 import { DataButton } from './DataButton';
 import { PairedPc } from './PairedPc';
 import { SavePicker } from './SavePicker';
@@ -52,43 +48,18 @@ function Freshness() {
   );
 }
 
-function FollowOptions({ isLive }: { isLive: boolean }) {
-  return (
-    <>
-      <h3>{isLive ? 'Follow another save' : 'Follow your game'}</h3>
-      <LiveSteps look={isLive ? 'plain' : 'primary'} />
-      <p>Updates every time the game saves.</p>
-      <h3>Or just open a save</h3>
-      <SaveFilePicker />
-    </>
-  );
-}
-
-function LoadOptions() {
-  const isFromPc = useSaveStore((state) => state.isFromPc);
-  if (isFromPc) return <InstallTip />;
-  return (
-    <>
-      <h3>Load a newer save</h3>
-      <SteamSteps />
-      <InstallTip />
-    </>
-  );
-}
-
-/** The paired PC comes first. Pairing needs a mod, so before that it comes last. */
+/** The paired PC, and the ways to load a save unless that PC is already sending them. */
 function SaveOptions() {
   const isPaired = usePairedPc((state) => state.pc !== null);
+  const isFromPc = useSaveStore((state) => state.isFromPc);
   const isLive = useIsLive();
-  const isTouch = useIsTouch();
   return (
     <>
       {isPaired && <PairedPc />}
-      {isTouch ? <LoadOptions /> : <FollowOptions isLive={isLive} />}
-      {RELAY && !isPaired && (
+      {!isFromPc && (
         <>
-          <h3>Or pair with the game</h3>
-          <PairSteps />
+          <h3>{isLive ? 'Load another save' : 'Load a newer save'}</h3>
+          <LoadSave />
         </>
       )}
     </>
@@ -102,15 +73,15 @@ export function SaveStatus() {
   const isFollowing = useSaveStore((state) => state.connection !== 'still');
   const isTouch = useIsTouch();
   const isPhone = useIsPhone();
-  const label = isTouch ? 'Load save' : 'Go live';
   return (
     <>
       <Freshness />
-      <Menu label={isFollowing ? 'Save' : label} look={isFollowing ? 'plain' : 'primary'} closesOn={isTouch && save}>
+      <Menu label={isFollowing ? 'Save' : 'Load save'} look={isFollowing ? 'plain' : 'primary'} closesOn={isTouch && save}>
         <div className={styles.panel}>
           <SavePicker />
           <p>Saved {savedAt}</p>
           <SaveOptions />
+          <InstallTip />
           {isPhone && <DataButton />}
         </div>
       </Menu>

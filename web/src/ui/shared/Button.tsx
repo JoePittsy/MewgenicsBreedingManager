@@ -16,9 +16,9 @@ export function Button({ look = 'plain', pressed, isSmall = false, ...rest }: Bu
 }
 
 /** Looks like a button, but leads to another site. */
-export function LinkButton({ href, children }: { href: string; children: ReactNode }) {
+export function LinkButton({ href, look = 'plain', children }: { href: string; look?: 'primary' | 'plain'; children: ReactNode }) {
   return (
-    <a className={`${styles.button} ${styles.link}`} href={href} target="_blank" rel="noreferrer">
+    <a className={`${styles.button} ${styles[look]} ${styles.link}`} href={href} target="_blank" rel="noreferrer">
       {children}
     </a>
   );

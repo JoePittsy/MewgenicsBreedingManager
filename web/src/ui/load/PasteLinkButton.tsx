@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { readClipboard } from '../../state/clipboard';
 import { openLink } from '../../state/saveActions';
-import { Button } from './Button';
+import { Button } from '../shared/Button';
 import styles from './Steps.module.css';
 
 /** Opens the save whose link the player has copied. */
@@ -20,7 +20,7 @@ export function PasteLinkButton() {
   };
   return (
     <div className={styles.tryout}>
-      <Button look="primary" disabled={isLoading} onClick={() => void paste()}>
+      <Button disabled={isLoading} onClick={() => void paste()}>
         {isLoading ? 'Loading…' : 'Paste link'}
       </Button>
       {problem && (
