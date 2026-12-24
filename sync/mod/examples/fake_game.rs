@@ -109,7 +109,7 @@ mod game {
 
     fn describe_house() -> String {
         let cats: Vec<_> = house::cats().iter().map(|(id, room, _)| format!("{id} {room}")).collect();
-        let shown = house::shown().map(|id| format!(" | showing {id}")).unwrap_or_default();
+        let shown = house::shown().map_or_else(String::new, |id| format!(" | showing {id}"));
         cats.join(", ") + &shown
     }
 
