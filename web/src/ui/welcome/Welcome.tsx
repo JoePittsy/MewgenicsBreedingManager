@@ -26,11 +26,11 @@ function LineUp() {
 }
 
 /** Follows the game from any device, once a mod is in place. */
-function PairOption({ title }: { title: string }) {
+function PairOption() {
   return (
     RELAY && (
       <section className={styles.live}>
-        <h2>{title}</h2>
+        <h2>Or pair with the game</h2>
         <PairSteps />
       </section>
     )
@@ -46,7 +46,7 @@ function FollowOptions() {
         <LiveSteps />
         <p className={styles.quiet}>Updates every time the game saves.</p>
       </section>
-      <PairOption title="Or pair with the game" />
+      <PairOption />
       <section className={styles.once}>
         <h2>Or just open a save</h2>
         <SaveFilePicker />
@@ -59,11 +59,11 @@ function FollowOptions() {
 function LoadOptions() {
   return (
     <>
-      <PairOption title="Follow your game live" />
       <section className={styles.live}>
-        <h2>{RELAY ? 'Or get' : 'Get'} your save from Steam</h2>
+        <h2>Get your save from Steam</h2>
         <SteamSteps />
       </section>
+      <PairOption />
       {!RELAY && (
         <section className={styles.live}>
           <h2>Or follow your game live</h2>

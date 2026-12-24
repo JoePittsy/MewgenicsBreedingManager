@@ -1,9 +1,11 @@
+import { usePairedPc } from '../../state/pairedPc';
 import { RELAY } from '../../state/saveActions';
 import { useIsPhone, useIsTouch } from '../../state/screen';
 import { useSaveStore } from '../../state/saveStore';
 import { InstallTip } from '../shared/InstallTip';
 import { LiveSteps } from '../shared/LiveSteps';
 import { Menu } from '../shared/Menu';
+import { PairSteps } from '../shared/PairSteps';
 import { SaveFilePicker } from '../shared/SaveFilePicker';
 import { SteamSteps } from '../shared/SteamSteps';
 import { DataButton } from './DataButton';
@@ -74,11 +76,29 @@ function LoadOptions() {
   );
 }
 
+/** The paired PC comes first. Pairing needs a mod, so before that it comes last. */
+function SaveOptions() {
+  const isPaired = usePairedPc((state) => state.pc !== null);
+  const isLive = useIsLive();
+  const isTouch = useIsTouch();
+  return (
+    <>
+      {isPaired && <PairedPc />}
+      {isTouch ? <LoadOptions /> : <FollowOptions isLive={isLive} />}
+      {RELAY && !isPaired && (
+        <>
+          <h3>Or pair with the game</h3>
+          <PairSteps />
+        </>
+      )}
+    </>
+  );
+}
+
 /** Whether the site is following the game, and how to make it. */
 export function SaveStatus() {
   const save = useSaveStore((state) => state.open);
   const savedAt = useSavedAt();
-  const isLive = useIsLive();
   const isFollowing = useSaveStore((state) => state.connection !== 'still');
   const isTouch = useIsTouch();
   const isPhone = useIsPhone();
@@ -90,8 +110,7 @@ export function SaveStatus() {
         <div className={styles.panel}>
           <SavePicker />
           <p>Saved {savedAt}</p>
-          {RELAY && <PairedPc />}
-          {isTouch ? <LoadOptions /> : <FollowOptions isLive={isLive} />}
+          <SaveOptions />
           {isPhone && <DataButton />}
         </div>
       </Menu>

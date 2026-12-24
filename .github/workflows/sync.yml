@@ -24,6 +24,9 @@ jobs:
           cache-dependency-path: sync/relay/package-lock.json
       - run: npm ci
       - run: npm run check
+      # Also fails after a change to the relay, until `npm run deploy` has put it online.
+      - name: Check the relay that players use
+        run: RELAY_TO_TEST=$(cat ../relay-address.txt) npm run test
 
   # Builds the DLL, then pairs with it while it runs inside a stand-in for the game.
   mod:
@@ -55,3 +58,6 @@ jobs:
         with:
           name: mewgenics-live-sync
           path: sync/mod/target/release/mewgenics_sync.dll
+      - name: Pair through the relay that players use
+        run: RELAY_TO_TEST=$(cat ../relay-address.txt) npm run test:mod
+        working-directory: sync/relay

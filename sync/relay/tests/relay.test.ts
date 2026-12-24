@@ -124,8 +124,15 @@ describe('a room', () => {
   });
 });
 
-it('slows down anyone who is guessing PINs', async () => {
-  const codes = await Promise.all(Array.from({ length: 15 }, () => closeCode(`pair/${newPin()}/device`)));
+it('slows down anyone who is guessing PINs', { timeout: 30_000 }, async () => {
+  const guess = () => closeCode(`pair/${newPin()}/device`);
+  const codes: number[] = [];
+  // Cloudflare's count can be a few seconds behind.
+  while (!codes.includes(4429) && codes.length < 100) {
+    codes.push(...(await Promise.all(Array.from({ length: 10 }, guess))));
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  console.log(`Refused after ${codes.indexOf(4429)} guesses`);
   expect(codes).toContain(4429);
 });
 
