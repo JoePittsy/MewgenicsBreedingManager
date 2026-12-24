@@ -19,7 +19,7 @@ const within = { timeout: 10_000, interval: 50 };
 
 const home = mkdtempSync(join(tmpdir(), 'mewgenics-sync-'));
 const saveFile = join(home, PLAYER, 'steamcampaign01.sav');
-const pairedFile = join(home, 'Mewgenics Live Sync/paired-devices.txt');
+const pairedFile = join(home, 'Mewgenics Manager/paired-devices.txt');
 let relay: Awaited<ReturnType<typeof startRelay>>;
 let game: ChildProcess;
 let screen = '';
@@ -41,7 +41,7 @@ function writeSave(mark: number): Uint8Array {
 
 async function startGame(): Promise<void> {
   const env = { ...process.env, APPDATA: home, LOCALAPPDATA: home, MEWGENICS_SYNC_RELAY: relay.address };
-  game = spawn(join(BUILT, 'examples/fake_game.exe'), [join(BUILT, 'mewgenics_sync.dll'), CATS], { env });
+  game = spawn(join(BUILT, 'examples/fake_game.exe'), [join(BUILT, 'mewgenics_manager.dll'), CATS], { env });
   game.stderr?.on('data', (text: Buffer) => console.log(`The game: ${text}`));
   createInterface({ input: game.stdout as Readable }).on('line', (line) => {
     if (line.startsWith('House: ')) house = line.slice(7);
@@ -77,7 +77,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   tell('quit');
-  console.log(`The mod's window: ${screen}\nThe mod's log:\n${readFileSync(join(home, 'Mewgenics Live Sync/log.txt'), 'utf8')}`);
+  console.log(`The mod's window: ${screen}\nThe mod's log:\n${readFileSync(join(home, 'Mewgenics Manager/log.txt'), 'utf8')}`);
   await relay.stop();
   rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 });

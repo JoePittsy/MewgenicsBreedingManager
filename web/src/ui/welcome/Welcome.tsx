@@ -25,7 +25,7 @@ export function Welcome() {
   const problem = useSaveStore((state) => state.problem);
   return (
     <main className={styles.page}>
-      <h1>Mewgenics Breeding Manager</h1>
+      <h1>Mewgenics Manager</h1>
       <p>See who to keep and who to breed.</p>
       <LineUp />
       <section className={styles.load}>

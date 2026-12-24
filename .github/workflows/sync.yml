@@ -54,10 +54,10 @@ jobs:
       - run: cargo build --locked --release --lib --example fake_game
       - run: npm ci && npm run test:mod
         working-directory: sync/relay
-      - run: cp target/release/mewgenics_sync.dll package/
+      - run: cp target/release/mewgenics_manager.dll package/
       - uses: actions/upload-artifact@v4
         with:
-          name: mewgenics-live-sync
+          name: mewgenics-manager
           path: sync/mod/package
       - name: Pair through the relay that players use
         run: RELAY_TO_TEST=$(cat ../relay-address.txt) npm run test:mod

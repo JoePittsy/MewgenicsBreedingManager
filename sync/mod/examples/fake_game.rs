@@ -46,7 +46,7 @@ mod game {
 
     /// Clicks "Yes" in the box that asks whether to unpair every device, once it is there.
     fn say_yes() {
-        let (class, title) = (wide("#32770"), wide("Mewgenics Breeding Manager"));
+        let (class, title) = (wide("#32770"), wide("Mewgenics Manager"));
         for _ in 0..100 {
             let question = unsafe { FindWindowW(class.as_ptr(), title.as_ptr()) };
             let yes = unsafe { GetDlgItem(question, IDYES) };

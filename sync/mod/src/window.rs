@@ -20,7 +20,7 @@ use crate::app::{App, Pairing, Snapshot};
 use crate::controls::{Controls, PAIR, Size, UNPAIR, wide};
 use crate::view::View;
 
-const TITLE: &str = "Mewgenics Breeding Manager";
+const TITLE: &str = "Mewgenics Manager";
 /// Opens and closes the window.
 const HOTKEY: u16 = VK_F9;
 const LOOK_EVERY_MS: u32 = 50;

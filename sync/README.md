@@ -15,7 +15,7 @@ in the running game, and open a cat's stats there.
 
 1. Install a mod loader that runs DLLs: [Mewjector](https://www.nexusmods.com/mewgenics/mods/218) or the
    [Mewgenics Mod Framework](https://www.nexusmods.com/mewgenics/mods/183). They can't be used together.
-2. Put `mewgenics_sync.dll` itself in the `Mods` folder beside `Mewgenics.exe`, not in a folder of its own. A mod manager that
+2. Put `mewgenics_manager.dll` itself in the `Mods` folder beside `Mewgenics.exe`, not in a folder of its own. A mod manager that
    tells the loader where DLLs are, such as [Mewtator](https://www.nexusmods.com/mewgenics/mods/1), needs the whole folder
    instead.
 3. Start the game and press F9.
@@ -23,7 +23,7 @@ in the running game, and open a cat's stats there.
 The other files, from `mod/package/`, are for mod managers and for the game itself: from version 1.2, it only loads mods whose
 `modinfo.gon` names its version.
 
-The mod keeps its pairing and a log of the current session in `%LOCALAPPDATA%\Mewgenics Live Sync`.
+The mod keeps its pairing and a log of the current session in `%LOCALAPPDATA%\Mewgenics Manager`.
 
 ## Putting the relay online
 

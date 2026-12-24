@@ -1,4 +1,4 @@
-use mewgenics_sync::orders::{Desk, Order, Outcome};
+use mewgenics_manager::orders::{Desk, Order, Outcome};
 
 const NOW: u64 = 1_800_000_000_000;
 

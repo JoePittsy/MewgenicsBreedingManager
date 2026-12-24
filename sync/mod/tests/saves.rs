@@ -2,7 +2,7 @@ use std::fs::{self, File};
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
-use mewgenics_sync::saves::SaveWatcher;
+use mewgenics_manager::saves::SaveWatcher;
 
 /// A folder like the game's, which is removed after the test.
 struct GameFolder(PathBuf);

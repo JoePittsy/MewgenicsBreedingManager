@@ -4,8 +4,8 @@
 #[path = "../examples/support/house.rs"]
 mod stand_in;
 
-use mewgenics_sync::house::{Functions, House};
-use mewgenics_sync::orders::{Order, Outcome};
+use mewgenics_manager::house::{Functions, House};
+use mewgenics_manager::orders::{Order, Outcome};
 
 fn build() -> House {
     let cats = [(51, "Attic"), (52, "Floor1_Large"), (53, ""), (54, "Elsewhere")];

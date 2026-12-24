@@ -1,7 +1,7 @@
 //! The website's encryption has to open what the mod locks, and the other way round.
 
-use mewgenics_sync::room::Room;
-use mewgenics_sync::seal::{Key, KeyPair, Kind, open, random, seal};
+use mewgenics_manager::room::Room;
+use mewgenics_manager::seal::{Key, KeyPair, Kind, open, random, seal};
 use serde_json::Value;
 
 fn vectors() -> Value {

@@ -2,6 +2,7 @@
 
 use std::env;
 use std::ffi::c_void;
+use std::fs;
 use std::path::PathBuf;
 use std::ptr::null_mut;
 use std::thread;
@@ -27,7 +28,9 @@ fn folder(variable: &str, inside: &str) -> PathBuf {
 }
 
 fn run(module: usize) {
-    let own_folder = folder("LOCALAPPDATA", "Mewgenics Live Sync");
+    let own_folder = folder("LOCALAPPDATA", "Mewgenics Manager");
+    // What it was called up to 0.3, so that updating keeps the pairing. This does nothing once the new folder is in use.
+    let _ = fs::rename(folder("LOCALAPPDATA", "Mewgenics Live Sync"), &own_folder);
     log::start(&own_folder);
     // For trying the mod with a relay that runs on this computer.
     let relay = env::var("MEWGENICS_SYNC_RELAY").unwrap_or_else(|_| RELAY.trim().to_owned());

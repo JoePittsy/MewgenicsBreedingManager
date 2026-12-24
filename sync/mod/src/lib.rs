@@ -1,4 +1,4 @@
-//! Sends Mewgenics saves to the Breeding Manager website while the game runs. `sync/README.md` explains the whole system.
+//! Sends Mewgenics saves to the Mewgenics Manager website while the game runs. `sync/README.md` explains the whole system.
 
 pub mod app;
 pub mod follow;

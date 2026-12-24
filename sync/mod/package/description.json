@@ -1,6 +1,6 @@
 {
-	"title": "Mewgenics Live Sync",
-	"description": "Shows your cats on the Mewgenics manager website as you play, on your phone or computer. The website can also move cats and open their stats in the game. Press F9 to pair.",
+	"title": "Mewgenics Manager",
+	"description": "Shows your cats on the Mewgenics Manager website as you play, on your phone or computer. The website can also move cats and open their stats in the game. Press F9 to pair.",
 	"author": "JoePittsy",
-	"version": "0.3.0"
+	"version": "0.4.0"
 }

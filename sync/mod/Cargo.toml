@@ -1,11 +1,11 @@
 [package]
-name = "mewgenics-sync"
-version = "0.3.0"
+name = "mewgenics-manager"
+version = "0.4.0"
 edition = "2024"
 publish = false
 
 [lib]
-name = "mewgenics_sync"
+name = "mewgenics_manager"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]

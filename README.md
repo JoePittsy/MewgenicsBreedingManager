@@ -1,4 +1,4 @@
-# Mewgenics Breeding Manager
+# Mewgenics Manager
 
 A website that reads your Mewgenics save and helps you decide which cats to keep, breed and send away.
 
@@ -17,7 +17,7 @@ abilities come from the [Mewgenics wiki](https://mewgenics.wiki.gg).
 The cats update by themselves as you play, on your computer, your phone or both. The mod can also move cats to the rooms that the
 site suggests, and open a cat in the game.
 
-1. Get the mod from the [releases](https://github.com/JoePittsy/MewgenicsBreedingManager/releases?q=live+sync), which say how to
+1. Get the mod from the [releases](https://github.com/JoePittsy/MewgenicsBreedingManager/releases/latest), which say how to
    install it.
 2. Press **F9** in the game to see a PIN.
 3. Open the site, type the PIN and press **Pair**. Each device needs this once.

@@ -4,7 +4,7 @@ import { Button, LinkButton } from '../shared/Button';
 import inputs from '../shared/Input.module.css';
 import styles from './Steps.module.css';
 
-const MOD = 'https://github.com/JoePittsy/MewgenicsBreedingManager/releases?q=live+sync';
+const MOD = 'https://github.com/JoePittsy/MewgenicsBreedingManager/releases/latest';
 /** Six digits and the space that the game shows between them. */
 const MAX_LENGTH = 7;
 
