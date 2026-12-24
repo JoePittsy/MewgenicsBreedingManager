@@ -1,0 +1,50 @@
+.abilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin-top: 6px;
+}
+
+.ability {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+}
+
+.ability > span {
+  display: grid;
+  line-height: 1.25;
+}
+
+/* These come with a frame of their own. Passives are wider than the rest. */
+.picture {
+  flex: none;
+  width: auto;
+  height: 36px;
+}
+
+.tip {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.tip .picture {
+  height: 72px;
+}
+
+.tip strong {
+  color: var(--t0);
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.bonuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: var(--size-lg);
+}

@@ -18,7 +18,6 @@ export const AREAS: readonly Area[] = [
     start: 'today',
     pages: [
       ['today', 'At a glance'],
-      ['adventure', 'Adventure'],
       ['recommendations', 'Keep or donate'],
     ],
   },

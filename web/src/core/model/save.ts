@@ -1,4 +1,3 @@
-import type { Adventure } from './adventure';
 import type { Cat } from './cat';
 import type { RoomId } from './rooms';
 
@@ -23,6 +22,4 @@ export interface Save {
   unreadable: UnreadableCat[];
   furniture: FurnitureItem[];
   unlockedRooms: RoomId[];
-  /** Null when nobody is out. */
-  adventure: Adventure | null;
 }

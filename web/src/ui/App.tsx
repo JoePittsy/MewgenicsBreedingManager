@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { useSaveStore } from '../state/saveStore';
 import { useIsPhone } from '../state/screen';
 import { type Page, useViewStore } from '../state/viewStore';
@@ -7,7 +6,6 @@ import { DetailsDrawer } from './details/DetailsDrawer';
 import { DropOverlay } from './DropOverlay';
 import { FamilyTree } from './familyTree/FamilyTree';
 import { Furniture } from './furniture/Furniture';
-import { NotLoaded } from './NotLoaded';
 import { MutationPlanner } from './mutationPlanner/MutationPlanner';
 import { Pairs } from './pairs/Pairs';
 import { PerfectPlanner } from './perfectPlanner/PerfectPlanner';
@@ -22,12 +20,8 @@ import { Today } from './today/Today';
 import { useSaveDrop } from './useSaveDrop';
 import { Welcome } from './welcome/Welcome';
 
-/** Comes with every item in the game, which no other page needs. */
-const Adventure = lazy(() => import('./adventure/Adventure').catch(() => ({ default: NotLoaded })));
-
 const PAGES: Record<Page, React.ComponentType> = {
   today: Today,
-  adventure: Adventure,
   roster: Roster,
   recommendations: Recommendations,
   scoring: Scoring,
@@ -49,9 +43,7 @@ function Workspace() {
       <div className={styles.workspace}>
         <main className={styles.page}>
           <SubTabs />
-          <Suspense>
-            <CurrentPage />
-          </Suspense>
+          <CurrentPage />
         </main>
         <DetailsDrawer />
       </div>

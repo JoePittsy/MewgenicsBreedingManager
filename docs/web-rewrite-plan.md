@@ -55,8 +55,6 @@ web/
   Python code on the same saves, apart from the differences listed below.
 - **Class, age and death day.** Match an exact reading of all 12,666 cats in the sample saves and one more. The desktop app
   misses the class of 292 cats in the sample saves.
-- **Adventures.** Read from one real save made during an adventure, and from made-up ones. The highest health a cat can have is
-  4 for each point of CON, which fits the sample cats. That items with CON raise it too is likely, but not confirmed.
 - **Kitten odds.** Checked against the numbers on the wiki's [Breeding](https://mewgenics.wiki.gg/wiki/Breeding) page, which
   come from the game's code. The desktop app only has rough versions of these.
 - **Live updates.** Work in Chrome and Firefox on Linux from a dropped folder, including when the file is replaced.
@@ -105,40 +103,14 @@ After a game update:
    `resources.gpak`. It saves a zip of only the text files. Keep the zip out of the repo.
 2. In `web/`, run `npm run game-data -- path/to/mewgenics-game-text.zip`. Each entry is on its own line, so the diff
    shows what the game changed.
-3. Run `npm run wiki-items` for new items, once the wiki has them.
+3. Run `npm run wiki-abilities` for new abilities, once the wiki has them.
 4. Run `python web/tests/golden/generate.py path/to/mewgenics-game-text.zip` from the repository root, then
    `npm run check` in `web/`.
 
-Pointing at an item shows what the [Mewgenics wiki](https://mewgenics.wiki.gg) has on it. The text and the names of the pictures ship
-with the site, because the wiki's robot check can turn down questions from other websites. Only the pictures themselves come from the
-wiki, once they are on the screen. Without a connection, names stand in for them. Items are matched by the game's id, as some names have several pages.
-
-## Adventures
-
-The save holds the whole map of an adventure, including what the player has not seen. The site only reads the name of the area the
-party is in, and the page shows nothing about what lies ahead.
-
-The advice on the Caves or the Boneyard is a rule of thumb of our own. `routes.json` holds which share of the enemies on each way
-is undead, tiny, tough or on the ground, and `goodFor` in `abilities.json` and `passives.json` says which abilities do more
-against those. A party that is hurt or short of cats is sent the easier way. The game rewards finishing each way with
-each class, and the save lists which ones have, so a way that is still to be finished counts for a lot. The harder one only does if
-the party is in good shape. Each point shows as one to three pluses or minuses, by how much it weighs. The advice only shows once
-the player has unlocked both ways and has yet to choose. A party that is better off at home is told so first.
-
-In every area, the page says whether to carry on or go home (`homeward.ts`), which the game only allows once the boss is beaten.
-Before that, the advice is for how things stand now. Health, badly hurt cats, empty places and healing items say how likely the party
-is to make it. Three cats can do well, but two are sent home: one bad fight is the end, and we found nothing to say that fights get
-easier for a small party. Classes that have yet to finish what is ahead speak for carrying on, as long as the party is in good enough
-shape. Losing means losing everything, so a big haul and cats worth breeding that have no kittens yet speak for going home. This is a
-rule of thumb of our own as well. It only looks at the party, and there is no advice before the player has opened up the next area.
-
-Until the boss is beaten, the page also says whether to take the area's hard path (`hardPath.ts`). That always means one more fight,
-so one more level, and better items. The same risks are weighed (`risk.ts`), but it takes more health than carrying on does. The site
-doesn't read the map, so it can't tell when the party is already past that choice.
-
-Set bonuses come from the game's own list, `itemSets.json`. Every set takes three pieces. Item Proxy makes that two, or one once upgraded,
-and the Rune of Perthro counts towards any set. The stats of a complete set are added to the cat's. Armor Specialist, which doubles
-what items and sets do, is not counted.
+Pointing at an ability or a passive shows the game's own text, with its picture, class and cost from the
+[Mewgenics wiki](https://mewgenics.wiki.gg). The class, the cost and the names of the pictures ship with the site, because the wiki's
+robot check can turn down questions from other websites. Only the pictures themselves come from the wiki, once they are on the
+screen. They are matched by the game's id, as some names have several pages.
 
 ## Cat pictures
 
@@ -210,11 +182,6 @@ Each phase ends with something usable on the site.
 - Loading a save from its link. Steam's file server lets any website read it, but the link soon runs out. It can be pasted, or
   added to the site's address as `#save=<link>`, which an iPhone Shortcut can do
 - Opening from the home screen without the browser around it
-
-### 8. Adventures
-- How the party is doing: health, injuries, items, set bonuses, what it takes into the next fight, supplies and lost cats
-- Whether the Caves or the Boneyard suits the party better
-- Whether to take the hard path, and whether to carry on or go home
 
 ## How we know it is right
 

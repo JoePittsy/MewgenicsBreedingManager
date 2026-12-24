@@ -15,15 +15,23 @@ function makeMutation(name: string, slots: string[]): Mutation {
 describe('traitsOf', () => {
   it('describes an ability and its upgraded version', () => {
     const { abilities } = traitsOf(makeCat({ abilities: ['Block', 'Block2'] }));
-    expect(abilities).toEqual([
+    expect(abilities).toMatchObject([
       { name: 'Block', effect: 'Gain +2 Shield.' },
       { name: 'Block+', effect: 'Gain +5 Shield.' },
     ]);
   });
 
+  it('knows what each version of an ability costs', () => {
+    const { abilities } = traitsOf(makeCat({ abilities: ['DumbMove', 'DumbMove2'] }));
+    expect(abilities.map(({ wiki }) => wiki)).toMatchObject([
+      { className: 'Fighter', mana: '3' },
+      { className: 'Fighter', mana: '1' },
+    ]);
+  });
+
   it('uses the upgraded text of a passive by its level', () => {
     const { passives } = traitsOf(makeCat({ passives: ['Lucky', 'Lucky'], passiveTiers: [1, 2] }));
-    expect(passives).toEqual([
+    expect(passives).toMatchObject([
       { name: 'Lucky', effect: '+4 LCK' },
       { name: 'Lucky+', effect: '+7 LCK' },
     ]);

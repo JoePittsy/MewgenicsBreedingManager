@@ -5,8 +5,8 @@ A website that reads your Mewgenics save and helps you decide which cats to keep
 **Open it here: <https://joepittsy.github.io/MewgenicsBreedingManager/>**
 
 There is no account. The site never changes your save file, and keeps your save on your device. If you pair a device with
-the game, your saves also travel to it through a relay, encrypted so that the relay can't open them. Pictures of items
-come from the [Mewgenics wiki](https://mewgenics.wiki.gg).
+the game, your saves also travel to it through a relay, encrypted so that the relay can't open them. Pictures of
+abilities come from the [Mewgenics wiki](https://mewgenics.wiki.gg).
 
 ![Last night's kittens, and what is worth doing today](docs/screenshots/today.png)
 
@@ -40,14 +40,11 @@ To open the site like an app, choose **Add to Home Screen** in the browser's Sha
 
 **Today**
 - Last night's kittens, and what is worth doing next: who to move, donate, send on an adventure or pair up.
-- How the adventure in progress is going: health, injuries, items and supplies, whether to go for the Caves or the
-  Boneyard, when to take the hard path and when to go home, also by which classes have yet to finish them. Nothing
-  about what is still to come.
 - **Keep or donate** says what to do with every cat, and why.
 
 **Cats**
-- Sort, search and filter every cat, with its picture, stats, abilities, mutations and family. Pin cats, tag them, or keep
-  them out of breeding. **Fight Club** suggests a party.
+- Sort, search and filter every cat, with its picture, stats, abilities, mutations and family. Point at an ability to see what
+  it does. Pin cats, tag them, or keep them out of breeding. **Fight Club** suggests a party.
 - **Scoring** ranks your cats by what matters to you, with your own points, trait ratings and rules.
 - **Family tree** opens from a cat's details.
 
@@ -96,7 +93,7 @@ npm run check    # Lint, tests, types and build
 - **Detailed Scoring view** — concept and implementation by [Byron Altice](https://github.com/byronaltice) (ported from his fork)
 - PR contributors: [0demongamer0](https://github.com/0demongamer0), [An-on-im](https://github.com/An-on-im), [byronaltice](https://github.com/byronaltice), [heartskingu](https://github.com/heartskingu), [ICaxapl](https://github.com/ICaxapl), [luisMolina95](https://github.com/luisMolina95), [TheMegax](https://github.com/TheMegax)
 - Simulated annealing (SA) idea from [PurpleMyst](https://github.com/PurpleMyst/mewgenics_breeding_helper)
-- Item pictures and descriptions: the [Mewgenics wiki](https://mewgenics.wiki.gg), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). The copy in `web/src/core/gameData/wikiItems.json` is under the same licence, with icons turned into words
+- Pictures, classes and costs of abilities: the [Mewgenics wiki](https://mewgenics.wiki.gg), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). `wikiAbilities.json` and `wikiPassives.json` in `web/src/core/gameData/` are under the same licence
 - Fonts: [Londrina Solid](https://github.com/marcelommp/Londrina-Typeface) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), both under the SIL Open Font License 1.1
 - Original app, idea and reference from frankieg33, who you can support [here](https://ko-fi.com/frankieg33)
 

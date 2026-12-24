@@ -13,6 +13,7 @@ import { MarkMenu } from '../marks/MarkMenu';
 import { RoomEffect, RoomSelect } from '../pairs/RoomSelect';
 import { CatPicture } from '../shared/CatPicture';
 import { describeInbreeding, percent, riskTone } from '../shared/format';
+import { Abilities } from './Abilities';
 import styles from './Details.module.css';
 import { Facts } from './Facts';
 import { StatRows } from './StatRows';
@@ -89,8 +90,8 @@ export function PairDetails({ a, b }: { a: Cat; b: Cat }) {
       />
       {apart !== null && <p className={styles.note}>{apart}</p>}
       <p>{describeAncestors(family, a, b)}</p>
-      {list('Kitten abilities', traits.abilities)}
-      {list('Passives', traits.passives)}
+      <Abilities title="Kitten abilities" abilities={traits.abilities} />
+      <Abilities title="Passives" abilities={traits.passives} />
       {list('Mutations', traits.mutations)}
       {list('Disorders', traits.disorders, true)}
       {list('Birth defects', traits.defects, true)}

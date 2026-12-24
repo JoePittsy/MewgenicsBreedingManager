@@ -17,6 +17,8 @@ import styles from './Tip.module.css';
 interface Point {
   x: number;
   y: number;
+  /** Where to end instead of `y`, for a tip that only fits above. */
+  above?: number;
 }
 
 /** Space between the tip and what it belongs to, and between it and the edge of the screen. */
@@ -24,11 +26,11 @@ const GAP = 14;
 const EDGE = 8;
 
 /** Puts a tip below and to the right of a point, or wherever else it fits. */
-function place(tip: HTMLElement, { x, y }: Point): void {
+function place(tip: HTMLElement, { x, y, above = y }: Point): void {
   const { offsetWidth: width, offsetHeight: height } = tip;
   const left = Math.min(x + GAP, innerWidth - width - EDGE);
   const below = y + GAP;
-  const top = below + height + EDGE > innerHeight ? y - GAP - height : below;
+  const top = below + height + EDGE > innerHeight ? above - GAP - height : below;
   tip.style.translate = `${Math.max(left, EDGE)}px ${Math.max(top, EDGE)}px`;
 }
 
@@ -86,8 +88,8 @@ export function WithTip({ tip, children }: WithTipProps) {
   const id = useId();
   const close = useCallback(() => setPoint(null), []);
   const openBelow = ({ currentTarget }: FocusEvent | MouseEvent) => {
-    const { left, bottom } = currentTarget.getBoundingClientRect();
-    setPoint({ x: left - GAP, y: bottom - GAP / 2 });
+    const { left, top, bottom } = currentTarget.getBoundingClientRect();
+    setPoint({ x: left - GAP, y: bottom - GAP / 2, above: top + GAP / 2 });
   };
   const follow = (event: PointerEvent) => isMouse(event) && setPoint({ x: event.clientX, y: event.clientY });
   const toggle = (event: MouseEvent) => {

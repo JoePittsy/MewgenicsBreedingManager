@@ -1,22 +1,17 @@
 import { ByteReader } from '../binary/byteReader';
 import { decompressLz4Block } from '../binary/lz4';
 import { readLook } from '../look/look';
-import type { PartyMember } from '../model/adventure';
 import type { CatRecord } from '../model/cat';
 import { readMutations } from '../mutations/readMutations';
 import { readAbilities } from './abilities';
-import { readCondition } from './condition';
-import { readItems } from './items';
 import { readLifecycle } from './lifecycle';
 import { readPersonality } from './personality';
-import { readRecord } from './record';
 import { readStats } from './stats';
 
 const PARENT_ID_BYTES = 16;
 const BYTES_BEFORE_APPEARANCE = 68;
 const APPEARANCE_BYTES = 72 * 4;
 const BYTES_AFTER_APPEARANCE = 12;
-const ITEM_SLOTS = 5;
 
 /** Reused for every cat, so decoding thousands of them does not allocate thousands of buffers. */
 let scratch = new Uint8Array(4096);
@@ -79,15 +74,4 @@ export function decodeCat(key: number, block: Uint8Array): CatRecord {
     deathDay,
     className,
   };
-}
-
-/** Decodes how a cat is doing on an adventure, which is of no use for the ones at home. */
-export function decodePartyMember(key: number, block: Uint8Array): PartyMember {
-  const reader = decompress(block);
-  readStart(reader, key);
-  const condition = readCondition(reader);
-  readAbilities(reader);
-  const items = readItems(reader, ITEM_SLOTS);
-  const { level } = readLifecycle(reader);
-  return { key, level, ...condition, items, ...readRecord(reader) };
 }

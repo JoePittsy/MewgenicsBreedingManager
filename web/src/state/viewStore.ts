@@ -6,7 +6,6 @@ import type { Mark } from '../storage/notes';
 
 export type Page =
   | 'today'
-  | 'adventure'
   | 'roster'
   | 'recommendations'
   | 'pairs'

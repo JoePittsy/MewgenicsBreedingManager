@@ -5,11 +5,11 @@ const CLASS_NAME_ENDS = [115, 116];
 const LONGEST_CLASS_NAME = 29;
 const SHORTEST_CLASS_NAME = 3;
 const NO_CLASS = 'Colorless';
+const LEVEL_BYTES = 4;
 const INBREEDING_BYTES = 8;
 
 export interface Lifecycle {
   className: string;
-  level: number;
   birthDay: number | null;
   deathDay: number | null;
 }
@@ -28,11 +28,10 @@ function readClassName(reader: ByteReader): string | null {
 
 export function readLifecycle(reader: ByteReader): Lifecycle {
   const className = readClassName(reader);
-  if (className === null) return { className: '', level: 0, birthDay: null, deathDay: null };
-  const level = reader.u32();
-  reader.skip(INBREEDING_BYTES);
+  if (className === null) return { className: '', birthDay: null, deathDay: null };
+  reader.skip(LEVEL_BYTES + INBREEDING_BYTES);
   const birthDay = reader.i32();
   reader.skip(4); // Days are stored in 8 bytes.
   const deathDay = reader.i32();
-  return { className: className === NO_CLASS ? '' : className, level, birthDay, deathDay: deathDay < 0 ? null : deathDay };
+  return { className: className === NO_CLASS ? '' : className, birthDay, deathDay: deathDay < 0 ? null : deathDay };
 }

@@ -28,7 +28,7 @@ npm run check    # Lint, tests, types and build. Run before every push
 npm run bench    # Time how long saves take to read
 npm run game-data -- path/to/zip   # Rebuild src/core/gameData after a game update
 npm run cat-art  # Rebuild src/art/data after the game's artwork changes
-npm run wiki-items  # Copy the wiki's item texts and picture names into src/core/gameData/wikiItems.json
+npm run wiki-abilities  # Copy each ability's class, cost and picture name from the wiki into src/core/gameData
 ```
 
 - Keep files small and single-purpose. ESLint enforces the size limits and the layers (`core` has no browser, storage or UI code).
@@ -39,8 +39,6 @@ npm run wiki-items  # Copy the wiki's item texts and picture names into src/core
 - `web/src/offline/serviceWorker.ts` keeps a copy of the site in visitors' browsers. A mistake there can leave them stuck on an
   old version, so test any change to it against a running and a stopped server.
 - Styling follows `DESIGN.md`. Colours live in `web/src/ui/theme.css`, and cell colours are set with `data-tone`.
-- The adventure page must give away nothing about what lies ahead. `core/save/adventure.ts` reads only the name of the current
-  area from the map, and advice on routes is worded as what the party is good at.
 - Every page must work on a phone as well. See "On a phone" in `DESIGN.md`.
 - A new page needs an entry in `Page` (`state/viewStore.ts`), in `AREAS` (`ui/topBar/areas.ts`) and in `PAGES` (`ui/App.tsx`).
 - `.github/workflows/web.yml` publishes to GitHub Pages when the checks pass.

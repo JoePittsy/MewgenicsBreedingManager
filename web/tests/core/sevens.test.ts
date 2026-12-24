@@ -13,7 +13,7 @@ import { makeCat } from './makeCat';
 const WISHES: SevensWishes = { conditions: { stimulation: 50, comfort: 5 }, maxRisk: 0.2, blocked: new Set() };
 
 function makeSave(cats: Cat[]): Save {
-  return { campaignId: '', day: 9, cats, unreadable: [], furniture: [], unlockedRooms: ['Attic'], adventure: null };
+  return { campaignId: '', day: 9, cats, unreadable: [], furniture: [], unlockedRooms: ['Attic'] };
 }
 
 /** A cat with 7 in the given stats and 4 in the rest. */

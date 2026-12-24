@@ -16,6 +16,7 @@ import { MarkMenu } from '../marks/MarkMenu';
 import { Button } from '../shared/Button';
 import { CatPicture } from '../shared/CatPicture';
 import { describeInbreeding } from '../shared/format';
+import { Abilities } from './Abilities';
 import styles from './Details.module.css';
 import { Facts } from './Facts';
 import { Family } from './Family';
@@ -92,8 +93,8 @@ export function CatDetails({ cat, children }: { cat: Cat; children?: ReactNode }
       <CatStats cat={cat} />
       {children}
       <Facts facts={listFacts(cat)} />
-      <Traits title="Abilities" traits={abilities} />
-      <Traits title="Passives" traits={passives} />
+      <Abilities title="Abilities" abilities={abilities} />
+      <Abilities title="Passives" abilities={passives} />
       <Traits title="Disorders" traits={disorders} isBad />
       <Traits title="Mutations" traits={mutations} />
       <Traits title="Birth defects" traits={defects} isBad />
