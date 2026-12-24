@@ -1,7 +1,7 @@
 import type { Bytes } from './sealing';
 
 /** Why the relay ended a connection. `sync/README.md` lists them all. */
-export const Close = { noSuchPin: 4404, pinRanOut: 4408, unpaired: 4410, tooManyTries: 4429 } as const;
+export const Close = { noSuchPin: 4404, pinRanOut: 4408, tooManyTries: 4429 } as const;
 
 /** The code for a connection that we ended ourselves. */
 const LEFT = 1000;

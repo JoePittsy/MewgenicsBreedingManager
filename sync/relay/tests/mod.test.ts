@@ -86,5 +86,7 @@ it('pairs, sends every save, survives a restart, and unpairs', { timeout: 60_000
   tell('unpair');
   tell('yes');
   await vi.waitFor(() => expect(seen.isUnpaired).toBe(true), within);
+  const wasAway = follow(room);
+  await vi.waitFor(() => expect(wasAway.isUnpaired).toBe(true), within);
   expect(existsSync(pairedFile)).toBe(false);
 });

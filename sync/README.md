@@ -58,7 +58,8 @@ Each PC has one room, `/room/<32 hex digits>/pc`, and each paired device connect
 - The PC's saves go to every device. The relay keeps the newest one for 30 days, so a device can catch up when the PC is off.
 - Messages from a device go to the PC. Nothing uses this yet. It is there for moving cats.
 - The relay tells devices `online` or `offline` as the PC comes and goes.
-- The text `forget` from the PC deletes the room and disconnects its devices.
+- The text `forget` from the PC deletes its save. The relay tells the devices `unpaired`, and for 30 days any device that
+  comes back later.
 - The text `ping` is answered with `pong`, which keeps a quiet connection open.
 
 ## Sealed messages
@@ -79,6 +80,5 @@ changed. A kind only ever travels one way.
 | 4404 | No PC is waiting with this PIN |
 | 4408 | The PIN ran out |
 | 4409 | The PIN is in use, or the PC connected again elsewhere |
-| 4410 | The PC has unpaired its devices |
 | 4413 | The save is too big |
 | 4429 | Too many tries |

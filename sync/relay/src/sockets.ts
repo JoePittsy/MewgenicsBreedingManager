@@ -5,7 +5,6 @@ export const Close = {
   noSuchPin: 4404,
   pinRanOut: 4408,
   replaced: 4409,
-  unpaired: 4410,
   tooBig: 4413,
   tooManyTries: 4429,
 } as const;

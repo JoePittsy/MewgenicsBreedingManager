@@ -107,9 +107,10 @@ describe('a room', () => {
     device.send('forget');
     expect([await device.next(), await device.next()]).toEqual(['online', save('secret')]);
     pc.send('forget');
-    expect(await device.closed).toBe(4410);
+    expect(await device.next()).toBe('unpaired');
+    pc.leave();
     const later = await connect(`room/${room}/device`);
-    expect(await later.next()).toBe('online');
+    expect(await later.next()).toBe('unpaired');
     expect(await later.rest()).toEqual([]);
   });
 

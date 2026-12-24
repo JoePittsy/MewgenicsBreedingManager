@@ -1,4 +1,4 @@
-import { Close, type Connection, ConnectionClosed, connectTo } from './connection';
+import { type Connection, ConnectionClosed, connectTo } from './connection';
 import type { Room } from './pairWithPc';
 import { type ReceivedSave, readReceivedSave } from './receivedSave';
 
@@ -55,19 +55,20 @@ function keepAlive(connection: Connection, signal: AbortSignal): { heard(): void
   return { heard: () => void (lastHeard = Date.now()) };
 }
 
-/** Listens to one connection until it ends, and gives the code that it ended with. */
-async function listen(connection: Connection, room: Room, watcher: PcWatcher): Promise<number> {
+/** Listens to one connection until it ends. Gives whether the PC has unpaired its devices. */
+async function listen(connection: Connection, room: Room, watcher: PcWatcher): Promise<boolean> {
   const ended = new AbortController();
   const { heard } = keepAlive(connection, ended.signal);
   try {
     for (;;) {
       const message = await connection.next();
       heard();
+      if (message === 'unpaired') return true;
       if (message === 'online' || message === 'offline') watcher.onPresence(message === 'online');
       else if (typeof message !== 'string') watcher.onSave(await readReceivedSave(room.key, message));
     }
   } catch (error) {
-    if (error instanceof ConnectionClosed) return error.code;
+    if (error instanceof ConnectionClosed) return false;
     throw error;
   } finally {
     ended.abort();
@@ -83,12 +84,12 @@ export async function followPc(relay: string, room: Room, watcher: PcWatcher, si
     const close = () => connection.close();
     signal.addEventListener('abort', close);
     if (signal.aborted) close();
-    const code = await listen(connection, room, watcher).catch(() => 0);
+    const isUnpaired = await listen(connection, room, watcher).catch(() => false);
     signal.removeEventListener('abort', close);
     if (signal.aborted) return;
     close();
     watcher.onPresence(false);
-    if (code === Close.unpaired) return watcher.onUnpaired();
+    if (isUnpaired) return watcher.onUnpaired();
     retry = Date.now() - started > LAST_RETRY_MS ? FIRST_RETRY_MS : Math.min(retry * 2, LAST_RETRY_MS);
     await rest(retry, signal);
   }

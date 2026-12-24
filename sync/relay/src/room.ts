@@ -2,7 +2,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { admit, Close, openSockets, refuse, type Side, sideOf } from './sockets';
 
 const DAY_MS = 24 * 60 * 60_000;
-const KEEP_SAVE_MS = 30 * DAY_MS;
+/** For how long a quiet room keeps its save, or that it was unpaired. */
+const KEEP_MS = 30 * DAY_MS;
 /** The most that can be stored as one value. A house of 4,000 cats takes half of it. */
 const MAX_MESSAGE_BYTES = 2_000_000;
 const MAX_DEVICES = 20;
@@ -31,9 +32,14 @@ export class Room extends DurableObject {
 
   async #admitDevice(): Promise<Response> {
     if (openSockets(this.ctx, 'device').length >= MAX_DEVICES) return refuse(Close.tooManyTries);
-    const save = await this.ctx.storage.get<ArrayBuffer>('save');
+    const stored = await this.ctx.storage.get<ArrayBuffer | true>(['save', 'isUnpaired']);
     const { socket, response } = admit(this.ctx, 'device');
+    if (stored.has('isUnpaired')) {
+      socket.send('unpaired');
+      return response;
+    }
     socket.send(openSockets(this.ctx, 'pc').length > 0 ? 'online' : 'offline');
+    const save = stored.get('save') as ArrayBuffer | undefined;
     if (save) socket.send(save);
     return response;
   }
@@ -58,12 +64,15 @@ export class Room extends DurableObject {
     await this.ctx.storage.put('save', save);
     const deleteAt = await this.ctx.storage.getAlarm();
     // Moving the date is a write of its own, so once a day will do.
-    if ((deleteAt ?? 0) < Date.now() + KEEP_SAVE_MS - DAY_MS) await this.ctx.storage.setAlarm(Date.now() + KEEP_SAVE_MS);
+    if ((deleteAt ?? 0) < Date.now() + KEEP_MS - DAY_MS) await this.ctx.storage.setAlarm(Date.now() + KEEP_MS);
   }
 
+  /** Tells the devices, also those that are away now. Closing a connection can take seconds to get through. */
   async #forget(): Promise<void> {
-    for (const device of openSockets(this.ctx, 'device')) device.close(Close.unpaired);
+    this.#tellDevices('unpaired');
     await this.ctx.storage.deleteAll();
+    await this.ctx.storage.put('isUnpaired', true);
+    await this.ctx.storage.setAlarm(Date.now() + KEEP_MS);
   }
 
   override webSocketClose(socket: WebSocket): void {
