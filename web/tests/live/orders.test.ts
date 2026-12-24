@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readAnswer, sealOrders } from '../../src/live/pairing/orders';
+import { isSignOfLife, readAnswer, sealOrders, sealQuestion } from '../../src/live/pairing/orders';
 import { Kind, open, seal } from '../../src/live/pairing/sealing';
 
 const key = crypto.getRandomValues(new Uint8Array(32));
@@ -29,5 +29,12 @@ describe('orders for the PC', () => {
     });
     expect(await readAnswer(key, await answer('a2 away'))).toEqual({ id: 'a2', result: 'away', moved: [], shown: [] });
     expect((await readAnswer(key, await answer('a3 done\n53 shown'))).shown).toEqual([53]);
+  });
+
+  it('tells the answer to a mere question from one to orders', async () => {
+    const asked = new TextDecoder().decode(await open(key, Kind.order, await sealQuestion(key)));
+    const reply = (text: string) => seal(key, Kind.answer, new TextEncoder().encode(text)).then((sealed) => readAnswer(key, sealed));
+    expect(isSignOfLife(await reply(asked.replace(/ 0$/, ' late')))).toBe(true);
+    expect(isSignOfLife(await reply('a1 late'))).toBe(false);
   });
 });

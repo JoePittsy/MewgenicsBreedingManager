@@ -1,5 +1,5 @@
 import { type Connection, ConnectionClosed, connectTo } from './connection';
-import { type Answer, readAnswer } from './orders';
+import { type Answer, isSignOfLife, readAnswer } from './orders';
 import type { Room } from './pairWithPc';
 import { onReturn, type Presence, watchPresence } from './presence';
 import { type ReceivedSave, readReceivedSave } from './receivedSave';
@@ -42,7 +42,7 @@ async function passOn(sealed: Bytes, { key }: Room, watcher: PcWatcher, presence
   if (sealed[0] !== Kind.answer) return;
   const answer = await readAnswer(key, sealed);
   presence.answered();
-  watcher.onAnswer(answer);
+  if (!isSignOfLife(answer)) watcher.onAnswer(answer);
 }
 
 /** Listens to one connection until it ends. Gives whether the PC has unpaired its devices. */

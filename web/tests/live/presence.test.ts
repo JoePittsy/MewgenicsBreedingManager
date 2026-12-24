@@ -56,7 +56,7 @@ it('takes the word of the game, not that of the relay', async () => {
   presence.answered();
   expect(told).toEqual([true]);
   const question = new TextDecoder().decode(await open(room.key, Kind.order, questions[0] as Bytes));
-  expect(question).toMatch(/^\S+ 0$/);
+  expect(question).toMatch(/^there-\S+ 0$/);
 });
 
 it('notices when a PC goes quiet, and when it is back', async () => {
