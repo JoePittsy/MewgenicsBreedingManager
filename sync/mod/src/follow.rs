@@ -15,7 +15,8 @@ use crate::room::Room;
 use crate::saves::{Save, SaveWatcher};
 use crate::seal::{Kind, seal};
 
-const LOOK_EVERY: Duration = Duration::from_millis(500);
+/// Short, because the game often saves right before it closes, which ends this mod too.
+const LOOK_EVERY: Duration = Duration::from_millis(200);
 const FIRST_RETRY: Duration = Duration::from_secs(5);
 const LAST_RETRY: Duration = Duration::from_mins(5);
 /// The most that the relay takes.
@@ -58,7 +59,7 @@ fn serve(app: &App, room: &Room, saves: &mut SaveWatcher) -> Result<(), Gone> {
                 send_save(app, room, &mut link, &save)?;
             }
         }
-        sleep(Duration::from_millis(100));
+        sleep(Duration::from_millis(50));
     }
     Ok(())
 }

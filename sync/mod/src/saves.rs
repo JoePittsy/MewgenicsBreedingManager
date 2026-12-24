@@ -73,7 +73,7 @@ impl SaveWatcher {
         self.read = None;
     }
 
-    /// The save, if the game has written it since the last call that gave one. Call this about twice a second.
+    /// The save, if the game has written it since the last call that gave one. Call this a few times a second.
     pub fn changed(&mut self) -> Option<Save> {
         let found = find_latest(&self.folder);
         if found == self.read {
