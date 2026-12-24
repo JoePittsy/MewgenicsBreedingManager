@@ -52,6 +52,7 @@ A mod for the game (`mod/`, a Rust DLL) and a relay (`relay/`, a Cloudflare Work
 
 - The mod runs inside the game, so it must never crash or slow it down, and it only ever reads the save.
 - The relay must never be able to read a save. Don't log PINs, keys or room ids anywhere.
+- `tools/house_watch/` is a separate DLL that finds out how the game moves cats. Its reports hold the game's code, so never commit one.
 - `sync/relay-address.txt` switches the feature on. The website hides pairing while it is empty.
 
 ## Module Structure
