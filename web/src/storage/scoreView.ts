@@ -9,4 +9,4 @@ export interface ScoreView {
   showsSetup: boolean;
 }
 
-export const DEFAULT_SCORE_VIEW: ScoreView = { mode: 'detailed', cells: 'points', heat: 'column', showsStats: true, showsSetup: true };
+export const DEFAULT_SCORE_VIEW: ScoreView = { mode: 'detailed', cells: 'points', heat: 'column', showsStats: true, showsSetup: false };

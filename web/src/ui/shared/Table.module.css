@@ -10,7 +10,8 @@
   text-align: center;
 }
 
-.table th {
+.table thead th {
+  position: relative;
   height: 44px;
   padding: 0 8px;
   border-bottom: var(--line);
@@ -21,27 +22,32 @@
   white-space: nowrap;
 }
 
-.table td {
+.table tbody > tr > * {
   height: 42px;
   padding: 4px 8px;
   border-bottom: 1px solid var(--n4);
+  font-weight: inherit;
   white-space: nowrap;
 }
 
-.table tbody tr:last-child td {
+.table tbody th {
+  color: var(--t0);
+}
+
+.table tbody tr:last-child > * {
   border-bottom: 0;
 }
 
-.table th:first-child,
-.table td:first-child,
-.table th:last-child,
-.table td:last-child {
+.table tr > :first-child,
+.table tr > :last-child {
+  --arrow-left: 14px;
+
   padding-left: 14px;
   text-align: left;
 }
 
 .table td:last-child {
-  width: 100%;
+  min-width: 180px;
   white-space: normal;
 }
 
@@ -57,7 +63,7 @@
   text-decoration: underline;
 }
 
-/* Click a heading to sort. A line marks the sorted column, as in the cat list. */
+/* Click a heading to sort. The sorted column is marked as in the cat list. */
 .table th button {
   color: inherit;
   font-weight: inherit;
@@ -67,49 +73,9 @@
   color: var(--t0);
 }
 
-.table th[aria-sort='ascending'] {
-  box-shadow: inset 0 3px var(--accent);
-}
-
-.table th[aria-sort='descending'] {
-  box-shadow: inset 0 -3px var(--accent);
-}
-
-/* Rows that can be selected. */
-.selectable tbody tr {
-  cursor: pointer;
-}
-
-.selectable tbody tr:hover {
-  background: var(--n3);
-}
-
-.selectable tbody tr[aria-selected='true'] {
-  background: var(--accent-soft);
-  color: var(--t0);
-}
-
 /* Around a table that may be wider than the page. Its first column stays in view. */
 .wide {
   overflow-x: auto;
-}
-
-/* Fills a scrolling area, with the headings always in view. */
-.list {
-  margin: 0;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-}
-
-.list th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-
-.list td:last-child {
-  white-space: nowrap;
 }
 
 @media (width < 700px) {

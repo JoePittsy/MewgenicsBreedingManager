@@ -49,6 +49,19 @@
   font-size: var(--size-md);
 }
 
+@media (width >= 700px) {
+  .cell[data-labels-first] .text {
+    flex: 1;
+    container-type: inline-size;
+  }
+
+  @container (width < 190px) {
+    .cell[data-labels-first] .facts:has(> :nth-child(2)) > :first-child {
+      display: none;
+    }
+  }
+}
+
 @media (width < 700px) {
   .cell {
     padding-top: 8px;
@@ -72,7 +85,7 @@
   }
 
   [data-cats='two'] .cell {
-    gap: 8px;
+    gap: 6px;
     height: 100%;
     padding-top: 6px;
   }
@@ -91,7 +104,19 @@
     white-space: nowrap;
   }
 
+  [data-cats='two'] .facts > :not(:first-child) {
+    padding: 0 5px;
+  }
+
   [data-cats='two'] .facts:has(> :nth-child(2)) > :first-child {
     display: none;
+  }
+}
+
+/* The narrowest phones have no room for a frame around a label. */
+@media (width < 380px) {
+  [data-cats='two'] .facts > :not(:first-child) {
+    padding: 0;
+    background: none;
   }
 }

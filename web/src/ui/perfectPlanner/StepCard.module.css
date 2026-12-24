@@ -43,8 +43,27 @@
   border-top: 1px solid var(--n5);
 }
 
-.card > :last-child {
-  margin-top: auto;
+/* Room for two lines, so that what comes after lines up between the cards. */
+.names {
+  min-height: 2lh;
+}
+
+.odds {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.odds dt {
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+.odds dd {
+  color: var(--t0);
+  font-weight: 700;
 }
 
 .parents {
@@ -70,5 +89,9 @@
 @media (width < 700px) {
   .steps {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .names {
+    min-height: 0;
   }
 }

@@ -8,13 +8,16 @@ interface SelectProps<T extends string> {
   onChange(value: T): void;
   /** Keep the label for screen readers only. */
   hidesLabel?: boolean;
+  /** For a long list, where most are left as they are. */
+  isQuiet?: boolean;
 }
 
-export function Select<T extends string>({ label, options, value, onChange, hidesLabel }: SelectProps<T>) {
+export function Select<T extends string>({ label, options, value, onChange, hidesLabel, isQuiet }: SelectProps<T>) {
   const select = (
     <select
       className={styles.select}
       aria-label={label}
+      data-quiet={isQuiet || undefined}
       value={value}
       onChange={({ target }) => onChange(target.value as T)}
     >

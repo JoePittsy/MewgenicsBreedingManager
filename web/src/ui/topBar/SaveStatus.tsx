@@ -80,7 +80,7 @@ export function SaveStatus() {
   return (
     <>
       <Freshness />
-      <Menu label={isFollowing ? 'Save' : 'Load save'} look={isFollowing ? 'plain' : 'primary'} closesOn={isTouch && save}>
+      <Menu label={isFollowing ? 'Save' : 'Load save'} closesOn={isTouch && save}>
         <div className={styles.panel}>
           <SavePicker />
           <p>Saved {savedAt}</p>

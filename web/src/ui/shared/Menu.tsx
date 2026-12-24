@@ -6,7 +6,7 @@ import styles from './Menu.module.css';
 interface MenuProps {
   label: ReactNode;
   /** `quiet` is for menus that are part of a line of text. */
-  look?: 'plain' | 'primary' | 'quiet';
+  look?: 'plain' | 'quiet';
   /** The menu closes when this changes, for something in it that finishes later. */
   closesOn?: unknown;
   children: ReactNode;

@@ -13,6 +13,16 @@ export function riskTone(risk: number): Tone | undefined {
   return risk >= 0.2 ? 'warn' : undefined;
 }
 
+/** From here on, decimals only get in the way. */
+const BIG_NUMBER = 10;
+
+/** An average: "0", "0.5" or "80". */
+export function averaged(value: number): string {
+  if (value >= BIG_NUMBER) return String(Math.round(value));
+  const text = value.toFixed(1);
+  return text === '0.0' ? '0' : text;
+}
+
 export function signed(value: number): string {
   return value > 0 ? `+${value}` : String(value);
 }

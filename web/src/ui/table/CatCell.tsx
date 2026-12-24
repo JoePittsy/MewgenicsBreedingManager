@@ -10,14 +10,16 @@ interface CatCellProps {
   facts: readonly string[];
   /** Puts everything on one line, without the face. */
   isSmall?: boolean;
+  /** Leaves out the facts of a cat with labels when there is no room for both. */
+  putsLabelsFirst?: boolean;
   /** Labels to show after the facts. */
   children?: ReactNode;
 }
 
 /** A cat in a table: its face, its name and a few facts. */
-export function CatCell({ cat, facts, isSmall = false, children }: CatCellProps) {
+export function CatCell({ cat, facts, isSmall = false, putsLabelsFirst = false, children }: CatCellProps) {
   return (
-    <span className={styles.cell} data-small={isSmall || undefined}>
+    <span className={styles.cell} data-small={isSmall || undefined} data-labels-first={putsLabelsFirst || undefined}>
       {!isSmall && <CatFace cat={cat} size={FACE_SIZE} />}
       <span className={styles.text}>
         <span className={styles.name}>{cat.name}</span>

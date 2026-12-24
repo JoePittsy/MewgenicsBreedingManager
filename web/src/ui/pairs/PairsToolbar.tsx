@@ -54,7 +54,7 @@ function PairOptions({ hasRisk }: { hasRisk: boolean }) {
       {hasRisk && <RiskLimit />}
       <label>
         <input type="checkbox" checked={hidesTaken} onChange={() => setState({ hidesTaken: !hidesTaken })} />
-        Hide taken cats
+        Hide cats that love another
       </label>
       <hr />
       <RoomSelect />

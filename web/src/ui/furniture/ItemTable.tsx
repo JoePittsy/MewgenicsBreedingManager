@@ -7,7 +7,9 @@ import type { FurnitureItem } from '../../core/model/save';
 import { signed } from '../shared/format';
 import inputs from '../shared/Input.module.css';
 import page from '../shared/Page.module.css';
+import { Select } from '../shared/Select';
 import tables from '../shared/Table.module.css';
+import styles from './Furniture.module.css';
 import { STAT_NAMES, statValueTone } from './statNames';
 
 interface ItemColumn {
@@ -19,7 +21,7 @@ interface ItemColumn {
 
 const COLUMNS: readonly ItemColumn[] = [
   { name: 'Name', isNumber: false, valueOf: ({ info }) => info.name },
-  { name: 'Where', isNumber: false, valueOf: ({ room }) => (room ? roomName(room) : 'Storage') },
+  { name: 'Where', isNumber: false, valueOf: ({ room }) => placeOf(room) },
   { name: 'Count', isNumber: true, valueOf: ({ count }) => count },
   ...HOUSE_STATS.map((stat) => ({
     name: STAT_NAMES[stat],
@@ -29,14 +31,27 @@ const COLUMNS: readonly ItemColumn[] = [
   { name: 'Effect', isNumber: false, valueOf: ({ info }) => info.effect ?? null },
 ];
 
-function useShownGroups(items: readonly FurnitureItem[], room: string | null, search: string, sort: readonly SortRule[]) {
+const STORAGE = 'Storage';
+const ANY = 'Any room';
+
+const placeOf = (room: string) => (room ? roomName(room) : STORAGE);
+
+/** The rooms that hold any furniture, by name. */
+function usePlaces(items: readonly FurnitureItem[]): Record<string, string> {
+  return useMemo(() => {
+    const names = [...new Set(items.map(({ room }) => placeOf(room)))].sort();
+    return { [ANY]: ANY, ...Object.fromEntries(names.map((name) => [name, name])) };
+  }, [items]);
+}
+
+function useShownGroups(items: readonly FurnitureItem[], place: string, search: string, sort: readonly SortRule[]) {
   return useMemo(() => {
     const text = search.trim().toLowerCase();
     const groups = groupFurniture(items).filter((group) => {
-      return (room === null || group.room === room) && group.info.name.toLowerCase().includes(text);
+      return (place === ANY || placeOf(group.room) === place) && group.info.name.toLowerCase().includes(text);
     });
     return sortBy(groups, sort, (group, name) => COLUMNS.find((column) => column.name === name)?.valueOf(group) ?? null);
-  }, [items, room, search, sort]);
+  }, [items, place, search, sort]);
 }
 
 function ItemRow({ group }: { group: FurnitureGroup }) {
@@ -56,24 +71,30 @@ function ItemRow({ group }: { group: FurnitureGroup }) {
 }
 
 /** Every piece of furniture, with identical ones in a room on one line. */
-export function ItemTable({ items, room }: { items: readonly FurnitureItem[]; room: string | null }) {
+export function ItemTable({ items }: { items: readonly FurnitureItem[] }) {
+  const places = usePlaces(items);
+  const [chosen, setPlace] = useState(ANY);
+  const place = chosen in places ? chosen : ANY; // The last piece may have left the room.
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<readonly SortRule[]>([{ column: 'Name', descending: false }]);
-  const groups = useShownGroups(items, room, search, sort);
+  const groups = useShownGroups(items, place, search, sort);
   const [first] = sort;
   const direction = first?.descending ? 'descending' : 'ascending';
   return (
     <section>
       <header className={page.head}>
-        <h2>{room === null ? 'All furniture' : `Furniture in ${room ? roomName(room) : 'storage'}`}</h2>
-        <input
-          type="search"
-          className={inputs.input}
-          placeholder="Search furniture"
-          aria-label="Search furniture"
-          value={search}
-          onChange={({ target }) => setSearch(target.value)}
-        />
+        <h2>All furniture</h2>
+        <div className={styles.filters}>
+          <Select hidesLabel label="Room" options={places} value={place} onChange={setPlace} />
+          <input
+            type="search"
+            className={inputs.input}
+            placeholder="Search furniture"
+            aria-label="Search furniture"
+            value={search}
+            onChange={({ target }) => setSearch(target.value)}
+          />
+        </div>
       </header>
       <div className={tables.wide}>
         <table className={tables.table}>

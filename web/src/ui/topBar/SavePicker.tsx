@@ -1,6 +1,6 @@
 import { chooseSave } from '../../state/saveActions';
 import { useSaveStore } from '../../state/saveStore';
-import inputs from '../shared/Input.module.css';
+import select from '../shared/Select.module.css';
 
 /** Shows which save is open, and offers the others when the folder holds several. */
 export function SavePicker() {
@@ -10,7 +10,7 @@ export function SavePicker() {
   if (available.length < 2) return <span>{fileName}</span>;
   return (
     <select
-      className={inputs.input}
+      className={select.select}
       aria-label="Save file"
       value={chosenPath ?? available[0]}
       onChange={({ target }) => chooseSave(target.value)}

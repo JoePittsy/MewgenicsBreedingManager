@@ -38,7 +38,7 @@ export const CAT_COLUMNS: readonly PairColumn[] = [
   {
     id: 'a',
     name: 'Cat',
-    width: 230,
+    width: 206,
     phonePlace: 'cat',
     sortValue: ({ a }) => a.name,
     render: ({ a, b }, { marks }) => <PartnerCell cat={a} partner={b} isMustBreed={marks.isMustBreed(a)} />,
@@ -46,7 +46,7 @@ export const CAT_COLUMNS: readonly PairColumn[] = [
   {
     id: 'b',
     name: 'Partner',
-    width: 230,
+    width: 206,
     phonePlace: 'partner',
     sortValue: ({ b }) => b.name,
     render: ({ a, b }, { marks }) => <PartnerCell cat={b} partner={a} isMustBreed={marks.isMustBreed(b)} />,
@@ -58,7 +58,7 @@ export const KITTEN_STAT_COLUMNS = STATS.map(
     id: stat,
     name: STAT_NAMES[stat],
     heading: <StatIcon stat={stat} />,
-    width: 48,
+    width: 46,
     phonePlace: 'stat',
     isCentred: true,
     startDescending: true,
@@ -89,7 +89,7 @@ export const CHANCE_COLUMNS: readonly PairColumn[] = [
     id: 'nightly',
     name: 'Chance of kittens each night, alone in a room',
     heading: 'Kitten chance',
-    width: 112,
+    width: 96,
     phonePlace: 'end',
     isCentred: true,
     isStrong: true,
@@ -101,7 +101,7 @@ export const CHANCE_COLUMNS: readonly PairColumn[] = [
     id: 'risk',
     name: 'Chance of a new disorder or birth defect',
     heading: 'Defect risk',
-    width: 86,
+    width: 84,
     phonePlace: 'under',
     phoneLabel: 'Risk',
     isCentred: true,
@@ -111,4 +111,16 @@ export const CHANCE_COLUMNS: readonly PairColumn[] = [
   },
 ];
 
-export const PAIR_COLUMNS: readonly PairColumn[] = [...CAT_COLUMNS, ...KITTEN_STAT_COLUMNS, ...CHANCE_COLUMNS];
+/** What the best pairs are listed by. */
+const SCORE_COLUMN: PairColumn = {
+  id: 'score',
+  name: 'Pair score, from kitten stats, risk, manners and attraction',
+  heading: 'Score',
+  width: 56,
+  isCentred: true,
+  startDescending: true,
+  sortValue: ({ score }) => score,
+  text: ({ score }) => score.toFixed(1),
+};
+
+export const PAIR_COLUMNS: readonly PairColumn[] = [...CAT_COLUMNS, ...KITTEN_STAT_COLUMNS, SCORE_COLUMN, ...CHANCE_COLUMNS];

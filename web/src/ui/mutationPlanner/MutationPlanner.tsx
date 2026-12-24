@@ -41,7 +41,9 @@ function useGoalPairs(goal: Goal): readonly GoalPair[] {
   }, [cats, stimulation, marks, goal, maxRisk]);
 }
 
-function describeCount(pairs: readonly GoalPair[], { wishes }: Goal): string {
+function describeCount(pairs: readonly GoalPair[], goal: Goal): string {
+  if (isEmpty(goal)) return '';
+  const { wishes } = goal;
   const wanted = Object.keys(wishes).filter((key) => (wishes[key] as number) > 0);
   const complete = pairs.filter(({ odds }) => wanted.every((key) => odds.has(key))).length;
   const count = `${pairs.length.toLocaleString()} pairs`;

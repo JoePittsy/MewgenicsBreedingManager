@@ -121,8 +121,13 @@
     display: none;
   }
 
-  .table thead th {
+  .table thead tr > th[data-place] {
+    position: relative;
     height: 42px;
+  }
+
+  .table thead [data-place='end'] {
+    --arrow-left: calc(100% - 10px);
   }
 
   .table thead [data-place='cat'],

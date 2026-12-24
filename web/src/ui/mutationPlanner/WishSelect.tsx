@@ -15,6 +15,7 @@ export function WishSelect({ goalId, trait: { key, name } }: WishSelectProps) {
     <Select
       label={`How much you want ${name}`}
       hidesLabel
+      isQuiet={strength === 0}
       options={WISH_NAMES}
       value={nameOfStrength(strength)}
       onChange={(level) => setWish(goalId, key, strengthOf(level))}

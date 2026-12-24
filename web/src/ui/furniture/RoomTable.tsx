@@ -6,28 +6,10 @@ import type { Save } from '../../core/model/save';
 import tables from '../shared/Table.module.css';
 import { STAT_NAMES, statValueTone } from './statNames';
 
-interface RoomTableProps {
-  save: Save;
-  /** Null for the whole house. */
-  chosen: string | null;
-  onChoose(room: string | null): void;
-}
-
-interface RoomRowProps {
-  name: string;
-  summary: RoomSummary;
-  isChosen: boolean;
-  onChoose(): void;
-}
-
-function RoomRow({ name, summary: { cats, furniture, stats, crowding }, isChosen, onChoose }: RoomRowProps) {
+function RoomRow({ summary: { room, cats, furniture, stats, crowding } }: { summary: RoomSummary }) {
   return (
-    <tr aria-selected={isChosen} onClick={onChoose}>
-      <td>
-        <button type="button" onClick={onChoose}>
-          {name}
-        </button>
-      </td>
+    <tr>
+      <th scope="row">{roomName(room)}</th>
       <td>{cats}</td>
       <td>{furniture}</td>
       {HOUSE_STATS.map((stat) => (
@@ -40,57 +22,49 @@ function RoomRow({ name, summary: { cats, furniture, stats, crowding }, isChosen
   );
 }
 
+/** A row for somewhere without stats of its own. */
+function PlainRow({ name, cats, items, appeal }: { name: string; cats?: number; items: number; appeal?: number }) {
+  return (
+    <tr>
+      <th scope="row">{name}</th>
+      <td>{cats}</td>
+      <td>{items}</td>
+      {HOUSE_STATS.map((stat) => (
+        <td key={stat}>{stat === 'appeal' && appeal}</td>
+      ))}
+      <td />
+    </tr>
+  );
+}
+
 /** Stats of each room, with the whole house first and storage last. */
-export function RoomTable({ save, chosen, onChoose }: RoomTableProps) {
+export function RoomTable({ save }: { save: Save }) {
   const rooms = useMemo(() => summariseRooms(save), [save]);
-  const storage = useMemo(() => summariseRoom('', save), [save]);
+  const stored = useMemo(() => summariseRoom('', save).furniture, [save]);
   const total = (field: (room: RoomSummary) => number) => rooms.reduce((sum, room) => sum + field(room), 0);
   return (
     <div className={tables.wide}>
-      <table className={`${tables.table} ${tables.selectable}`}>
+      <table className={tables.table}>
         <thead>
           <tr>
             {['Room', 'Cats', 'Items', ...HOUSE_STATS.map((stat) => STAT_NAMES[stat]), 'Notes'].map((heading) => (
-              <th key={heading}>{heading}</th>
+              <th key={heading} scope="col">
+                {heading}
+              </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          <tr aria-selected={chosen === null} onClick={() => onChoose(null)}>
-            <td>
-              <button type="button" onClick={() => onChoose(null)}>
-                Whole house
-              </button>
-            </td>
-            <td>{total(({ cats }) => cats)}</td>
-            <td>{save.furniture.length}</td>
-            {HOUSE_STATS.map((stat) => (
-              <td key={stat}>{stat === 'appeal' && total(({ stats }) => stats.appeal)}</td>
-            ))}
-            <td />
-          </tr>
+          <PlainRow
+            name="Whole house"
+            cats={total(({ cats }) => cats)}
+            items={save.furniture.length}
+            appeal={total(({ stats }) => stats.appeal)}
+          />
           {rooms.map((summary) => (
-            <RoomRow
-              key={summary.room}
-              name={roomName(summary.room)}
-              summary={summary}
-              isChosen={chosen === summary.room}
-              onChoose={() => onChoose(summary.room)}
-            />
+            <RoomRow key={summary.room} summary={summary} />
           ))}
-          <tr aria-selected={chosen === ''} onClick={() => onChoose('')}>
-            <td>
-              <button type="button" onClick={() => onChoose('')}>
-                Storage
-              </button>
-            </td>
-            <td />
-            <td>{storage.furniture}</td>
-            {HOUSE_STATS.map((stat) => (
-              <td key={stat} />
-            ))}
-            <td />
-          </tr>
+          {stored > 0 && <PlainRow name="Storage" items={stored} />}
         </tbody>
       </table>
     </div>

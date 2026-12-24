@@ -13,13 +13,22 @@
 .select {
   height: var(--control);
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 34px 0 12px;
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--n2);
+  background: var(--n2) var(--chevron) right 13px center no-repeat;
   color: var(--t0);
+  text-overflow: ellipsis;
+  appearance: none;
 }
 
 .select:hover {
-  background: var(--n3);
+  background-color: var(--n3);
+}
+
+/* Nothing chosen yet, in a long list where the choices should stand out. */
+.select[data-quiet]:not(:hover, :focus) {
+  border-color: var(--n4);
+  background-color: transparent;
+  color: var(--t2);
 }

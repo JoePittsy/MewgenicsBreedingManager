@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { roomName } from '../../core/cats/labels';
 import { chooseRoom } from '../../state/roomPlan';
 import { Button } from '../shared/Button';
+import { averaged } from '../shared/format';
 import { Select } from '../shared/Select';
 import { LikelyPairs } from './LikelyPairs';
 import styles from './RoomCard.module.css';
@@ -34,7 +35,7 @@ function Mood({ view: { comfort, stimulation, planned } }: { view: RoomView }) {
       </span>
       {planned && (
         <span title="Good kittens a night">
-          Kittens <b>{planned.outlook.wanted.toFixed(1)}</b>
+          Kittens <b>{averaged(planned.outlook.wanted)}</b>
         </span>
       )}
     </p>

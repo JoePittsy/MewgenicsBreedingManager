@@ -11,7 +11,7 @@ export interface LoveNote {
 export function loveNote(cat: Cat, partner: Cat): LoveNote | null {
   if (cat.loverKey === null) return null;
   const isTaken = cat.loverKey !== partner.key;
-  if (isTaken) return { text: 'Taken', hint: 'Loves another cat, so it rarely breeds with this one', isTaken };
+  if (isTaken) return { text: 'Loves another', hint: 'So it rarely breeds with this one', isTaken };
   if (partner.loverKey === cat.key) return { text: 'In love', hint: 'They love each other', isTaken };
   return { text: 'Smitten', hint: 'Loves its partner, but is not loved back', isTaken };
 }

@@ -21,16 +21,6 @@
   background: var(--n5);
 }
 
-.menu[data-look='primary'] > summary {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-}
-
-.menu[data-look='primary'] > summary:hover {
-  background: var(--accent-hover);
-}
-
 /* Reads as part of the text around it until it is pointed at. */
 .menu[data-look='quiet'] > summary {
   gap: 8px;

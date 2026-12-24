@@ -5,7 +5,7 @@ import type { PlannedParent, PlannedStep } from '../../core/planning/sevens/plan
 import { useSaveStore } from '../../state/saveStore';
 import { selectCats } from '../../state/viewStore';
 import { CatPicture } from '../shared/CatPicture';
-import { counted, percent } from '../shared/format';
+import { percent } from '../shared/format';
 import { StatLine } from '../shared/StatLine';
 import styles from './StepCard.module.css';
 
@@ -46,6 +46,19 @@ function Needs({ needs }: PlannedStep) {
   return <StatLine cells={cells} />;
 }
 
+function Odds({ odds }: { odds: readonly (readonly [name: string, value: string])[] }) {
+  return (
+    <dl className={styles.odds}>
+      {odds.map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** One pairing of the plan: who to put together, and which kitten to wait for. */
 export function StepCard({ step, number }: { step: PlannedStep; number: number }) {
   const { parents, chance, risk, nightly } = step;
@@ -62,15 +75,13 @@ export function StepCard({ step, number }: { step: PlannedStep; number: number }
         <Parent parent={first} />
         <Parent parent={second} />
       </button>
-      <p>
+      <p className={styles.names}>
         <ParentName parent={first} /> with <ParentName parent={second} />
       </p>
       <hr />
       <p data-tone="quiet">{describeKitten(step)}</p>
       <Needs {...step} />
-      <p data-tone="quiet">
-        About {counted(kittens, 'kitten', 'kittens')} at {percent(nightly)} a night, {percent(risk)} defect risk
-      </p>
+      <Odds odds={[['Kittens needed', `about ${kittens}`], ['Kitten chance', percent(nightly)], ['Defect risk', percent(risk)]]} />
     </li>
   );
 }

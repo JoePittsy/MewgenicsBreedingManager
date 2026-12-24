@@ -38,7 +38,7 @@ function useScoreTable() {
   return { items, columns, context, sort };
 }
 
-/** Whether the setup is open. It stays that way between visits, except on a phone, where it covers the scores. */
+/** Whether the setup is open. It starts closed, and stays open between visits except on a phone, where it covers the scores. */
 function useSetup(isKeptOpen: boolean) {
   const isPhone = useIsPhone();
   const [isOpenOnPhone, setIsOpenOnPhone] = useState(false);
