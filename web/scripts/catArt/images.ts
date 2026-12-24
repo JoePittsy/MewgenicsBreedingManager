@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { BLOCK_SIZE } from './displayList';
 
 /** Paler pixels are the soft edge of a shape. */
 const SOLID = 250;
@@ -13,13 +14,19 @@ export interface ShapeImage {
   greys: readonly number[];
 }
 
-/** The greys that a shape is painted with, darkest first. */
-export function findGreys(rgba: Uint8Array): number[] {
+function findStrongest(rgba: Uint8Array): number {
+  let strongest = 0;
+  for (let i = 3; i < rgba.length; i += 4) strongest = Math.max(strongest, rgba[i] as number);
+  return strongest;
+}
+
+/** The most used greys among pixels that are at least this solid, darkest first. */
+function commonGreys(rgba: Uint8Array, leastSolid: number): number[] {
   const counts = new Uint32Array(256);
   let solid = 0;
   for (let i = 0; i < rgba.length; i += 4) {
     const red = rgba[i] as number;
-    if ((rgba[i + 3] as number) < SOLID) continue;
+    if ((rgba[i + 3] as number) < leastSolid) continue;
     solid += 1;
     if (red === rgba[i + 1] && red === rgba[i + 2]) counts[red] = (counts[red] as number) + 1;
   }
@@ -33,6 +40,13 @@ export function findGreys(rgba: Uint8Array): number[] {
   return kept.sort((a, b) => a - b);
 }
 
+/** The greys that a shape is painted with, darkest first. */
+export function findGreys(rgba: Uint8Array): number[] {
+  const greys = commonGreys(rgba, SOLID);
+  // Some markings fade out all over, so their stronger half has to do.
+  return greys.length > 0 ? greys : commonGreys(rgba, findStrongest(rgba) / 2);
+}
+
 export async function packImage(png: Uint8Array): Promise<ShapeImage> {
   const image = sharp(png).ensureAlpha();
   const [pixels, webp] = await Promise.all([
@@ -40,6 +54,13 @@ export async function packImage(png: Uint8Array): Promise<ShapeImage> {
     image.clone().webp({ lossless: true }).toBuffer(),
   ]);
   return { webp, greys: findGreys(pixels) };
+}
+
+/** Stretches a plain block of colour, without its soft edge. */
+export async function stretchBlock(png: Uint8Array): Promise<Uint8Array> {
+  const { width, height } = BLOCK_SIZE;
+  const middle = sharp(png).extract({ left: 10, top: 10, width: 10, height: 10 });
+  return middle.resize(width, height).png().toBuffer();
 }
 
 /** The game's palette as rows of 16 colours of 3 bytes. */

@@ -5,8 +5,8 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
 import { type ArtIndex, type KindArt, PART_KINDS, type PartKind } from '../src/art/artIndex';
-import { DisplayList } from './catArt/displayList';
-import { packImage, readPalette, type ShapeImage } from './catArt/images';
+import { BLOCKS, DisplayList } from './catArt/displayList';
+import { packImage, readPalette, type ShapeImage, stretchBlock } from './catArt/images';
 import { PartReader } from './catArt/readParts';
 
 const SOURCE = new URL('../../src/', import.meta.url);
@@ -44,7 +44,12 @@ const reader = new PartReader(display, (shape) => {
 const kinds = Object.fromEntries(PART_KINDS.map((kind) => [kind, reader.readKind(kind)])) as Record<PartKind, KindArt>;
 
 const shapes: ShapeImage[] = [];
-const files = [...numbers.keys()].map((shape) => images[`${shape}.png`] as Uint8Array);
+const files = await Promise.all(
+  [...numbers.keys()].map((shape) => {
+    const png = images[`${shape}.png`] as Uint8Array;
+    return BLOCKS.has(shape) ? stretchBlock(png) : png;
+  }),
+);
 for (let i = 0; i < files.length; i += IMAGES_AT_ONCE) {
   shapes.push(...(await Promise.all(files.slice(i, i + IMAGES_AT_ONCE).map(packImage))));
 }

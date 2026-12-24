@@ -146,6 +146,10 @@ The save lists 14 body parts for each cat. Every part has its own shape, fur pat
 for all of them. The artwork uses set shades of grey to say which of those colours goes where. The desktop app misread the
 number for the fur pattern, so many of its pictures had the wrong fur.
 
+Our copy of the artwork (`src/CatAssets/swf_database/catparts.db`) says nothing about sizes, and gives position zero to anything that
+only replaces what was there before. `web/scripts/catArt/displayList.ts` puts both right: plain blocks of colour are made to cover a
+whole part, and replacements stay where the last one was. Nothing else in the artwork seems to have been resized.
+
 The artwork in `web/src/art/data/` comes from the game's files by way of `npm run cat-art`, which takes about 20 seconds. Run it
 again only if the game's artwork changes. It is split into small packs, and a cat only loads the ones it needs.
 
