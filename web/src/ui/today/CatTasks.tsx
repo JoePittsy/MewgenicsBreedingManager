@@ -11,7 +11,7 @@ export function DonateTask() {
     <Task
       title={`Donate ${counted(cats.length, 'cat', 'cats')}`}
       cats={cats}
-      action={{ name: 'See who', onClick: () => showRecommendations('donate') }}
+      onOpen={() => showRecommendations('donate')}
     />
   );
 }
@@ -24,7 +24,7 @@ export function AdventureTask() {
     <Task
       title={`Send ${counted(cats.length, 'cat', 'cats')} on an adventure`}
       cats={cats}
-      action={{ name: 'See who', onClick: () => showRecommendations('adventure') }}
+      onOpen={() => showRecommendations('adventure')}
     >
       {listNames(cats.map(({ name }) => name))}
     </Task>

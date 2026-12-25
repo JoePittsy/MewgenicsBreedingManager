@@ -1,4 +1,5 @@
 .task {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -19,8 +20,47 @@
   color: var(--t2);
 }
 
-.task > button {
+/* The title is the button, and reaches over the whole row. */
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.open::after {
+  position: absolute;
+  inset: 4px -8px;
+  border-radius: var(--radius);
+  content: '';
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 3px solid var(--accent);
+}
+
+/* Clicks go through it, as it comes to lie over the button while it moves. */
+.arrow {
   flex: none;
+  width: 40px;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  fill: var(--accent);
+  transition: transform 0.12s;
+  pointer-events: none;
+}
+
+.task:has(.open:hover, .open:active) .arrow {
+  fill: var(--accent-hover);
+  transform: translateX(4px) rotate(-3deg);
 }
 
 .faces {
@@ -30,6 +70,8 @@
 }
 
 .faces button {
+  position: relative;
+  z-index: 1;
   padding: 0;
   border: 0;
   border-radius: var(--radius);

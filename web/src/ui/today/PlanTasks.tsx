@@ -27,7 +27,7 @@ export function MoveTask() {
   return (
     <Task
       title={`Move ${counted(length, 'cat', 'cats')}`}
-      action={{ name: 'See the plan', isMain: true, onClick: () => showArea('rooms') }}
+      onOpen={() => showArea('rooms')}
     >
       {whyMove(plan)}
     </Task>
@@ -48,7 +48,7 @@ export function PairTask() {
     <Task
       title={`Pair ${first.name} with ${second.name}`}
       cats={cats}
-      action={{ name: 'See the steps', onClick: () => showArea('perfectPlanner') }}
+      onOpen={() => showArea('perfectPlanner')}
     >
       Step 1 of {line.steps.length} to a {goal}
     </Task>

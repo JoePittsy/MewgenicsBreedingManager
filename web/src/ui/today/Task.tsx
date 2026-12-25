@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Cat } from '../../core/model/cat';
 import { selectCats } from '../../state/viewStore';
-import { Button } from '../shared/Button';
 import { CatFace } from '../shared/CatFace';
 import styles from './Task.module.css';
 
@@ -12,16 +11,33 @@ interface TaskProps {
   children?: ReactNode;
   /** A few of the cats it is about. */
   cats?: readonly Cat[];
-  /** Where to go to do it. Leave out while that is still being worked out. */
-  action?: { name: string; isMain?: boolean; onClick(): void };
+  /** Goes to where it is done. Leave out while that is still being worked out. */
+  onOpen?(): void;
 }
 
-/** One thing worth doing, with the way to it. */
-export function Task({ title, children, cats = [], action }: TaskProps) {
+/** As if cut out by hand, with the same thick outline as the cats. */
+function Arrow() {
+  return (
+    <svg className={styles.arrow} viewBox="0 0 34 30" aria-hidden>
+      <path d="M3 10.6 17.2 9.4 16 2.6 31 15.4 17.4 27.2 17.8 20.4 4.2 21z" />
+    </svg>
+  );
+}
+
+/** One thing worth doing. All of it leads to where that is done, apart from the faces, which open their cat. */
+export function Task({ title, children, cats = [], onOpen }: TaskProps) {
   return (
     <li className={styles.task}>
       <div>
-        <h3>{title}</h3>
+        <h3>
+          {onOpen ? (
+            <button type="button" className={styles.open} onClick={onOpen}>
+              {title}
+            </button>
+          ) : (
+            title
+          )}
+        </h3>
         {children && <p>{children}</p>}
         {cats.length > 0 && (
           <div className={styles.faces}>
@@ -33,11 +49,7 @@ export function Task({ title, children, cats = [], action }: TaskProps) {
           </div>
         )}
       </div>
-      {action && (
-        <Button look={action.isMain ? 'primary' : 'plain'} onClick={action.onClick}>
-          {action.name}
-        </Button>
-      )}
+      {onOpen && <Arrow />}
     </li>
   );
 }
