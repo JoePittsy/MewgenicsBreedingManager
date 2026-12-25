@@ -57,6 +57,13 @@
   color: var(--t0);
 }
 
+/* The tabs and the save need the room more than the name does. */
+@media (width < 1220px) {
+  .brand span {
+    display: none;
+  }
+}
+
 @media (width < 700px) {
   .bar {
     flex-wrap: nowrap;

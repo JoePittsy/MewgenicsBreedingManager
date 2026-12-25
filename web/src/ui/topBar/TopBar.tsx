@@ -13,7 +13,7 @@ export function TopBar() {
     <header className={styles.bar}>
       <span className={styles.brand}>
         <img src="./icon-192.png" alt="" />
-        {!isPhone && 'Mewgenics Manager'}
+        {!isPhone && <span>Mewgenics Manager</span>}
       </span>
       {!isPhone && <AreaTabs />}
       <div className={styles.save}>

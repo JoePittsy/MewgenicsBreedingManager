@@ -1,5 +1,6 @@
 /* The game's drawings are all black, so only their shape is used, in the colour of the text beside them. */
 .icon {
+  flex: none;
   width: 30px;
   height: 27px;
   background: currentcolor;
