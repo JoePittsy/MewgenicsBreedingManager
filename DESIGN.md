@@ -82,8 +82,8 @@ Both fonts come with the site, so it needs no other servers and works offline.
   phone can't show what only appears on hover.
 - One word for one thing: the cats that scores compare with are "the group", and "defect risk" is that on every page.
 - Stats are shown with the game's icons. Their names appear on hover, to screen readers and in exports.
-- A row that leads somewhere is a button as a whole, with the hand-cut arrow at its end (`Task`). Its title says what for, so it
-  needs no "See who".
+- A row that leads somewhere is a button as a whole, with the taped paper arrow of the game's events at its end (`Task`,
+  `PaperArrow`). Its title says what for, so it needs no "See who".
 - No emoji, and no symbols as icons. An arrow under a table's heading shows which way it is sorted.
 - Settings start closed, beside what they change, so that a page opens on its answer. In a long list of choices, those that are
   left as they are stay quiet (`isQuiet`).

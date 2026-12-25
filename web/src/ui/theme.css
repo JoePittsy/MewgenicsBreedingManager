@@ -16,6 +16,8 @@
   --line: 2px solid var(--ink);
   /* Behind pictures of cats, so that both their black outlines and pale coats stand out. */
   --picture-ground: #7d758c;
+  /* Scraps of paper, as behind the game's stat icons. */
+  --paper: #d8d5da;
 
   /* Text, from primary to muted. */
   --t0: #f5f1f7;

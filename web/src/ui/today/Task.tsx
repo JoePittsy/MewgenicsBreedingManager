@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Cat } from '../../core/model/cat';
 import { selectCats } from '../../state/viewStore';
 import { CatFace } from '../shared/CatFace';
+import { PaperArrow } from './PaperArrow';
 import styles from './Task.module.css';
 
 const MOST_FACES = 4;
@@ -13,15 +14,6 @@ interface TaskProps {
   cats?: readonly Cat[];
   /** Goes to where it is done. Leave out while that is still being worked out. */
   onOpen?(): void;
-}
-
-/** As if cut out by hand, with the same thick outline as the cats. */
-function Arrow() {
-  return (
-    <svg className={styles.arrow} viewBox="0 0 34 30" aria-hidden>
-      <path d="M3 10.6 17.2 9.4 16 2.6 31 15.4 17.4 27.2 17.8 20.4 4.2 21z" />
-    </svg>
-  );
 }
 
 /** One thing worth doing. All of it leads to where that is done, apart from the faces, which open their cat. */
@@ -49,7 +41,7 @@ export function Task({ title, children, cats = [], onOpen }: TaskProps) {
           </div>
         )}
       </div>
-      {onOpen && <Arrow />}
+      {onOpen && <PaperArrow />}
     </li>
   );
 }
