@@ -1,13 +1,13 @@
 import { type Heirloom, inheritanceOf } from '../../core/breeding/inheritance';
 import { whyNotPair } from '../../core/breeding/match';
 import { assessPair } from '../../core/breeding/pair';
-import { placeOf } from '../../core/cats/labels';
+import { whyNotTonight } from '../../core/breeding/tonight';
 import { type Family, familyOf } from '../../core/family/family';
 import { nightlyChance, twinChance } from '../../core/genetics/attraction';
 import { birthRisk } from '../../core/genetics/birthRisk';
 import { forecastStats } from '../../core/genetics/kittenStats';
 import type { Cat } from '../../core/model/cat';
-import { useBreedingConditions } from '../../state/breedingRoom';
+import { useBreedingConditions, useRoomSummaries } from '../../state/breedingRoom';
 import { useCats } from '../../state/visibleCats';
 import { MarkMenu } from '../marks/MarkMenu';
 import { RoomEffect, RoomSelect } from '../pairs/RoomSelect';
@@ -30,13 +30,9 @@ function describeAncestors(family: Family, a: Cat, b: Cat): string {
   return `Shared ancestors: ${names.join(', ')}${others > 0 ? ` and ${others} more` : ''}`;
 }
 
-function describeRooms(a: Cat, b: Cat): string | null {
-  if (a.status !== 'house' || b.status !== 'house' || a.room === b.room) return null;
-  return `Not in the same room: ${a.name} is in ${placeOf(a)}, ${b.name} in ${placeOf(b)}`;
-}
-
 function Couple({ a, b, nightly }: { a: Cat; b: Cat; nightly: number }) {
   const problem = whyNotPair(a, b);
+  const tonight = whyNotTonight(a, b, useRoomSummaries());
   return (
     <header>
       <div className={styles.pictures}>
@@ -47,8 +43,9 @@ function Couple({ a, b, nightly }: { a: Cat; b: Cat; nightly: number }) {
         {a.name} and {b.name}
       </h2>
       <p className={styles.verdict} data-tone={problem ? 'bad' : 'good'}>
-        {problem ?? `Kittens: ${percent(nightly)} chance a night`}
+        {problem ?? `Kittens: ${percent(nightly)} chance a night if alone`}
       </p>
+      {!problem && tonight !== null && <p data-tone="warn">Not tonight: {tonight}</p>}
     </header>
   );
 }
@@ -60,7 +57,6 @@ export function PairDetails({ a, b }: { a: Cat; b: Cat }) {
   const { inbreeding, risk } = assessPair(a, b, { family, stimulation });
   const { disorder, defect } = birthRisk(inbreeding);
   const traits = inheritanceOf(a, b, stimulation, inbreeding);
-  const apart = describeRooms(a, b);
   const nightly = nightlyChance(a, b, comfort);
   const kitten = forecastStats(a, b, stimulation).map(({ expected }) => expected);
   const list = (title: string, heirlooms: Heirloom[], isBad = false) => (
@@ -88,7 +84,6 @@ export function PairDetails({ a, b }: { a: Cat; b: Cat }) {
           ['New defect', percent(defect)],
         ]}
       />
-      {apart !== null && <p className={styles.note}>{apart}</p>}
       <p>{describeAncestors(family, a, b)}</p>
       <Abilities title="Kitten abilities" abilities={traits.abilities} />
       <Abilities title="Passives" abilities={traits.passives} />

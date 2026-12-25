@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { roomName } from '../../core/cats/labels';
+import { canBreedAt } from '../../core/genetics/attraction';
 import { chooseRoom } from '../../state/roomPlan';
 import { Button } from '../shared/Button';
 import { averaged } from '../shared/format';
@@ -29,11 +30,12 @@ function Mood({ view: { comfort, stimulation, planned } }: { view: RoomView }) {
     <p className={styles.mood}>
       <span>
         Comfort <b data-tone={comfort < 0 ? 'bad' : undefined}>{comfort}</b>
+        {!canBreedAt(comfort) && ', too low for kittens'}
       </span>
       <span>
         Stimulation <b data-tone={stimulation < 0 ? 'bad' : undefined}>{stimulation}</b>
       </span>
-      {planned && (
+      {planned && canBreedAt(comfort) && (
         <span title="Good kittens a night">
           Kittens <b>{averaged(planned.outlook.wanted)}</b>
         </span>

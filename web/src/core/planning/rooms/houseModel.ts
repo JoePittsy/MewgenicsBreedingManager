@@ -29,8 +29,10 @@ export interface HouseModel {
   rooms: readonly RoomModel[];
   /** Where each cat lives now. */
   home: Int32Array;
-  /** Each cat's lover, if they love each other, or -1. */
-  lover: Int32Array;
+  /** The cat that each cat should share a room with, or -1. */
+  partner: Int32Array;
+  /** The two cats to breed next, or none. */
+  nextPair: readonly number[];
   /** The cat that each cat hates, or -1. */
   enemy: Int32Array;
   attraction: AttractionTable;
@@ -75,16 +77,29 @@ function toTable(pairs: readonly PossiblePair[], values: Float64Array, size: num
   return table;
 }
 
+/** Finds who should share a room: the two to breed next, and cats that love each other if the player wants that. */
+function findPartners(cats: readonly Cat[], nextPair: readonly number[], keepsCouples: boolean): Int32Array {
+  const [first = -1, second = -1] = nextPair;
+  return Int32Array.from(cats, ({ key, loverKey }, i) => {
+    if (i === first) return second;
+    if (i === second) return first;
+    const lover = keepsCouples && loverKey !== null ? cats.findIndex((cat) => cat.key === loverKey) : -1;
+    return cats[lover]?.loverKey === key && !nextPair.includes(lover) ? lover : -1;
+  });
+}
+
 export function modelHouse(save: Save, summaries: readonly RoomSummary[], wishes: PlanWishes): HouseModel {
   const residents = save.cats.filter((cat) => cat.status === 'house');
   const rooms = modelRooms(summaries, residents, wishes);
-  const included = residents.filter((cat) => rooms.some(({ id }) => id === cat.room));
+  const included = residents.filter((cat) => !wishes.leaving.has(cat.key) && rooms.some(({ id }) => id === cat.room));
   placeAgeless(rooms, included.filter(isAgeless));
   const cats = included.filter((cat) => !isAgeless(cat));
   const isGrown = cats.map((cat) => !cat.isKitten);
   const grown = new Set(cats.filter((_, i) => isGrown[i]));
   const positions = new Map(cats.map((cat, i) => [cat.key, i]));
   const positionOf = (key: number | null) => positions.get(key ?? -1) ?? -1;
+  const found = wishes.pair.map(positionOf);
+  const nextPair = found.includes(-1) ? [] : found;
   const pairs = findPossiblePairs(cats, familyOf(save.cats), wishes);
   for (const room of rooms) {
     const goal = room.use === 'spare' || room.use === 'leave' ? null : wishes.goals[room.use];
@@ -95,10 +110,8 @@ export function modelHouse(save: Save, summaries: readonly RoomSummary[], wishes
     isGrown,
     rooms,
     home: Int32Array.from(cats, (cat) => rooms.findIndex(({ id }) => id === cat.room)),
-    lover: Int32Array.from(cats, (cat) => {
-      const lover = positionOf(cat.loverKey);
-      return cats[lover]?.loverKey === cat.key ? lover : -1;
-    }),
+    partner: findPartners(cats, nextPair, wishes.setup.keepsCouples),
+    nextPair,
     enemy: Int32Array.from(cats, (cat) => positionOf(cat.haterKey)),
     attraction: makeAttractionTable(cats, (cat) => grown.has(cat)),
     pairs,

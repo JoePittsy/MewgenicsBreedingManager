@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import type { Conditions } from '../core/breeding/pair';
 import { memoizeLast } from '../core/memoizeLast';
 import type { Save } from '../core/model/save';
@@ -11,7 +10,7 @@ import { usePlannerStore } from './plannerStore';
 import { createPlanStore, type PlanState } from './planStore';
 import { useSaveStore } from './saveStore';
 
-const { useStore, ask } = createPlanStore(planSevens);
+const { usePlan } = createPlanStore(planSevens);
 
 const listWishes = memoizeLast(
   (save: Save, conditions: Conditions, maxRisk: number, { isBlocked }: BreedingMarks): SevensWishes => {
@@ -25,8 +24,5 @@ export function useSevensPlan(): PlanState<SevensPlan> {
   const conditions = useBreedingConditions();
   const maxRisk = usePlannerStore((state) => state.maxRisk);
   const marks = useBreedingMarks();
-  useEffect(() => {
-    if (save) ask(save.campaignId, listWishes(save, conditions, maxRisk, marks));
-  }, [save, conditions, maxRisk, marks]);
-  return useStore();
+  return usePlan(save, save ? listWishes(save, conditions, maxRisk, marks) : null);
 }

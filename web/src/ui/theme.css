@@ -225,6 +225,6 @@ th[aria-sort='ascending']::after {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }

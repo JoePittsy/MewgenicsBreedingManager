@@ -19,7 +19,7 @@ describe('createPlanStore', () => {
     await settled();
     ask('a', wishes);
     expect(workOut).toHaveBeenCalledTimes(1);
-    expect(useStore.getState()).toEqual({ plan: 'plan for sevens', isWorking: false, problem: null });
+    expect(useStore.getState()).toEqual({ plan: 'plan for sevens', problem: null, wishes });
   });
 
   it('skips wishes that were replaced before it got to them', async () => {

@@ -59,9 +59,9 @@ export function suggestParty(cats: readonly Cat[], classes: readonly ClassInfo[]
 /** Splits cats into those free to go and those worth keeping safe at home for breeding. */
 export function splitKeepers(
   cats: readonly Cat[],
-  isMustBreed: (cat: Cat) => boolean,
+  isNeeded: (cat: Cat) => boolean,
   grader: Grader,
 ): { free: Cat[]; keepers: Cat[] } {
-  const isKeeper = (cat: Cat) => isMustBreed(cat) || grader.isExceptional(cat);
+  const isKeeper = (cat: Cat) => isNeeded(cat) || grader.isExceptional(cat);
   return { free: cats.filter((cat) => !isKeeper(cat)), keepers: cats.filter(isKeeper) };
 }

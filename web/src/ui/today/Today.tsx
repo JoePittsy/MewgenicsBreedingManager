@@ -23,9 +23,9 @@ function WorthDoing() {
     <>
       <h2>To do</h2>
       <ul className={styles.tasks}>
-        <MoveTask />
         <DonateTask />
         <AdventureTask />
+        <MoveTask />
         <PairTask />
       </ul>
     </>

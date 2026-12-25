@@ -42,7 +42,7 @@
 }
 
 .open:focus-visible::after {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--ink);
 }
 
 /* No two arrows in a row are alike, as if each was cut and stuck on by hand. */

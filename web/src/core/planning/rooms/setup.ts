@@ -42,6 +42,10 @@ export interface PlanWishes {
   goals: Goals;
   mustBreed: ReadonlySet<number>;
   blocked: ReadonlySet<number>;
+  /** About to be donated or sent on an adventure, so not worth moving. */
+  leaving: ReadonlySet<number>;
+  /** The two cats to breed next, which must be together, or none. */
+  pair: readonly number[];
 }
 
 /** The use of every room. Without a choice, the least suitable room is spare and the rest are for breeding. */

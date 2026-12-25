@@ -4,6 +4,8 @@
 }
 
 .areas button {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -20,16 +22,26 @@
   color: var(--accent-text);
 }
 
-/* A scrap of paper, cut a little unevenly. */
 .areas [aria-current='true'],
 .areas [aria-current='true']:hover {
+  color: var(--on-accent);
+}
+
+/* A scrap of paper, cut a little unevenly. The button itself stays whole, for its outline. */
+.areas [aria-current='true']::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--accent);
   clip-path: polygon(3% 4%, 100% 0, 97% 100%, 0 94%);
-  color: var(--on-accent);
+  content: '';
 }
 
 @media (width < 700px) {
   .areas {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
     flex: none;
     padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
     border-top: var(--line);

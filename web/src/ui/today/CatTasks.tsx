@@ -1,11 +1,10 @@
-import { useRecommendations } from '../../state/recommendations';
+import { useLeaving } from '../../state/leaving';
 import { showRecommendations } from '../../state/viewStore';
-import { useCats } from '../../state/visibleCats';
 import { counted, listNames } from '../shared/format';
 import { Task } from './Task';
 
 export function DonateTask() {
-  const cats = useRecommendations().donate.map(({ cat }) => cat);
+  const cats = useLeaving().donate;
   if (cats.length === 0) return null;
   return (
     <Task
@@ -17,9 +16,8 @@ export function DonateTask() {
 }
 
 export function AdventureTask() {
-  const isPartyOut = useCats().some(({ status }) => status === 'adventure');
-  const cats = useRecommendations().adventure.map(({ cat }) => cat);
-  if (isPartyOut || cats.length === 0) return null;
+  const cats = useLeaving().adventure;
+  if (cats.length === 0) return null;
   return (
     <Task
       title={`Send ${counted(cats.length, 'cat', 'cats')} on an adventure`}

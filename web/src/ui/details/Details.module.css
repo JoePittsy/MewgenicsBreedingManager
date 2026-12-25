@@ -179,13 +179,6 @@
   text-transform: uppercase;
 }
 
-.note {
-  padding: 12px 14px;
-  border: 2px solid var(--warn);
-  border-radius: var(--radius-cut);
-  background: var(--n1);
-}
-
 .room {
   display: grid;
   gap: 6px;
@@ -198,6 +191,13 @@
     z-index: 6;
     width: min(400px, 100%);
     box-shadow: -10px 0 24px rgb(0 0 0 / 28%);
+  }
+}
+
+/* The site scrolls as a whole here, and the details must stay in view. */
+@media (width < 1000px) and (height < 660px) {
+  .drawer {
+    position: fixed;
   }
 }
 

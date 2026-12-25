@@ -15,8 +15,8 @@
     display: flex;
     flex: none;
     gap: 12px;
-    margin: 0 calc(-1 * var(--gutter));
-    padding: 0 var(--gutter);
+    margin: -6px calc(-1 * var(--gutter));
+    padding: 6px var(--gutter);
     overflow-x: auto;
     scroll-padding: var(--gutter);
     scroll-snap-type: x mandatory;

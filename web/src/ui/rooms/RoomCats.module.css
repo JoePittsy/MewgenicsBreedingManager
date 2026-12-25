@@ -18,11 +18,11 @@
 }
 
 /* Cats that move stand out by the colour of what can be acted on. */
-.face[data-moving] {
+.face[data-moving]:not(:focus-visible) {
   outline: 3px solid var(--accent);
 }
 
-.face[data-moving]:hover {
+.face[data-moving]:hover:not(:focus-visible) {
   outline-color: var(--accent-hover);
 }
 

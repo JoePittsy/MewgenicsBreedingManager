@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { RoomPlan } from '../../core/planning/rooms/planRooms';
+import { useIsNarrow } from '../../state/screen';
 import { Button } from '../shared/Button';
 import { CatLinks } from '../shared/CatLinks';
 import styles from './Moves.module.css';
@@ -13,15 +14,16 @@ function TripItem({ trip: { from, to, cats } }: { trip: Trip }) {
   const [isOpen, setIsOpen] = useState(false);
   // Hiding a single cat would save no space.
   const isShort = isOpen || cats.length <= MOST_CATS + 1;
+  const Heading = useIsNarrow() ? 'h2' : 'h3'; // Right below the title of the page there.
   return (
     <li>
-      <h3>
+      <Heading className={styles.trip}>
         {from}
         <svg viewBox="0 0 26 14" role="img" aria-label="to">
           <path d="M2 7h20M16 2l6 5-6 5" />
         </svg>
         {to}
-      </h3>
+      </Heading>
       <CatLinks keys={isShort ? cats : cats.slice(0, MOST_CATS)} />
       {!isShort && (
         <button type="button" className={styles.more} onClick={() => setIsOpen(true)}>

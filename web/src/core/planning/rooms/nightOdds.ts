@@ -1,7 +1,5 @@
-import { attraction } from '../../genetics/attraction';
+import { attraction, canBreedAt } from '../../genetics/attraction';
 import type { Cat } from '../../model/cat';
-
-const NO_COMFORT = -10;
 
 /** How attracted each cat is to each other one, by row and then column. Cats that can't breed tonight have only zeros. */
 export interface AttractionTable {
@@ -75,7 +73,7 @@ function chanceIfAsked(a: number, b: number, table: AttractionTable, eagerness: 
  * It supposes that every cat gets its turn halfway through the night, and that what the others do is independent.
  */
 export function forEachMatch(cats: readonly number[], table: AttractionTable, comfort: number, onPair: OnPair): void {
-  if (comfort <= NO_COMFORT || cats.length < 2) return;
+  if (!canBreedAt(comfort) || cats.length < 2) return;
   const { size, values, scale, asked } = table;
   const eagerness = Math.sqrt(1 + 0.1 * comfort);
   addUpMoves(cats, table, eagerness);

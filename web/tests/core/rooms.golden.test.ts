@@ -8,18 +8,19 @@ import { DEFAULT_ROOM_SETUP } from '../../src/core/planning/rooms/setup';
 import { SaveReader } from '../../src/core/save/saveReader';
 import { readExpected, readSample, SAMPLE_NAMES } from '../golden/samples';
 
-const PREFERENCES = { wishes: [], keepsCouples: true };
+const NOBODY: ReadonlySet<number> = new Set();
 
 describe.each(SAMPLE_NAMES)('%s', (name) => {
   it('beats both the current layout and the one the desktop app suggests', () => {
     const save = new SaveReader().read(readSample(name));
-    const wishes = { setup: DEFAULT_ROOM_SETUP, goals: DEFAULT_GOALS, mustBreed: new Set<number>(), blocked: new Set<number>() };
+    const marks = { mustBreed: NOBODY, blocked: NOBODY, leaving: NOBODY, pair: [] };
+    const wishes = { setup: DEFAULT_ROOM_SETUP, goals: DEFAULT_GOALS, ...marks };
     const house = modelHouse(save, summariseRooms(save), wishes);
     const { layout } = readExpected(name);
     const desktop = Int32Array.from(house.cats, ({ key }) => house.rooms.findIndex(({ id }) => id === layout[key]));
     expect(Math.min(...desktop)).toBeGreaterThanOrEqual(0);
-    const value = layoutValue(house, searchLayouts(house, PREFERENCES), PREFERENCES);
-    expect(value).toBeGreaterThan(layoutValue(house, desktop, PREFERENCES));
-    expect(value).toBeGreaterThan(layoutValue(house, house.home, PREFERENCES));
+    const value = layoutValue(house, searchLayouts(house, []), []);
+    expect(value).toBeGreaterThan(layoutValue(house, desktop, []));
+    expect(value).toBeGreaterThan(layoutValue(house, house.home, []));
   });
 });

@@ -14,6 +14,8 @@ const FEWEST_OF_EACH_SEX = 2;
 export interface BreedingMarks {
   isMustBreed(cat: Cat): boolean;
   isBlocked(cat: Cat): boolean;
+  /** Whether the way to a perfect cat needs this one. */
+  isInPlan?(cat: Cat): boolean;
 }
 
 function findRareSevens(house: readonly Cat[]): { stat: number; holders: number }[] {
@@ -36,6 +38,7 @@ function standOutReasons(
 ): string[] {
   const reasons = marks.isMustBreed(cat) ? ['must breed'] : [];
   if (marks.isBlocked(cat)) return reasons;
+  if (marks.isInPlan?.(cat)) reasons.push('in your perfect cat plan');
   if (grader.isExceptional(cat)) reasons.push(grader.describeExceptional(cat));
   for (const { stat, holders } of rareSevens) {
     if ((cat.baseStats[stat] as number) >= TOP_STAT) reasons.push(describeSeven(stat, holders));

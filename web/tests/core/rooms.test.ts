@@ -34,12 +34,15 @@ function makeSave(cats: Cat[]): Save {
   return { campaignId: '', day: 9, cats, unreadable: [], furniture: [], unlockedRooms: ['Attic', 'Floor2_Large'] };
 }
 
-function wish(setup: Partial<RoomSetup> = {}, blocked: number[] = []): PlanWishes {
+function wish(setup: Partial<RoomSetup> = {}, blocked: number[] = [], others: Partial<PlanWishes> = {}): PlanWishes {
   return {
     setup: { ...DEFAULT_ROOM_SETUP, ...setup },
     goals: DEFAULT_GOALS,
     mustBreed: new Set(),
     blocked: new Set(blocked),
+    leaving: new Set(),
+    pair: [],
+    ...others,
   };
 }
 
@@ -97,9 +100,8 @@ describe('searching for a layout', () => {
       haterKey: i === 5 ? 7 : null,
     }));
     const house = modelHouse(makeSave(cats), [makeRoom('Attic', 6, 20), makeRoom('Floor2_Large', 2, 5)], wish());
-    const preferences = { wishes: [], keepsCouples: true };
-    const best = Math.max(...everyLayout(8, 2).map((layout) => layoutValue(house, layout, preferences)));
-    expect(layoutValue(house, searchLayouts(house, preferences), preferences)).toBeCloseTo(best);
+    const best = Math.max(...everyLayout(8, 2).map((layout) => layoutValue(house, layout, [])));
+    expect(layoutValue(house, searchLayouts(house, []), [])).toBeCloseTo(best);
   });
 });
 
@@ -128,6 +130,42 @@ describe('planning rooms', () => {
     const cats = makeCats(2, () => ({ room: 'Attic' }));
     expect(planRooms(makeSave(cats), wish()).moves).toEqual([]);
     expect(planRooms(makeSave(cats), wish({}, [1])).moves).toHaveLength(1);
+  });
+
+  it('leaves out cats that are about to go, but counts them until they do', () => {
+    const cats = makeCats(12, () => ({ room: 'Attic' }));
+    const leaving = new Set([1, 2, 3, 4, 5, 6]);
+    const plan = planRooms(makeSave(cats), wish({}, [], { leaving }));
+    expect(plan.moves.filter(([key]) => leaving.has(key))).toEqual([]);
+    expect(plan.rooms.flatMap((room) => room.cats).sort((x, y) => x - y)).toEqual([7, 8, 9, 10, 11, 12]);
+    expect(plan.now).toEqual(planRooms(makeSave(cats), wish()).now);
+  });
+
+  it('puts the two cats to breed next in a room where they can, even if both are in a crowded one', () => {
+    const cats = makeCats(40, (i) => ({ room: i < 36 ? 'Attic' : 'Floor2_Large' }));
+    const { rooms } = planRooms(makeSave(cats), wish({}, [], { pair: [1, 2] }));
+    const room = rooms.find((room) => room.cats.includes(1));
+    expect(room?.cats).toContain(2);
+    expect(room?.use).not.toBe('spare');
+    const chanceOf = (pair: { a: number; b: number }) => pair.a + pair.b === 3;
+    expect(room?.pairs.find(chanceOf)?.chance).toBeGreaterThan(0.1);
+  });
+
+  it('does not take the next pair as a sign that others fit what the player asked for', () => {
+    const { planned } = planRooms(makeSave(makeCats(8)), wish({ minStats: 99 }, [], { pair: [1, 2] }));
+    expect(planned.wanted).toBeGreaterThan(0.1);
+    expect(planned.fitting).toBe(0);
+  });
+
+  it('keeps the next pair together until a kitten grows up, even if one loves another', () => {
+    const cats = makeCats(6, (i) => ({
+      room: i < 3 ? 'Attic' : 'Floor2_Large',
+      isKitten: i === 0,
+      ...(i === 1 && { loverKey: 3, loverAffinity: 0.5 }),
+      ...(i === 2 && { loverKey: 2, loverAffinity: 0.5 }),
+    }));
+    const { rooms } = planRooms(makeSave(cats), wish({}, [], { pair: [1, 2] }));
+    expect(rooms.find((room) => room.cats.includes(1))?.cats).toContain(2);
   });
 
   it('sticks to a plan while it is carried out', () => {

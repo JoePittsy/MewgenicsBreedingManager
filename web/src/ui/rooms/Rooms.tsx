@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { RoomPlan } from '../../core/planning/rooms/planRooms';
 import type { PlanState } from '../../state/planStore';
 import { useRoomPlan } from '../../state/roomPlan';
+import { useIsNarrow } from '../../state/screen';
 import { counted } from '../shared/format';
 import { Segments } from '../shared/Segments';
 import { SplitPage } from '../shared/SplitPage';
@@ -9,12 +10,9 @@ import { Aims } from './Aims';
 import { House } from './House';
 import { Moves } from './Moves';
 import { MoveThem } from './MoveThem';
-import { OutlookChange } from './OutlookChange';
+import { PlanSummary } from './PlanSummary';
 import styles from './Rooms.module.css';
 import { useRoomViews } from './useRoomViews';
-
-/** Fewer kittens a night than this means that nothing is likely to happen for weeks. */
-const HARDLY_ANY = 0.05;
 
 type View = 'now' | 'plan';
 const VIEWS: readonly { id: View; name: string }[] = [
@@ -37,14 +35,15 @@ export function Rooms() {
   const { plan, isWorking, problem } = state;
   const [view, setView] = useState<View>('plan');
   const rooms = useRoomViews(plan, view === 'plan');
+  const isNarrow = useIsNarrow();
   return (
     <SplitPage
       isBusy={isWorking}
       sideLabel="Room plan"
       side={
         <>
-          <h2>Move these cats</h2>
-          {plan && <Moves plan={plan} />}
+          {!isNarrow && <h2>Move these cats</h2>}
+          {!isNarrow && plan && <Moves plan={plan} />}
           <Aims />
         </>
       }
@@ -58,10 +57,7 @@ export function Rooms() {
         <Segments<View> label="How to show the house" options={VIEWS} value={view} onChange={setView} />
       </header>
       {problem !== null && <p data-tone="bad">{problem}</p>}
-      {plan && plan.rooms.length > 0 && <OutlookChange plan={plan} />}
-      {plan && plan.rooms.length > 0 && plan.planned.wanted < HARDLY_ANY && (
-        <p data-tone="warn">Hardly any pairs fit. Allow more risk or a lower stat total.</p>
-      )}
+      {plan && <PlanSummary plan={plan} />}
       <House rooms={rooms} />
     </SplitPage>
   );

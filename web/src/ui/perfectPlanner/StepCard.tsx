@@ -1,7 +1,9 @@
+import { whyNotTonight } from '../../core/breeding/tonight';
 import { GENDER_NAMES, placeOf } from '../../core/cats/labels';
 import type { Cat } from '../../core/model/cat';
 import { STATS } from '../../core/model/stats';
-import type { PlannedParent, PlannedStep } from '../../core/planning/sevens/planSevens';
+import { parentsIn, type PlannedParent, type PlannedStep } from '../../core/planning/sevens/planSevens';
+import { useRoomSummaries } from '../../state/breedingRoom';
 import { useSaveStore } from '../../state/saveStore';
 import { selectCats } from '../../state/viewStore';
 import { CatPicture } from '../shared/CatPicture';
@@ -46,6 +48,14 @@ function Needs({ needs }: PlannedStep) {
   return <StatLine cells={cells} />;
 }
 
+/** What to sort out before the first step can lead to anything. */
+function Obstacle({ parents: [first, second] }: PlannedStep) {
+  const [a, b] = [useCat(first), useCat(second)];
+  const rooms = useRoomSummaries();
+  const problem = a && b ? whyNotTonight(a, b, rooms) : null;
+  return problem !== null && <p data-tone="warn">Not tonight: {problem}</p>;
+}
+
 function Odds({ odds }: { odds: readonly (readonly [name: string, value: string])[] }) {
   return (
     <dl className={styles.odds}>
@@ -70,15 +80,18 @@ interface StepCardProps {
 export function StepCard({ step, number, titleAs: Title }: StepCardProps) {
   const { parents, chance, risk, nightly } = step;
   const [first, second] = parents;
-  const cats = parents.flatMap((parent) => ('cat' in parent ? [parent.cat] : []));
-  const kittens = Math.round(1 / chance);
+  const odds = [
+    ['Kittens needed', `about ${Math.round(1 / chance)}`],
+    ['Kitten chance', `${percent(nightly)} if alone`],
+    ['Defect risk', percent(risk)],
+  ] as const;
   return (
     <li className={styles.card} data-current={number === 1 || undefined}>
       <header>
         <Title>Step {number}</Title>
         {number === 1 && <span>Now</span>}
       </header>
-      <button type="button" className={styles.parents} aria-label="Show details" onClick={() => selectCats(cats)}>
+      <button type="button" className={styles.parents} aria-label="Show details" onClick={() => selectCats(parentsIn(step))}>
         <Parent parent={first} />
         <Parent parent={second} />
       </button>
@@ -88,7 +101,8 @@ export function StepCard({ step, number, titleAs: Title }: StepCardProps) {
       <hr />
       <p data-tone="quiet">{describeKitten(step)}</p>
       <Needs {...step} />
-      <Odds odds={[['Kittens needed', `about ${kittens}`], ['Kitten chance', percent(nightly)], ['Defect risk', percent(risk)]]} />
+      <Odds odds={odds} />
+      {number === 1 && <Obstacle {...step} />}
     </li>
   );
 }

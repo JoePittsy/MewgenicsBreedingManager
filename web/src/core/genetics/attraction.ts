@@ -5,7 +5,12 @@ import { STATS } from '../model/stats';
 const CHARISMA = STATS.indexOf('CHA');
 /** The game turns a pair down below this. */
 const LOWEST_ACCEPTED = 0.05;
+/** No kittens are born in a room at this comfort or below. */
 const NO_COMFORT = -10;
+
+export function canBreedAt(comfort: number): boolean {
+  return comfort > NO_COMFORT;
+}
 
 function loverFactor(chooser: Cat, chosen: Cat): number {
   if (chosen.loverKey === null) return 1;
@@ -56,7 +61,7 @@ export function mutualAttraction(a: Cat, b: Cat): number {
  * two rolls, and failing only the second ends the night for both.
  */
 export function nightlyChance(a: Cat, b: Cat, comfort: number): number {
-  if (comfort <= NO_COMFORT || whyNoKittens(a, b) !== null) return 0;
+  if (!canBreedAt(comfort) || whyNoKittens(a, b) !== null) return 0;
   const roll = (chooser: Cat, chosen: Cat) => Math.min(attraction(chooser, chosen) * Math.sqrt(1 + 0.1 * comfort), 1);
   const [rollA, rollB] = [roll(a, b), roll(b, a)];
   const inTurn = (first: number, second: number) => first ** 2 + (1 - first) * second ** 2;

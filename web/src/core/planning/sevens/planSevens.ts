@@ -74,8 +74,14 @@ function toLine({ step, nights }: Recipe): BreedingLine {
   return { steps, reaches: statsIn(step.needs), nights };
 }
 
-function catsIn({ steps }: BreedingLine): Set<number> {
-  return new Set(steps.flatMap(({ parents }) => parents.flatMap((parent) => ('cat' in parent ? [parent.cat] : []))));
+/** Keys of the parents that are already born. */
+export function parentsIn({ parents }: PlannedStep): number[] {
+  return parents.flatMap((parent) => ('cat' in parent ? [parent.cat] : []));
+}
+
+/** Keys of all the cats that a line needs. */
+export function catsIn({ steps }: BreedingLine): Set<number> {
+  return new Set(steps.flatMap(parentsIn));
 }
 
 /** Finds the fastest ways to breed cats that are 7 in every stat. */

@@ -14,7 +14,7 @@ interface PartnerCellProps {
 export function PartnerCell({ cat, partner, isMustBreed }: PartnerCellProps) {
   const love = loveNote(cat, partner);
   return (
-    <CatCell cat={cat} facts={[GENDER_NAMES[cat.gender], placeOf(cat)]} putsLabelsFirst>
+    <CatCell cat={cat} facts={[GENDER_NAMES[cat.gender], cat.isKitten ? 'kitten' : '', placeOf(cat)]} putsLabelsFirst>
       {isMustBreed && (
         <span className={styles.label} data-mark="mustBreed">
           Must breed

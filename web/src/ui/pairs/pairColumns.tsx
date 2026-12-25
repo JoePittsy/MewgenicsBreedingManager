@@ -88,7 +88,7 @@ export const CHANCE_COLUMNS: readonly PairColumn[] = [
   {
     id: 'nightly',
     name: 'Chance of kittens each night, alone in a room',
-    heading: 'Kitten chance',
+    heading: 'Chance if alone',
     width: 96,
     phonePlace: 'end',
     isCentred: true,

@@ -19,6 +19,9 @@ the fonts in `web/src/ui/fonts.css`. Components use those names and never a colo
   Settings come after it, or behind a button.
 - **One way to load a save at a time.** `LoadSave` is the only place for them, on the first page and in the menu at the top. The mod
   comes first and the player's last choice is remembered. A new way goes in there, never beside it.
+- **Advice agrees.** What one page tells the player to do must fit what the others say. The room plan leaves out the cats to donate
+  or send away (`useLeaving`), keeps the next pair together, and cats that the perfect cat needs are never given away.
+- **Room for the list.** In a short or zoomed window the whole site scrolls, rather than a list shrinking to nothing (`.workspace`).
 - **Faces before names.** Show a cat's face wherever it is named in a list, with `CatCell`, `CatLinks` or `CatFace`.
 
 ## On a phone
@@ -29,6 +32,7 @@ Screens narrower than 700px have a layout of their own. Style sheets use `@media
 - The four areas are along the bottom, where a thumb can reach them. The bar at the top only says how old the save is.
 - Lists run from edge to edge. Each row is a few lines high and shows every stat. A column says where it goes with
   `phonePlace`, and those without a place are left out, unless the list is sorted by them.
+- What is at the side of a page goes below it. If it is what the player came for, such as the moves, put it first (`useIsNarrow`).
 - Details, scoring setup and trait choices cover the page. Going back closes the details.
 - Menus and dialogs are sheets that come up from the bottom, with a button to close them.
 - Keep one line of controls above a list where possible, and put the rest in a menu.
@@ -56,7 +60,8 @@ Screens narrower than 700px have a layout of their own. Style sheets use `@media
 2. **Colour means state.** Set it with `data-tone`: `seven`, `good`, `warn`, `bad`, `quiet` or `muted`. Middling values have no tone.
 3. **Pink means "here" or "do this".** One main button to a group at most.
 4. **Never colour alone.** Say it in words or numbers as well.
-5. **Colour the number, not its cell.** How much it matters is a bar below it (`bar` in `table/column.ts`).
+5. **The keyboard's place is an ink ring,** as pink is too pale to see on paper. Nothing may cut it off.
+6. **Colour the number, not its cell.** How much it matters is a bar below it (`bar` in `table/column.ts`).
 
 ## Type
 
@@ -83,6 +88,8 @@ Both fonts come with the site, so it needs no other servers and works offline.
 - A hint has to say something the player can't see or guess, such as a rule of the game. Otherwise leave it out.
 - Names have to make sense to someone who has never seen the site or the old app. What a setting does stands under its name, as a
   phone can't show what only appears on hover.
+- A chance says what it takes for granted, such as "48% if alone". If something stands in the way tonight, say what: "Not tonight:
+  Attic is too crowded".
 - One word for one thing: the cats that scores compare with are "the group", and "defect risk" is that on every page.
 - Stats are shown with the game's icons. Their names appear on hover, to screen readers and in exports.
 - A row that leads somewhere is a button as a whole, with the taped paper arrow of the game's events at its end (`Task`,

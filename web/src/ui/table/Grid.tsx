@@ -1,6 +1,5 @@
 import { type KeyboardEvent, type MouseEvent, useRef } from 'react';
 import type { SortRule } from '../../core/cats/sorting';
-import { clearSelection } from '../../state/viewStore';
 import type { GridColumn } from './column';
 import styles from './Grid.module.css';
 import { GridHeader } from './GridHeader';
@@ -47,7 +46,6 @@ function useKeyboard<Item, Context>(props: GridProps<Item, Context> & GridChoice
   const { items, onChoose, onOtherKey } = props;
   return (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === 'Escape') clearSelection();
     const next = items[nextIndex(event.key, findCurrent(), items.length - 1)];
     if (next) {
       event.preventDefault();

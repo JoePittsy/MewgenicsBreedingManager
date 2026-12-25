@@ -13,6 +13,9 @@ export interface PossiblePair extends Pick<Pair, 'a' | 'b' | 'inbreeding' | 'ris
   /** Positions in the list of cats. */
   first: number;
   second: number;
+  /** Whether the pair fits what the player asked for. */
+  isFitting: boolean;
+  /** Whether it does, or is the one to breed next. */
   isWanted: boolean;
 }
 
@@ -20,9 +23,18 @@ export interface PossiblePair extends Pick<Pair, 'a' | 'b' | 'inbreeding' | 'ris
 const WELCOME: Record<Aim, number> = { best: 0.25, balanced: 1, most: 4 };
 const LEAST_WORTH = -1;
 const MUST_BREED = 2;
+/** For the two cats that the player should breed next. Outweighs what others in the room could have instead. */
+const NEXT_PAIR = 14;
 const UNWANTED = -2;
 
-export function findPossiblePairs(cats: readonly Cat[], family: Family, { setup, blocked }: PlanWishes): PossiblePair[] {
+type Couple = Pick<PossiblePair, 'a' | 'b'>;
+
+function isNext({ a, b }: Couple, { pair }: PlanWishes): boolean {
+  return pair.includes(a.key) && pair.includes(b.key);
+}
+
+export function findPossiblePairs(cats: readonly Cat[], family: Family, wishes: PlanWishes): PossiblePair[] {
+  const { setup, blocked } = wishes;
   const isUsed = cats.map((cat) => !blocked.has(cat.key) && sumStats(cat.baseStats) >= setup.minStats);
   const pairs: PossiblePair[] = [];
   cats.forEach((a, first) => {
@@ -30,8 +42,8 @@ export function findPossiblePairs(cats: readonly Cat[], family: Family, { setup,
       const b = cats[second] as Cat;
       if (whyNoKittens(a, b) !== null) continue;
       const { inbreeding, risk } = assessPair(a, b, { family, stimulation: 0 });
-      const isWanted = (isUsed[first] && isUsed[second] && risk <= setup.maxRisk && isGoodMatch(a, b)) as boolean;
-      pairs.push({ a, b, inbreeding, risk, first, second, isWanted });
+      const isFitting = (isUsed[first] && isUsed[second] && risk <= setup.maxRisk && isGoodMatch(a, b)) as boolean;
+      pairs.push({ a, b, inbreeding, risk, first, second, isFitting, isWanted: isFitting || isNext({ a, b }, wishes) });
     }
   });
   return pairs;
@@ -57,17 +69,21 @@ export function worthOfKittens(
   pairs: readonly PossiblePair[],
   goal: Goal | null,
   stimulation: number,
-  { setup, mustBreed }: PlanWishes,
+  wishes: PlanWishes,
 ): Float64Array {
+  const { setup, mustBreed } = wishes;
   if (!goal) return Float64Array.from(pairs, ({ isWanted }) => (isWanted ? 0 : UNWANTED / 2));
   const wanted = pairs.filter(({ isWanted }) => isWanted);
   const ratings = rateForGoal(wanted, goal, stimulation);
   const scores = wanted.map(({ a, b, risk }, i) => rateKittens(a, b, stimulation, risk) + (ratings[i]?.points ?? 0));
   const scale = toScale(scores);
   let next = 0;
-  return Float64Array.from(pairs, ({ a, b, isWanted }) => {
-    if (!isWanted) return UNWANTED;
-    const favour = mustBreed.has(a.key) || mustBreed.has(b.key) ? MUST_BREED : 0;
-    return Math.max(WELCOME[setup.aim] + scale(scores[next++] as number), LEAST_WORTH) + favour;
+  const favourOf = (couple: Couple) => {
+    if (isNext(couple, wishes)) return NEXT_PAIR;
+    return mustBreed.has(couple.a.key) || mustBreed.has(couple.b.key) ? MUST_BREED : 0;
+  };
+  return Float64Array.from(pairs, (pair) => {
+    if (!pair.isWanted) return UNWANTED;
+    return Math.max(WELCOME[setup.aim] + scale(scores[next++] as number), LEAST_WORTH) + favourOf(pair);
   });
 }
