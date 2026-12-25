@@ -5,6 +5,7 @@
   align-items: center;
   gap: 6px 24px;
   padding: calc(8px + env(safe-area-inset-top)) var(--gutter) 8px;
+  border-bottom: var(--line);
   background: var(--n0);
 }
 
@@ -68,7 +69,7 @@
   .bar {
     flex-wrap: nowrap;
     gap: 10px;
-    padding-bottom: 6px;
+    padding-bottom: 4px;
   }
 
   .brand img {

@@ -6,7 +6,7 @@
   place-items: center;
   border: 4px dashed var(--accent);
   border-radius: 14px;
-  background: rgb(29 25 34 / 92%);
+  background: color-mix(in srgb, var(--n1) 92%, transparent);
   color: var(--t0);
   font-family: var(--display);
   font-size: var(--size-h1);

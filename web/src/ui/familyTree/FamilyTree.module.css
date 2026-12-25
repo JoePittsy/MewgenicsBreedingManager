@@ -48,7 +48,7 @@
 
 .more {
   margin-top: 4px;
-  color: var(--accent-hover);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -70,7 +70,7 @@
 
 .cat[aria-current='true'] {
   width: 200px;
-  border-color: var(--accent);
+  outline: 4px solid var(--accent);
 }
 
 .empty {

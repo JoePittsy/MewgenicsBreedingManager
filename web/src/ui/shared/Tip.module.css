@@ -19,7 +19,7 @@
   border: var(--line);
   border-radius: 12px 9px 13px 10px;
   background: var(--n3);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
+  box-shadow: var(--shadow);
   color: var(--t1);
   pointer-events: none;
 }

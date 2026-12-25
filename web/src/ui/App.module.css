@@ -3,7 +3,7 @@
   flex-direction: column;
   height: 100%;
   padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  background: var(--n1);
+  background: var(--pinwheel);
 }
 
 .workspace {

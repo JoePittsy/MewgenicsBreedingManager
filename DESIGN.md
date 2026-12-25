@@ -4,7 +4,8 @@ How the website looks and why. People keep it open beside the game, so it should
 quick to read with hundreds of cats.
 
 **Direction:** cut out of the game. Thick black outlines, uneven corners and paper scraps, taken from the game's own stat
-icons, on a dark plum ground. The cats themselves are the decoration.
+icons. Everything is black ink on white and grey paper, with rays of light behind it, as on the game's level-up screen. The
+cats themselves are the decoration.
 
 Everything is defined once: colours, sizes and lines in `web/src/ui/theme.css`, state colours in `web/src/ui/tones.css` and
 the fonts in `web/src/ui/fonts.css`. Components use those names and never a colour of their own.
@@ -39,14 +40,15 @@ Screens narrower than 700px have a layout of their own. Style sheets use `@media
 | Name | Use |
 |---|---|
 | `--n0` | Top bar |
-| `--n1` | Page |
+| `--n1`, `--ray` | Page, together as `--pinwheel` |
 | `--n2` | Tables, cards and panels |
 | `--n3` | Hover, open menus |
-| `--n4`, `--n5` | Buttons, thin lines inside a card |
+| `--n4`, `--n5` | Buttons under the mouse, thin lines inside a card |
+| `--paper` | Buttons, scraps of paper |
 | `--ink`, `--line` | The black outline around cards, buttons, boxes and pictures |
 | `--picture-ground` | Behind cats, so that black outlines and pale coats both show |
 | `--t0` to `--t3` | Text, from headings to the least important. All of them can be read on `--n0` to `--n2` |
-| `--accent` | The current page, the main button and what is selected |
+| `--accent` | The current page, the main button and what is selected. Too pale for text, so use `--accent-text` |
 | `--good`, `--warn`, `--bad` | State |
 | `--seven` | A stat of 7 |
 

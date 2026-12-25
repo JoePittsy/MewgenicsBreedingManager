@@ -35,7 +35,7 @@
 }
 
 .more:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 

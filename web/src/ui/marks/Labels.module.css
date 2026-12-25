@@ -12,7 +12,7 @@
 
 .label[data-mark='mustBreed'] {
   background: var(--accent-soft);
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .label[data-mark='blocked'] {

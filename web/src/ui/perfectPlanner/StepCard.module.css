@@ -16,14 +16,14 @@
 }
 
 .card[data-current] {
-  border-color: var(--accent);
+  outline: 4px solid var(--accent);
 }
 
 .card header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  color: var(--accent-hover);
+  color: var(--accent-text);
   font-weight: 700;
 }
 

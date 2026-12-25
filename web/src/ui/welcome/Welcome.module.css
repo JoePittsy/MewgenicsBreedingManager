@@ -7,6 +7,15 @@
   padding: calc(clamp(24px, 9vh, 96px) + env(safe-area-inset-top)) 20px 32px;
 }
 
+/* Stays put while the page scrolls. */
+.page::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--pinwheel);
+  content: '';
+}
+
 .page h1 {
   font-size: clamp(var(--size-h1), 7vw, 54px);
 }

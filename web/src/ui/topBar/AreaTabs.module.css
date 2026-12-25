@@ -17,7 +17,7 @@
 }
 
 .areas button:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 /* A scrap of paper, cut a little unevenly. */

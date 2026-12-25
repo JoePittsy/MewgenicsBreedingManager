@@ -3,39 +3,62 @@
 
 /* The look is explained in DESIGN.md, in the root of the repository. */
 :root {
-  /* Grounds, from the top bar up to strong borders. */
-  --n0: #1d1922;
-  --n1: #29242f;
-  --n2: #352f3d;
-  --n3: #3d3647;
-  --n4: #4b4356;
-  --n5: #5f566c;
-  --n6: #7b7089;
+  /* Grounds, from the top bar down to strong borders. The page has rays of light behind it, like the game's own screens. */
+  --n0: #f7f7f7;
+  --n1: #e4e4e4;
+  --n2: #f0f0f0;
+  --n3: #e3e3e3;
+  --n4: #d6d6d6;
+  --n5: #bfbfbf;
+  --ray: #d8d8d8;
+  --pinwheel:
+    radial-gradient(circle at 50% 42%, rgb(255 255 255 / 80%), transparent 55%, rgb(0 0 0 / 5%)),
+    conic-gradient(
+      from 9deg at 50% 42%,
+      var(--ray) 0 24deg,
+      var(--n1) 24.2deg 51deg,
+      var(--ray) 51.2deg 70deg,
+      var(--n1) 70.2deg 101deg,
+      var(--ray) 101.2deg 128deg,
+      var(--n1) 128.2deg 149deg,
+      var(--ray) 149.2deg 177deg,
+      var(--n1) 177.2deg 204deg,
+      var(--ray) 204.2deg 225deg,
+      var(--n1) 225.2deg 256deg,
+      var(--ray) 256.2deg 281deg,
+      var(--n1) 281.2deg 306deg,
+      var(--ray) 306.2deg 333deg,
+      var(--n1) 333.2deg 360deg
+    );
   /* Outlines, as thick and dark as the ones around the game's cats. */
-  --ink: #0f0c12;
+  --ink: #141414;
   --line: 2px solid var(--ink);
+  --shadow: 0 10px 24px rgb(0 0 0 / 28%);
+  /* Over the page while a dialog is open. */
+  --shade: rgb(0 0 0 / 50%);
   /* Behind pictures of cats, so that both their black outlines and pale coats stand out. */
-  --picture-ground: #7d758c;
-  /* Scraps of paper, as behind the game's stat icons. */
-  --paper: #d8d5da;
+  --picture-ground: #b4b4b4;
+  /* Scraps of paper, as behind the game's stat icons. Buttons are made of it too. */
+  --paper: #fff;
 
   /* Text, from primary to muted. */
-  --t0: #f5f1f7;
-  --t1: #dcd5e2;
-  --t2: #b3a9be;
-  --t3: #a196ad;
+  --t0: #141414;
+  --t1: #2c2c2c;
+  --t2: #4c4c4c;
+  --t3: #5a5a5a;
 
-  --accent: #ff8fa8;
-  --accent-hover: #ffafc1;
-  --accent-soft: #4e3849;
-  --accent-line: #a85c71;
-  --on-accent: #17101a;
-  --good: #8fdc9b;
-  --warn: #ffb86b;
-  --bad: #ff9a7d;
-  --bad-soft: #4d2d2b;
-  --bad-line: #96503f;
-  --seven: #ffd257;
+  --accent: #ff86a1;
+  --accent-hover: #ff9fb5;
+  /* Pink that can be read. */
+  --accent-text: #9c1c42;
+  --accent-soft: #ffdbe3;
+  --accent-line: #d4708a;
+  --on-accent: var(--ink);
+  --good: #14602b;
+  --warn: #7d4100;
+  --bad: #a32a12;
+  --bad-soft: #f9d8d0;
+  --bad-line: #cb6550;
 
   --display: 'Londrina Solid', 'Arial Narrow', sans-serif;
   --size-xs: 13px;
@@ -54,9 +77,9 @@
   /* A little uneven, like something cut out by hand. */
   --radius-cut: 9px 6px 10px 7px;
   /* On dropdowns, as every browser draws its own. The colour is that of muted text. */
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23b3a9be' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%234c4c4c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
 
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--t1);
   background: var(--n1);
   accent-color: var(--accent);

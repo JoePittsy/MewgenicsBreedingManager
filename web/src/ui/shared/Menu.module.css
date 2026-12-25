@@ -9,7 +9,7 @@
   padding: 0 16px;
   border: var(--line);
   border-radius: var(--radius-cut);
-  background: var(--n4);
+  background: var(--paper);
   color: var(--t0);
   font-weight: 500;
   list-style: none;
@@ -18,7 +18,7 @@
 
 .menu > summary:hover,
 .menu[open] > summary {
-  background: var(--n5);
+  background: var(--n4);
 }
 
 /* Reads as part of the text around it until it is pointed at. */
@@ -47,7 +47,7 @@
   border: var(--line);
   border-radius: 12px 9px 13px 10px;
   background: var(--n3);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
+  box-shadow: var(--shadow);
 }
 
 /* For buttons so far to the left that the panel would not fit. */
@@ -84,7 +84,7 @@
     position: fixed;
     inset: 0;
     z-index: 7;
-    background: rgb(15 12 18 / 65%);
+    background: var(--shade);
     content: '';
     cursor: default;
   }
