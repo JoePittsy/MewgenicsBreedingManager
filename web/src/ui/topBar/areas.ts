@@ -14,7 +14,7 @@ interface Area {
 export const AREAS: readonly Area[] = [
   {
     name: 'Today',
-    icon: 'sun',
+    icon: 'bulb',
     start: 'today',
     pages: [
       ['today', 'At a glance'],

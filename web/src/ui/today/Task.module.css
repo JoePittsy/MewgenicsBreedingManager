@@ -45,8 +45,33 @@
   outline: 3px solid var(--accent);
 }
 
+/* No two arrows in a row are alike, as if each was cut and stuck on by hand. */
+.task {
+  --tilt: -3deg;
+  --size: 1;
+}
+
+.task:nth-child(4n + 2) {
+  --tilt: 4deg;
+  --size: 0.9;
+}
+
+.task:nth-child(4n + 3) {
+  --tilt: -7deg;
+  --size: 1.08;
+}
+
+.task:nth-child(4n) {
+  --tilt: 2deg;
+  --size: 0.95;
+}
+
+.task > svg {
+  transform: rotate(var(--tilt)) scale(var(--size));
+}
+
 .task:has(.open:hover, .open:active) > svg {
-  transform: translateX(5px) rotate(-3deg);
+  transform: translateX(5px) rotate(calc(var(--tilt) - 3deg)) scale(var(--size));
 }
 
 .faces {

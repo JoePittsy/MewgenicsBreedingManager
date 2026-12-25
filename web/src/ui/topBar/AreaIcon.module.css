@@ -1,0 +1,23 @@
+/* The game's drawings are all black, so only their shape is used, in the colour of the text beside them. */
+.icon {
+  width: 30px;
+  height: 27px;
+  background: currentcolor;
+  mask: var(--shape) center / contain no-repeat;
+}
+
+.icon[data-icon='bulb'] {
+  --shape: url('./areaIcons/bulb.svg');
+}
+
+.icon[data-icon='cat'] {
+  --shape: url('./areaIcons/cat.svg');
+}
+
+.icon[data-icon='heart'] {
+  --shape: url('./areaIcons/heart.svg');
+}
+
+.icon[data-icon='house'] {
+  --shape: url('./areaIcons/house.svg');
+}
