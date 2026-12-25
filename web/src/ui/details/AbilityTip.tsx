@@ -26,7 +26,7 @@ export function AbilityTip({ name, effect, wiki }: Trait) {
         </span>
       )}
       {rest && <span>{rest}</span>}
-      {wiki && <span data-tone="muted">Mewgenics wiki</span>}
+      {wiki && <span data-tone="quiet">Mewgenics wiki</span>}
     </span>
   );
 }

@@ -59,8 +59,15 @@ function Odds({ odds }: { odds: readonly (readonly [name: string, value: string]
   );
 }
 
+interface StepCardProps {
+  step: PlannedStep;
+  number: number;
+  /** One level below the title of the plan that it is part of. */
+  titleAs: 'h2' | 'h3';
+}
+
 /** One pairing of the plan: who to put together, and which kitten to wait for. */
-export function StepCard({ step, number }: { step: PlannedStep; number: number }) {
+export function StepCard({ step, number, titleAs: Title }: StepCardProps) {
   const { parents, chance, risk, nightly } = step;
   const [first, second] = parents;
   const cats = parents.flatMap((parent) => ('cat' in parent ? [parent.cat] : []));
@@ -68,7 +75,7 @@ export function StepCard({ step, number }: { step: PlannedStep; number: number }
   return (
     <li className={styles.card} data-current={number === 1 || undefined}>
       <header>
-        <h3>Step {number}</h3>
+        <Title>Step {number}</Title>
         {number === 1 && <span>Now</span>}
       </header>
       <button type="button" className={styles.parents} aria-label="Show details" onClick={() => selectCats(cats)}>

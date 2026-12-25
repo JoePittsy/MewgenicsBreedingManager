@@ -142,9 +142,10 @@
   color: var(--t0);
 }
 
-/* Points in the score table, coloured by how much they matter. */
+/* Points in the score table, coloured by how much they matter. Any stronger, and the numbers are hard to read. */
 .row td[data-heat] {
-  background: color-mix(in srgb, var(--heat-color) calc(var(--heat) * 45%), var(--ground));
+  background: color-mix(in srgb, var(--heat-color) calc(var(--heat) * 33%), var(--ground));
+  color: var(--t0);
 }
 
 .row td[data-heat='good'] {

@@ -27,7 +27,7 @@
   font-weight: 700;
 }
 
-.card h3 {
+.card :is(h2, h3) {
   font-size: var(--size-h2);
   line-height: 1.1;
 }

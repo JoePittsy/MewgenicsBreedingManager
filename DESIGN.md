@@ -45,7 +45,7 @@ Screens narrower than 700px have a layout of their own. Style sheets use `@media
 | `--n4`, `--n5` | Buttons, thin lines inside a card |
 | `--ink`, `--line` | The black outline around cards, buttons, boxes and pictures |
 | `--picture-ground` | Behind cats, so that black outlines and pale coats both show |
-| `--t0` to `--t3` | Text, from headings to the least important |
+| `--t0` to `--t3` | Text, from headings to the least important. All of them can be read on `--n0` to `--n2` |
 | `--accent` | The current page, the main button and what is selected |
 | `--good`, `--warn`, `--bad` | State |
 | `--seven` | A stat of 7 |

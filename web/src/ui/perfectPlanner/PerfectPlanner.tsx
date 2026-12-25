@@ -40,7 +40,7 @@ function Line({ line, isFirst, children }: { line: BreedingLine; isFirst: boolea
       </header>
       <ol className={cards.steps}>
         {line.steps.map((step, i) => (
-          <StepCard key={i} step={step} number={i + 1} />
+          <StepCard key={i} step={step} number={i + 1} titleAs={isFirst ? 'h2' : 'h3'} />
         ))}
       </ol>
     </section>
