@@ -10,7 +10,7 @@ import { STAT_NAMES } from '../shared/statNames';
 import { statTone } from '../shared/tones';
 import { CatCell } from '../table/CatCell';
 import type { GridColumn } from '../table/column';
-import { formatPoints, heatOf, type ScoreContext, totalTone } from './points';
+import { barOf, formatPoints, pointsTone, type ScoreContext, totalTone } from './points';
 
 export type ScoreColumn = GridColumn<CatScore, ScoreContext>;
 
@@ -113,7 +113,8 @@ function findingColumn([id, name, valueWidth, unit = '']: FindingSpec, cells: Sc
     startDescending: true,
     sortValue: ({ findings, points }) => (cells === 'values' ? (findings[id]?.value ?? null) : (points[id] ?? 0)),
     text,
-    heat: (score, context) => heatOf(score, id, context),
+    tone: ({ points }) => pointsTone(points[id]),
+    bar: (score, context) => barOf(score, id, context),
   };
 }
 

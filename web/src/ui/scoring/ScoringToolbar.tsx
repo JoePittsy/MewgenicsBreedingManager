@@ -16,14 +16,14 @@ const MODES: readonly { id: ScoreView['mode']; name: string; hint: string }[] = 
   { id: 'simple', name: 'Simple', hint: 'Fixed points for each thing a cat has' },
 ];
 const CELLS: Record<ScoreView['cells'], string> = { points: 'Points', values: 'Values', both: 'Both' };
-const HEAT: Record<ScoreView['heat'], string> = { none: 'No colour', column: 'By column', row: 'By cat' };
+const BARS: Record<ScoreView['bars'], string> = { none: 'None', column: 'By column', row: 'By cat' };
 
 function ViewMenu({ view }: { view: ScoreView }) {
   const smallRows = useSettingsStore((state) => state.smallRows);
   return (
     <Menu label="View">
       <Select label="Show" options={CELLS} value={view.cells} onChange={(cells) => changeScoreView({ cells })} />
-      <Select label="Colour" options={HEAT} value={view.heat} onChange={(heat) => changeScoreView({ heat })} />
+      <Select label="Bars" options={BARS} value={view.bars} onChange={(bars) => changeScoreView({ bars })} />
       <label>
         <input
           type="checkbox"

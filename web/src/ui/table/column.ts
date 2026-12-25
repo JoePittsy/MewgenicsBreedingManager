@@ -27,8 +27,8 @@ export interface GridColumn<Item, Context> {
   /** Leave out to show the sort value. */
   text?(item: Item, context: Context): string;
   tone?(item: Item, context: Context): Tone | undefined;
-  /** How strongly to colour the cell: green up to 1, and red down to -1. */
-  heat?(item: Item, context: Context): number;
+  /** The length of the bar below the text, from 0 to 1. */
+  bar?(item: Item, context: Context): number;
   /** For cells that hold more than text. */
   render?(item: Item, context: Context): ReactNode;
 }

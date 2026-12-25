@@ -10,9 +10,8 @@ interface GridRowProps<Item, Context> {
   isSelected: boolean;
 }
 
-function heatProps(heat: number | undefined) {
-  if (!heat) return {};
-  return { 'data-heat': heat > 0 ? 'good' : 'bad', style: { '--heat': Math.abs(heat).toFixed(2) } as CSSProperties };
+function barProps(length: number | undefined) {
+  return length ? { 'data-bar': true, style: { '--bar': length.toFixed(2) } as CSSProperties } : {};
 }
 
 interface CellProps<Item, Context> {
@@ -44,7 +43,7 @@ function Cell<Item, Context>({ column, item, context }: CellProps<Item, Context>
       className={className}
       data-tone={column.tone?.(item, context)}
       {...onPhone}
-      {...heatProps(column.heat?.(item, context))}
+      {...barProps(column.bar?.(item, context))}
     >
       {text}
     </td>

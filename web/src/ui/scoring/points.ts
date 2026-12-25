@@ -28,11 +28,16 @@ export function findPeaks(scores: readonly CatScore[]): Record<string, number> {
   return peaks;
 }
 
-/** From -1 to 1, compared with the rest of the column or with the cat's other points. */
-export function heatOf({ points }: CatScore, id: string, { view, peaks }: ScoreContext): number {
-  if (view.heat === 'none') return 0;
-  const peak = view.heat === 'column' ? peaks[id] : Math.max(...Object.values(points).map(Math.abs));
-  return (points[id] ?? 0) / (peak || 1);
+/** From 0 to 1, compared with the rest of the column or with the cat's other points. */
+export function barOf({ points }: CatScore, id: string, { view, peaks }: ScoreContext): number {
+  if (view.bars === 'none') return 0;
+  const peak = view.bars === 'column' ? peaks[id] : Math.max(...Object.values(points).map(Math.abs));
+  return Math.abs(points[id] ?? 0) / (peak || 1);
+}
+
+export function pointsTone(points = 0): Tone | undefined {
+  if (points === 0) return undefined;
+  return points > 0 ? 'good' : 'bad';
 }
 
 /** Simple scores have a limit. Detailed ones only mean something next to each other, so those go by quarters. */

@@ -142,18 +142,19 @@
   color: var(--t0);
 }
 
-/* Points in the score table, coloured by how much they matter. Any stronger, and the numbers are hard to read. */
-.row td[data-heat] {
-  background: color-mix(in srgb, var(--heat-color) calc(var(--heat) * 33%), var(--ground));
-  color: var(--t0);
-}
+/* A bar below a number shows how much it matters next to the others. There is no room for one on a phone. */
+@media (width >= 700px) {
+  .row td[data-bar] {
+    background-image: linear-gradient(currentcolor, currentcolor);
+    background-position: center calc(50% + 14px);
+    background-repeat: no-repeat;
+    background-size: max(6px, var(--bar) * 32px) 3px;
+  }
 
-.row td[data-heat='good'] {
-  --heat-color: var(--good);
-}
-
-.row td[data-heat='bad'] {
-  --heat-color: var(--bad);
+  .grid[data-small] .row td[data-bar] {
+    background-position-y: calc(50% + 11px);
+    background-size: max(6px, var(--bar) * 32px) 2px;
+  }
 }
 
 /* The name stays in view when the table is scrolled sideways. */

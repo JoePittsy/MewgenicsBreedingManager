@@ -54,6 +54,7 @@ Screens narrower than 700px have a layout of their own. Style sheets use `@media
 2. **Colour means state.** Set it with `data-tone`: `seven`, `good`, `warn`, `bad`, `quiet` or `muted`. Middling values have no tone.
 3. **Pink means "here" or "do this".** One main button to a group at most.
 4. **Never colour alone.** Say it in words or numbers as well.
+5. **Colour the number, not its cell.** How much it matters is a bar below it (`bar` in `table/column.ts`).
 
 ## Type
 
