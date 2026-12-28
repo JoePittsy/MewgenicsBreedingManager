@@ -1,0 +1,60 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 660px;
+  margin: 0 auto;
+  padding: calc(clamp(24px, 9vh, 96px) + env(safe-area-inset-top)) 20px 32px;
+}
+
+/* Stays put while the page scrolls. */
+.page::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--pinwheel);
+  content: '';
+}
+
+.page h1 {
+  font-size: clamp(var(--size-h1), 7vw, 54px);
+}
+
+.page h1 + p {
+  color: var(--t1);
+  font-size: var(--size-lg);
+}
+
+/* Touches the box below it, whatever the space between the others. */
+.lineUp {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 112px;
+  margin: 8px 12px -18px;
+  pointer-events: none;
+}
+
+.load {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  border: var(--line);
+  border-radius: 14px 11px 15px 12px;
+  background: var(--n2);
+}
+
+@media (width < 700px) {
+  .page {
+    padding-top: calc(28px + env(safe-area-inset-top));
+  }
+
+  .load {
+    padding: 20px;
+  }
+
+  .lineUp {
+    justify-content: center;
+    overflow-x: clip;
+  }
+}

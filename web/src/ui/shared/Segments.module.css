@@ -1,0 +1,51 @@
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: var(--line);
+  border-radius: 10px;
+  background: var(--n2);
+}
+
+.segments button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--t1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Inside the button, as the edge of the strip would cut it off. */
+.segments button:focus-visible {
+  outline-offset: -3px;
+}
+
+.segments button:hover {
+  background: var(--n4);
+}
+
+.segments [aria-pressed='true'],
+.segments [aria-pressed='true']:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+/* One line that can be swiped sideways. */
+@media (width < 700px) {
+  .segments {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .segments button {
+    flex: none;
+    min-height: 38px;
+  }
+}

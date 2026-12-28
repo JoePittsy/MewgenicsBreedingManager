@@ -7,6 +7,8 @@ No Qt widget dependencies — only QtCore for UserRole.
 
 from PySide6.QtCore import Qt
 
+from mewgenics import theme as _t
+
 from .scoring import SCORE_COLUMNS, SCORE_HEADER_7_COUNT
 
 
@@ -30,6 +32,13 @@ _ALL_HEADERS      = (
     + _SCORE_COLS
     + ["Score"]
 )
+# Header text shown for a column whose key is a glyph. Keys stay as they are
+# (scoring and persistence look columns up by key); only the label changes.
+_HEADER_DISPLAY   = {
+    "\U0001f4a5": "Rivals",
+    "\U0001f497": "Love",
+}
+_ALL_HEADER_LABELS = [_HEADER_DISPLAY.get(h, h) for h in _ALL_HEADERS]
 _SEP_COLS         = frozenset({COL_SEP1})
 _SEP_WIDTH        = 8
 _COL_MIN_WIDTH    = 8    # narrow enough to collapse columns to a sliver
@@ -83,11 +92,12 @@ _TRAIT_SUMMARY_ROLE    = Qt.UserRole + 11
 # ── Room display name → text color ───────────────────────────────────────────
 
 _ROOM_STYLE = {
-    "1F Left":  "#55bbdd",
-    "1F Right": "#ddbb55",
-    "2F Left":  "#bb77ee",
-    "2F Right": "#66cc77",
-    "Attic":    "#ee7788",
+    # Rooms are places, not states: one quiet text colour for all of them.
+    "1F Left":  _t.T1,
+    "1F Right": _t.T1,
+    "2F Left":  _t.T1,
+    "2F Right": _t.T1,
+    "Attic":    _t.T1,
 }
 
 
@@ -105,8 +115,9 @@ _INJ_SHORT = {
 }
 
 
-# ── Relationship chip emoji constants ────────────────────────────────────────
+# ── Relationship chip labels ─────────────────────────────────────────────────
 
-# Chips in combined love/hate columns distinguish scope vs room by emoji.
-_EMOJI_SCOPE = "🔭"
-_EMOJI_ROOM  = "🐱"
+# Chips in combined love/hate columns say whether the other cat is in scope or
+# in the same room. (Names kept from when these were emoji.)
+_EMOJI_SCOPE = "scope"
+_EMOJI_ROOM  = "room"

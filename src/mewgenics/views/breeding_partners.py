@@ -10,6 +10,7 @@ from PySide6.QtGui import QColor, QBrush, QFont
 
 from save_parser import Cat
 from breeding import is_mutual_lover_pair
+from mewgenics import theme
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.tags import _cat_tags, _make_tag_icon
 from mewgenics.utils.styling import _enforce_min_font_in_widget_tree
@@ -27,14 +28,6 @@ class BreedingPartnersView(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:4px 8px; }"
-            "QTableWidget { background:#101023; color:#ddd; border:1px solid #26264a; }"
-            "QHeaderView::section { background:#151532; color:#7d8bb0; border:none; padding:4px; font-weight:bold; }"
-        )
         self._cats: list[Cat] = []
         self._pairs: list[dict[str, object]] = []
         self._all_by_key: dict[int, Cat] = {}
@@ -46,9 +39,9 @@ class BreedingPartnersView(QWidget):
 
         header = QHBoxLayout()
         self._title = QLabel()
-        self._title.setStyleSheet("color:#ddd; font-size:18px; font-weight:bold;")
+        theme.set_role(self._title, "title")
         self._summary = QLabel("")
-        self._summary.setStyleSheet("color:#666; font-size:11px;")
+        theme.set_role(self._summary, "hint")
         header.addWidget(self._title)
         header.addStretch()
         header.addWidget(self._summary)
@@ -221,7 +214,7 @@ class BreedingPartnersView(QWidget):
             if not same_room:
                 mismatch_count += 1
             relation_text = self._relation_label(is_mutual)
-            relation_color = QColor(98, 194, 135) if is_mutual else QColor(216, 181, 106)
+            relation_color = QColor(theme.GOOD if is_mutual else theme.WARN)
             item_relation = QTableWidgetItem(relation_text)
             item_relation.setTextAlignment(Qt.AlignCenter)
             item_relation.setForeground(QBrush(relation_color))
@@ -234,7 +227,7 @@ class BreedingPartnersView(QWidget):
             link_font = QFont()
             link_font.setUnderline(True)
             item_a.setFont(link_font)
-            item_a.setForeground(QBrush(QColor(100, 149, 237)))
+            item_a.setForeground(QBrush(QColor(theme.T0)))
             item_a.setData(Qt.UserRole, pair["cat_a"].db_key)
             if item_a.text():
                 icon_a = _make_tag_icon(_cat_tags(pair['cat_a']), dot_size=14, spacing=4)
@@ -242,7 +235,7 @@ class BreedingPartnersView(QWidget):
                     item_a.setIcon(icon_a)
             item_b = QTableWidgetItem(self._cat_label(pair["cat_b"]))
             item_b.setFont(link_font)
-            item_b.setForeground(QBrush(QColor(100, 149, 237)))
+            item_b.setForeground(QBrush(QColor(theme.T0)))
             item_b.setData(Qt.UserRole, pair["cat_b"].db_key)
             icon_b = _make_tag_icon(_cat_tags(pair['cat_b']), dot_size=14, spacing=4)
             if not icon_b.isNull():
@@ -261,8 +254,9 @@ class BreedingPartnersView(QWidget):
             items[self.COL_ROOM_B].setData(Qt.UserRole, pair["cat_b"].db_key)
             items[self.COL_STATUS].setData(Qt.UserRole, pair["cat_a"].db_key)
             if not same_room:
-                for item in items[:5]:
-                    item.setBackground(QBrush(QColor(48, 36, 14)))
+                # The pair is split across rooms: flag the rooms, not the whole row.
+                for item in (items[self.COL_ROOM_A], items[self.COL_ROOM_B]):
+                    item.setForeground(QBrush(QColor(theme.WARN)))
             for col, item in enumerate(items):
                 self._table.setItem(row, col, item)
 

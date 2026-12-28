@@ -1,0 +1,52 @@
+.steps {
+  display: grid;
+  gap: 10px;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  justify-items: start;
+  gap: 12px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  width: 28px;
+  border: var(--line);
+  border-radius: var(--radius-cut);
+  background: var(--n4);
+  color: var(--t0);
+  font-family: var(--display);
+  font-size: var(--size-lg);
+  line-height: 24px;
+  text-align: center;
+  content: counter(step);
+}
+
+/* A button, and what went wrong with it. */
+.tryout {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+/* One way to load a save: its steps, and what to know about it. */
+.way {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.pin {
+  display: flex;
+  gap: 8px;
+}
+
+.pin input {
+  width: 7em;
+  font-size: var(--size-lg);
+  letter-spacing: 0.08em;
+}

@@ -1,0 +1,97 @@
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: var(--line);
+  border-radius: 12px 9px 13px 10px;
+  background: var(--n2);
+}
+
+.card[data-current] {
+  outline: 4px solid var(--accent);
+}
+
+.card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.card :is(h2, h3) {
+  font-size: var(--size-h2);
+  line-height: 1.1;
+}
+
+.card header span {
+  line-height: 1;
+}
+
+.card hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--n5);
+}
+
+/* Room for two lines, so that what comes after lines up between the cards. */
+.names {
+  min-height: 2lh;
+}
+
+.odds {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.odds dt {
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+.odds dd {
+  color: var(--t0);
+  font-weight: 700;
+}
+
+.parents {
+  display: flex;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.unborn {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border: 2px dashed var(--t2);
+  border-radius: 12px 9px 13px 10px;
+  color: var(--t2);
+  font-family: var(--display);
+  font-size: var(--size-h2);
+}
+
+@media (width < 700px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .names {
+    min-height: 0;
+  }
+}

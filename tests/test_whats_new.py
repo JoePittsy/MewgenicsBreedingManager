@@ -39,9 +39,9 @@ class TestOnboardingDialog:
         dialog = OnboardingDialog()
         assert dialog.windowTitle() == "Getting Started"
 
-    def test_has_7_pages(self):
+    def test_has_9_pages(self):
         dialog = OnboardingDialog()
-        assert dialog._stack.count() == 7
+        assert dialog._stack.count() == 9
 
     def test_navigation_next(self):
         dialog = OnboardingDialog()
@@ -64,6 +64,7 @@ class TestOnboardingDialog:
 
     def test_page_label_updates(self):
         dialog = OnboardingDialog()
-        assert "1 of 7" in dialog._page_label.text()
+        total = dialog._stack.count()
+        assert f"1 of {total}" in dialog._page_label.text()
         dialog._next_page()
-        assert "2 of 7" in dialog._page_label.text()
+        assert f"2 of {total}" in dialog._page_label.text()

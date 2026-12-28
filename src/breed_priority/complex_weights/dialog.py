@@ -28,40 +28,12 @@ from .model import (
     LOGIC_AND, LOGIC_OR,
     build_field_options,
 )
-from ..styles import (
-    ACTION_BUTTON_PRIMARY_STYLE, ACTION_BUTTON_SECONDARY_STYLE,
-    ACTION_BUTTON_SECONDARY_LARGE_STYLE,
-    PRIORITY_COMBO_STYLE,
-)
+from mewgenics.theme import set_role
+from mewgenics.utils.styling import _sec
+
 from ..theme import (
-    CLR_SURFACE_APP_MAIN, CLR_SURFACE_APP_ALT,
-    CLR_SURFACE_SEPARATOR, CLR_SURFACE_HEADER, CLR_SURFACE_HEADER_BORDER,
-    CLR_TEXT_CONTENT_PRIMARY, CLR_TEXT_CONTENT_SECONDARY,
-    CLR_TEXT_LABEL_UI, CLR_TEXT_LABEL_COUNT,
+    CLR_TEXT_CONTENT_PRIMARY, CLR_TEXT_LABEL_COUNT,
     CLR_VALUE_POS, CLR_VALUE_NEG, CLR_VALUE_NEUTRAL,
-    CLR_BG_DEEP,
-)
-
-
-# ── Common styling helpers ────────────────────────────────────────────────────
-
-_DLG_BASE_STYLE = (
-    f"background:{CLR_SURFACE_APP_MAIN}; color:{CLR_TEXT_CONTENT_PRIMARY};"
-)
-_COMBO_STYLE = (
-    PRIORITY_COMBO_STYLE
-    + f" QComboBox {{ background:{CLR_SURFACE_APP_ALT}; color:{CLR_TEXT_CONTENT_PRIMARY};"
-    f"   border:1px solid {CLR_SURFACE_SEPARATOR}; padding:1px 4px; }}"
-)
-_SPIN_STYLE = (
-    f"QDoubleSpinBox, QSpinBox {{"
-    f"  background:{CLR_SURFACE_APP_ALT}; color:{CLR_TEXT_CONTENT_PRIMARY};"
-    f"  border:1px solid {CLR_SURFACE_SEPARATOR}; padding:1px 4px; }}"
-)
-_LINE_STYLE = (
-    f"QLineEdit {{"
-    f"  background:{CLR_SURFACE_APP_ALT}; color:{CLR_TEXT_CONTENT_PRIMARY};"
-    f"  border:1px solid {CLR_SURFACE_SEPARATOR}; padding:2px 6px; }}"
 )
 
 
@@ -75,7 +47,6 @@ class _TraitSelectDialog(QDialog):
         self.setWindowTitle("Select Traits")
         self.setModal(True)
         self.setMinimumSize(320, 460)
-        self.setStyleSheet(_DLG_BASE_STYLE)
         self._result: list = list(selected)
 
         vb = QVBoxLayout(self)
@@ -84,16 +55,10 @@ class _TraitSelectDialog(QDialog):
 
         search = QLineEdit()
         search.setPlaceholderText("Filter traits…")
-        search.setStyleSheet(_LINE_STYLE)
         search.textChanged.connect(self._filter)
         vb.addWidget(search)
 
         self._list = QListWidget()
-        self._list.setStyleSheet(
-            f"QListWidget {{ background:{CLR_SURFACE_APP_ALT};"
-            f"  border:1px solid {CLR_SURFACE_SEPARATOR}; color:{CLR_TEXT_CONTENT_PRIMARY}; }}"
-            "QListWidget::item { padding:2px 6px; }"
-        )
         for trait in sorted(all_traits):
             item = QListWidgetItem(trait)
             item.setCheckState(Qt.Checked if trait in selected else Qt.Unchecked)
@@ -103,10 +68,9 @@ class _TraitSelectDialog(QDialog):
         row = QHBoxLayout()
         row.addStretch()
         cancel = QPushButton("Cancel")
-        cancel.setStyleSheet(ACTION_BUTTON_SECONDARY_STYLE)
         cancel.clicked.connect(self.reject)
         ok = QPushButton("OK")
-        ok.setStyleSheet(ACTION_BUTTON_PRIMARY_STYLE)
+        set_role(ok, "primary")
         ok.clicked.connect(self._on_ok)
         row.addWidget(cancel)
         row.addWidget(ok)
@@ -148,34 +112,29 @@ class _ConditionRow(QWidget):
         self._trait_label: QLabel | None = None
         self._value_widget = None
 
-        self.setStyleSheet(f"background:{CLR_SURFACE_APP_ALT}; border-radius:2px;")
-
         row = QHBoxLayout(self)
-        row.setContentsMargins(4, 3, 4, 3)
+        row.setContentsMargins(0, 2, 0, 2)
         row.setSpacing(4)
 
         self._field_cb = QComboBox()
-        self._field_cb.setStyleSheet(_COMBO_STYLE)
         self._field_cb.setFixedWidth(136)
         for label, key in self._field_options:
             self._field_cb.addItem(label, key)
         row.addWidget(self._field_cb)
 
         self._op_cb = QComboBox()
-        self._op_cb.setStyleSheet(_COMBO_STYLE)
         self._op_cb.setFixedWidth(76)
         row.addWidget(self._op_cb)
 
         self._val_container = QWidget()
-        self._val_container.setStyleSheet("background:transparent;")
         self._val_layout = QHBoxLayout(self._val_container)
         self._val_layout.setContentsMargins(0, 0, 0, 0)
         self._val_layout.setSpacing(4)
         row.addWidget(self._val_container, stretch=1)
 
-        rm = QPushButton("✕")
-        rm.setFixedWidth(22)
-        rm.setStyleSheet(ACTION_BUTTON_SECONDARY_STYLE)
+        rm = QPushButton("Remove")
+        set_role(rm, "ghost")
+        rm.setToolTip("Remove this condition")
         rm.clicked.connect(self.removed)
         row.addWidget(rm)
 
@@ -202,7 +161,6 @@ class _ConditionRow(QWidget):
             self._op_cb.addItem("==", OP_EQ)
             self._op_cb.addItem("!=", "!=")
             cb = QComboBox()
-            cb.setStyleSheet(_COMBO_STYLE)
             for label, val in CATEGORICAL_VALUES[field_key]:
                 cb.addItem(label, val)
             self._val_layout.addWidget(cb)
@@ -211,7 +169,6 @@ class _ConditionRow(QWidget):
         elif field_key == FIELD_GENE_UNIQUE:
             self._op_cb.addItem("is", OP_EQ)
             cb = QComboBox()
-            cb.setStyleSheet(_COMBO_STYLE)
             for label, val in self._BOOL_OPTIONS:
                 cb.addItem(label, val)
             self._val_layout.addWidget(cb)
@@ -222,12 +179,9 @@ class _ConditionRow(QWidget):
                 self._op_cb.addItem(OP_DISPLAY.get(mode, mode), mode)
             self._trait_selection = []
             btn = QPushButton("Select…")
-            btn.setStyleSheet(ACTION_BUTTON_SECONDARY_STYLE)
             btn.clicked.connect(self._open_trait_picker)
             self._trait_label = QLabel("(none)")
-            self._trait_label.setStyleSheet(
-                f"color:{CLR_TEXT_LABEL_COUNT}; font-size:12px;"
-            )
+            set_role(self._trait_label, "hint")
             self._val_layout.addWidget(btn)
             self._val_layout.addWidget(self._trait_label)
 
@@ -237,7 +191,6 @@ class _ConditionRow(QWidget):
             spin = QSpinBox()
             spin.setRange(0, 9999)
             spin.setFixedWidth(72)
-            spin.setStyleSheet(_SPIN_STYLE)
             self._val_layout.addWidget(spin)
             self._value_widget = spin
 
@@ -248,7 +201,6 @@ class _ConditionRow(QWidget):
             spin.setRange(-9999.0, 9999.0)
             spin.setDecimals(1)
             spin.setFixedWidth(80)
-            spin.setStyleSheet(_SPIN_STYLE)
             self._val_layout.addWidget(spin)
             self._value_widget = spin
 
@@ -323,10 +275,9 @@ class _CWEditorDialog(QDialog):
 
     def __init__(self, parent, cw: ComplexWeight | None, all_traits: list, stat_names: list):
         super().__init__(parent)
-        self.setWindowTitle("Edit Complex Weight" if cw else "New Complex Weight")
+        self.setWindowTitle("Edit complex weight" if cw else "New complex weight")
         self.setModal(True)
         self.setMinimumWidth(560)
-        self.setStyleSheet(_DLG_BASE_STYLE)
         self._all_traits = all_traits
         self._stat_names = stat_names
         self._rows: list[_ConditionRow] = []
@@ -340,8 +291,7 @@ class _CWEditorDialog(QDialog):
         name_row = QHBoxLayout()
         name_row.addWidget(QLabel("Name:"))
         self._name_edit = QLineEdit()
-        self._name_edit.setPlaceholderText("Complex Weight name…")
-        self._name_edit.setStyleSheet(_LINE_STYLE)
+        self._name_edit.setPlaceholderText("Complex weight name…")
         name_row.addWidget(self._name_edit, stretch=1)
         vb.addLayout(name_row)
 
@@ -353,12 +303,10 @@ class _CWEditorDialog(QDialog):
         self._delta_spin.setDecimals(1)
         self._delta_spin.setSingleStep(0.5)
         self._delta_spin.setFixedWidth(88)
-        self._delta_spin.setStyleSheet(_SPIN_STYLE)
         params_row.addWidget(self._delta_spin)
         params_row.addSpacing(12)
         params_row.addWidget(QLabel("Logic:"))
         self._logic_cb = QComboBox()
-        self._logic_cb.setStyleSheet(_COMBO_STYLE)
         self._logic_cb.addItem("AND — all conditions must match", LOGIC_AND)
         self._logic_cb.addItem("OR — any condition must match",  LOGIC_OR)
         params_row.addWidget(self._logic_cb)
@@ -368,21 +316,18 @@ class _CWEditorDialog(QDialog):
         # Separator + conditions label
         sep = QFrame()
         sep.setFrameShape(QFrame.HLine)
-        sep.setStyleSheet(f"color:{CLR_SURFACE_SEPARATOR};")
         vb.addWidget(sep)
 
         cond_hdr = QHBoxLayout()
-        cond_hdr.addWidget(QLabel("Conditions"))
+        cond_hdr.addWidget(_sec("Conditions"))
         cond_hdr.addStretch()
-        add_btn = QPushButton("+ Add Condition")
-        add_btn.setStyleSheet(ACTION_BUTTON_SECONDARY_STYLE)
+        add_btn = QPushButton("Add condition")
         add_btn.clicked.connect(self._add_empty)
         cond_hdr.addWidget(add_btn)
         vb.addLayout(cond_hdr)
 
         # Scrollable condition list
         self._cond_widget = QWidget()
-        self._cond_widget.setStyleSheet(f"background:{CLR_SURFACE_APP_MAIN};")
         self._cond_vb = QVBoxLayout(self._cond_widget)
         self._cond_vb.setContentsMargins(0, 0, 0, 0)
         self._cond_vb.setSpacing(3)
@@ -394,20 +339,15 @@ class _CWEditorDialog(QDialog):
         scroll.setMinimumHeight(120)
         scroll.setMaximumHeight(300)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll.setStyleSheet(
-            f"QScrollArea {{ border:1px solid {CLR_SURFACE_SEPARATOR};"
-            f" background:{CLR_SURFACE_APP_MAIN}; }}"
-        )
         vb.addWidget(scroll)
 
         # Bottom buttons
         btn_row = QHBoxLayout()
         btn_row.addStretch()
         cancel = QPushButton("Cancel")
-        cancel.setStyleSheet(ACTION_BUTTON_SECONDARY_STYLE)
         cancel.clicked.connect(self.reject)
         save = QPushButton("Save")
-        save.setStyleSheet(ACTION_BUTTON_PRIMARY_STYLE)
+        set_role(save, "primary")
         save.clicked.connect(self._on_save)
         btn_row.addWidget(cancel)
         btn_row.addWidget(save)
@@ -468,39 +408,35 @@ class ComplexWeightsDialog(QDialog):
 
     def __init__(self, parent, complex_weights: list, all_traits: list, stat_names: list):
         super().__init__(parent)
-        self.setWindowTitle("Complex Weights")
+        self.setWindowTitle("Complex weights")
         self.setWindowFlags(self.windowFlags() | Qt.Tool)
         self.setAttribute(Qt.WA_DeleteOnClose, False)
         self.setMinimumWidth(480)
         self.setMinimumHeight(280)
-        self.setStyleSheet(_DLG_BASE_STYLE)
 
         self._cws = complex_weights   # reference to view's list — modified in-place
         self._all_traits = all_traits
         self._stat_names = stat_names
 
         vb = QVBoxLayout(self)
-        vb.setContentsMargins(12, 12, 12, 12)
+        vb.setContentsMargins(16, 14, 16, 14)
         vb.setSpacing(8)
 
         # Header
-        hdr = QLabel("Complex Weights")
-        hdr.setStyleSheet(
-            f"color:{CLR_TEXT_CONTENT_PRIMARY}; font-size:16px; font-weight:bold;"
-        )
+        hdr = QLabel("Complex weights")
+        set_role(hdr, "heading")
         vb.addWidget(hdr)
 
         hint = QLabel(
             "Each Complex Weight adds a score delta when its conditions match. "
             "Enabled weights create a new column in the scoring table."
         )
-        hint.setStyleSheet(f"color:{CLR_TEXT_CONTENT_SECONDARY}; font-size:12px;")
+        set_role(hint, "hint")
         hint.setWordWrap(True)
         vb.addWidget(hint)
 
         # Scrollable list of CW rows
         self._list_widget = QWidget()
-        self._list_widget.setStyleSheet(f"background:{CLR_SURFACE_APP_MAIN};")
         self._list_vb = QVBoxLayout(self._list_widget)
         self._list_vb.setContentsMargins(0, 0, 0, 0)
         self._list_vb.setSpacing(4)
@@ -509,16 +445,16 @@ class ComplexWeightsDialog(QDialog):
         scroll.setWidget(self._list_widget)
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll.setStyleSheet(
-            f"QScrollArea {{ border:1px solid {CLR_SURFACE_SEPARATOR}; }}"
-        )
         vb.addWidget(scroll, stretch=1)
 
         # Add button
-        add_btn = QPushButton("+ Add Complex Weight")
-        add_btn.setStyleSheet(ACTION_BUTTON_SECONDARY_LARGE_STYLE)
+        add_row = QHBoxLayout()
+        add_row.addStretch()
+        add_btn = QPushButton("Add complex weight…")
+        set_role(add_btn, "primary")
         add_btn.clicked.connect(self._on_add)
-        vb.addWidget(add_btn)
+        add_row.addWidget(add_btn)
+        vb.addLayout(add_row)
 
         self._rebuild()
 
@@ -531,8 +467,9 @@ class ComplexWeightsDialog(QDialog):
                 item.widget().deleteLater()
 
         if not self._cws:
-            empty_lbl = QLabel("No complex weights yet. Click '+ Add' to create one.")
-            empty_lbl.setStyleSheet(f"color:{CLR_TEXT_LABEL_COUNT}; font-size:12px;")
+            empty_lbl = QLabel("No complex weights yet. Use \"Add complex weight\" to create one.")
+            set_role(empty_lbl, "hint")
+            empty_lbl.setContentsMargins(0, 24, 0, 24)
             empty_lbl.setAlignment(Qt.AlignCenter)
             self._list_vb.addWidget(empty_lbl)
         else:
@@ -543,10 +480,7 @@ class ComplexWeightsDialog(QDialog):
 
     def _make_row(self, idx: int, cw: ComplexWeight) -> QWidget:
         row = QWidget()
-        row.setStyleSheet(
-            f"background:{CLR_SURFACE_APP_ALT}; border-radius:3px;"
-            f" border:1px solid {CLR_SURFACE_SEPARATOR};"
-        )
+        set_role(row, "panel")
         hb = QHBoxLayout(row)
         hb.setContentsMargins(8, 4, 8, 4)
         hb.setSpacing(6)
@@ -571,14 +505,11 @@ class ComplexWeightsDialog(QDialog):
         hb.addWidget(lbl, stretch=1)
 
         edit_btn = QPushButton("Edit")
-        edit_btn.setStyleSheet(ACTION_BUTTON_SECONDARY_STYLE)
-        edit_btn.setFixedWidth(44)
         edit_btn.clicked.connect(lambda _, i=idx: self._on_edit(i))
         hb.addWidget(edit_btn)
 
-        del_btn = QPushButton("✕")
-        del_btn.setFixedWidth(22)
-        del_btn.setStyleSheet(ACTION_BUTTON_SECONDARY_STYLE)
+        del_btn = QPushButton("Delete")
+        set_role(del_btn, "danger")
         del_btn.clicked.connect(lambda _, i=idx: self._on_delete(i))
         hb.addWidget(del_btn)
 

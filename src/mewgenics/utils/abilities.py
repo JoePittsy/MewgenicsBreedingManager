@@ -884,10 +884,10 @@ def _planner_trait_display_name(display: str) -> str:
 
 def _planner_trait_name_palette(weight: float) -> tuple[str, str, str]:
     if float(weight or 0) > 0:
-        return ("#d7f0e3", "#203a31", "#4f7b67")
+        return ("#e6e6e6", "#1d3324", "#4d8a5f")
     if float(weight or 0) < 0:
-        return ("#f1d8de", "#412b31", "#855b64")
-    return ("#dddddd", "", "")
+        return ("#e6e6e6", "#3f3f46", "#c75050")
+    return ("#e6e6e6", "", "")
 
 
 def _planner_trait_weight(traits: Sequence[dict], *, category: str = "", key: str = "", display: str = "") -> float:

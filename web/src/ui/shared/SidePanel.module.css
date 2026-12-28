@@ -1,0 +1,16 @@
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  background: var(--n2);
+}
+
+.foot {
+  display: grid;
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+  border-top: var(--line);
+  background: var(--n0);
+}

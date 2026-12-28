@@ -1,4 +1,5 @@
 """Planner blob persistence, mutation class profiles, foundation pairs, and offspring selection."""
+from error_logging import log_suppressed
 import hashlib
 import json
 import logging
@@ -132,7 +133,7 @@ def _load_planner_state_value(key: str, default=None, save_path: Optional[str] =
                         _save_planner_state_blob(save_path, blob)
                     return value
             except Exception:
-                pass
+                log_suppressed()
         try:
             blob = _load_planner_state_blob(save_path)
         except _PlannerStateReadError:
@@ -183,7 +184,7 @@ def _save_planner_state_value(key: str, value, save_path: Optional[str] = None, 
         data[key] = value
         _save_app_config(data)
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _mutation_class_label(mode: str) -> str:
@@ -287,7 +288,7 @@ def _load_perfect_planner_foundation_pairs(save_path: Optional[str] = None) -> l
             if out:
                 return out
     except Exception:
-        pass
+        log_suppressed()
     return _default_perfect_planner_foundation_pairs()
 
 
@@ -306,7 +307,7 @@ def _save_perfect_planner_foundation_pairs(config: list[dict], save_path: Option
             normalized = _default_perfect_planner_foundation_pairs()
         _save_planner_state_value("perfect_planner_foundation_pairs", normalized, save_path=save_path)
     except Exception:
-        pass
+        log_suppressed()
 
 
 # ── Offspring selection ──────────────────────────────────────────────────────
@@ -327,7 +328,7 @@ def _load_perfect_planner_selected_offspring(save_path: Optional[str] = None) ->
                     normalized[pair_key] = child_uid
             return normalized
     except Exception:
-        pass
+        log_suppressed()
     return _default_perfect_planner_selected_offspring()
 
 
@@ -341,7 +342,7 @@ def _save_perfect_planner_selected_offspring(config: dict[str, str], save_path: 
                 normalized[pair_key] = child_uid
         _save_planner_state_value("perfect_planner_selected_offspring", normalized, save_path=save_path)
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _planner_pair_uid_key(cat_a: Cat, cat_b: Cat) -> str:

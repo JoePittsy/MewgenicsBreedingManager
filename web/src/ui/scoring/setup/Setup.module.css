@@ -1,0 +1,119 @@
+.hint {
+  color: var(--t2);
+  font-size: var(--size-sm);
+}
+
+.ratings {
+  display: flex;
+  margin-left: auto;
+}
+
+.ratings button {
+  height: 22px;
+  margin-left: -1px;
+  padding: 0 7px;
+  border: 1px solid var(--n5);
+  background: var(--n3);
+  color: var(--t2);
+  font-size: var(--size-xs);
+}
+
+.ratings button:hover {
+  background: var(--n4);
+  color: var(--t0);
+}
+
+.ratings [aria-pressed='true'] {
+  position: relative;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--t0);
+}
+
+.ratings [aria-pressed='true'][data-rating='bad'] {
+  border-color: var(--bad-line);
+  background: var(--bad-soft);
+}
+
+.conditions {
+  display: grid;
+  gap: 6px;
+}
+
+.condition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--n4);
+  border-radius: var(--radius);
+}
+
+.condition > button {
+  height: 24px;
+  margin-left: auto;
+  padding: 0 8px;
+  font-size: var(--size-sm);
+}
+
+.test {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+.picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+}
+
+.picked button {
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--n5);
+  border-radius: var(--radius);
+  background: var(--n3);
+  font-size: var(--size-sm);
+}
+
+.picked button:hover {
+  border-color: var(--bad-line);
+  color: var(--bad);
+}
+
+.picked select {
+  max-width: 100%;
+}
+
+.rule {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--n4);
+  border-radius: var(--radius);
+  background: var(--n2);
+}
+
+.rule > button {
+  justify-self: start;
+}
+
+.ruleFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (width < 700px) {
+  .ratings button,
+  .condition > button,
+  .picked button {
+    height: 38px;
+    padding: 0 10px;
+    font-size: var(--size-sm);
+  }
+}

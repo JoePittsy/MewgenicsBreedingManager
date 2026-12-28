@@ -10,17 +10,10 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, Signal
 
-from .styles import (
-    ACTION_BUTTON_PRIMARY_LARGE_STYLE, ACTION_BUTTON_PRIMARY_COMPACT_STYLE,
-    ACTION_BUTTON_SECONDARY_LARGE_STYLE, TOGGLE_BUTTON_INACTIVE_COMPACT_STYLE,
-    checkbox_style,
-)
-from .theme import (
-    CLR_TEXT_CONTENT_PRIMARY, CLR_TEXT_CONTENT_SECONDARY, CLR_TEXT_LABEL_UI,
-    CLR_TEXT_LABEL_COUNT, CLR_TEXT_CONTENT_MUTED,
-    CLR_SURFACE_APP_MAIN, CLR_SURFACE_APP_ALT, CLR_SURFACE_PANEL,
-    CLR_SURFACE_HEADER, CLR_SURFACE_HEADER_BORDER, CLR_SURFACE_SEPARATOR,
-)
+from mewgenics.theme import set_role
+from mewgenics.utils.styling import _sec
+
+from .icons import StepButton
 
 # ── Thresholds (must match breed_priority.py TRAIT_*_THRESHOLD) ──────────────
 FILTER_TRAIT_LOW  = 0.3
@@ -28,24 +21,6 @@ FILTER_TRAIT_HIGH = 0.7
 
 _OP_OPTIONS = ["Less Than", "Equals", "Greater Than"]
 
-# ── Styles ────────────────────────────────────────────────────────────────────
-_DLG_STYLE    = f"background:{CLR_SURFACE_APP_MAIN}; color:{CLR_TEXT_CONTENT_PRIMARY};"
-_SCROLL_STYLE = f"QScrollArea {{ background:{CLR_SURFACE_APP_MAIN}; border:none; }} QWidget {{ background:{CLR_SURFACE_APP_MAIN}; }}"
-_SECTION_LBL  = f"color:{CLR_TEXT_LABEL_COUNT}; font-size:11px; font-weight:bold; letter-spacing:1px; margin-top:2px;"
-_ROW_LBL_ON   = f"color:{CLR_TEXT_CONTENT_SECONDARY}; font-size:13px;"
-_ROW_LBL_OFF  = f"color:{CLR_TEXT_CONTENT_MUTED}; font-size:13px;"
-_BTN_STYLE = ACTION_BUTTON_SECONDARY_LARGE_STYLE  # dialog-level inactive button
-_APPLY_BTN_STYLE = ACTION_BUTTON_PRIMARY_LARGE_STYLE  # dialog-level confirm/apply button
-_COMBO_STYLE = (
-    f"QComboBox {{ background:{CLR_SURFACE_APP_ALT}; color:{CLR_TEXT_CONTENT_SECONDARY}; border:1px solid {CLR_SURFACE_SEPARATOR};"
-    " padding:1px 4px; font-size:13px; }"
-    "QComboBox::drop-down { border:none; }"
-    f"QComboBox QAbstractItemView {{ background:{CLR_SURFACE_APP_ALT}; color:{CLR_TEXT_CONTENT_SECONDARY};"
-    f" selection-background-color:#1e3060; border:1px solid {CLR_SURFACE_SEPARATOR}; }}"
-)
-_CHK_STYLE = checkbox_style(font_size=11, emphasize_checked=True)
-_TOG_ON = ACTION_BUTTON_PRIMARY_COMPACT_STYLE  # compact row toggle — On state
-_TOG_OFF = TOGGLE_BUTTON_INACTIVE_COMPACT_STYLE  # compact row toggle — Off state
 
 
 # ── FilterState ───────────────────────────────────────────────────────────────
@@ -269,21 +244,9 @@ def cat_passes_filter(cat, score_result, ch_in_scope: int, state: FilterState,
 # ── Row widgets ───────────────────────────────────────────────────────────────
 
 class _FilterSpin(QWidget):
-    """Compact ▲/▼ spin with an editable value field (matches _WeightSpin style)."""
+    """Compact up/down spin with an editable value field (matches _WeightSpin)."""
 
     valueChanged = Signal(object)
-
-    _BTN = (
-        f"QPushButton {{ color:{CLR_TEXT_CONTENT_SECONDARY}; background:#3a3a60; border:1px solid #4a4a80;"
-        " font-size:10px; padding:0; }"
-        "QPushButton:hover { background:#5050a0; }"
-        "QPushButton:pressed { background:#6060c0; }"
-    )
-    _EDIT = (
-        f"QLineEdit {{ color:{CLR_TEXT_CONTENT_SECONDARY}; font-size:12px; background:{CLR_SURFACE_APP_ALT};"
-        f" border:1px solid {CLR_SURFACE_SEPARATOR}; border-right:none; padding:0 2px; }}"
-        "QLineEdit:focus { border-color:#3a3a7a; }"
-    )
 
     def __init__(self, value, min_val, max_val, step=1, is_float=False):
         super().__init__()
@@ -295,21 +258,20 @@ class _FilterSpin(QWidget):
 
         hb = QHBoxLayout(self)
         hb.setContentsMargins(0, 0, 0, 0)
-        hb.setSpacing(0)
+        hb.setSpacing(2)
 
         self._edit = QLineEdit(self._fmt(self._value))
-        self._edit.setFixedWidth(42)
+        self._edit.setFixedWidth(52)
         self._edit.setAlignment(Qt.AlignCenter)
-        self._edit.setStyleSheet(self._EDIT)
         self._edit.editingFinished.connect(self._on_edit)
         self._edit.returnPressed.connect(self._on_edit)
 
         btn_col = QWidget()
         bv = QVBoxLayout(btn_col)
         bv.setContentsMargins(0, 0, 0, 0)
-        bv.setSpacing(0)
-        up = QPushButton("▲"); up.setFixedSize(18, 11); up.setStyleSheet(self._BTN)
-        dn = QPushButton("▼"); dn.setFixedSize(18, 11); dn.setStyleSheet(self._BTN)
+        bv.setSpacing(1)
+        up = StepButton("up"); up.setFixedSize(18, 11)
+        dn = StepButton("down"); dn.setFixedSize(18, 11)
         up.clicked.connect(self._inc)
         dn.clicked.connect(self._dec)
         bv.addWidget(up); bv.addWidget(dn)
@@ -360,17 +322,16 @@ class _FilterRow(QWidget):
         h.setContentsMargins(0, 1, 0, 1)
         h.setSpacing(6)
 
-        self._tog = QPushButton("●")
-        self._tog.setCheckable(True)
+        # Row on/off: a plain checkbox (indicator only); the label names it.
+        self._tog = QCheckBox()
         self._tog.setChecked(active)
-        self._tog.setFixedSize(22, 20)
-        self._tog.setStyleSheet(_TOG_ON if active else _TOG_OFF)
+        self._tog.setToolTip("Use this filter")
         self._tog.clicked.connect(self._on_toggle)
         h.addWidget(self._tog)
 
         self._lbl = QLabel(label_text)
         self._lbl.setFixedWidth(108)
-        self._lbl.setStyleSheet(_ROW_LBL_ON if active else _ROW_LBL_OFF)
+        set_role(self._lbl, "body")
         h.addWidget(self._lbl)
 
         self._ctrl = QWidget()
@@ -389,12 +350,10 @@ class _FilterRow(QWidget):
         pass  # subclasses implement
 
     def _on_toggle(self, checked: bool):
-        self._tog.setStyleSheet(_TOG_ON if checked else _TOG_OFF)
         self._update_enabled(checked)
 
     def _update_enabled(self, active: bool):
-        self._lbl.setStyleSheet(_ROW_LBL_ON if active else _ROW_LBL_OFF)
-        self._opacity.setOpacity(1.0 if active else 0.25)
+        self._opacity.setOpacity(1.0 if active else 0.35)
 
     def _is_active(self) -> bool:
         return self._tog.isChecked()
@@ -423,8 +382,7 @@ class _NumericFilterRow(_FilterRow):
         self._op = QComboBox()
         self._op.addItems(_OP_OPTIONS)
         self._op.setCurrentText(self._init_op)
-        self._op.setFixedWidth(112)
-        self._op.setStyleSheet(_COMBO_STYLE)
+        self._op.setFixedWidth(132)
         layout.addWidget(self._op)
 
     def get_state(self) -> tuple:
@@ -432,7 +390,6 @@ class _NumericFilterRow(_FilterRow):
 
     def set_state(self, active: bool, value, op: str):
         self._tog.setChecked(active)
-        self._tog.setStyleSheet(_TOG_ON if active else _TOG_OFF)
         self._spin.setValue(value)
         self._op.setCurrentText(op)
         self._update_enabled(active)
@@ -450,12 +407,10 @@ class _CheckFilterRow(_FilterRow):
     def _fill_controls(self, layout: QHBoxLayout):
         self._not_chk = QCheckBox("Not")
         self._not_chk.setChecked(self._init_negate)
-        self._not_chk.setStyleSheet(_CHK_STYLE)
         layout.addWidget(self._not_chk)
 
         sep = QFrame()
         sep.setFrameShape(QFrame.VLine)
-        sep.setStyleSheet(f"color:{CLR_SURFACE_SEPARATOR};")
         sep.setFixedWidth(1)
         layout.addWidget(sep)
 
@@ -463,7 +418,6 @@ class _CheckFilterRow(_FilterRow):
         for lbl_text, checked in self._init_options:
             chk = QCheckBox(lbl_text)
             chk.setChecked(checked)
-            chk.setStyleSheet(_CHK_STYLE)
             layout.addWidget(chk)
             self._opt_chks.append(chk)
 
@@ -474,7 +428,6 @@ class _CheckFilterRow(_FilterRow):
 
     def set_state(self, active: bool, negate: bool, option_values: list):
         self._tog.setChecked(active)
-        self._tog.setStyleSheet(_TOG_ON if active else _TOG_OFF)
         self._not_chk.setChecked(negate)
         for chk, val in zip(self._opt_chks, option_values):
             chk.setChecked(val)
@@ -495,7 +448,6 @@ class _BoolFilterRow(_FilterRow):
 
     def set_state(self, active: bool):
         self._tog.setChecked(active)
-        self._tog.setStyleSheet(_TOG_ON if active else _TOG_OFF)
         self._update_enabled(active)
 
 
@@ -513,17 +465,16 @@ class _LocationFilterRow(QWidget):
         h.setContentsMargins(0, 1, 0, 1)
         h.setSpacing(6)
 
-        self._tog = QPushButton("●")
-        self._tog.setCheckable(True)
+        # Row on/off: a plain checkbox (indicator only); the label names it.
+        self._tog = QCheckBox()
         self._tog.setChecked(active)
-        self._tog.setFixedSize(22, 20)
-        self._tog.setStyleSheet(_TOG_ON if active else _TOG_OFF)
+        self._tog.setToolTip("Use this filter")
         self._tog.clicked.connect(self._on_toggle)
         h.addWidget(self._tog)
 
         self._lbl = QLabel("Location")
         self._lbl.setFixedWidth(108)
-        self._lbl.setStyleSheet(_ROW_LBL_ON if active else _ROW_LBL_OFF)
+        set_role(self._lbl, "body")
         h.addWidget(self._lbl)
 
         self._ctrl = QWidget()
@@ -535,7 +486,6 @@ class _LocationFilterRow(QWidget):
         for room in rooms:
             chk = QCheckBox(room)
             chk.setChecked(room in selected)
-            chk.setStyleSheet(_CHK_STYLE)
             ctrl_h.addWidget(chk)
             self._room_chks.append((room, chk))
 
@@ -547,12 +497,10 @@ class _LocationFilterRow(QWidget):
         self._update_enabled(active)
 
     def _on_toggle(self, checked: bool):
-        self._tog.setStyleSheet(_TOG_ON if checked else _TOG_OFF)
         self._update_enabled(checked)
 
     def _update_enabled(self, active: bool):
-        self._lbl.setStyleSheet(_ROW_LBL_ON if active else _ROW_LBL_OFF)
-        self._opacity.setOpacity(1.0 if active else 0.25)
+        self._opacity.setOpacity(1.0 if active else 0.35)
 
     def get_state(self) -> tuple:
         active = self._tog.isChecked()
@@ -561,7 +509,6 @@ class _LocationFilterRow(QWidget):
 
     def set_state(self, active: bool, selected: set):
         self._tog.setChecked(active)
-        self._tog.setStyleSheet(_TOG_ON if active else _TOG_OFF)
         self._update_enabled(active)
         for room, chk in self._room_chks:
             chk.setChecked(room in selected)
@@ -575,9 +522,8 @@ class FilterDialog(QDialog):
     def __init__(self, parent, initial_state: FilterState,
                  available_rooms: list | None = None):
         super().__init__(parent)
-        self.setWindowTitle("Detailed Scoring — Filters")
+        self.setWindowTitle("Detailed scoring: filters")
         self.setModal(True)
-        self.setStyleSheet(_DLG_STYLE)
         self.resize(460, 620)
         self._state = initial_state
         self._available_rooms = available_rooms or []
@@ -597,16 +543,16 @@ class FilterDialog(QDialog):
 
         # ── Header ────────────────────────────────────────────────────────────
         hdr = QWidget()
-        hdr.setStyleSheet(f"background:{CLR_SURFACE_HEADER}; border-bottom:1px solid {CLR_SURFACE_HEADER_BORDER};")
-        hdr.setFixedHeight(42)
+        set_role(hdr, "toolbar")
+        hdr.setFixedHeight(48)
         hh = QHBoxLayout(hdr)
-        hh.setContentsMargins(14, 0, 14, 0)
+        hh.setContentsMargins(16, 0, 16, 0)
         title = QLabel("Filters")
-        title.setStyleSheet(f"color:{CLR_TEXT_CONTENT_PRIMARY}; font-size:16px; font-weight:bold;")
+        set_role(title, "heading")
         hh.addWidget(title)
         hh.addStretch()
-        reset_btn = QPushButton("Reset All")
-        reset_btn.setStyleSheet(_BTN_STYLE)
+        reset_btn = QPushButton("Reset all")
+        set_role(reset_btn, "ghost")
         reset_btn.clicked.connect(self._reset_all)
         hh.addWidget(reset_btn)
         root.addWidget(hdr)
@@ -614,13 +560,11 @@ class FilterDialog(QDialog):
         # ── Scrollable content ────────────────────────────────────────────────
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setStyleSheet(_SCROLL_STYLE)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         content = QWidget()
-        content.setStyleSheet(f"background:{CLR_SURFACE_PANEL};")
         cv = QVBoxLayout(content)
-        cv.setContentsMargins(14, 10, 14, 10)
+        cv.setContentsMargins(16, 10, 16, 10)
         cv.setSpacing(3)
         scroll.setWidget(content)
         root.addWidget(scroll)
@@ -630,13 +574,11 @@ class FilterDialog(QDialog):
         def _sep():
             s = QFrame()
             s.setFrameShape(QFrame.HLine)
-            s.setStyleSheet(f"color:{CLR_SURFACE_SEPARATOR}; margin:2px 0;")
             cv.addWidget(s)
 
         def _section(text: str):
-            lbl = QLabel(text)
-            lbl.setStyleSheet(_SECTION_LBL)
-            cv.addWidget(lbl)
+            cv.addSpacing(6)
+            cv.addWidget(_sec(text))
 
         # ── Age ───────────────────────────────────────────────────────────────
         self._age_row = _NumericFilterRow(
@@ -675,7 +617,7 @@ class FilterDialog(QDialog):
 
         # ── 7-stat count ──────────────────────────────────────────────────────
         self._count7_row = _NumericFilterRow(
-            "# of 7 Stats", f.count7_active, f.count7_value, f.count7_op,
+            "Number of 7s", f.count7_active, f.count7_value, f.count7_op,
             min_val=0, max_val=7, is_float=False)
         cv.addWidget(self._count7_row)
 
@@ -699,12 +641,12 @@ class FilterDialog(QDialog):
 
         # ── Gene ──────────────────────────────────────────────────────────────
         self._gene_row = _NumericFilterRow(
-            "Gene Risk %", f.gene_active, f.gene_value, f.gene_op,
+            "Gene risk %", f.gene_active, f.gene_value, f.gene_op,
             min_val=0, max_val=100, is_float=False)
         cv.addWidget(self._gene_row)
 
         # ── Genetically Unique ────────────────────────────────────────────────
-        self._gene_unique_row = _BoolFilterRow("Genetically Unique", f.gene_unique_active)
+        self._gene_unique_row = _BoolFilterRow("Genetically unique", f.gene_unique_active)
         cv.addWidget(self._gene_unique_row)
 
         # ── Children ──────────────────────────────────────────────────────────
@@ -723,7 +665,7 @@ class FilterDialog(QDialog):
         _section("STATUS")
 
         # ── Injuries ──────────────────────────────────────────────────────────
-        self._injuries_row = _BoolFilterRow("Has Injuries", f.injuries_active)
+        self._injuries_row = _BoolFilterRow("Has injuries", f.injuries_active)
         cv.addWidget(self._injuries_row)
 
         # ── Location ──────────────────────────────────────────────────────────
@@ -739,19 +681,20 @@ class FilterDialog(QDialog):
         cv.addStretch()
 
         # ── Footer ────────────────────────────────────────────────────────────
+        ftr_line = QFrame()
+        ftr_line.setFrameShape(QFrame.HLine)
+        root.addWidget(ftr_line)
         ftr = QWidget()
-        ftr.setStyleSheet(f"background:{CLR_SURFACE_HEADER}; border-top:1px solid {CLR_SURFACE_HEADER_BORDER};")
-        ftr.setFixedHeight(46)
+        ftr.setFixedHeight(52)
         fh = QHBoxLayout(ftr)
-        fh.setContentsMargins(14, 0, 14, 0)
+        fh.setContentsMargins(16, 0, 16, 0)
         fh.setSpacing(8)
         fh.addStretch()
         cancel_btn = QPushButton("Cancel")
-        cancel_btn.setStyleSheet(_BTN_STYLE)
         cancel_btn.clicked.connect(self.reject)
         fh.addWidget(cancel_btn)
         apply_btn = QPushButton("Apply")
-        apply_btn.setStyleSheet(_APPLY_BTN_STYLE)
+        set_role(apply_btn, "primary")
         apply_btn.clicked.connect(self._apply)
         fh.addWidget(apply_btn)
         root.addWidget(ftr)
@@ -761,11 +704,10 @@ class FilterDialog(QDialog):
     def _reset_all(self):
         from PySide6.QtWidgets import QMessageBox
         mb = QMessageBox(self)
-        mb.setWindowTitle("Reset Filters")
+        mb.setWindowTitle("Reset filters")
         mb.setText("Reset all filters to defaults?")
         mb.setStandardButtons(QMessageBox.Ok | QMessageBox.Cancel)
         mb.setDefaultButton(QMessageBox.Cancel)
-        mb.setStyleSheet(_DLG_STYLE)
         if mb.exec() != QMessageBox.Ok:
             return
         d = FilterState()

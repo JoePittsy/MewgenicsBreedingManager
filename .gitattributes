@@ -27,3 +27,4 @@
 *.ico -text
 *.zip -text
 *.exe -text
+*.bin -text

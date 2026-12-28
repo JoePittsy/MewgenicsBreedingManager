@@ -12,6 +12,7 @@ from PySide6.QtGui import QFont, QFontMetrics, QPixmap
 
 from save_parser import Cat
 from mewgenics.models.cat_table_model import _SortKeyItem
+from mewgenics import theme
 from mewgenics.utils.localization import _tr
 from mewgenics.utils.styling import _enforce_min_font_in_widget_tree, _sidebar_btn
 from mewgenics.utils.tags import _make_tag_icon, _cat_tags
@@ -58,6 +59,19 @@ class FamilyTreeThumbnailPreloadWorker(QThread):
             pass  # Thumbnails are decorative; never crash the app
 
 
+def _role_label(text: str, role: str) -> QLabel:
+    lbl = QLabel(text)
+    theme.set_role(lbl, role)
+    return lbl
+
+
+def _indented_note(text: str, indent: int) -> QLabel:
+    """A muted note lined up under a generation row's boxes."""
+    lbl = _role_label(text, "muted")
+    lbl.setContentsMargins(indent + 8, 0, 0, 0)
+    return lbl
+
+
 class FamilyTreeBrowserView(QWidget):
     """
     Dedicated tree-browsing view:
@@ -70,14 +84,6 @@ class FamilyTreeBrowserView(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background:#0a0a18; }"
-            "QLabel { color:#bbb; }"
-            "QListWidget { background:#0d0d1c; color:#ddd; border:1px solid #1e1e38; }"
-            "QLineEdit { background:#0d0d1c; color:#ccc; border:1px solid #2a2a4a;"
-            " border-radius:4px; padding:4px 8px; }"
-            "QScrollArea { border:none; background:#0a0a18; }"
-        )
         self._cats: list[Cat] = []
         self._by_key: dict[int, Cat] = {}
         self._alive_only: bool = True
@@ -94,7 +100,7 @@ class FamilyTreeBrowserView(QWidget):
         lv = QVBoxLayout(left)
         lv.setContentsMargins(0, 0, 0, 0)
         lv.setSpacing(8)
-        lv.addWidget(QLabel(_tr("family_tree.cats"), styleSheet="color:#666; font-size:10px; font-weight:bold;"))
+        lv.addWidget(_role_label(_tr("family_tree.cats"), "section"))
         mode_row = QHBoxLayout()
         mode_row.setContentsMargins(0, 0, 0, 0)
         mode_row.setSpacing(6)
@@ -145,20 +151,13 @@ class FamilyTreeBrowserView(QWidget):
         rv = QVBoxLayout(right)
         rv.setContentsMargins(0, 0, 0, 0)
         rv.setSpacing(4)
-        self._thumb_toggle = QPushButton("Show Cat Images")
+        self._thumb_toggle = QPushButton("Show cat images")
         self._thumb_toggle.setCheckable(True)
         self._thumb_toggle.setChecked(self._show_thumbnails)
         self._thumb_toggle.setEnabled(_SWF_RENDERER_AVAILABLE)
         self._thumb_toggle.setToolTip(_tr("family_tree.thumb_toggle.tooltip", default="Toggle cat image thumbnails in the tree"))
         if not _SWF_RENDERER_AVAILABLE:
             self._thumb_toggle.setToolTip(_tr("family_tree.thumb_toggle_disabled.tooltip", default="Cat image rendering requires Pillow and numpy (pip install Pillow numpy)"))
-        self._thumb_toggle.setStyleSheet(
-            "QPushButton { background:#131326; color:#aaa; border:1px solid #252545;"
-            " border-radius:4px; padding:4px 10px; font-size:10px; }"
-            "QPushButton:checked { background:#1d2f4a; color:#7fb3f5; border-color:#3b5f95; }"
-            "QPushButton:hover { background:#1a2040; }"
-            "QPushButton:disabled { color:#444; }"
-        )
         self._thumb_toggle.clicked.connect(self._toggle_thumbnails)
         rv.addWidget(self._thumb_toggle, 0, Qt.AlignRight)
         self._tree_scroll = QScrollArea()
@@ -352,14 +351,13 @@ class FamilyTreeBrowserView(QWidget):
         root.setSpacing(10)
 
         if cat is None:
-            root.addWidget(QLabel(_tr("family_tree.no_match"), styleSheet="color:#666; font-size:12px;"))
+            root.addWidget(_role_label(_tr("family_tree.no_match"), "hint"))
             root.addStretch()
             return
 
-        title = QLabel(_tr("family_tree.title", name=cat.name))
-        title.setStyleSheet("color:#ddd; font-size:16px; font-weight:bold;")
-        root.addWidget(title)
-        root.addWidget(QLabel(_tr("family_tree.click_hint"), styleSheet="color:#666; font-size:11px;"))
+        root.addWidget(_role_label(_tr("family_tree.title", name=cat.name), "title"))
+        root.addWidget(_role_label(_tr("family_tree.click_hint"), "hint"))
+        root.addSpacing(6)
 
         visible_tree_cats: list[Cat] = []
 
@@ -367,9 +365,7 @@ class FamilyTreeBrowserView(QWidget):
             if c is None:
                 btn = QPushButton(_tr("family_tree.unknown"))
                 btn.setEnabled(False)
-                btn.setStyleSheet(
-                    "QPushButton { color:#303040; font-size:10px; padding:7px 10px;"
-                    " background:#0e0e1c; border:1px solid #18182a; border-radius:6px; }")
+                btn.setMinimumWidth(120)
                 return btn
             visible_tree_cats.append(c)
             line2 = c.gender_display
@@ -380,16 +376,12 @@ class FamilyTreeBrowserView(QWidget):
                 line2 += f"  |  {gen_age}"
             if c.status == "Gone":
                 line2 += f"  ({_tr('status.gone')})"
-            bg = "#1d2f4a" if highlight else "#131326"
-            border = "#3b5f95" if highlight else "#252545"
             btn = QPushButton(f"{c.name}\n{line2}")
+            if highlight:
+                theme.set_role(btn, "active")
             icon = _make_tag_icon(_cat_tags(c), dot_size=14, spacing=4)
             if not icon.isNull():
                 btn.setIcon(icon)
-            btn.setStyleSheet(
-                f"QPushButton {{ color:#ddd; font-size:10px; padding:7px 10px;"
-                f" background:{bg}; border:1px solid {border}; border-radius:6px; }}"
-                "QPushButton:hover { background:#1a2a46; }")
             if c is not cat:
                 btn.clicked.connect(lambda checked=False, target=c: self._open_cat_from_tree(target))
             else:
@@ -403,12 +395,10 @@ class FamilyTreeBrowserView(QWidget):
                     if png:
                         pix = QPixmap()
                         pix.loadFromData(bytes(png))
+                        # Portrait above its button; no card behind them.
                         card = QWidget()
-                        card.setStyleSheet(
-                            f"QWidget {{ background:{bg}; border:1px solid {border};"
-                            " border-radius:6px; }")
                         cv = QVBoxLayout(card)
-                        cv.setContentsMargins(4, 4, 4, 0)
+                        cv.setContentsMargins(0, 0, 0, 0)
                         cv.setSpacing(2)
                         img_lbl = QLabel()
                         _dpr = getattr(QApplication.instance(), "devicePixelRatio", lambda: 1.0)()
@@ -417,11 +407,6 @@ class FamilyTreeBrowserView(QWidget):
                         _scaled.setDevicePixelRatio(_dpr)
                         img_lbl.setPixmap(_scaled)
                         img_lbl.setAlignment(Qt.AlignCenter)
-                        img_lbl.setStyleSheet("border:none; background:transparent;")
-                        btn.setStyleSheet(
-                            f"QPushButton {{ color:#ddd; font-size:10px; padding:4px 6px;"
-                            f" background:transparent; border:none; border-radius:0; }}"
-                            "QPushButton:hover { color:#fff; }")
                         cv.addWidget(img_lbl)
                         cv.addWidget(btn)
                         return card
@@ -431,12 +416,7 @@ class FamilyTreeBrowserView(QWidget):
             return btn
 
         def row_label(text: str) -> QLabel:
-            lbl = QLabel(text)
-            # letter-spacing is not a Qt QSS property — apply via QFont.
-            lbl.setStyleSheet("color:#444; font-weight:bold;")
-            f = lbl.font()
-            f.setLetterSpacing(QFont.AbsoluteSpacing, 1.0)
-            lbl.setFont(f)
+            lbl = _role_label(text, "section")
             lbl.setFixedWidth(row_label_width)
             lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
             return lbl
@@ -451,10 +431,8 @@ class FamilyTreeBrowserView(QWidget):
             root.addLayout(row)
 
         def add_arrow():
-            a = QLabel("↓")
-            a.setStyleSheet("color:#2f3f66; font-size:16px;")
-            a.setAlignment(Qt.AlignCenter)
-            root.addWidget(a)
+            # Generations read top to bottom; a little air separates them.
+            root.addSpacing(6)
 
         def _dedupe_keep_order(items: list[Cat]) -> list[Cat]:
             seen = set()
@@ -494,17 +472,18 @@ class FamilyTreeBrowserView(QWidget):
 
         # Dynamic row-label gutter width: based on the longest visible label and
         # current font metrics, so it tracks zoom/font-size changes.
-        label_texts = ["SELF", "CHILDREN", "GRANDCHILDREN"] + [
+        self_label = "This cat"
+        children_label = _tr("family_tree.lineage_children", default="Children")
+        grandchildren_label = _tr("family_tree.lineage_grandchildren", default="Grandchildren")
+        label_texts = [self_label, children_label, grandchildren_label] + [
             _ancestor_row_label(i) for i in range(1, len(ancestor_levels) + 1)
         ]
         label_font = QFont(self.font())
-        label_font.setBold(True)
+        label_font.setPixelSize(theme.SIZE_SM)
+        label_font.setWeight(QFont.DemiBold)
         fm = QFontMetrics(label_font)
         max_text_px = max(fm.horizontalAdvance(t) for t in label_texts)
-        # Row labels use letter-spacing:1px in stylesheet; account for that so
-        # long prefixes like "10x " are fully measured.
-        max_letter_spacing_px = max(max(len(t) - 1, 0) for t in label_texts)
-        row_label_width = max(120, max_text_px + max_letter_spacing_px + 24)
+        row_label_width = max(120, max_text_px + 24)
 
         children = list(cat.children)
         grandchildren: list[Cat] = []
@@ -517,24 +496,23 @@ class FamilyTreeBrowserView(QWidget):
             level_nodes = ancestor_levels[idx - 1]
             add_generation_row(_ancestor_row_label(idx), level_nodes[:12])
             if len(level_nodes) > 12:
-                root.addWidget(QLabel(
-                    f"… and {len(level_nodes)-12} more in {_ancestor_row_label(idx)}",
-                    styleSheet="color:#555; font-size:10px;"))
+                root.addWidget(_indented_note(
+                    f"… and {len(level_nodes)-12} more in {_ancestor_row_label(idx)}", row_label_width))
             add_arrow()
-        add_generation_row("SELF", [cat], highlight_self=True)
+        add_generation_row(self_label, [cat], highlight_self=True)
 
         if children:
             add_arrow()
-            add_generation_row("CHILDREN", children[:10])
+            add_generation_row(children_label, children[:10])
             if len(children) > 10:
-                root.addWidget(QLabel(f"… and {len(children)-10} more children", styleSheet="color:#555; font-size:10px;"))
+                root.addWidget(_indented_note(f"… and {len(children)-10} more children", row_label_width))
         if grandchildren:
             add_arrow()
-            add_generation_row("GRANDCHILDREN", grandchildren[:10])
+            add_generation_row(grandchildren_label, grandchildren[:10])
             if len(grandchildren) > 10:
-                root.addWidget(QLabel(f"… and {len(grandchildren)-10} more grandchildren", styleSheet="color:#555; font-size:10px;"))
+                root.addWidget(_indented_note(f"… and {len(grandchildren)-10} more grandchildren", row_label_width))
         if not any([ancestor_levels, children, grandchildren]):
-            root.addWidget(QLabel("No known lineage data for this cat yet.", styleSheet="color:#666; font-size:12px;"))
+            root.addWidget(_role_label("No known lineage data for this cat yet.", "hint"))
 
         root.addStretch()
         _enforce_min_font_in_widget_tree(self._tree_content)

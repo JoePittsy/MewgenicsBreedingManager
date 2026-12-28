@@ -1,4 +1,5 @@
 """Locale catalog, translation function, and language management."""
+from error_logging import log_suppressed
 import sys
 import os
 import json
@@ -80,6 +81,8 @@ def _load_locale_catalog(language: str) -> dict[str, str]:
         os.path.join(LOCALES_DIR, f"{language}.json"),
         os.path.join(_bundle_dir(), f"{language}.json"),
         os.path.join(_app_dir(), "locales", f"{language}.json"),
+        # Running from source: locales/ sits next to src/.
+        os.path.join(os.path.dirname(_app_dir()), "locales", f"{language}.json"),
         os.path.join(_app_dir(), f"{language}.json"),
         os.path.join(os.getcwd(), "locales", f"{language}.json"),
         os.path.join(os.getcwd(), f"{language}.json"),
@@ -150,7 +153,7 @@ def _tr(key: str, default: Optional[str] = None, **kwargs) -> str:
         try:
             text = text.format(**kwargs)
         except Exception:
-            pass
+            log_suppressed()
     return text
 
 
@@ -210,4 +213,5 @@ def _refresh_localized_constants():
         _tr("table.column.source"),
         _tr("table.column.adventure_ready", default="Adv Ready"),
         _tr("table.column.tags", default="Tags"),
+        _tr("table.column.suggested_class", default="Class"),
     ])

@@ -1,0 +1,23 @@
+/* Clicks go through it, as it comes to lie over its row while it moves. */
+.arrow {
+  flex: none;
+  width: 66px;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  fill: var(--paper);
+  transition: transform 0.12s;
+  pointer-events: none;
+}
+
+.arrow .crease {
+  stroke-width: 1;
+  fill: none;
+}
+
+.arrow .tape {
+  stroke: #fff;
+  stroke-width: 0.7;
+  fill: rgb(255 255 255 / 60%);
+}

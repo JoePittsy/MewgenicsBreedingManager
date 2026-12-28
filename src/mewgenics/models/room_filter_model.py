@@ -20,9 +20,27 @@ class RoomFilterModel(QSortFilterProxyModel):
         self._sort_columns: list[tuple[int, Qt.SortOrder]] = []  # list of (column, order) for multi-column sort
         self._accessible_cat_keys: set[int] = set()
         self.setSortRole(Qt.UserRole)
+        # Sorting: Qt calls lessThan n log n times. Rather than fetch and
+        # compare cell values on every call, each row's sort key is built
+        # once and comparisons are plain tuple compares. Keys are dropped
+        # when the sort spec changes or the source model's sort_epoch moves
+        # (data or focus change; the source bumps it before Qt re-sorts).
+        self._single_sort_column = -1
+        self._src = None
+        self._keys: dict[int, tuple] = {}
+        self._keys_epoch = None
+        self._haystacks: dict[int, str] = {}
+        self._haystack_epoch = None
 
     def set_room(self, key):
         self._room = key
+        self.invalidate()
+
+    def set_room_and_sort_columns(self, key, columns: list[tuple[int, Qt.SortOrder]]):
+        """Change room filter and multi-column sort with a single re-filter/re-sort."""
+        self._room = key
+        self._sort_columns = columns
+        self._keys = {}
         self.invalidate()
 
     def set_accessible_cats(self, keys: set[int]):
@@ -56,17 +74,32 @@ class RoomFilterModel(QSortFilterProxyModel):
     def set_sort_columns(self, columns: list[tuple[int, Qt.SortOrder]]):
         """Set multi-column sort order. columns is a list of (column_index, order) tuples."""
         self._sort_columns = columns
+        self._keys = {}
         self.invalidate()
 
     def sort(self, column: int, order: Qt.SortOrder):
         """Override sort to clear multi-column sort when user clicks a column header."""
         self._sort_columns = []
+        self._single_sort_column = column
+        self._keys = {}
         super().sort(column, order)
 
     def _matches_text_filter(self, cat: Cat) -> bool:
         if not self._name_filter:
             return True
+        # The searchable text only changes with cat data, so build it once per
+        # data epoch instead of on every keystroke for every row.
+        epoch = getattr(self._src, "sort_epoch", None)
+        if self._haystack_epoch != epoch:
+            self._haystacks = {}
+            self._haystack_epoch = epoch
+        haystack = self._haystacks.get(id(cat))
+        if haystack is None:
+            haystack = self._haystacks[id(cat)] = self._search_text(cat)
+        return self._name_filter in haystack
 
+    @staticmethod
+    def _search_text(cat: Cat) -> str:
         terms = [cat.name]
         terms.extend(cat.abilities)
         terms.extend(cat.passive_abilities)
@@ -82,12 +115,11 @@ class RoomFilterModel(QSortFilterProxyModel):
         terms.extend(other.name for other in cat.haters)
         terms.append(_relations_summary(cat))
 
-        haystack = " ".join(
+        return " ".join(
             str(term).lower()
             for term in terms
             if term
         )
-        return self._name_filter in haystack
 
     def _column_text(self, source_row: int, column: int) -> str:
         source_model = self.sourceModel()
@@ -133,37 +165,68 @@ class RoomFilterModel(QSortFilterProxyModel):
             return cat.status == "Adventure"
         return cat.room == self._room
 
+    def setSourceModel(self, model):
+        super().setSourceModel(model)
+        self._src = model
+        self._keys = {}
+
     def lessThan(self, left_index, right_index):
         """Compare two rows for sorting, supporting multi-column sort."""
-        if not self._sort_columns:
-            # Fall back to default single-column sort
-            return super().lessThan(left_index, right_index)
+        src = self._src
+        epoch = getattr(src, "sort_epoch", None)
+        keys = self._keys
+        if self._keys_epoch != epoch:
+            keys = self._keys = {}
+            self._keys_epoch = epoch
+        lr = left_index.row()
+        rr = right_index.row()
+        kl = keys.get(lr)
+        if kl is None:
+            kl = keys[lr] = self._row_key(lr)
+        kr = keys.get(rr)
+        if kr is None:
+            kr = keys[rr] = self._row_key(rr)
+        try:
+            return kl < kr
+        except TypeError:  # mixed, incomparable values in one column
+            return str(kl) < str(kr)
 
-        # Multi-column sort: compare by each column in order
-        for col, order in self._sort_columns:
-            left_data = self.sourceModel().data(self.sourceModel().index(left_index.row(), col), Qt.UserRole)
-            right_data = self.sourceModel().data(self.sourceModel().index(right_index.row(), col), Qt.UserRole)
+    # ── Sort keys ───────────────────────────────────────────────────────────
+    # Each row's key is worked out once per sort spec and data epoch, and only
+    # for rows Qt actually compares (rows passing the filter).
 
-            # Handle None/empty values
-            left_val = left_data if left_data is not None else ""
-            right_val = right_data if right_data is not None else ""
+    @staticmethod
+    def _invert_text(text: str) -> tuple:
+        """A key that sorts strings in reverse: "abc" before "ab" before "a"."""
+        return tuple(-ord(ch) for ch in text) + (1,)
 
-            # Try numeric comparison for numbers, string comparison for strings
-            if isinstance(left_val, (int, float)) and isinstance(right_val, (int, float)):
-                if left_val != right_val:
-                    result = left_val < right_val
-                    if order == Qt.DescendingOrder:
-                        result = not result
-                    return result
-            else:
-                # String comparison (case-insensitive)
-                left_str = str(left_val).lower() if left_val else ""
-                right_str = str(right_val).lower() if right_val else ""
-                if left_str != right_str:
-                    result = left_str < right_str
-                    if order == Qt.DescendingOrder:
-                        result = not result
-                    return result
-
-        # All columns equal, maintain original order
-        return False
+    def _row_key(self, row: int):
+        src = self._src
+        if self._sort_columns:
+            # Matches the original pairwise rule: numbers numerically, other
+            # values as case-insensitive text (None/empty as ""); each column
+            # in its own direction.
+            parts = []
+            for col, order in self._sort_columns:
+                value = src.data(src.index(row, col), Qt.UserRole)
+                if isinstance(value, bool):
+                    value = int(value)
+                descending = order == Qt.DescendingOrder
+                if isinstance(value, (int, float)):
+                    parts.append((0, -value if descending else value))
+                else:
+                    text = str(value).lower() if value else ""
+                    parts.append((1, self._invert_text(text) if descending else text))
+            return tuple(parts)
+        # Header-click sort on the sort role; Qt applies the direction itself.
+        col = self._single_sort_column if self._single_sort_column >= 0 else self.sortColumn()
+        if col < 0:
+            return (0, 0)
+        value = src.data(src.index(row, col), self.sortRole())
+        if value is None:
+            return (0, 0)
+        if isinstance(value, bool):
+            value = int(value)
+        if isinstance(value, (int, float)):
+            return (1, value)
+        return (2, str(value))

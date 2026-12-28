@@ -1,4 +1,5 @@
 """Optimizer search settings and room priority config persistence."""
+from error_logging import log_suppressed
 from typing import Optional
 
 from save_parser import ROOM_KEYS
@@ -144,7 +145,7 @@ def _load_room_priority_config(save_path: Optional[str] = None) -> list[dict]:
                 if valid:
                     return valid
         except Exception:
-            pass
+            log_suppressed()
         return _default_room_priority_config()
     try:
         stored_version = _load_planner_state_value(
@@ -167,7 +168,7 @@ def _load_room_priority_config(save_path: Optional[str] = None) -> list[dict]:
                     _save_planner_state_value("room_priority_config", valid, save_path=save_path)
                 return valid
     except Exception:
-        pass
+        log_suppressed()
     return _default_room_priority_config()
 
 
@@ -196,4 +197,4 @@ def _save_room_priority_config(config: list[dict], save_path: Optional[str] = No
         _save_planner_state_value("room_priority_config", cleaned, save_path=save_path)
         _save_planner_state_value("room_priority_config_version", _ROOM_CONFIG_VERSION, save_path=save_path)
     except Exception:
-        pass
+        log_suppressed()

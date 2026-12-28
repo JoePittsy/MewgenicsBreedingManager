@@ -7,6 +7,7 @@ own richer per-profile persistence in breed_priority.json.
 
 from __future__ import annotations
 
+from error_logging import log_suppressed
 import json
 import os
 
@@ -116,7 +117,7 @@ class TraitRatings:
             with open(self._path, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2)
         except Exception:
-            pass
+            log_suppressed()
 
     def _load(self):
         if not os.path.exists(self._path):

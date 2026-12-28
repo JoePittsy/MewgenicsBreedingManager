@@ -12,6 +12,7 @@ scorer and does not depend on this module.
 from __future__ import annotations
 
 from mewgenics.scoring.engine import (  # noqa: F401
+    BREED_PRIORITY_TIERS,
     ScoreResult,
     priority_tier,
     ability_base,
@@ -125,13 +126,7 @@ SCORE_COLUMNS = [
 ]
 
 # Scoring tiers: (threshold, label, color) — first match wins; None = catch-all
-BREED_PRIORITY_TIERS = [
-    (10,   "Keep",     "#f0c060"),
-    ( 4,   "Good",     "#1ec8a0"),
-    ( 0,   "Neutral",  "#777777"),
-    (-5,   "Consider", "#e08030"),
-    (None, "Cull",     "#e04040"),
-]
+# BREED_PRIORITY_TIERS comes from mewgenics.scoring.engine (imported above).
 
 # Trait rating options — UI uses verbose labels explaining the per-rating math.
 TRAIT_RATING_OPTIONS = [

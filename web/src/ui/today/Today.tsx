@@ -1,0 +1,56 @@
+import { useMemo } from 'react';
+import { capitalised } from '../../core/text';
+import { findNewestCats } from '../../core/today/newestCats';
+import { useSaveStore } from '../../state/saveStore';
+import { useCats } from '../../state/visibleCats';
+import { counted, inWords } from '../shared/format';
+import { SplitPage } from '../shared/SplitPage';
+import { AdventureTask, DonateTask } from './CatTasks';
+import { KittenCard } from './KittenCard';
+import { MoveTask, PairTask } from './PlanTasks';
+import styles from './Today.module.css';
+
+/** How many cats to show when no kittens were born. */
+const MOST_YOUNGEST = 6;
+
+function titleOf(count: number, isNew: boolean): string {
+  if (!isNew) return 'No kittens born last night';
+  return `${capitalised(inWords(count))} ${count === 1 ? 'kitten' : 'kittens'} born last night`;
+}
+
+function WorthDoing() {
+  return (
+    <>
+      <h2>To do</h2>
+      <ul className={styles.tasks}>
+        <DonateTask />
+        <AdventureTask />
+        <MoveTask />
+        <PairTask />
+      </ul>
+    </>
+  );
+}
+
+/** What changed since the last time the player looked, and what to do about it. */
+export function Today() {
+  const cats = useCats();
+  const today = useSaveStore((state) => state.open?.save.day ?? 0);
+  const newest = useMemo(() => findNewestCats(cats, today, MOST_YOUNGEST), [cats, today]);
+  const housed = cats.filter(({ status }) => status !== 'gone').length;
+  return (
+    <SplitPage side={<WorthDoing />} sideLabel="To do">
+      <header>
+        <h1>{titleOf(newest.cats.length, newest.isNew)}</h1>
+        <p data-tone="quiet">
+          You have {counted(housed, 'cat', 'cats')}. {!newest.isNew && 'These are the youngest.'}
+        </p>
+      </header>
+      <ul className={styles.kittens}>
+        {newest.cats.map((cat) => (
+          <KittenCard key={cat.key} cat={cat} />
+        ))}
+      </ul>
+    </SplitPage>
+  );
+}

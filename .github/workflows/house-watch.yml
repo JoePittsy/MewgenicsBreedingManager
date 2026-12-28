@@ -1,0 +1,27 @@
+name: House watch
+
+on:
+  push:
+    paths: ['tools/house_watch/**', '.github/workflows/house-watch.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/house_watch
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo build --locked --release --lib --example fake_house
+      - run: cargo test --locked -- --nocapture
+        timeout-minutes: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-watch
+          path: tools/house_watch/target/release/house_watch.dll

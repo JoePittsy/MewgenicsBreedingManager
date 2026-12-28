@@ -8,9 +8,9 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QColor, QFont
 
-from mewgenics.constants import (
-    _CHIP_STYLE, _CHIP_UPGRADED_STYLE, _DEFECT_CHIP_STYLE, _SEC_STYLE, _DETAIL_TEXT_STYLE, _SIDEBAR_BTN,
-)
+from mewgenics import theme as _theme
+from mewgenics.theme import set_role, app_stylesheet
+from mewgenics.constants import _DETAIL_TEXT_STYLE
 
 
 _ACCESSIBILITY_MIN_FONT_PX = 12
@@ -43,14 +43,16 @@ def _enforce_min_font_in_widget_tree(root: Optional[QWidget], min_px: int = _ACC
         _configure_table_view_behavior(widget)
 
 
-def _apply_font_offset_to_tree(root: Optional[QWidget], offset_px: int):
+def _apply_font_offset_to_tree(root: Optional[QWidget], offset_px: int, scale: float = 1.0):
     """
-    Walk the widget tree and adjust every hardcoded `font-size:Npx` in
-    stylesheets by `offset_px`.
+    Walk the widget tree and rescale every hardcoded `font-size:Npx` in
+    per-widget stylesheets: multiplied by the UI zoom ``scale``, then shifted
+    by `offset_px`. Role-styled widgets are covered by the app stylesheet.
     """
     if root is None:
         return
     min_px = max(8, _ACCESSIBILITY_MIN_FONT_PX + offset_px)
+    identity = offset_px == 0 and scale == 1.0
     for widget in [root] + root.findChildren(QWidget):
         style = widget.styleSheet()
         if not style or "font-size" not in style:
@@ -60,11 +62,11 @@ def _apply_font_offset_to_tree(root: Optional[QWidget], offset_px: int):
             widget.setProperty("_orig_ss", style)
             orig = style
         new_style = _FONT_SIZE_RE.sub(
-            lambda m, _off=offset_px, _min=min_px: (
-                f"{m.group(1)}{max(_min, int(m.group(2)) + _off)}{m.group(3)}"
+            lambda m, _off=offset_px, _min=min_px, _sc=scale: (
+                f"{m.group(1)}{max(_min, round(int(m.group(2)) * _sc) + _off)}{m.group(3)}"
             ),
             orig,
-        ) if offset_px != 0 else orig
+        ) if not identity else orig
         if new_style != style:
             widget.setStyleSheet(new_style)
 
@@ -79,7 +81,7 @@ def _enable_manual_header_resize(header, columns: list[int]):
 
 def _chip(text: str, tooltip: str = "") -> QLabel:
     lbl = QLabel(text)
-    lbl.setStyleSheet(_CHIP_STYLE)
+    set_role(lbl, "chip")
     if tooltip:
         lbl.setToolTip(tooltip)
     return lbl
@@ -87,7 +89,7 @@ def _chip(text: str, tooltip: str = "") -> QLabel:
 
 def _upgraded_chip(text: str, tooltip: str = "") -> QLabel:
     lbl = QLabel(text)
-    lbl.setStyleSheet(_CHIP_UPGRADED_STYLE)
+    set_role(lbl, "chip-good")
     if tooltip:
         lbl.setToolTip(tooltip)
     return lbl
@@ -95,94 +97,68 @@ def _upgraded_chip(text: str, tooltip: str = "") -> QLabel:
 
 def _defect_chip(text: str, tooltip: str = "") -> QLabel:
     lbl = QLabel(text)
-    lbl.setStyleSheet(_DEFECT_CHIP_STYLE)
+    set_role(lbl, "chip-bad")
     if tooltip:
         lbl.setToolTip(tooltip)
     return lbl
 
 
 def _sec(text: str) -> QLabel:
+    # Sentence case, no tracking: section labels name a group, they are not
+    # shouted eyebrows. Locale strings are often stored upper-case.
+    if text.isupper():
+        text = text[:1] + text[1:].lower()
     lbl = QLabel(text)
-    lbl.setStyleSheet(_SEC_STYLE)
-    # Qt QSS doesn't support letter-spacing; apply tracking via QFont so
-    # section headers keep their spaced-out look without emitting
-    # "Could not parse stylesheet" warnings on every construction.
-    font = lbl.font()
-    font.setLetterSpacing(QFont.AbsoluteSpacing, 1.0)
-    lbl.setFont(font)
+    set_role(lbl, "section")
     return lbl
 
 
 def _vsep() -> QFrame:
     f = QFrame()
     f.setFrameShape(QFrame.VLine)
-    f.setStyleSheet("color:#1e1e38;")
     return f
 
 
 def _hsep() -> QFrame:
     f = QFrame(); f.setFrameShape(QFrame.HLine)
-    f.setStyleSheet("color:#1e1e38; margin:6px 0;")
+    f.setContentsMargins(0, 6, 0, 6)
     return f
 
 
 def _sidebar_btn(label: str) -> QPushButton:
     btn = QPushButton(label)
     btn.setCheckable(True)
-    btn.setStyleSheet(_SIDEBAR_BTN)
+    set_role(btn, "nav")
     return btn
 
 
-def _high_contrast_stylesheet() -> str:
-    """Return a high-contrast stylesheet overlay for accessibility presets."""
-    return """
-        QWidget {
-            color: #f4f6ff;
-        }
-        QDialog, QMainWindow, QMenu {
-            background: #05050b;
-        }
-        QLabel {
-            color: #f4f6ff;
-        }
-        QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {
-            background: #05050b;
-            color: #ffffff;
-            border: 1px solid #ffd34d;
-            selection-background-color: #0057d9;
-            selection-color: #ffffff;
-        }
-        QTableView, QTableWidget {
-            background: #05050b;
-            color: #ffffff;
-            gridline-color: #707070;
-            selection-background-color: #0057d9;
-            selection-color: #ffffff;
-        }
-        QHeaderView::section {
-            background: #14142a;
-            color: #ffffff;
-            border: 1px solid #ffd34d;
-        }
-        QPushButton, QToolButton {
-            background: #14142a;
-            color: #ffffff;
-            border: 1px solid #ffd34d;
-        }
-        QPushButton:hover, QToolButton:hover {
-            background: #20203c;
-        }
-        QGroupBox {
-            border: 1px solid #ffd34d;
-            color: #ffffff;
-            margin-top: 12px;
-        }
-        QScrollBar:vertical, QScrollBar:horizontal {
-            background: #05050b;
-        }
-        QMenu::item:selected {
-            background: #0057d9;
-        }
+def _high_contrast_stylesheet(scale: float = 1.0, offset_px: int = 0) -> str:
+    """The app stylesheet with a high-contrast overlay (accessibility preset).
+
+    Same palette, pushed apart: the darkest shell ground, light text everywhere,
+    strong borders on every control and a solid accent for selection.
+    """
+    t = _theme
+    return app_stylesheet(scale, offset_px) + f"""
+        QWidget {{ color: {t.T0}; }}
+        QDialog, QMainWindow, QMenu {{ background: {t.N0}; }}
+        QLabel, QCheckBox, QRadioButton {{ color: {t.T0}; }}
+        QLabel[role="hint"], QLabel[role="muted"], QLabel[role="section"] {{ color: {t.T1}; }}
+        QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {{
+            background: {t.N0}; color: {t.T0}; border: 1px solid {t.T2};
+            selection-background-color: {t.ACCENT}; selection-color: {t.ACCENT_TEXT};
+        }}
+        QTableView, QTableWidget, QTreeView, QListView {{
+            background: {t.N0}; color: {t.T0}; gridline-color: {t.T3};
+            selection-background-color: {t.ACCENT}; selection-color: {t.ACCENT_TEXT};
+        }}
+        QHeaderView::section {{ background: {t.N1}; color: {t.T0}; border: 1px solid {t.T3}; }}
+        QPushButton, QToolButton {{ background: {t.N1}; color: {t.T0}; border: 1px solid {t.T2}; }}
+        QPushButton:hover, QToolButton:hover {{ background: {t.N3}; border-color: {t.T0}; }}
+        QGroupBox {{ border: 1px solid {t.T2}; color: {t.T0}; }}
+        QScrollBar:vertical, QScrollBar:horizontal {{ background: {t.N0}; }}
+        QScrollBar::handle {{ background: {t.T3}; }}
+        QMenu::item:selected {{ background: {t.ACCENT}; color: {t.ACCENT_TEXT}; }}
     """
 
 

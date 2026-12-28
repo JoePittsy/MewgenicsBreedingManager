@@ -1,4 +1,5 @@
 """Application configuration persistence and coercion helpers."""
+from error_logging import log_suppressed
 import json
 import logging
 import os
@@ -437,16 +438,9 @@ def _candidate_gpak_paths() -> list[str]:
 
 
 def find_save_files() -> list[str]:
-    saves = []
-    base  = Path(_save_root_dir())
-    if not base.is_dir():
-        return saves
-    for profile in base.iterdir():
-        saves_dir = profile / "saves"
-        if saves_dir.is_dir():
-            saves.extend(str(p) for p in saves_dir.glob("*.sav"))
-    saves.sort(key=lambda p: os.path.getmtime(p), reverse=True)
-    return saves
+    """Saves under the configured save root, newest first."""
+    from save_parser import find_save_files as _find_save_files_in
+    return _find_save_files_in(_save_root_dir())
 
 
 # ── Optimizer flags ──────────────────────────────────────────────────────────
@@ -497,7 +491,7 @@ def _save_ui_state(key: str, state: dict):
         data[key] = state if isinstance(state, dict) else {}
         _save_app_config(data)
     except Exception:
-        pass
+        log_suppressed()
 
 
 # ── Splitter state persistence ───────────────────────────────────────────────
@@ -514,7 +508,7 @@ def _save_splitter_states(states: dict[str, str]):
         data["splitter_states"] = states if isinstance(states, dict) else {}
         _save_app_config(data)
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _restore_splitter_state(splitter: QSplitter):
@@ -527,7 +521,7 @@ def _restore_splitter_state(splitter: QSplitter):
     try:
         splitter.restoreState(QByteArray.fromBase64(encoded.encode("ascii")))
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _save_splitter_state(splitter: QSplitter):
@@ -539,7 +533,7 @@ def _save_splitter_state(splitter: QSplitter):
         states[key] = splitter.saveState().toBase64().data().decode("ascii")
         _save_splitter_states(states)
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _bind_splitter_persistence(root: Optional[QWidget]):
@@ -564,7 +558,7 @@ def _save_window_geometry(geometry_b64: str):
         data["window_geometry"] = geometry_b64
         _save_app_config(data)
     except Exception:
-        pass
+        log_suppressed()
 
 
 def _load_window_geometry() -> Optional[str]:

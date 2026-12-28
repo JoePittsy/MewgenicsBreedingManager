@@ -1,0 +1,24 @@
+.traits {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.traits li {
+  display: flex;
+  gap: 10px;
+}
+
+.traits b {
+  margin-right: 4px;
+}
+
+.bad b {
+  color: var(--bad);
+}
+
+.chance {
+  flex: 0 0 38px;
+  color: var(--t0);
+  font-weight: 700;
+}

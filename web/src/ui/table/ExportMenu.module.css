@@ -1,0 +1,10 @@
+.hint {
+  padding: 0 8px;
+  color: var(--t2);
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px;
+}

@@ -1,0 +1,49 @@
+.party {
+  display: grid;
+  gap: 10px;
+}
+
+.party li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.party p,
+.quiet {
+  color: var(--t2);
+}
+
+.party dl {
+  display: flex;
+  gap: 18px;
+  text-align: center;
+}
+
+.party dd {
+  color: var(--t0);
+  font-weight: 700;
+}
+
+.home summary {
+  width: fit-content;
+}
+
+.home summary:hover {
+  color: var(--t0);
+}
+
+.home p {
+  max-height: 120px;
+  margin-top: 8px;
+  overflow-y: auto;
+  color: var(--t2);
+}
+
+@media (width < 700px) {
+  .party li,
+  .party dl {
+    gap: 12px;
+  }
+}

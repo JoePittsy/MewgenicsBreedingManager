@@ -76,8 +76,13 @@ def compute_all_scores(
     add_mutation_stats: bool = False,
     can_breed_fn=None,
     should_cancel=None,
+    stat_sum_mode: str = "percentile",
+    seven_count_threshold: int = 7,
 ) -> tuple:
     """Run scoring for all cats.
+
+    ``stat_sum_mode`` is passed to the engine ("rank" for Detailed Scoring).
+    ``max_7_count`` counts stats at or above ``seven_count_threshold``.
 
     Returns:
         (results, cat_sub_counts, all_scores_sorted,
@@ -114,6 +119,7 @@ def compute_all_scores(
             can_breed_fn=can_breed_fn,
             _precomputed=_precomputed,
             should_cancel=should_cancel,
+            stat_sum_mode=stat_sum_mode,
         )
         if results[id(cat)] is None:
             return None
@@ -147,7 +153,7 @@ def compute_all_scores(
 
     max_7_count = max(
         (sum(1 for v in get_cat_stats(c, use_current_stats, add_mutation_stats).values()
-             if v == 7) for c in alive),
+             if v >= seven_count_threshold) for c in alive),
         default=0,
     )
 

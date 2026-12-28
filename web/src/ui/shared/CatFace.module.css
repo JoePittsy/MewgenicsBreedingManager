@@ -1,0 +1,14 @@
+.face {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--picture-ground);
+}
+
+/* Cats look to the right, so their faces are near the top right of the picture. */
+.face canvas {
+  margin: -13% 0 0 -46%;
+  border: 0;
+}

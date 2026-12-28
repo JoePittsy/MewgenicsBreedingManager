@@ -1,0 +1,16 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.head > :last-child {
+  margin-left: auto;
+}
+
+@media (width < 700px) {
+  .head > :last-child {
+    margin-left: 0;
+  }
+}

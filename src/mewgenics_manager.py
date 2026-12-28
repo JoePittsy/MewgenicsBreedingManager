@@ -7,10 +7,10 @@ scripts still import a flat ``mewgenics_manager`` module. This bridge keeps
 those imports working while delegating real behavior into the package modules.
 """
 
+from error_logging import log_suppressed
 import multiprocessing
 import os
 import sys
-from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -21,6 +21,7 @@ from save_parser import (
     ROOM_DISPLAY,
     STAT_NAMES,
     _combined_malady_chance,
+    find_save_files as _find_save_files_in,
 )
 
 from mewgenics.app import main
@@ -82,7 +83,7 @@ def _sync_legacy_paths():
     try:
         os.makedirs(APPDATA_CONFIG_DIR, exist_ok=True)
     except Exception:
-        pass
+        log_suppressed()
     _paths.APPDATA_CONFIG_DIR = APPDATA_CONFIG_DIR
     _paths.APP_CONFIG_PATH = APP_CONFIG_PATH
     _config.APPDATA_CONFIG_DIR = APPDATA_CONFIG_DIR
@@ -160,16 +161,7 @@ def _save_perfect_planner_selected_offspring(config: dict[str, str], save_path: 
 
 
 def find_save_files() -> list[str]:
-    base = Path(_save_root_dir())
-    if not base.is_dir():
-        return []
-    saves: list[str] = []
-    for profile in base.iterdir():
-        saves_dir = profile / "saves"
-        if saves_dir.is_dir():
-            saves.extend(str(path) for path in saves_dir.glob("*.sav"))
-    saves.sort(key=lambda path: os.path.getmtime(path), reverse=True)
-    return saves
+    return _find_save_files_in(_save_root_dir())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,33 @@
+import { useState } from 'react';
+import { readClipboard } from '../../state/clipboard';
+import { openLink } from '../../state/saveActions';
+import { Button } from '../shared/Button';
+import styles from './Steps.module.css';
+
+/** Opens the save whose link the player has copied. */
+export function PasteLinkButton() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [problem, setProblem] = useState('');
+  const paste = async () => {
+    setIsLoading(true);
+    setProblem('');
+    try {
+      await openLink(await readClipboard());
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+    setIsLoading(false);
+  };
+  return (
+    <div className={styles.tryout}>
+      <Button disabled={isLoading} onClick={() => void paste()}>
+        {isLoading ? 'Loading…' : 'Paste link'}
+      </Button>
+      {problem && (
+        <p role="alert" data-tone="bad">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}

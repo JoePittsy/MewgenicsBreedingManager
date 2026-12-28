@@ -1,0 +1,89 @@
+name: Live sync
+
+on:
+  push:
+    paths: ['sync/**', 'web/src/live/pairing/**', '.github/workflows/sync.yml']
+  pull_request:
+    paths: ['sync/**', 'web/src/live/pairing/**', '.github/workflows/sync.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sync/relay
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sync/relay/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      # Also fails after a change to the relay, until `npm run deploy` has put it online.
+      - name: Check the relay that players use
+        run: RELAY_TO_TEST=$(cat ../relay-address.txt) npm run test
+
+  # Builds the DLL, then pairs with it while it runs inside a stand-in for the game.
+  mod:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: sync/mod
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sync/relay/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            sync/mod/target
+          key: mod-${{ runner.os }}-${{ hashFiles('sync/mod/Cargo.lock') }}
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release --lib --example fake_game
+      - run: npm ci && npm run test:mod
+        working-directory: sync/relay
+      - run: cp target/release/mewgenics_manager.dll package/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mewgenics-manager
+          path: sync/mod/package
+      - name: Pair through the relay that players use
+        run: RELAY_TO_TEST=$(cat ../relay-address.txt) npm run test:mod
+        working-directory: sync/relay
+
+  # Publishes the DLL that `mod` has just tested, for a tag such as mod-v0.4.0. A tag that starts with v releases the desktop app.
+  release:
+    needs: [relay, mod]
+    if: startsWith(github.ref, 'refs/tags/mod-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: mewgenics-manager
+          path: package
+      - run: echo "VERSION=${GITHUB_REF_NAME#mod-v}" >> "$GITHUB_ENV"
+      - name: Check that the tag names the mod's version
+        run: |
+          grep -qF "\"version\": \"$VERSION\"" package/description.json
+      - run: cd package && zip -r "../mewgenics-manager-$VERSION.zip" .
+      - run: >
+          gh release create "$GITHUB_REF_NAME" "mewgenics-manager-$VERSION.zip" --verify-tag --latest
+          --title "Mewgenics Manager mod $VERSION" --notes-file sync/mod/release-notes.md

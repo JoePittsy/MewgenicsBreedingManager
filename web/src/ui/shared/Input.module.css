@@ -1,0 +1,17 @@
+.input {
+  height: var(--control);
+  padding: 0 12px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--n2);
+  color: var(--t0);
+}
+
+.input:hover {
+  background: var(--n3);
+}
+
+.input::placeholder {
+  color: var(--t2);
+  opacity: 1;
+}

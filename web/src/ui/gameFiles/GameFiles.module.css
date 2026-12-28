@@ -1,0 +1,18 @@
+.page {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+.page ol {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.hint {
+  color: var(--t2);
+}

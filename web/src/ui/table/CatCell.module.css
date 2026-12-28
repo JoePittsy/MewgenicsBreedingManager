@@ -1,0 +1,122 @@
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  color: var(--t0);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+.facts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--t2);
+  font-size: var(--size-sm);
+  line-height: 1.4;
+}
+
+.facts > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facts > :not(:first-child) {
+  flex: none;
+}
+
+/* Everything on one line. */
+.cell[data-small] .text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cell[data-small] .name {
+  flex: none;
+  font-size: var(--size-md);
+}
+
+@media (width >= 700px) {
+  .cell[data-labels-first] .text {
+    flex: 1;
+    container-type: inline-size;
+  }
+
+  @container (width < 190px) {
+    .cell[data-labels-first] .facts:has(> :nth-child(2)) > :first-child {
+      display: none;
+    }
+  }
+}
+
+@media (width < 700px) {
+  .cell {
+    padding-top: 8px;
+  }
+
+  /* With only one cat on a row, its name and facts share a line, and its face reaches down into the next. */
+  [data-cats='one'] .cell {
+    align-items: start;
+  }
+
+  [data-cats='one'] .text {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 3px;
+  }
+
+  [data-cats='one'] .facts {
+    flex: 1 1 0;
+    font-size: var(--size-xs);
+  }
+
+  [data-cats='two'] .cell {
+    gap: 6px;
+    height: 100%;
+    padding-top: 6px;
+  }
+
+  [data-cats='two'] .name {
+    line-height: 1.2;
+  }
+
+  /* Labels matter more than the sex and the room, and take a line each if they have to. */
+  [data-cats='two'] .facts {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+  }
+
+  [data-cats='two'] .facts > :first-child {
+    white-space: nowrap;
+  }
+
+  [data-cats='two'] .facts > :not(:first-child) {
+    padding: 0 5px;
+  }
+
+  [data-cats='two'] .facts:has(> :nth-child(2)) > :first-child {
+    display: none;
+  }
+}
+
+/* The narrowest phones have no room for a frame around a label. */
+@media (width < 380px) {
+  [data-cats='two'] .facts > :not(:first-child) {
+    padding: 0;
+    background: none;
+  }
+}

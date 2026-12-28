@@ -1,0 +1,98 @@
+.bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  padding: calc(8px + env(safe-area-inset-top)) var(--gutter) 8px;
+  border-bottom: var(--line);
+  background: var(--n0);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--t0);
+  font-family: var(--display);
+  font-size: 22px;
+}
+
+.brand img {
+  width: 40px;
+  height: 40px;
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.pages {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  padding: 10px var(--gutter) 0;
+}
+
+.pages button {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--t2);
+  font-family: var(--display);
+  font-size: 22px;
+}
+
+.pages button:hover {
+  color: var(--t0);
+}
+
+.pages [aria-current='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--t0);
+}
+
+/* The tabs and the save need the room more than the name does. */
+@media (width < 1220px) {
+  .brand span {
+    display: none;
+  }
+}
+
+@media (width < 700px) {
+  .bar {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding-bottom: 4px;
+  }
+
+  .brand img {
+    width: 38px;
+    height: 38px;
+    border: var(--line);
+    border-radius: var(--radius-cut);
+  }
+
+  .save {
+    flex: 1;
+    justify-content: space-between;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .pages {
+    gap: 0 22px;
+    padding-top: 2px;
+  }
+
+  .pages button {
+    height: 42px;
+    font-size: 20px;
+  }
+}

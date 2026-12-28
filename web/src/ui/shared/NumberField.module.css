@@ -1,0 +1,45 @@
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--t1);
+}
+
+.field[data-indented] {
+  padding-left: 14px;
+  color: var(--t2);
+}
+
+.field:has(small) {
+  padding-block: 6px;
+}
+
+.field small {
+  display: block;
+  color: var(--t2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.field input {
+  flex: none;
+  width: 72px;
+  height: var(--control-small);
+  padding: 0 4px 0 8px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--n2);
+  color: var(--t0);
+}
+
+.field input:hover {
+  background: var(--n3);
+}
+
+@media (width < 700px) {
+  .field {
+    min-height: 46px;
+  }
+}

@@ -1,73 +1,108 @@
-# Mewgenics Breeding Manager
+# Mewgenics Manager
 
-> ## ⚠️ Project status: archived, not maintained
->
-> This repo is archived and I am no longer accepting issues or pull requests. The latest release (`v5.8.4`) is in a working state against the version of Mewgenics at the time of archiving, and the Windows build in the [Releases](../../releases) page should run out of the box.
->
-> **Anyone is free to fork it and keep it going.** The build is straightforward (`pip install -r requirements.txt && python src/mewgenics_manager.py`, or `build.bat` for a standalone Windows exe), and the architecture is documented in [`CLAUDE.md`](CLAUDE.md). If Mewgenics updates break the save parser, the binary offsets live in `src/save_parser.py` and `tools/field_mapper/` has the reverse-engineering pipeline used to find them.
->
-> If you fork and ship a maintained successor, feel free to open a PR against this README linking to your fork and I'll merge it before archiving is finalized.
+A website that reads your Mewgenics save and helps you decide which cats to keep, breed and send away.
 
-A Python desktop tool for managing your Mewgenics cats. Reads your save file directly, scores every cat for breeding priority, optimizes room layouts, and helps plan multi-generation lines — all while tracking lineage, inbreeding risk, and trait inheritance.
+**Open it here: <https://joepittsy.github.io/MewgenicsBreedingManager/>**
 
-Current release: `v5.8.4`
+There is no account. The site never changes your save file, and keeps your save on your device. If you pair a device with
+the game, your saves also travel to it through a relay, encrypted so that the relay can't open them. Pictures of
+abilities come from the [Mewgenics wiki](https://mewgenics.wiki.gg).
 
-If you'd like to support the project, you can [here](https://ko-fi.com/frankieg33).
+![Last night's kittens, and what is worth doing today](docs/screenshots/today.png)
 
-## Screenshots
+## Getting started
 
-### Main Page
+### With the mod
 
-![Main Page](Sceenshots/Home%20Screen.png)
+The cats update by themselves as you play, on your computer, your phone or both. The mod can also move cats to the rooms that the
+site suggests, and open a cat in the game.
 
-### Breeding Optimizer
+1. Get the mod from the [releases](https://github.com/JoePittsy/MewgenicsBreedingManager/releases/latest), which say how to
+   install it.
+2. Press **F9** in the game to see a PIN.
+3. Open the site, type the PIN and press **Pair**. Each device needs this once.
 
-![Breeding Optimizer](Sceenshots/Room%20Optimizer.png)
+### Without the mod
 
-### Perfect 7 Planner
+Pick another way beside **Mod**. The site opens on the one you used last.
 
-![Perfect 7 Planner](Sceenshots/Perfect%207%20Planner.png)
+- **Folder** follows the game too, in Chrome and Firefox on the computer that you play on. Browsers forget the folder when you
+  close the page, so drag it in again next time. Your last cats still show until you do.
+- **Steam** loads the copy that Steam keeps, on any device. Open your Steam saves, copy the link of **Download** beside the save
+  with the latest date, then press **Paste link** straight away, as Steam's links soon run out. If you add the site to an Android
+  home screen, you can also share the link with it from the **Share** menu. Steam usually gets your latest save when you close
+  the game.
+- **File** loads one save as it is now.
 
-## Features
+To open the site like an app, choose **Add to Home Screen** in the browser's Share menu, or in its main menu on Android.
 
-### Cat Scoring
+## What it does
 
-Two views for evaluating which cats to keep, breed, or cull:
+**Today**
+- Last night's kittens, and what is worth doing next: who to move, donate, send on an adventure or pair up.
+- **Keep or donate** says what to do with every cat, and why.
 
-- **Detailed Scoring** — assigns a breed priority score to every cat based on configurable weights: stat rarity, genetic safety, trait ratings, personality, age, and relationships. Includes heatmap mode, scope filtering by room, complex weight rules, and 5 independent profiles for different strategies.
-- **Simple Scoring** — assign point values to individual stats, mutations, and traits, then sort by total. Great for targeted goals like "high STR melee cats" or "collect all rare mutations."
-- Each view has its own trait-rating profiles (5 slots) stored per save.
+**Cats**
+- Sort, search and filter every cat, with its picture, stats, abilities, mutations and family. Point at an ability to see what
+  it does. Pin cats, tag them, or keep them out of breeding. **Can adventure** lists who can go, and suggests a party.
+- **Scoring** ranks your cats by what matters to you, with your own points, trait ratings and rules.
+- **Family tree** opens from a cat's details.
 
-### Breeding & Genetics
+**Breeding**
+- **Best pairs** lists the best or safest pairs, with the kittens' likely stats and the chance of each trait and defect.
+- **For a trait** finds the pairs most likely to pass on what you want.
+- **Perfect cat** is the fastest way to a cat with 7 in every stat, step by step.
 
-- Compare any pair with inheritance odds, expected offspring stats, and inbreeding risk
-- Full ancestry tracking — generation depth, shared ancestors, coefficient of inbreeding
-- Mating Pair Search finds safe breeding partners with compatibility scoring
-- Breeding Partners grid shows all pair combinations at a glance
+**House**
+- **Rooms** shows who should sleep where, with the moves to make and the kittens and fights to expect.
+- **Furniture** adds up what each room has.
 
-### Room Optimizer
+You can save the cat list or the scores as an Excel or CSV file.
 
-- Assigns cats to rooms to maximize breeding outcomes
-- Movement-aware scoring accounts for relocation cost
-- Configurable room capacity, type (breeding/fallback/general), and stimulation
-- Avoids trait loss from high-Evolution or high-Health rooms
-- Routes kittens to fallback rooms until they're old enough to breed
+It also opens without a connection after your first visit, and Chrome can install it as an app.
 
-### Perfect 7 Planner
+![The cat list, with one cat's details](docs/screenshots/cats.png)
 
-- Plans multi-generation lines toward all-7 stat cats
-- Simulated annealing solver finds optimal breeding chains
-- Foundation pair selection with depth control
+![The best pairs, with two cats compared](docs/screenshots/pairs.png)
 
-### Other Tools
+![The house after the plan, and which cats to move](docs/screenshots/rooms.png)
 
-- Family Tree browser with in-game cat sprite rendering
-- Mutation & Disorder Planner for targeting specific traits
-- Furniture Viewer showing per-room stat effects
-- Live save file watching — auto-refreshes when the game saves
-- Ability and mutation descriptions from `resources.gpak`
+## Your data
 
-## Install
+Pins, marks, tags and scoring are kept in your browser. Clearing the browser's data removes them, so download a backup now and
+then: click **Backup** at the top right, or find it under **Load save** on a phone. The same place brings in tag names and colours from the old desktop app.
+
+## Working on it
+
+The site is in [`web/`](web), written in TypeScript and React. You need Node 22 or newer.
+
+```bash
+cd web
+npm ci
+npm run dev      # Run it on your computer
+npm run check    # Lint, tests, types and build
+```
+
+[`docs/web-rewrite-plan.md`](docs/web-rewrite-plan.md) explains how it works, how it is tested and what to do after a game update.
+[`DESIGN.md`](DESIGN.md) covers how it should look.
+
+## Credits
+
+- Save parsing research based on [pzx521521/mewgenics-save-editor](https://github.com/pzx521521/mewgenics-save-editor)
+- Community reverse-engineering help from players and mod users
+- **Detailed Scoring view** — concept and implementation by [Byron Altice](https://github.com/byronaltice) (ported from his fork)
+- PR contributors: [0demongamer0](https://github.com/0demongamer0), [An-on-im](https://github.com/An-on-im), [byronaltice](https://github.com/byronaltice), [heartskingu](https://github.com/heartskingu), [ICaxapl](https://github.com/ICaxapl), [luisMolina95](https://github.com/luisMolina95), [TheMegax](https://github.com/TheMegax)
+- Simulated annealing (SA) idea from [PurpleMyst](https://github.com/PurpleMyst/mewgenics_breeding_helper)
+- Pictures, classes and costs of abilities: the [Mewgenics wiki](https://mewgenics.wiki.gg), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). `wikiAbilities.json` and `wikiPassives.json` in `web/src/core/gameData/` are under the same licence
+- Fonts: [Londrina Solid](https://github.com/marcelommp/Londrina-Typeface) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), both under the SIL Open Font License 1.1
+- Original app, idea and reference from frankieg33, who you can support [here](https://ko-fi.com/frankieg33)
+
+## The old desktop app
+
+This is a fork of [frankieg33/MewgenicsBreedingManager](https://github.com/frankieg33/MewgenicsBreedingManager), a Windows app
+that is no longer maintained. Its code is still in `src/`, because the website is tested against it, but it gets no more work.
+
+### Install
 
 ```bash
 git clone https://github.com/frankieg33/MewgenicsBreedingManager
@@ -80,37 +115,53 @@ On Windows you can also run `run.bat` which auto-installs dependencies on first 
 
 The app looks for `resources.gpak` in common Steam paths, the configured save root, and the working directory. If it can't find it, you'll be prompted to browse for it.
 
-## Build
+### Ask Claude (optional)
+
+Ask questions about your save in plain English: who to breed, keep, donate or send on an
+adventure, or how a class, ability, mutation or disorder works. Claude gets read-only tools
+over the loaded save plus search and page reading on the
+[Mewgenics wiki](https://mewgenics.wiki.gg) (cached for a week). It can't change your save,
+read other files or browse anywhere else. It uses your own Claude login.
 
 ```bash
-# Windows
+pip install -r requirements-ai.txt
+claude          # log in once with /login, if you haven't already
+```
+
+**In the app:** open **Ask Claude** in the sidebar.
+
+**From Claude Code (or any MCP client):** add the save tools as an MCP server, from this folder:
+
+```bash
+claude mcp add mewgenics -- python src/mewgenics/ai/mcp_server.py
+```
+
+It reads your most recently written save and reloads it when the game saves. Add
+`--save "PATH\TO\file.sav"` after the script to pin one save. The packaged `.exe` doesn't
+include the chat; run from source to use it.
+
+### Build
+
+```bash
+## Windows
 build.bat
 
-# Linux
+## Linux
 build.sh
 ```
 
 Produces a standalone executable via PyInstaller.
 
-## Requirements
+### Requirements
 
 - Python 3.14+
 - PySide6
 - lz4
 - openpyxl
 
-## Credits
+### Release Notes
 
-- Save parsing research based on [pzx521521/mewgenics-save-editor](https://github.com/pzx521521/mewgenics-save-editor)
-- Community reverse-engineering help from players and mod users
-- **Detailed Scoring view** — concept and implementation by [Byron Altice](https://github.com/byronaltice) (ported from his fork)
-- PR contributors: [0demongamer0](https://github.com/0demongamer0), [An-on-im](https://github.com/An-on-im), [byronaltice](https://github.com/byronaltice), [heartskingu](https://github.com/heartskingu), [ICaxapl](https://github.com/ICaxapl), [luisMolina95](https://github.com/luisMolina95), [TheMegax](https://github.com/TheMegax)
-- Simulated annealing (SA) idea from [PurpleMyst](https://github.com/PurpleMyst/mewgenics_breeding_helper)
-- Original idea and reference from frankieg33
-
-## Release Notes
-
-### v5.8.4
+#### v5.8.4
 
 **Final maintained release.** The project is being archived; see the notice at the top of this file. The app is in a working state and anyone is welcome to fork it.
 
@@ -122,13 +173,13 @@ Produces a standalone executable via PyInstaller.
 - **Breeding math**: `can_breed` and the new `game_compatibility` helper now cite the wiki's formula verbatim (`0.15 × CHA × libido × lover_mult × sexuality_mult` with the `> 0.05` gate) and feed compat-aware scoring throughout the app.
 - **Issue #101** closed as working-as-intended — same-sex P7P pairs where at least one cat is bi/gay can produce kittens per the game's sexuality math, and the planner surfaces them correctly.
 
-### v5.8.3
+#### v5.8.3
 
 Bug fix.
 
 - **Restored human-readable mutation names and descriptions** (issue #99): names like "Aura Ears", "Slenderman Tail", "Human Head Body", "Exposed Brain", and "Wing Hoof Legs" are back in the UI, along with their effect details (e.g. "adds bruise", "jump movement"). The v5.8.1 defect-trust refactor had accidentally stranded the display-name assignment inside an unreachable branch of `_read_visual_mutation_entries`, so every GPAK-known mutation fell through to the generic `"{slot} {id}"` fallback.
 
-### v5.8.2
+#### v5.8.2
 
 Crash fix and new Mating Pair Search filters.
 
@@ -136,7 +187,7 @@ Crash fix and new Mating Pair Search filters.
 - **Mating Pair Search filters** (issue #96): a new filter pane on the top of the left bar — "Hide cats already in love" toggle, max risk %, min quality (Best Pair mode), and a searchable trait checklist that unions mutations + passives + disorders + defects + abilities. The selected cat's existing traits are bolded and marked with a checkmark in the list.
 - **Mating Pair Search room visibility**: each candidate's room is now shown in a new column, and rooms also appear next to each name in the cat selection list.
 
-### v5.8.1
+#### v5.8.1
 
 Bug fixes.
 
@@ -144,7 +195,7 @@ Bug fixes.
 - **Reduced game crashes when Mewgenics and the manager are open at the same time** (issue #94): both save readers now copy the `.sav` (and any `-wal`/`-shm`/`-journal` sidecars) to a temp file before opening, eliminating file-handle contention with the running game.
 - **More diagnostic logs**: every save load records snapshot size, copy duration, parse time, and each detected birth defect's source — uploaded logs are now actionable when a report does come in.
 
-### v5.8.0
+#### v5.8.0
 
 Detailed Scoring view — ported and consolidated from the [byronaltice fork](https://github.com/byronaltice/MewgenicsBreedingManager).
 
@@ -155,11 +206,11 @@ Detailed Scoring view — ported and consolidated from the [byronaltice fork](ht
 - **Fork back-ports**: defect detection via GON block data, distinct mutation stat variants surfaced as separate traits, and a latent nav bug fix so back/forward now correctly returns to Simple/Detailed Scoring.
 - **Performance**: Detailed Scoring runs computation on a background thread and defers recompute while hidden.
 
-### v5.7.9
+#### v5.7.9
 
 - Guarded `auto_scoring` worker retirement disconnect against already-disconnected or destroyed C++ object state
 
-### v5.7.8
+#### v5.7.8
 
 Thread safety hardening and code quality fixes.
 
@@ -168,7 +219,7 @@ Thread safety hardening and code quality fixes.
 - **Double-retirement guard**: `_retire_worker()` tracks whether a worker was already retired, preventing duplicate `deleteLater` connections
 - **API cleanup**: Replaced direct `_cats_by_key` access across class boundaries with public `BreedingCache.refresh_cat_index()` method
 
-### v5.7.6
+#### v5.7.6
 
 Crash fix, icon rendering improvements, and UI polish.
 
@@ -177,7 +228,7 @@ Crash fix, icon rendering improvements, and UI polish.
 - **Profile sprites**: Cat face thumbnails now scale-to-fit instead of fill-and-crop, so ears and chin are no longer cut off
 - **UI**: Column header borders now show subtle resize grip indicators
 
-### v5.7.5
+#### v5.7.5
 
 Dead cat detection, gradient icon rendering, and adventure heuristic improvements.
 
@@ -185,13 +236,13 @@ Dead cat detection, gradient icon rendering, and adventure heuristic improvement
 - **#90**: Ability/mutation/passive icons now render with proper gradient fills instead of flat single-color approximations
 - **#81**: Improved `has_adventured` heuristic — now requires 4+ abilities in addition to positive stat gains, eliminating nearly all false positives from nightly cat fights
 
-### v5.7.4
+#### v5.7.4
 
 Not-adventured override for issue #81.
 
 - **#81**: Added "Toggle Not Adventured" context menu action — right-click cats whose `has_adventured` flag is a false positive (e.g. from nightly fights, not actual adventures) and mark them as not-adventured. The override persists in a `.not_adventured` sidecar file and survives save reloads.
 
-### v5.7.3
+#### v5.7.3
 
 Bug fix and mutation planner UX improvements.
 
@@ -201,7 +252,7 @@ Bug fix and mutation planner UX improvements.
 - **Mutation Planner**: Added sortable "Sel" column to the trait table so selected traits can be grouped together
 - **Reset UI to Defaults** no longer destroys user-curated data (selected traits, foundation pairs, offspring selections, room priority config) — only resets layout and search state
 
-### v5.7.2
+#### v5.7.2
 
 Bug-fix release addressing issues #81–#84.
 
@@ -210,7 +261,7 @@ Bug-fix release addressing issues #81–#84.
 - **#83**: Mutation planner selected traits list now expands properly with the splitter instead of capping at 200px
 - **#84**: Manual Scoring no longer loses selected mutations/disorders on restart — fixed initialization order where `set_trait_ratings()` overwrote saved checked lists before `set_cats()` could rebuild them
 
-### v5.7.1
+#### v5.7.1
 
 Stability release. Fixes the ~10% crash reported against v5.4.8 that also affected v5.7.0, in which the application would crash when the game wrote to its save while the manager was open (a day passing, a new cat being added, breeding, etc.).
 
@@ -227,7 +278,7 @@ Stability release. Fixes the ~10% crash reported against v5.4.8 that also affect
 
 16 regression tests cover each fix in isolation.
 
-### v5.7.0
+#### v5.7.0
 
 - New **Automatic Scoring** view — ranks every cat with a breed priority score based on stat rarity (7rare), genetic safety risk, trait ratings, personality (libido, aggression, sexuality), age, love/hate relationships, and stat sum percentile. Configurable weights, heatmap mode, scope filtering by room, and 5 independent profiles
 - New **Trait Ratings** system — rate abilities and mutations as Top Priority, Desirable, Neutral, or Undesirable. Ratings are shared between Automatic and Manual Scoring views via 5-slot profiles with JSON persistence
@@ -240,7 +291,7 @@ Stability release. Fixes the ~10% crash reported against v5.4.8 that also affect
 - Comprehensive tooltips for all Automatic Scoring weights, options, display modes, and score columns
 - Updated onboarding tutorial with Cat Sorting walkthrough (Automatic and Manual Scoring)
 
-### v5.6.2
+#### v5.6.2
 
 - Tier-2 ability support — upgraded passive abilities parsed from save, shown with "+" suffix and green-tinted chips (cherry-picked from byronaltice fork)
 - GPAK ability descriptions preferred over hardcoded lookup; multi-language text extraction with BOM-aware decoding
@@ -248,7 +299,7 @@ Stability release. Fixes the ~10% crash reported against v5.4.8 that also affect
 - Tooltip detail deduplication when detail already appears in display name
 - Eager view loading — all views build at startup and receive cat data immediately, eliminating tab-switch freezes
 
-### v5.6.0
+#### v5.6.0
 
 - Game-accurate compatibility formula (`0.15 * CHA * libido * lover_mult * sexuality_mult`) displayed as a color-coded chip with per-attempt success % in the pair detail panel
 - Ability inheritance chances (stimulation-based: first active, second active, passive) shown inline with candidate labels
@@ -259,20 +310,20 @@ Stability release. Fixes the ~10% crash reported against v5.4.8 that also affect
 - ? gender cats bypass sexuality scoring entirely (issue #75)
 - Manual Scoring: added disorder selectors, cross-cat mutation disambiguation, QCheckBox state fix, filter buttons, undesired mutation persistence fix
 
-### v5.5.0
+#### v5.5.0
 
 - New Manual Scoring view — assign configurable point weights to stats, desired/undesirable mutations, inbredness, libido, aggression, passives, spells, and sexuality, then sort and filter cats by total score
 - Instant view switching when cat data hasn't changed — generation counter skips redundant rebuilds
 - Lazy data propagation — only the visible view receives cat data updates
 
-### v5.4.9
+#### v5.4.9
 
 - Lowered optimizer bitmask DP threshold from 24 to 22 cats per room
 - Rewrote `_kinship()` from recursive to iterative stack-based evaluation
 - Replaced O(V * Depth) generation depth computation with O(V) memoized DFS
 - Fixed room button rebuild, quick room refresh re-filtering, and broken test imports
 
-### v5.4.8
+#### v5.4.8
 
 - Fixed room config bleeding between save files
 - Room Optimizer routes kittens to fallback rooms

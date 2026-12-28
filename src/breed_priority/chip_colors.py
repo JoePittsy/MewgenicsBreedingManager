@@ -14,15 +14,15 @@ class ChipColors:
     def rarity(n: int, threshold: float = 7.0) -> tuple:
         """Return (bg, fg) chip colors for a stat-at-7 chip.
 
-        n <= threshold        → full green  (within scoring range, full points)
-        n >= threshold + 10   → full brown  (very common, no score contribution)
-        Values in between fade linearly from green to brown.
+        n <= threshold        → the gold seal  (within scoring range, full points)
+        n >= threshold + 10   → neutral        (very common, no score contribution)
+        Values in between fade linearly from the seal to neutral.
         """
-        from .theme import _CHIP_DESIRABLE, _CHIP_RARITY_DIM
+        from .theme import _CHIP_SEAL, _CHIP_RARITY_DIM
         t = min(1.0, max(0.0, (n - threshold) / 10.0))
         return (
-            ColorUtils.lerp(_CHIP_DESIRABLE[0], _CHIP_RARITY_DIM[0], t),
-            ColorUtils.lerp(_CHIP_DESIRABLE[1], _CHIP_RARITY_DIM[1], t),
+            ColorUtils.lerp(_CHIP_SEAL[0], _CHIP_RARITY_DIM[0], t),
+            ColorUtils.lerp(_CHIP_SEAL[1], _CHIP_RARITY_DIM[1], t),
         )
 
     @staticmethod
@@ -126,20 +126,16 @@ class ChipColors:
     def stat_ranked(t: float) -> tuple:
         """Return (bg, fg) chip pair for a stat value given its percentile rank t ∈ [0, 1].
 
-        t=0 → dim purple-grey (column minimum rank)
-        t=1 → bright teal (column maximum rank)
+        t=0 → the low end of the app's stat ramp (column minimum rank)
+        t=1 → the high end of the ramp, below the seal (column maximum rank)
 
         Rank is computed over the column's unique values so outliers only set
         the top anchor — they do not compress the colors of other values.
-        bg is derived from fg for readable contrast on the dark surface.
+        Stat values are coloured text on the normal ground, so bg is empty.
         """
-        from .theme import (
-            _CLR_STAT_DYNAMIC_LOW, _CLR_STAT_DYNAMIC_HIGH,
-            CLR_SURFACE_SCORE_AREA,
-        )
+        from .theme import _CLR_STAT_DYNAMIC_LOW, _CLR_STAT_DYNAMIC_HIGH
         fg = ColorUtils.lerp(_CLR_STAT_DYNAMIC_LOW, _CLR_STAT_DYNAMIC_HIGH, t)
-        bg = ColorUtils.derive_chip_bg(fg, CLR_SURFACE_SCORE_AREA)
-        return bg, fg
+        return "transparent", fg
 
     @staticmethod
     def stat_col_ranks(values: list) -> dict:

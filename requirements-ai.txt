@@ -1,0 +1,4 @@
+# Optional: Ask Claude chat panel and the MCP server (src/mewgenics/ai/)
+-r requirements.txt
+claude-agent-sdk
+mcp

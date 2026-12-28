@@ -1,0 +1,30 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.stats button {
+  height: 40px;
+  padding: 0;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--n1);
+}
+
+.stats button:hover {
+  background: var(--n4);
+}
+
+.stats img {
+  opacity: 0.55;
+}
+
+.stats button[aria-pressed='true'] {
+  background: var(--accent);
+}
+
+.stats [aria-pressed='true'] img {
+  opacity: 1;
+}

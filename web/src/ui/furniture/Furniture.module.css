@@ -1,0 +1,16 @@
+.filters {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (width < 700px) {
+  .filters {
+    width: 100%;
+  }
+}

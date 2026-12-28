@@ -1,0 +1,230 @@
+@import './fonts.css';
+@import './tones.css';
+
+/* The look is explained in DESIGN.md, in the root of the repository. */
+:root {
+  /* Grounds, from the top bar down to strong borders. The page has rays of light behind it, like the game's own screens. */
+  --n0: #f7f7f7;
+  --n1: #e4e4e4;
+  --n2: #f0f0f0;
+  --n3: #e3e3e3;
+  --n4: #d6d6d6;
+  --n5: #bfbfbf;
+  --ray: #d8d8d8;
+  --pinwheel:
+    radial-gradient(circle at 50% 42%, rgb(255 255 255 / 80%), transparent 55%, rgb(0 0 0 / 5%)),
+    conic-gradient(
+      from 9deg at 50% 42%,
+      var(--ray) 0 24deg,
+      var(--n1) 24.2deg 51deg,
+      var(--ray) 51.2deg 70deg,
+      var(--n1) 70.2deg 101deg,
+      var(--ray) 101.2deg 128deg,
+      var(--n1) 128.2deg 149deg,
+      var(--ray) 149.2deg 177deg,
+      var(--n1) 177.2deg 204deg,
+      var(--ray) 204.2deg 225deg,
+      var(--n1) 225.2deg 256deg,
+      var(--ray) 256.2deg 281deg,
+      var(--n1) 281.2deg 306deg,
+      var(--ray) 306.2deg 333deg,
+      var(--n1) 333.2deg 360deg
+    );
+  /* Outlines, as thick and dark as the ones around the game's cats. */
+  --ink: #141414;
+  --line: 2px solid var(--ink);
+  --shadow: 0 10px 24px rgb(0 0 0 / 28%);
+  /* Over the page while a dialog is open. */
+  --shade: rgb(0 0 0 / 50%);
+  /* Behind pictures of cats, so that both their black outlines and pale coats stand out. */
+  --picture-ground: #b4b4b4;
+  /* Scraps of paper, as behind the game's stat icons. Buttons are made of it too. */
+  --paper: #fff;
+
+  /* Text, from primary to muted. */
+  --t0: #141414;
+  --t1: #2c2c2c;
+  --t2: #4c4c4c;
+  --t3: #5a5a5a;
+
+  --accent: #ff86a1;
+  --accent-hover: #ff9fb5;
+  /* Pink that can be read. */
+  --accent-text: #9c1c42;
+  --accent-soft: #ffdbe3;
+  --accent-line: #d4708a;
+  --on-accent: var(--ink);
+  --good: #14602b;
+  --warn: #7d4100;
+  --bad: #a32a12;
+  --bad-soft: #f9d8d0;
+  --bad-line: #cb6550;
+
+  --display: 'Londrina Solid', 'Arial Narrow', sans-serif;
+  --size-xs: 13px;
+  --size-sm: 14px;
+  --size-md: 15px;
+  --size-lg: 17px;
+  --size-h3: 21px;
+  --size-h2: 27px;
+  --size-h1: 36px;
+  /* Space at the sides of the page. */
+  --gutter: 24px;
+  /* Heights of buttons and boxes to type in. */
+  --control: 40px;
+  --control-small: 32px;
+  --radius: 8px;
+  /* A little uneven, like something cut out by hand. */
+  --radius-cut: 9px 6px 10px 7px;
+  /* On dropdowns, as every browser draws its own. The colour is that of muted text. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%234c4c4c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+  color: var(--t1);
+  background: var(--n1);
+  accent-color: var(--accent);
+  scrollbar-color: var(--n5) transparent;
+  font: var(--size-md) / 1.45 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width < 700px) {
+  :root {
+    --size-h2: 25px;
+    --size-h1: 31px;
+    --gutter: 16px;
+    --control: 44px;
+    --control-small: 38px;
+  }
+
+  /* The browser draws its own bar over the bottom of the page, below the tabs. */
+  :root:has(#root > div) {
+    background: var(--n0);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+html {
+  /* The page stays put when a list in it is pulled past its end. */
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#root {
+  height: 100dvh;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+button,
+summary {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  /* iPhones zoom in on boxes with smaller text than this. */
+  input,
+  select {
+    font-size: 16px !important;
+  }
+
+  button:active,
+  summary:active {
+    opacity: 0.75;
+  }
+}
+
+b,
+strong {
+  color: var(--t0);
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--t0);
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* Without a single word left over on the last line. */
+p {
+  text-wrap: pretty;
+}
+
+h1 {
+  font-size: var(--size-h1);
+}
+
+h2 {
+  font-size: var(--size-h2);
+}
+
+h3 {
+  font-size: var(--size-h3);
+}
+
+/* The sorted column of a table: a line under its heading, and an arrow that says which way it goes. */
+th[aria-sort]::before,
+th[aria-sort]::after {
+  position: absolute;
+  background: var(--accent);
+  content: '';
+  pointer-events: none;
+}
+
+th[aria-sort]::before {
+  inset: auto 0 0;
+  height: 3px;
+}
+
+th[aria-sort]::after {
+  bottom: 5px;
+  left: var(--arrow-left, calc(50% - 5px));
+  width: 10px;
+  height: 5px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+th[aria-sort='ascending']::after {
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}

@@ -1,4 +1,4 @@
-"""Stat text formatting — emoji substitution and tooltip summary extraction.
+"""Stat text formatting — stat-part ordering and tooltip summary extraction.
 
 Standalone module — no imports from mewgenics_manager to avoid circular deps.
 """
@@ -8,16 +8,19 @@ import re as _re
 
 class StatTextFormatter:
     """Formats stat abbreviations, mutation tooltips, and ability tooltips into
-    emoji-rich display strings."""
+    short display strings. Stats are shown as their abbreviations (STR, DEX…),
+    not as emoji: the app uses words, not glyphs, as icons."""
 
+    # Stat name → display text. (Historically emoji; kept as a mapping so
+    # callers that look names up keep working.)
     EMOJI = {
-        "STR": "💪", "str": "💪",
-        "DEX": "🏹", "dex": "🏹",
-        "CON": "🧡", "con": "🧡",
-        "INT": "💡", "int": "💡",
-        "SPD": "👟", "spd": "👟",
-        "CHA": "👄", "cha": "👄",
-        "LCK": "☘️", "lck": "☘️",
+        "STR": "STR", "str": "STR",
+        "DEX": "DEX", "dex": "DEX",
+        "CON": "CON", "con": "CON",
+        "INT": "INT", "int": "INT",
+        "SPD": "SPD", "spd": "SPD",
+        "CHA": "CHA", "cha": "CHA",
+        "LCK": "LCK", "lck": "LCK",
     }
 
     _STAT_NAMES = ("STR", "DEX", "CON", "INT", "SPD", "CHA", "LCK",
@@ -41,10 +44,12 @@ class StatTextFormatter:
 
     @classmethod
     def emojify(cls, desc: str) -> str:
-        """Sort stat parts (positives first), replace stat abbreviations with emoji.
+        """Sort stat parts (positives first) and normalise stat abbreviations.
 
-        e.g. '-1 LCK, +2 DEX' → '+2🏹, -1☘️'
+        e.g. '-1 lck, +2 DEX' → '+2 DEX, -1 LCK'
              '+1 Holy Shield'  → '+1 Holy Shield'  (unchanged)
+
+        The name is historical: stats used to be replaced with emoji.
         """
         if not desc:
             return desc
@@ -52,7 +57,6 @@ class StatTextFormatter:
         for name in cls._STAT_NAMES:
             if name in result:
                 result = _re.sub(r'\b' + _re.escape(name) + r'\b', cls.EMOJI[name], result)
-        result = _re.sub(r'(\+?-?\d+)\s+([^\x00-\x7F])', r'\1\2', result)
         return result
 
     @classmethod
@@ -85,7 +89,7 @@ class StatTextFormatter:
         """Extract a short summary from an ability tooltip.
 
         Ability tips may be multi-line. First line is typically the short description.
-        Replace stat names with emoji.
+        Stat names are normalised to their abbreviations.
         """
         if not tip:
             return ""

@@ -1,4 +1,5 @@
 """CatTableModel, TagStripDelegate, and sort helper items."""
+from error_logging import log_suppressed
 from typing import Optional
 
 from PySide6.QtWidgets import (
@@ -16,14 +17,16 @@ from save_parser import (
     Cat, STAT_NAMES,
     can_breed, risk_percent,
     get_all_ancestors, get_parents, find_common_ancestors,
-    _is_hater_pair, _kinship,
+    _is_hater_pair, _kinship, apply_pedigree_inbreeding,
 )
+from mewgenics import theme
 from mewgenics.constants import (
     STAT_COLORS, STATUS_COLOR,
     COL_NAME, COL_TAGS, COL_AGE, COL_GEN, COL_ROOM, COL_STAT, COL_ADV, COL_BL, COL_MB, COL_PIN,
     STAT_COLS, COL_SUM, COL_AGG, COL_LIB, COL_INBRD, COL_SEXUALITY,
-    COL_RELNS, COL_REL, COL_ABIL, COL_MUTS, COL_GEN_DEPTH, COL_SRC,
+    COL_RELNS, COL_REL, COL_ABIL, COL_MUTS, COL_GEN_DEPTH, COL_SRC, COL_CLASS,
 )
+from mewgenics.utils.class_suggest import available_classes, class_fits, class_fit_tooltip
 from mewgenics.utils.localization import ROOM_DISPLAY, STATUS_ABBREV, COLUMNS, _tr
 from mewgenics.utils.tags import (
     _cat_tag_pixmap, _cat_tag_summary, _cat_tag_tooltip,
@@ -50,6 +53,24 @@ _STAT_SVG_NAMES = {
     "CHA": "Stat_Charisma.svg",
     "LCK": "Stat_Luck.svg",
 }
+
+
+def _brush(color) -> Optional[QBrush]:
+    if color is None:
+        return None
+    return QBrush(color if isinstance(color, QColor) else QColor(color))
+
+
+_TRAIT_TONE = {"low": "good", "not": "good", "low to average": "good", "not to slightly": "good",
+               "slightly to moderately": "warn", "average": "body", "slightly": "body",
+               "average to high": "warn", "moderately": "warn", "high": "bad", "highly": "bad",
+               "extremely": "bad"}
+
+
+def _trait_level_text_color(level) -> QColor:
+    tone = _TRAIT_TONE.get(str(level or "").strip().lower(), "muted")
+    return QColor({"good": theme.GOOD, "warn": theme.WARN, "bad": theme.BAD,
+                   "body": theme.T1, "muted": theme.T2}[tone])
 
 
 def _stat_svg_pixmap(stat_name: str, size: int = 16) -> QPixmap | None:
@@ -101,15 +122,15 @@ def _make_stat_header_icon(stat_name: str, size: int = 16) -> QIcon:
     painter = QPainter(pix)
     painter.setRenderHint(QPainter.Antialiasing)
     _STAT_ICON_COLORS = {
-        "STR": QColor(212, 82, 82),
-        "DEX": QColor(92, 170, 220),
-        "CON": QColor(102, 190, 104),
-        "INT": QColor(155, 124, 220),
-        "SPD": QColor(214, 164, 72),
-        "CHA": QColor(214, 110, 176),
-        "LCK": QColor(90, 205, 176),
+        "STR": QColor("#e06c75"),
+        "DEX": QColor("#6cb6ff"),
+        "CON": QColor("#73c991"),
+        "INT": QColor("#c49bd8"),
+        "SPD": QColor("#e5c07b"),
+        "CHA": QColor("#d68fb8"),
+        "LCK": QColor("#56b6c2"),
     }
-    color = _STAT_ICON_COLORS.get(stat_name, QColor(100, 100, 115))
+    color = _STAT_ICON_COLORS.get(stat_name, QColor(110, 110, 110))
     painter.setBrush(QBrush(color))
     painter.setPen(QColor(color.darker(150)))
     painter.drawRoundedRect(1, 1, size - 2, size - 2, 3, 3)
@@ -117,7 +138,7 @@ def _make_stat_header_icon(stat_name: str, size: int = 16) -> QIcon:
     font.setBold(True)
     font.setPointSize(max(6, size // 3))
     painter.setFont(font)
-    painter.setPen(QColor(255, 255, 255))
+    painter.setPen(QColor(230, 230, 230))
     painter.drawText(pix.rect(), Qt.AlignCenter, stat_name[:1])
     painter.end()
     icon = QIcon(pix)
@@ -223,12 +244,12 @@ def _cat_sprite_pixmap(cat: Cat, size: int) -> Optional[QPixmap]:
         try:
             png = render_face(cat, size=phys)
         except Exception:
-            pass
+            log_suppressed()
     if not png:
         try:
             png = _swf_cat_renderer.render_cat_thumbnail(cat, size=phys)
         except Exception:
-            pass
+            log_suppressed()
     if not png:
         return None
     raw = QPixmap()
@@ -242,8 +263,8 @@ def _cat_sprite_pixmap(cat: Cat, size: int) -> Optional[QPixmap]:
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
-    p.setBrush(QBrush(QColor(255, 255, 255)))
-    p.setPen(QColor(200, 200, 210))
+    p.setBrush(QBrush(QColor(230, 230, 230)))
+    p.setPen(QColor(204, 204, 204))
     p.drawRoundedRect(0, 0, phys - 1, phys - 1, 4, 4)
     scaled = raw.scaled(inner, inner, Qt.KeepAspectRatio, Qt.SmoothTransformation)
     p.drawPixmap(
@@ -553,8 +574,8 @@ class VisualIconDelegate(QStyledItemDelegate):
 
             # Dark rounded-rect background behind each icon.
             painter.setRenderHint(QPainter.Antialiasing)
-            painter.setBrush(QBrush(QColor(18, 18, 30)))
-            painter.setPen(QColor(40, 40, 60))
+            painter.setBrush(QBrush(QColor(31, 31, 31)))
+            painter.setPen(QColor(51, 51, 55))
             painter.drawRoundedRect(int(x), int(y_top), int(icon_size), int(icon_size), 4, 4)
 
             if pix is not None and not pix.isNull():
@@ -565,7 +586,7 @@ class VisualIconDelegate(QStyledItemDelegate):
                 painter.drawPixmap(x, y_top, icon_size, icon_size, pix)
             else:
                 # Fallback: first letter of the label.
-                painter.setPen(QColor(80, 80, 100))
+                painter.setPen(QColor(85, 85, 85))
                 painter.drawText(
                     int(x), int(y_top),
                     int(icon_size), int(icon_size),
@@ -574,7 +595,7 @@ class VisualIconDelegate(QStyledItemDelegate):
                 )
 
             # Label line
-            label_color = QColor(224, 160, 160) if is_defect else QColor(204, 204, 220)
+            label_color = QColor(244, 163, 163) if is_defect else QColor(204, 204, 204)
             painter.setPen(label_color)
             text = fm.elidedText(label, Qt.ElideRight, icon_size + self._ICON_SPACING)
             painter.drawText(
@@ -617,6 +638,39 @@ class CatTableModel(QAbstractTableModel):
         self._visual_mode: bool = False
         self._visual_sprite_size: int = 48
         self._accessible_cat_keys: set[int] = set()
+        self._available_classes: list[str] = []
+        self._class_fit_cache: dict[int, list] = {}
+        # Cell cache: data() results by (row, col, role[, focus key]). Qt asks
+        # for every visible cell and role on each repaint; this makes repeat
+        # asks a dict lookup. Any change the model announces clears it all
+        # (one change can alter several columns, e.g. Must Breed and the
+        # [DON] badge), except a focus-cat change: values that depend on the
+        # focus cat carry it in their key instead. Code that changes cats
+        # without a model signal must call invalidate_cache().
+        self._cell_cache: dict[tuple, object] = {}
+        # Bumped whenever the cache is cleared; other caches of cat data
+        # (e.g. the detail panel's built widgets) key on it.
+        self.data_generation = 0
+        # Bumped on any change that can reorder a sort, focus changes included
+        # (the relation column depends on the focus cat). The proxy re-ranks
+        # rows when it moves.
+        self.sort_epoch = 0
+        self._focus_change_emitting = False
+        self.modelReset.connect(self.invalidate_cache)
+        self.layoutChanged.connect(self.invalidate_cache)
+        self.rowsInserted.connect(self.invalidate_cache)
+        self.rowsRemoved.connect(self.invalidate_cache)
+        self.dataChanged.connect(self._on_own_data_changed)
+
+    def invalidate_cache(self, *_args):
+        """Forget cached cell values (call after changing cats without a model signal)."""
+        self._cell_cache.clear()
+        self.data_generation += 1
+        self.sort_epoch += 1
+
+    def _on_own_data_changed(self, *_args):
+        if not self._focus_change_emitting:
+            self.invalidate_cache()
 
     def set_breeding_cache(self, cache):
         self._breeding_cache = cache
@@ -706,6 +760,8 @@ class CatTableModel(QAbstractTableModel):
             self._accessible_cat_keys = set(accessible_cats)
         self._relation_cache.clear()
         self._compat_cache.clear()
+        self._available_classes = available_classes(cats)
+        self._class_fit_cache.clear()
         # Cheap caches — computed inline
         self._parent_ids_cache = {
             id(cat): frozenset(id(parent) for parent in get_parents(cat))
@@ -732,16 +788,7 @@ class CatTableModel(QAbstractTableModel):
         # from the actual family tree using the kinship coefficient.
         # Stored as raw COI (0.25 = full siblings, 0.50+ = multi-gen inbreeding).
         # For strays (no parents), scale the game's 0-1 value to approx COI range.
-        kinship_memo: dict[tuple[int, int], float] = {}
-        for cat in cats:
-            # Preserve manual calibration overrides
-            if cat.inbredness != cat.parsed_inbredness:
-                continue
-            if cat.parent_a is not None and cat.parent_b is not None:
-                cat.inbredness = _kinship(cat.parent_a, cat.parent_b, kinship_memo)
-            else:
-                # Stray — no parents means no inbreeding; parsed values are noise.
-                cat.inbredness = 0.0
+        apply_pedigree_inbreeding(cats)
         self.endResetModel()
 
     def apply_room_patch(self, patch: dict[int, tuple[str, str]]) -> bool:
@@ -791,14 +838,21 @@ class CatTableModel(QAbstractTableModel):
         if cat is self._focus_cat:
             return
         self._focus_cat = cat
+        self.sort_epoch += 1
         self._relation_cache.clear()
         self._compat_cache.clear()
         if self._cats:
-            self.dataChanged.emit(
-                self.index(0, 0),
-                self.index(len(self._cats) - 1, len(COLUMNS) - 1),
-                [Qt.DisplayRole, Qt.UserRole, Qt.BackgroundRole, Qt.ForegroundRole],
-            )
+            # Focus-dependent cells are keyed by the focus cat (see data()),
+            # so the cell cache stays valid across this emit.
+            self._focus_change_emitting = True
+            try:
+                self.dataChanged.emit(
+                    self.index(0, 0),
+                    self.index(len(self._cats) - 1, len(COLUMNS) - 1),
+                    [Qt.DisplayRole, Qt.UserRole, Qt.BackgroundRole, Qt.ForegroundRole],
+                )
+            finally:
+                self._focus_change_emitting = False
 
     def _relation_for(self, cat: Cat) -> float:
         if self._focus_cat is None:
@@ -851,6 +905,15 @@ class CatTableModel(QAbstractTableModel):
         self._compat_cache[key] = compat
         return compat
 
+    def _class_fits_for(self, cat: Cat) -> list:
+        """Ranked class fits for a cat (empty without game data)."""
+        key = id(cat)
+        fits = self._class_fit_cache.get(key)
+        if fits is None:
+            fits = class_fits(cat.total_stats, self._available_classes)
+            self._class_fit_cache[key] = fits
+        return fits
+
     def _inbred_score_for(self, cat: Cat) -> int:
         return self._inbred_score_cache.get(id(cat), 0)
 
@@ -864,6 +927,11 @@ class CatTableModel(QAbstractTableModel):
             return _tr(
                 "table.tooltip.tags",
                 default="Game tag first, then custom tags, shown as icons.",
+            )
+        if orientation == Qt.Horizontal and role == Qt.ToolTipRole and section == COL_CLASS:
+            return _tr(
+                "table.tooltip.suggested_class",
+                default="Suggested adventure class for cats without one. Hover a cell for the top 3 fits.",
             )
         if orientation == Qt.Horizontal and role == Qt.ToolTipRole and section == COL_ADV:
             return _tr(
@@ -886,15 +954,48 @@ class CatTableModel(QAbstractTableModel):
                 return f"{prefix}: detailed score {score:+.1f} >= {DETAILED_EXCEPTIONAL_THRESHOLD:+.1f}"
         return f"{prefix}: base stat sum {_cat_base_sum(cat)} >= {EXCEPTIONAL_SUM_THRESHOLD}"
 
+    # Roles data() answers. Qt also asks for others (font, size hint, status
+    # tip, ...) for every cell on every repaint; those return None at once.
+    _HANDLED_ROLES = frozenset({
+        Qt.DisplayRole, Qt.UserRole, Qt.DecorationRole, Qt.BackgroundRole,
+        Qt.ForegroundRole, Qt.ToolTipRole, Qt.CheckStateRole, Qt.TextAlignmentRole,
+    })
+    # Columns that show the exceptional/donation badge (text, colour, tooltip).
+    _BADGE_COLS = frozenset({COL_NAME, COL_SUM, COL_TAGS})
+    # Roles whose value depends on the focus cat's compatibility with the row.
+    _COMPAT_ROLES = frozenset({Qt.BackgroundRole, Qt.ForegroundRole})
+    _MISSING = object()
+
     def data(self, index, role=Qt.DisplayRole):
-        if not index.isValid():
+        if not index.isValid() or role not in self._HANDLED_ROLES:
             return None
+        row = index.row()
+        col = index.column()
+        if col == COL_REL:
+            key = (row, col, role, id(self._focus_cat))
+        elif role in self._COMPAT_ROLES:
+            key = (row, col, role, self._compat_for(self._cats[row]))
+        else:
+            key = (row, col, role)
+        value = self._cell_cache.get(key, self._MISSING)
+        if value is self._MISSING:
+            value = self._compute_data(index, role)
+            self._cell_cache[key] = value
+        return value
+
+    def _compute_data(self, index, role):
         cat = self._cats[index.row()]
         col = index.column()
         display_stats = cat.total_stats if self._show_total_stats else cat.base_stats
-        is_exceptional = _is_exceptional_breeder(cat)
-        donation_reason = _donation_candidate_reason(cat)
-        is_donation = donation_reason is not None
+        # data() runs for every cell and role on every repaint. The badge and
+        # adventure checks below are comparatively expensive, so only work
+        # them out for the columns that use them.
+        if col in self._BADGE_COLS:
+            is_exceptional = _is_exceptional_breeder(cat)
+            donation_reason = _donation_candidate_reason(cat)
+        else:
+            is_exceptional = False
+            donation_reason = None
         # Adv Ready: the cat must be alive, in the house (or currently on
         # an adventure), AND flagged as accessible by the game's own
         # pedigree table. "Gone" covers dead/aged-out cats — those must
@@ -903,25 +1004,14 @@ class CatTableModel(QAbstractTableModel):
         # adventure — detected via non-zero stat_mod level-up bonuses)
         # also remain in the accessible hash but cannot be sent out
         # again, so they must be filtered out here.
-        can_adventure = (
+        can_adventure = col == COL_ADV and (
             cat.status != "Gone"
             and not cat.has_adventured
             and cat.db_key in self._accessible_cat_keys
         )
 
-        def _badge_background() -> Optional[QColor]:
-            if is_exceptional:
-                return QColor(24, 78, 48)
-            if is_donation:
-                return QColor(82, 52, 22)
-            return None
-
         if role == Qt.DisplayRole:
             if col == COL_NAME:
-                if is_exceptional:
-                    return f"[EXC] {cat.name}"
-                if is_donation:
-                    return f"[DON] {cat.name}"
                 return cat.name
             if col == COL_TAGS:
                 return _cat_tag_summary(cat)
@@ -933,6 +1023,11 @@ class CatTableModel(QAbstractTableModel):
                     return "Dead"
                 return STATUS_ABBREV.get(cat.status, cat.status)
             if col == COL_ADV:  return "✓" if can_adventure else "—"
+            if col == COL_CLASS:
+                if cat.cat_class:
+                    return cat.cat_class
+                fits = self._class_fits_for(cat)
+                return fits[0].name if fits else "—"
             if col == COL_BL:   return "X" if cat.is_blacklisted else ""
             if col == COL_MB:   return "★" if cat.must_breed else ""
             if col == COL_PIN:  return "\u25C6" if cat.is_pinned else ""
@@ -991,6 +1086,12 @@ class CatTableModel(QAbstractTableModel):
                 return sum(display_stats.values())
             if col == COL_ADV:
                 return 0 if can_adventure else 1
+            if col == COL_CLASS:
+                # Cats with a suggestion first, best fit first; classed cats last.
+                if cat.cat_class:
+                    return -1
+                fits = self._class_fits_for(cat)
+                return fits[0].score if fits else -1
             if col == COL_REL:
                 return self._relation_for(cat) if self._focus_cat is not None else -1.0
             if col == COL_AGE:
@@ -1019,52 +1120,15 @@ class CatTableModel(QAbstractTableModel):
 
         elif role == Qt.BackgroundRole:
             compat = self._compat_for(cat)
-            # Suppress risky highlight when lineage features are off
             if compat == 'risky' and not self._show_lineage:
                 compat = 'ok'
-            if col in STAT_COLS:
-                stat_name = STAT_NAMES[col - STAT_COLS[0]]
-                base_c = STAT_COLORS.get(display_stats[stat_name], QColor(100, 100, 115))
-                if compat == 'incompatible':
-                    return QBrush(QColor(base_c.red() // 4, base_c.green() // 4, base_c.blue() // 4))
-                if compat == 'risky':
-                    return QBrush(QColor(base_c.red() // 2, base_c.green() // 2, base_c.blue() // 2))
-                return QBrush(base_c)
-            if col == COL_STAT:
-                sc = STATUS_COLOR.get(cat.status, QColor(80, 80, 90))
-                if compat == 'incompatible':
-                    return QBrush(QColor(sc.red() // 4, sc.green() // 4, sc.blue() // 4))
-                if compat == 'risky':
-                    return QBrush(QColor(sc.red() // 2, sc.green() // 2, sc.blue() // 2))
-                return QBrush(sc)
-            if col == COL_ADV:
-                if can_adventure:
-                    return QBrush(QColor(36, 96, 64))
-                return QBrush(QColor(48, 48, 58))
-            if col in (COL_AGG, COL_LIB, COL_INBRD):
-                if col == COL_AGG:
-                    base = _trait_level_color(_trait_label_from_value("aggression", cat.aggression))
-                elif col == COL_LIB:
-                    base = _trait_level_color(_trait_label_from_value("libido", cat.libido))
-                else:
-                    base = _trait_level_color(_trait_label_from_value("inbredness", cat.inbredness))
-                if compat == 'incompatible':
-                    return QBrush(QColor(base.red() // 4, base.green() // 4, base.blue() // 4))
-                if compat == 'risky':
-                    return QBrush(QColor(base.red() // 2, base.green() // 2, base.blue() // 2))
-                return QBrush(base)
-            if col in (COL_NAME, COL_SUM, COL_TAGS):
-                badge = _badge_background()
-                if badge is not None:
-                    if compat == 'incompatible':
-                        badge = QColor(badge.red() // 4, badge.green() // 4, badge.blue() // 4)
-                    elif compat == 'risky':
-                        badge = QColor(badge.red() // 2, badge.green() // 2, badge.blue() // 2)
-                    return QBrush(badge)
             if compat == 'incompatible':
-                return QBrush(QColor(18, 12, 14))
-            if compat == 'risky':
-                return QBrush(QColor(22, 18, 10))
+                return None
+            # 7+ highlight: the only filled cell in a healthy roster.
+            if col in STAT_COLS:
+                return _brush(theme.stat_background(display_stats[STAT_NAMES[col - STAT_COLS[0]]]))
+            if col == COL_SUM and is_exceptional:
+                return _brush(theme.SEAL_SOFT)
 
         elif role == Qt.ForegroundRole:
             compat = self._compat_for(cat)
@@ -1072,13 +1136,34 @@ class CatTableModel(QAbstractTableModel):
             if compat == 'risky' and not self._show_lineage:
                 compat = 'ok'
             if compat == 'incompatible':
-                return QBrush(QColor(65, 55, 60))
+                return _brush(theme.N6)
+            if col in STAT_COLS:
+                c = theme.stat_text_color(display_stats[STAT_NAMES[col - STAT_COLS[0]]])
+                if compat == 'risky':
+                    c = c.darker(150)
+                return QBrush(c)
             if compat == 'risky':
-                return QBrush(QColor(130, 110, 60))
+                return _brush(theme.WARN)
+            if col == COL_NAME:
+                if is_exceptional:
+                    return _brush(theme.SEAL)
+                return _brush(theme.T0)
+            if col == COL_SUM:
+                return _brush(theme.SEAL if is_exceptional else theme.T0)
+            if col == COL_STAT:
+                return QBrush(STATUS_COLOR.get(cat.status, theme.qcolor(theme.T2)))
+            if col in (COL_AGG, COL_LIB, COL_INBRD):
+                if col == COL_AGG:
+                    level = _trait_label_from_value("aggression", cat.aggression)
+                elif col == COL_LIB:
+                    level = _trait_label_from_value("libido", cat.libido)
+                else:
+                    level = _trait_label_from_value("inbredness", cat.inbredness)
+                return QBrush(_trait_level_text_color(level))
             if col == COL_ADV:
-                return QBrush(QColor(230, 255, 240)) if can_adventure else QBrush(QColor(150, 160, 170))
-            if col in STAT_COLS or col == COL_STAT or col in (COL_AGG, COL_LIB, COL_INBRD, COL_NAME, COL_SUM, COL_TAGS):
-                return QBrush(QColor(255, 255, 255))
+                return _brush(theme.GOOD if can_adventure else theme.T3)
+            if col == COL_CLASS and cat.cat_class:
+                return _brush(theme.T3)
 
         elif role == Qt.ToolTipRole:
             if col == COL_NAME:
@@ -1102,6 +1187,13 @@ class CatTableModel(QAbstractTableModel):
                 return f"{n}  {mode}: {shown}{extra}"
             if col == COL_ROOM:
                 return cat.room
+            if col == COL_CLASS:
+                if cat.cat_class:
+                    return f"Current class: {cat.cat_class}"
+                fits = self._class_fits_for(cat)
+                if not fits:
+                    return "Class suggestions need the game's resources.gpak (Settings → Locations…)."
+                return class_fit_tooltip(fits)
             if col == COL_ADV:
                 if can_adventure:
                     if cat.status == "Adventure":
@@ -1158,18 +1250,19 @@ class CatTableModel(QAbstractTableModel):
                 return Qt.Checked if cat.is_pinned else Qt.Unchecked
 
         elif role == Qt.TextAlignmentRole:
-            if col in STAT_COLS or col in (COL_GEN, COL_STAT, COL_ADV, COL_AGE, COL_BL, COL_MB, COL_PIN, COL_SUM, COL_REL, COL_GEN_DEPTH, COL_AGG, COL_LIB, COL_INBRD, COL_SEXUALITY, COL_TAGS):
+            if col in STAT_COLS or col in (COL_GEN, COL_STAT, COL_ADV, COL_AGE, COL_BL, COL_MB, COL_PIN, COL_SUM, COL_REL, COL_GEN_DEPTH, COL_AGG, COL_LIB, COL_INBRD, COL_SEXUALITY, COL_TAGS, COL_CLASS):
                 return Qt.AlignCenter
 
         return None
 
+    _FLAGS = Qt.ItemIsSelectable | Qt.ItemIsEnabled
+    _CHECKABLE_FLAGS = _FLAGS | Qt.ItemIsUserCheckable
+    _CHECKABLE_COLS = frozenset({COL_BL, COL_MB, COL_PIN})
+
     def flags(self, index):
         if not index.isValid():
             return Qt.NoItemFlags
-        base = Qt.ItemIsSelectable | Qt.ItemIsEnabled
-        if index.column() in (COL_BL, COL_MB, COL_PIN):
-            return base | Qt.ItemIsUserCheckable
-        return base
+        return self._CHECKABLE_FLAGS if index.column() in self._CHECKABLE_COLS else self._FLAGS
 
     def setData(self, index, value, role=Qt.EditRole):
         if not index.isValid():

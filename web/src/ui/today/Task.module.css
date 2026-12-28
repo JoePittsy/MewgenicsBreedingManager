@@ -1,0 +1,94 @@
+.task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 2px solid var(--n4);
+}
+
+.task > div {
+  min-width: 0;
+}
+
+.task h3 {
+  margin-bottom: 2px;
+}
+
+.task p {
+  color: var(--t2);
+}
+
+/* The title is the button, and reaches over the whole row. */
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.open::after {
+  position: absolute;
+  inset: 4px -8px;
+  border-radius: var(--radius);
+  content: '';
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 3px solid var(--ink);
+}
+
+/* No two arrows in a row are alike, as if each was cut and stuck on by hand. */
+.task {
+  --tilt: -3deg;
+  --size: 1;
+}
+
+.task:nth-child(4n + 2) {
+  --tilt: 4deg;
+  --size: 0.9;
+}
+
+.task:nth-child(4n + 3) {
+  --tilt: -7deg;
+  --size: 1.08;
+}
+
+.task:nth-child(4n) {
+  --tilt: 2deg;
+  --size: 0.95;
+}
+
+.task > svg {
+  transform: rotate(var(--tilt)) scale(var(--size));
+}
+
+.task:has(.open:hover, .open:active) > svg {
+  transform: translateX(5px) rotate(calc(var(--tilt) - 3deg)) scale(var(--size));
+}
+
+.faces {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.faces button {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+}
+
+.faces button:hover {
+  outline: 2px solid var(--t1);
+}

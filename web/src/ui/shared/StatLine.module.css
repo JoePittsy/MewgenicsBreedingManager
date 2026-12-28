@@ -1,0 +1,14 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.stats dd {
+  height: 30px;
+  line-height: 30px;
+}
+
+.stats [data-faded] img {
+  opacity: 0.4;
+}
