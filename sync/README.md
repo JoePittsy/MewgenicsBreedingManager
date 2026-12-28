@@ -55,6 +55,14 @@ building the website. On Windows, `npm run test:mod` in `relay/` pairs with the 
 `.github/workflows/sync.yml` runs all of this, and has the DLL to download. After changing how messages are locked, run
 `node sync/make-vectors.mjs`.
 
+## Releasing the mod
+
+1. Put the new version in `mod/Cargo.toml` and `mod/package/description.json`, and bring `mod/release-notes.md` up to date.
+2. Push, then push a tag with that version, such as `mod-v0.4.0`.
+
+`sync.yml` builds and tests the mod, then publishes it as the latest release, which the website and the README link to. Never use a
+tag that starts with `v`, as that releases the old desktop app.
+
 ## Pairing
 
 1. The mod picks a six-digit PIN and opens `/pair/<PIN>/pc`. It shows the PIN once the relay has accepted it.
